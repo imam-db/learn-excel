@@ -4,9 +4,24 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | Penilai otomatis `grader/` + 19 tes | [mvp](docs/specs/mvp.md), [0003](docs/adr/0003-penilai-python-openpyxl.md) |
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Penilai otomatis
+
+### Ditambah
+- `grader/`: penilai jawaban `.xlsx` berbasis `kunci.yaml`. Ia membaca teks rumus dan nilai tersimpan, mengenali area spill dari rumus dynamic array (atau memindainya bila atribut `ref` tidak ada), dan mencocokkan hasil dengan toleransi angka. Teks tidak peka huruf besar/kecil, urutan hanya dicek bila `urutan_penting`, dan fungsi wajib dicek di teks rumus.
+- Kode umpan balik: `lulus`, `kosong`, `bukan_rumus`, `error` (dengan penjelasan #CALC!, #SPILL!, #NAME?, dll.), `belum_dihitung`, `ukuran_beda`, `urutan_salah`, `isi_beda`, `fungsi_wajib`, `lembar_hilang`.
+- Pengamanan unggahan: maks. 5 MB, batas isi zip (anti zip bomb), tolak makro dan format non-`.xlsx`.
+- CLI: `python -m grader <kunci.yaml> <jawaban.xlsx>` mencetak hasil JSON.
+- `tests/test_penilai.py`: 19 tes dengan file jawaban tiruan yang meniru XML Excel 365.
+- ADR 0003: penilai memakai Python + openpyxl.
+- `requirements.txt`, `.gitignore`.
+
+### Diubah
+- `docs/specs/mvp.md`: teknologi penilai diputuskan (Python) dan pertanyaan terbuka ditutup.
 
 ## 2026-12-05 — Soal .xlsx pelajaran FILTER
 

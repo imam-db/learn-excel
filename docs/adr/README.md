@@ -6,3 +6,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | --- | --- | --- | --- |
 | [0001](0001-fokus-excel-365-bahasa-indonesia.md) | Fokus khusus Excel 365, berbahasa Indonesia, berbasis latihan | Diterima | 2026-12-05 |
 | [0002](0002-penilaian-mvp-lewat-unggah-xlsx.md) | Penilaian latihan MVP lewat unggah file .xlsx | Diterima | 2026-12-05 |
+| [0003](0003-penilai-python-openpyxl.md) | Penilai ditulis dengan Python + openpyxl | Diterima | 2026-12-05 |

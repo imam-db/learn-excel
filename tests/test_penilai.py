@@ -1,0 +1,226 @@
+"""Tes penilai dengan file jawaban tiruan.
+
+File jawaban dibuat dari soal.xlsx asli, lalu XML sel jangkar ditulis ulang supaya
+meniru cara Excel 365 menyimpan dynamic array: <f t="array" ref="A5:D9" cm="1">
+dengan nama fungsi berawalan _xlfn._xlws. dan nilai tersimpan di seluruh area spill.
+
+Catatan: ini tiruan. Spesifikasi MVP tetap mewajibkan tes dengan file yang benar-benar
+disimpan oleh Excel desktop 365 dan Excel for the web (tests/fixtures/, menyusul).
+"""
+import io
+import re
+import zipfile
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+import pytest
+from openpyxl import load_workbook
+
+from grader import FileDitolak, muat_kunci, nilai
+
+AKAR = Path(__file__).resolve().parent.parent
+FOLDER = AKAR / "content" / "modul-dynamic-arrays" / "02-filter"
+KUNCI = muat_kunci(FOLDER / "kunci.yaml")
+URUTAN_LEMBAR = ["Petunjuk", "Data", "Soal1", "Soal2", "Soal3", "Soal4"]
+
+F = "_xlfn._xlws.FILTER"
+S = "_xlfn._xlws.SORT"
+BENAR = {
+    "Soal1": f'{F}(Data!A2:D11,Data!B2:B11="Jawa Barat")',
+    "Soal2": f'{F}(Data!A2:D11,(Data!B2:B11="Jawa Barat")*(Data!C2:C11>5000000))',
+    "Soal3": f'{S}({F}(Data!A2:D11,Data!B2:B11="Jawa Timur"),3,-1)',
+    "Soal4": f'{F}(Data!A2:D11,Data!B2:B11="Sumatera Utara","Tidak ada data")',
+}
+
+
+def harap(lembar):
+    return next(s["hasil_diharapkan"] for s in KUNCI["soal"] if s["lembar"] == lembar)
+
+
+def buat_jawaban(jawaban: dict, array=True) -> bytes:
+    """jawaban: {lembar: (rumus|None, nilai_2d|None)}; nilai '#CALC!' dsb. = error."""
+    wb = load_workbook(FOLDER / "soal.xlsx")
+    for lembar, (_, vals) in jawaban.items():
+        if vals:
+            for i, row in enumerate(vals):
+                for j, v in enumerate(row):
+                    wb[lembar].cell(5 + i, 1 + j, v)
+    buf = io.BytesIO()
+    wb.save(buf)
+
+    src = zipfile.ZipFile(io.BytesIO(buf.getvalue()))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item in src.infolist():
+            data = src.read(item.filename)
+            m = re.fullmatch(r"xl/worksheets/sheet(\d+)\.xml", item.filename)
+            if m:
+                lembar = URUTAN_LEMBAR[int(m.group(1)) - 1]
+                if lembar in jawaban and jawaban[lembar][0]:
+                    data = _tulis_rumus(data.decode(), *jawaban[lembar], array=array).encode()
+            dst.writestr(item, data)
+    return out.getvalue()
+
+
+def _tulis_rumus(xml, rumus, vals, array):
+    v0 = vals[0][0] if vals else None
+    ref = f"A5:{chr(64 + len(vals[0]))}{4 + len(vals)}" if vals else "A5"
+    f_tag = f'<f t="array" ref="{ref}" cm="1">{escape(rumus)}</f>' if array else f"<f>{escape(rumus)}</f>"
+    if v0 is None:
+        isi, t = "", ""
+    elif isinstance(v0, str) and v0.startswith("#"):
+        isi, t = f"<v>{v0}</v>", ' t="e"'
+    elif isinstance(v0, str):
+        isi, t = f"<v>{escape(v0)}</v>", ' t="str"'
+    else:
+        isi, t = f"<v>{v0}</v>", ""
+
+    def ganti(m):
+        s = re.search(r' s="\d+"', m.group(1))
+        return f'<c r="A5"{s.group(0) if s else ""}{t}>{f_tag}{isi}</c>'
+
+    baru, n = re.subn(r'<c r="A5"([^>]*?)(?:/>|>.*?</c>)', ganti, xml, count=1, flags=re.S)
+    assert n == 1, "sel A5 tidak ditemukan di XML"
+    return baru
+
+
+def semua_benar():
+    return {k: (v, harap(k)) for k, v in BENAR.items()}
+
+
+def hasil_soal(res, lembar):
+    return next(s for s in res["soal"] if s["lembar"] == lembar)
+
+
+# ---------- jawaban benar ----------
+
+def test_semua_benar():
+    res = nilai(buat_jawaban(semua_benar()), KUNCI)
+    assert res["skor"] == "4/4" and res["lulus_semua"], res
+
+
+def test_cara_lain_juga_benar():
+    alt = semua_benar()
+    # FILTER bertingkat dan SORTBY menghasilkan nilai yang sama
+    alt["Soal2"] = (f'{F}({F}(Data!A2:D11,Data!B2:B11="Jawa Barat"),{F}(Data!C2:C11,Data!B2:B11="Jawa Barat")>5000000)', harap("Soal2"))
+    alt["Soal3"] = (f'_xlfn.SORTBY({F}(Data!A2:D11,Data!B2:B11="Jawa Timur"),{F}(Data!C2:C11,Data!B2:B11="Jawa Timur"),-1)', harap("Soal3"))
+    res = nilai(buat_jawaban(alt), KUNCI)
+    assert res["skor"] == "4/4", res
+
+
+def test_rumus_biasa_tanpa_atribut_ref_dipindai():
+    res = nilai(buat_jawaban(semua_benar(), array=False), KUNCI)
+    assert res["skor"] == "4/4", res
+
+
+def test_urutan_bebas_bila_tidak_diwajibkan():
+    j = semua_benar()
+    j["Soal1"] = (BENAR["Soal1"], list(reversed(harap("Soal1"))))
+    assert hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal1")["lulus"]
+
+
+def test_teks_tidak_peka_huruf_besar():
+    j = semua_benar()
+    j["Soal4"] = (BENAR["Soal4"].replace("Tidak ada data", "tidak ada data"), [["tidak ada data "]])
+    assert hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal4")["lulus"]
+
+
+# ---------- jawaban salah ----------
+
+def test_jumlah_baris_salah():
+    j = semua_benar()
+    j["Soal1"] = (f'{F}(Data!A2:D11,Data!B2:B11="Bali")', [["Kopi Robusta", "Bali", 6400000, "Feb"], ["Madu Hutan", "Bali", 2750000, "Mar"]])
+    h = hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal1")
+    assert h["kode"] == "ukuran_beda" and "2 baris, seharusnya 5" in h["pesan"]
+
+
+def test_jumlah_kolom_salah():
+    j = semua_benar()
+    j["Soal1"] = (f'{F}(Data!A2:A11,Data!B2:B11="Jawa Barat")', [[r[0]] for r in harap("Soal1")])
+    assert hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal1")["kode"] == "ukuran_beda"
+
+
+def test_urutan_salah():
+    j = semua_benar()
+    j["Soal3"] = (f'{F}(Data!A2:D11,Data!B2:B11="Jawa Timur")', sorted(harap("Soal3"), key=lambda r: r[2]))
+    assert hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal3")["kode"] == "urutan_salah"
+
+
+def test_isi_salah():
+    j = semua_benar()
+    salah = [r[:] for r in harap("Soal2")]
+    salah[0][2] = 1
+    j["Soal2"] = (BENAR["Soal2"], salah)
+    assert hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal2")["kode"] == "isi_beda"
+
+
+def test_error_calc_dijelaskan():
+    j = semua_benar()
+    j["Soal4"] = (f'{F}(Data!A2:D11,Data!B2:B11="Sumatera Utara")', [["#CALC!"]])
+    h = hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal4")
+    assert h["kode"] == "error" and "if_empty" in h["pesan"]
+
+
+def test_nilai_diketik_bukan_rumus():
+    wb = load_workbook(FOLDER / "soal.xlsx")
+    for i, row in enumerate(harap("Soal1")):
+        for k, v in enumerate(row):
+            wb["Soal1"].cell(5 + i, 1 + k, v)
+    buf = io.BytesIO(); wb.save(buf)
+    assert hasil_soal(nilai(buf.getvalue(), KUNCI), "Soal1")["kode"] == "bukan_rumus"
+
+
+def test_hasil_benar_tanpa_fungsi_wajib():
+    j = semua_benar()
+    j["Soal4"] = ('"Tidak ada data"', [["Tidak ada data"]])
+    assert hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal4")["kode"] == "fungsi_wajib"
+
+
+def test_sel_kosong():
+    res = nilai((FOLDER / "soal.xlsx").read_bytes(), KUNCI)
+    assert res["skor"] == "0/4" and all(s["kode"] == "kosong" for s in res["soal"])
+
+
+def test_belum_dihitung_excel():
+    wb = load_workbook(FOLDER / "soal.xlsx")
+    wb["Soal1"]["A5"] = '=FILTER(Data!A2:D11,Data!B2:B11="Jawa Barat")'
+    buf = io.BytesIO(); wb.save(buf)
+    assert hasil_soal(nilai(buf.getvalue(), KUNCI), "Soal1")["kode"] == "belum_dihitung"
+
+
+def test_lembar_diganti_nama():
+    wb = load_workbook(FOLDER / "soal.xlsx")
+    wb["Soal2"].title = "Jawaban2"
+    buf = io.BytesIO(); wb.save(buf)
+    assert hasil_soal(nilai(buf.getvalue(), KUNCI), "Soal2")["kode"] == "lembar_hilang"
+
+
+# ---------- keamanan file ----------
+
+def test_tolak_bukan_zip():
+    with pytest.raises(FileDitolak):
+        nilai(b"bukan file excel", KUNCI)
+
+
+def test_tolak_terlalu_besar():
+    with pytest.raises(FileDitolak):
+        nilai(b"0" * (6 * 1024 * 1024), KUNCI)
+
+
+def test_tolak_makro():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO((FOLDER / "soal.xlsx").read_bytes())) as src, zipfile.ZipFile(buf, "w") as dst:
+        for it in src.infolist():
+            dst.writestr(it, src.read(it.filename))
+        dst.writestr("xl/vbaProject.bin", b"\0" * 10)
+    with pytest.raises(FileDitolak, match="makro"):
+        nilai(buf.getvalue(), KUNCI)
+
+
+def test_tolak_zip_bomb():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", "x")
+        z.writestr("besar.bin", b"\0" * (60 * 1024 * 1024))
+    with pytest.raises(FileDitolak, match="terlalu besar"):
+        nilai(buf.getvalue(), KUNCI)

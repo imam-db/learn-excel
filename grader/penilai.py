@@ -1,0 +1,208 @@
+"""Penilai otomatis jawaban latihan .xlsx.
+
+Cara kerja (lihat docs/specs/mvp.md dan ADR 0002):
+1. File unggahan diperiksa keamanannya (ukuran, zip bomb, makro).
+2. Workbook dibaca dua kali: sekali untuk teks rumus, sekali untuk nilai tersimpan
+   (cached values). Excel 365 menyimpan hasil terakhir di file, jadi penilai tidak
+   perlu menghitung ulang dan selalu akurat terhadap Excel sungguhan.
+3. Setiap soal di kunci.yaml dicocokkan: area spill dibaca dari atribut `ref` rumus
+   array (dynamic array) atau, bila tidak ada, dipindai dari sel jangkar.
+"""
+from __future__ import annotations
+
+import io
+import re
+import zipfile
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import yaml
+from openpyxl import load_workbook
+from openpyxl.utils.cell import range_boundaries
+from openpyxl.worksheet.formula import ArrayFormula
+
+MAKS_UKURAN = 5 * 1024 * 1024       # file unggahan
+MAKS_UNZIP = 50 * 1024 * 1024       # total isi setelah diekstrak (cegah zip bomb)
+MAKS_ENTRI_ZIP = 2000
+MAKS_PINDAI = 200                   # batas pindai area bila tidak ada atribut ref
+
+KODE_ERROR = {"#CALC!", "#SPILL!", "#NAME?", "#VALUE!", "#REF!", "#DIV/0!", "#N/A", "#NUM!", "#NULL!", "#FIELD!", "#BUSY!", "#BLOCKED!", "#CONNECT!", "#UNKNOWN!", "#GETTING_DATA"}
+JELASKAN_ERROR = {
+    "#CALC!": "Rumusmu menghasilkan #CALC!. Untuk FILTER, artinya tidak ada data yang cocok dan argumen ketiga (if_empty) kosong.",
+    "#SPILL!": "Rumusmu menghasilkan #SPILL!: area tumpahan terhalang sel yang berisi sesuatu. Kosongkan area di kanan-bawah sel rumus.",
+    "#NAME?": "Rumusmu menghasilkan #NAME?: ada nama fungsi yang salah eja, teks tanpa tanda kutip, atau Excel-mu belum mendukung fungsi ini (butuh Excel 365 / Excel for the web).",
+    "#VALUE!": "Rumusmu menghasilkan #VALUE!: biasanya ukuran rentang tidak sama, mis. A2:D11 dengan B2:B10.",
+    "#REF!": "Rumusmu menghasilkan #REF!: ada rujukan ke sel atau lembar yang tidak ada.",
+}
+
+
+class FileDitolak(Exception):
+    """File unggahan tidak boleh atau tidak bisa dinilai."""
+
+
+@dataclass
+class HasilSoal:
+    lembar: str
+    lulus: bool
+    kode: str
+    pesan: str
+
+
+def muat_kunci(path: str | Path) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def periksa_file(data: bytes) -> None:
+    if len(data) > MAKS_UKURAN:
+        raise FileDitolak(f"File terlalu besar (maks. {MAKS_UKURAN // (1024 * 1024)} MB).")
+    if not zipfile.is_zipfile(io.BytesIO(data)):
+        raise FileDitolak("Ini bukan file .xlsx. Simpan dari Excel sebagai Excel Workbook (.xlsx).")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        info = z.infolist()
+        if len(info) > MAKS_ENTRI_ZIP or sum(i.file_size for i in info) > MAKS_UNZIP:
+            raise FileDitolak("Isi file terlalu besar untuk dinilai.")
+        names = {i.filename for i in info}
+        if any(n.lower().endswith("vbaproject.bin") for n in names):
+            raise FileDitolak("File berisi makro. Simpan sebagai .xlsx biasa (bukan .xlsm).")
+        if "[Content_Types].xml" not in names:
+            raise FileDitolak("File .xlsx rusak atau tidak lengkap.")
+        ct = z.read("[Content_Types].xml").decode("utf-8", "replace")
+        if "spreadsheetml.sheet.main+xml" not in ct:
+            raise FileDitolak("Format file tidak didukung. Simpan sebagai Excel Workbook (.xlsx).")
+
+
+def _teks_rumus(v) -> str | None:
+    if isinstance(v, ArrayFormula):
+        t = v.text or ""
+    elif isinstance(v, str) and v.startswith("="):
+        t = v
+    else:
+        return None
+    return t[1:] if t.startswith("=") else t
+
+
+def _bersihkan(rumus: str) -> str:
+    """Buang awalan internal Excel (_xlfn., _xlws., _xlpm.) supaya mudah dibaca."""
+    return re.sub(r"_xl(fn|ws|pm)\.", "", rumus)
+
+
+def _fungsi_dipakai(rumus: str) -> set[str]:
+    tanpa_teks = re.sub(r'"[^"]*"', '""', _bersihkan(rumus))
+    return {m.upper() for m in re.findall(r"([A-Za-z][A-Za-z0-9.]*)\s*\(", tanpa_teks)}
+
+
+def _area(ws_v, anchor, nilai_formula):
+    """Kembalikan nilai area hasil sebagai list baris."""
+    if isinstance(nilai_formula, ArrayFormula) and nilai_formula.ref:
+        c1, r1, c2, r2 = range_boundaries(nilai_formula.ref)
+    else:
+        r1, c1 = anchor.row, anchor.column
+        r2, c2 = r1, c1
+        while r2 - r1 < MAKS_PINDAI and ws_v.cell(r2 + 1, c1).value is not None:
+            r2 += 1
+        while c2 - c1 < MAKS_PINDAI and ws_v.cell(r1, c2 + 1).value is not None:
+            c2 += 1
+    return [[ws_v.cell(r, c).value for c in range(c1, c2 + 1)] for r in range(r1, r2 + 1)]
+
+
+def _norm(v):
+    if isinstance(v, str):
+        return ("s", v.strip().casefold())
+    if isinstance(v, bool):
+        return ("b", v)
+    if isinstance(v, (int, float)):
+        return ("n", float(v))
+    return ("x", "" if v is None else str(v))
+
+
+def _sama(a, b, tol: float) -> bool:
+    na, nb = _norm(a), _norm(b)
+    if na[0] == nb[0] == "n":
+        return abs(na[1] - nb[1]) <= tol
+    return na == nb
+
+
+def _baris_sama(x, y, tol):
+    return all(_sama(a, b, tol) for a, b in zip(x, y))
+
+
+def _area_sama(aktual, diharap, tol, urutan_penting):
+    if urutan_penting:
+        return all(_baris_sama(x, y, tol) for x, y in zip(aktual, diharap))
+    sisa = list(diharap)
+    for baris in aktual:
+        cocok = next((i for i, d in enumerate(sisa) if _baris_sama(baris, d, tol)), None)
+        if cocok is None:
+            return False
+        sisa.pop(cocok)
+    return True
+
+
+def periksa_soal(wb_f, wb_v, soal: dict) -> HasilSoal:
+    lembar = soal["lembar"]
+    pesan = soal.get("pesan", {})
+    petunjuk = f" Petunjuk: {pesan['petunjuk']}" if pesan.get("petunjuk") else ""
+    gagal = lambda kode, teks, hint=True: HasilSoal(lembar, False, kode, teks + (petunjuk if hint else ""))
+
+    if lembar not in wb_f.sheetnames:
+        return gagal("lembar_hilang", f'Lembar "{lembar}" tidak ditemukan. Jangan ganti nama atau hapus lembar soal.', False)
+    ws_f, ws_v = wb_f[lembar], wb_v[lembar]
+    sel = soal["sel"]
+    c_f, c_v = ws_f[sel], ws_v[sel]
+    rumus = _teks_rumus(c_f.value)
+
+    if rumus is None:
+        if c_f.value is None:
+            return gagal("kosong", f"Sel {sel} masih kosong. Tulis rumusmu di sel kuning {sel}.", False)
+        return gagal("bukan_rumus", f"Sel {sel} berisi nilai yang diketik, bukan rumus. Tulis rumus yang diawali tanda =.")
+
+    nilai = c_v.value
+    if c_v.data_type == "e" or (isinstance(nilai, str) and nilai.strip() in KODE_ERROR):
+        kode = str(nilai).strip()
+        return gagal("error", JELASKAN_ERROR.get(kode, f"Rumusmu menghasilkan {kode}."))
+    if nilai is None:
+        return gagal("belum_dihitung", "Rumus ditemukan tetapi hasilnya tidak tersimpan. Buka file di Excel 365 atau Excel for the web, pastikan hasilnya tampil, simpan, lalu unggah lagi.", False)
+
+    aktual = _area(ws_v, c_f, c_f.value)
+    diharap = soal["hasil_diharapkan"]
+    tol = float(soal.get("toleransi", 0))
+    ra, ca = len(aktual), len(aktual[0]) if aktual else 0
+    rd, cd = len(diharap), len(diharap[0])
+
+    if (ra, ca) != (rd, cd):
+        if ca != cd:
+            teks = f"Hasilmu {ca} kolom, seharusnya {cd} kolom. Cek argumen pertama (array)."
+        else:
+            teks = f"Hasilmu {ra} baris, seharusnya {rd} baris. Cek syaratnya lagi."
+        return gagal("ukuran_beda", teks)
+
+    urutan_penting = bool(soal.get("urutan_penting"))
+    if not _area_sama(aktual, diharap, tol, urutan_penting):
+        if urutan_penting and _area_sama(aktual, diharap, tol, False):
+            return gagal("urutan_salah", "Isinya sudah benar, tetapi urutannya belum sesuai permintaan soal.")
+        return gagal("isi_beda", "Jumlah baris dan kolomnya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan.")
+
+    kurang = [f for f in soal.get("wajib_fungsi", []) if f.upper() not in _fungsi_dipakai(rumus)]
+    if kurang:
+        return gagal("fungsi_wajib", f"Hasilnya benar, tetapi soal ini harus memakai fungsi {', '.join(kurang)}.", False)
+
+    return HasilSoal(lembar, True, "lulus", "Benar! " + pesan.get("lulus", ""))
+
+
+def nilai(data: bytes, kunci: dict) -> dict:
+    """Nilai satu file jawaban. Mengangkat FileDitolak bila file tidak bisa dinilai."""
+    periksa_file(data)
+    try:
+        wb_f = load_workbook(io.BytesIO(data))
+        wb_v = load_workbook(io.BytesIO(data), data_only=True)
+    except Exception as e:  # file rusak / bukan workbook
+        raise FileDitolak("File tidak bisa dibuka sebagai workbook Excel.") from e
+    hasil = [periksa_soal(wb_f, wb_v, s) for s in kunci["soal"]]
+    lulus = sum(h.lulus for h in hasil)
+    return {
+        "id": kunci["id"],
+        "skor": f"{lulus}/{len(hasil)}",
+        "lulus_semua": lulus == len(hasil),
+        "soal": [asdict(h) for h in hasil],
+    }

@@ -4,6 +4,7 @@ Platform belajar Excel 365 berbahasa Indonesia: pelajaran singkat, kasus kerja I
 
 Status: **tahap perencanaan + prototipe**.
 
+- Penilai jawaban: `pip install -r requirements.txt`, lalu `python -m grader content/modul-dynamic-arrays/02-filter/kunci.yaml jawaban.xlsx`. Tes: `python -m pytest`.
 - Prototipe pelajaran FILTER: buka [prototype/pelajaran-filter.html](prototype/pelajaran-filter.html) di browser. Satu file, tanpa instalasi.
 
 - Rencana produk: [docs/rencana-produk.md](docs/rencana-produk.md)

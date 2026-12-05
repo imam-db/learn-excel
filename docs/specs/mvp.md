@@ -76,7 +76,7 @@ Aturan:
 
 ### Usulan teknologi (belum final, diputuskan di ADR terpisah saat mulai coding)
 - Web: Next.js (atau Astro untuk halaman konten) — halaman referensi dirender statis demi SEO.
-- Penilai: layanan kecil (Python + `openpyxl`) atau JavaScript (`SheetJS`/`ExcelJS`) di server.
+- Penilai: **Python + `openpyxl`** (diputuskan di [ADR 0003](../adr/0003-penilai-python-openpyxl.md)), sudah dibuat di `grader/`. Jalankan: `python -m grader <kunci.yaml> <jawaban.xlsx>`.
 - Data: Postgres (pengguna, progres, daftar tunggu).
 - Hosting: platform serverless murah; unggahan diproses langsung tanpa disimpan permanen.
 
@@ -99,4 +99,4 @@ Aturan:
 
 - Nama produk dan domain.
 - Gratis sepenuhnya selama MVP, atau langsung uji harga?
-- Penilai di Python atau JavaScript (pengaruh ke satu bahasa vs dua di stack)?
+- ~~Penilai di Python atau JavaScript?~~ Python, lihat ADR 0003.
