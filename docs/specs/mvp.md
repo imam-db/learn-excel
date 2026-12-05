@@ -1,0 +1,100 @@
+# Spesifikasi: MVP Platform Belajar Excel 365
+
+> Status: draf — 2026-12-05. Terkait: [rencana-produk.md](../rencana-produk.md), [ADR 0001](../adr/0001-fokus-excel-365-bahasa-indonesia.md), [ADR 0002](../adr/0002-penilaian-mvp-lewat-unggah-xlsx.md).
+
+## Tujuan
+
+Memvalidasi bahwa pekerja Indonesia mau belajar fitur Excel 365 lewat **latihan yang dinilai otomatis**, dengan biaya pembangunan sekecil mungkin.
+
+**Hipotesis yang diuji:**
+1. Orang menyelesaikan latihan (bukan hanya membaca).
+2. Halaman referensi fungsi 365 berbahasa Indonesia mendatangkan trafik organik.
+3. Sebagian pengguna mau membayar untuk modul lanjutan.
+
+## Ruang lingkup
+
+### Masuk MVP
+- **12 pelajaran** dalam 3 modul:
+  - *Fondasi 365* (4): Table & structured references, `XLOOKUP`, `IFS`/`SWITCH`, `TEXTJOIN`/`CONCAT`
+  - *Dynamic arrays* (5): spill & `#`, `FILTER`, `SORT`/`SORTBY`, `UNIQUE`, `SEQUENCE`
+  - *Migrasi ke 365* (3): VLOOKUP → XLOOKUP, rumus CSE → dynamic array, `SUMIFS` + `UNIQUE` vs PivotTable
+- **Latihan per pelajaran:** unduh file soal `.xlsx` → kerjakan di Excel 365 / Excel for the web → unggah → dinilai otomatis.
+- **Halaman referensi fungsi** (±30 fungsi 365) — publik, untuk SEO.
+- **Akun & progres:** login (email magic link atau Google), daftar pelajaran selesai.
+- **Halaman landing** + daftar tunggu paket Pro.
+
+### Tidak masuk MVP
+- Pembayaran, sertifikat, paket B2B.
+- Office Add-in dan spreadsheet di browser (lihat ADR 0002).
+- Power Query, Python in Excel, Copilot, Office Scripts.
+- Gamifikasi (streak, poin), forum.
+
+## Desain
+
+### Struktur konten
+Konten pelajaran disimpan sebagai file di repo (Markdown + metadata), bukan di database, supaya mudah ditinjau lewat git.
+
+```
+content/
+  modul-fondasi/
+    01-table/
+      pelajaran.md        # penjelasan, contoh, gambar
+      soal.xlsx           # file latihan yang diunduh pengguna
+      kunci.yaml          # aturan penilaian
+```
+
+### Format aturan penilaian (`kunci.yaml`)
+
+```yaml
+id: fondasi-02-xlookup
+lembar: Latihan
+cek:
+  - sel: F2            # sel jawaban (atau awal area spill)
+    hasil_diharapkan: "Kunci!F2:F11"   # area nilai referensi (lembar tersembunyi di file kunci)
+    toleransi: 0.01
+  - sel: F2
+    rumus_harus_memuat: [XLOOKUP]     # petunjuk, bukan syarat lulus
+    rumus_dilarang: [VLOOKUP]
+    bobot: petunjuk
+pesan:
+  lulus: "Mantap! XLOOKUP-mu sudah benar."
+  hasil_salah: "Hasil di F2:F11 belum cocok. Cek argumen lookup_array."
+  pakai_vlookup: "Hasilnya benar, tapi coba pakai XLOOKUP ya."
+```
+
+Aturan:
+- **Lulus ditentukan oleh hasil (nilai sel).** Pengecekan rumus hanya memberi petunjuk, kecuali soal memang tentang rumus tertentu (mis. "wajib dynamic array").
+- Dynamic array dicek lewat metadata spill/rumus array di XML file, ditambah nilai tersimpan di area spill.
+
+### Alur penilaian
+1. Pengguna unggah `.xlsx` (maks. 5 MB; tolak `.xlsm`).
+2. Server membaca file: nilai tersimpan (cached values) **dan** teks rumus. Excel 365 menyimpan hasil terakhir di file, jadi tidak perlu menghitung ulang.
+3. Jalankan aturan `kunci.yaml` → hasil: lulus/belum + pesan per cek.
+4. Simpan hasil ke progres pengguna. File unggahan **dihapus** setelah dinilai (tidak disimpan).
+
+### Usulan teknologi (belum final, diputuskan di ADR terpisah saat mulai coding)
+- Web: Next.js (atau Astro untuk halaman konten) — halaman referensi dirender statis demi SEO.
+- Penilai: layanan kecil (Python + `openpyxl`) atau JavaScript (`SheetJS`/`ExcelJS`) di server.
+- Data: Postgres (pengguna, progres, daftar tunggu).
+- Hosting: platform serverless murah; unggahan diproses langsung tanpa disimpan permanen.
+
+## Tes
+
+- **Penilai:** tiap soal punya minimal 3 file jawaban benar (cara berbeda) dan 3 file salah di `tests/fixtures/`; semuanya harus dinilai sesuai harapan.
+- **File dari Excel for the web** dan Excel desktop 365 sama-sama diuji (struktur XML bisa berbeda).
+- **Keamanan unggahan:** tolak file bukan xlsx, file terlalu besar, file zip bomb; tidak ada makro yang dijalankan.
+- **Konten:** tiap pelajaran dibaca ulang oleh satu orang selain penulis.
+
+## Kriteria selesai
+
+- [ ] 12 pelajaran + soal + kunci terbit, semuanya lolos tes penilai.
+- [ ] Referensi ±30 fungsi terbit dan terindeks mesin pencari.
+- [ ] Pengguna bisa daftar, mengerjakan, unggah, dan melihat progres.
+- [ ] Analitik mencatat: daftar, latihan pertama dikirim, latihan lulus, modul selesai, klik daftar tunggu Pro.
+- [ ] Uji coba dengan ≥ 20 pengguna nyata, metrik aktivasi & penyelesaian tercatat.
+
+## Pertanyaan terbuka
+
+- Nama produk dan domain.
+- Gratis sepenuhnya selama MVP, atau langsung uji harga?
+- Penilai di Python atau JavaScript (pengaruh ke satu bahasa vs dua di stack)?

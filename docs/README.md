@@ -1,0 +1,16 @@
+# Peta Dokumen
+
+| Dokumen | Isi |
+| --- | --- |
+| [rencana-produk.md](rencana-produk.md) | Masalah, visi, persona, posisi pasar & perbandingan pesaing, kurikulum, model bisnis, metrik, risiko |
+| [roadmap.md](roadmap.md) | Tahapan dan tabel status fitur |
+| [specs/](specs/) | Spesifikasi teknis per fitur — ditulis **sebelum** implementasi |
+| [adr/](adr/README.md) | Catatan keputusan besar (kenapa) |
+| [../CHANGELOG.md](../CHANGELOG.md) | Apa yang berubah, terbaru di atas |
+
+## Alur kerja
+
+1. Ide fitur → tambahkan ke [roadmap.md](roadmap.md).
+2. Fitur menengah ke atas → tulis spesifikasi di `specs/<fitur>.md`.
+3. Keputusan yang sulit diubah → tulis ADR baru dari [adr/templat.md](adr/templat.md).
+4. Implementasi → setiap commit/PR memperbarui [CHANGELOG.md](../CHANGELOG.md).

@@ -1,0 +1,35 @@
+# Roadmap
+
+Rencana bertahap. Detail produk: [rencana-produk.md](rencana-produk.md).
+
+## Tahap 1 — MVP (validasi)
+Spesifikasi: [specs/mvp.md](specs/mvp.md)
+- 12 pelajaran (Fondasi 365, Dynamic arrays, Migrasi ke 365)
+- Latihan unggah `.xlsx` + penilai otomatis
+- Referensi ±30 fungsi 365 (SEO)
+- Akun, progres, landing, daftar tunggu Pro
+
+## Tahap 2 — Produk berbayar
+- Office Add-in: latihan langsung di dalam Excel 365
+- Jalur per peran (Admin, Keuangan, Analis, HR)
+- Modul Ringkas data (`GROUPBY`/`PIVOTBY`, PivotTable) dan Rumus lanjut (`LET`, `LAMBDA`, `REGEX*`)
+- Pembayaran, paket Pro, sertifikat dengan proyek akhir
+
+## Tahap 3 — Perluasan
+- Power Query, Office Scripts, Python in Excel, Copilot di Excel
+- Paket Tim/B2B dengan dasbor progres
+- Gamifikasi ringan (streak, pengingat)
+
+## Status fitur
+
+| Fitur | Tahap | Spesifikasi | Status |
+| --- | --- | --- | --- |
+| Rencana produk & riset awal pesaing | — | [rencana-produk.md](rencana-produk.md) | Draf selesai |
+| Prototipe halaman pelajaran (FILTER) | 1 | [../prototype/pelajaran-filter.html](../prototype/pelajaran-filter.html) | Selesai, siap diuji ke calon pengguna |
+| MVP: pelajaran + penilai unggah xlsx | 1 | [specs/mvp.md](specs/mvp.md) | Spesifikasi draf |
+| Referensi fungsi 365 | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Office Add-in | 2 | — | Belum mulai |
+| Jalur per peran | 2 | — | Belum mulai |
+| Pembayaran & sertifikat | 2 | — | Belum mulai |
+| Power Query, Python, Copilot | 3 | — | Belum mulai |
+| Paket B2B | 3 | — | Belum mulai |

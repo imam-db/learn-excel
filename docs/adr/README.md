@@ -1,0 +1,8 @@
+# Architecture Decision Records (ADR)
+
+Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah isinya; bila keputusan berubah, tulis ADR baru dan tandai yang lama "Digantikan oleh NNNN". Gunakan [templat.md](templat.md).
+
+| No. | Judul | Status | Tanggal |
+| --- | --- | --- | --- |
+| [0001](0001-fokus-excel-365-bahasa-indonesia.md) | Fokus khusus Excel 365, berbahasa Indonesia, berbasis latihan | Diterima | 2026-12-05 |
+| [0002](0002-penilaian-mvp-lewat-unggah-xlsx.md) | Penilaian latihan MVP lewat unggah file .xlsx | Diterima | 2026-12-05 |
