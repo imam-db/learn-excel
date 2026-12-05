@@ -19,11 +19,12 @@ function lebarKolom(data, c){
 function buat(host, opts){
   const data = opts.data;
   const nc = data[0].length;
-  const NROWS = Math.max(data.length + 3, 12);
-  const NCOLS = nc * 2 + 1;
+  const NROWS = M.ukuranLembar(data).baris;
+  const NOUT = M.ukuranLembar(data).kolomHasil;
+  const NCOLS = nc + 1 + NOUT;
   const target = {r:1, c:nc+1};
   const lebar = [...Array(nc)].map((_,c)=>lebarKolom(data,c));
-  const COLW = [...lebar, 28, ...lebar];
+  const COLW = [...lebar, 28, ...[...Array(NOUT)].map((_,j)=>j<nc?lebar[j]:64)];
   let grid = M.gridDari(data, NROWS, NCOLS);
   const bisaUbah = opts.bisaUbah !== false;
 
@@ -146,7 +147,7 @@ function buat(host, opts){
   }
 
   input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); opts.onEnter ? opts.onEnter() : jalankan(); } });
-  btn && btn.addEventListener("click", ()=> opts.onEnter ? opts.onEnter() : jalankan());
+  btn && btn.addEventListener("click", ()=> jalankan());  // tombol hanya menjalankan; Enter boleh diambil alih (mis. Periksa)
   input.value = opts.rumus || "";
   bersihkan();
 

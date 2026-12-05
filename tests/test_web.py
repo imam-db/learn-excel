@@ -50,11 +50,11 @@ def test_halaman_publik(client, path):
 
 
 def test_pelajaran_belum_tersedia_404(client):
-    assert client.get("/belajar/dynamic-arrays/sequence").status_code == 404
+    assert client.get("/belajar/dynamic-arrays/spill").status_code == 404
     assert client.get("/belajar/tidak-ada/apa").status_code == 404
 
 
-@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort", "/belajar/dynamic-arrays/unique"])
+@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort", "/belajar/dynamic-arrays/unique", "/belajar/dynamic-arrays/sequence"])
 def test_kartu_dirender_server(client, path):
     from app import konten
     r = client.get(path)
@@ -66,8 +66,9 @@ def test_kartu_dirender_server(client, path):
         assert k["judul"].replace("&", "&amp;").replace('"', "&#34;") in r.text or k["judul"] in r.text, k["judul"]
     assert 'id="data-kartu"' in r.text and "k-langkah" in r.text
     for js in ("mesin-rumus.js", "lembar-mini.js", "kartu.js"):
-        assert f"/static/{js}" in r.text
-        assert client.get(f"/static/{js}").status_code == 200
+        url = re.search(rf'src="(/static/{re.escape(js)}\?v=\d+)"', r.text)
+        assert url, f"{js} harus dimuat dengan penanda versi"
+        assert client.get(url.group(1)).status_code == 200
 
 
 def test_unduh_soal_dan_kunci_tertutup(client):
@@ -99,7 +100,8 @@ def test_semua_halaman_fungsi_tanpa_tautan_mati(client):
 def test_sitemap_dan_robots(client):
     r = client.get("/sitemap.xml")
     assert PEL in r.text and "/belajar/dynamic-arrays/sort" in r.text and "/referensi/FILTER" in r.text
-    assert "/belajar/dynamic-arrays/unique" in r.text and "/belajar/dynamic-arrays/sequence" not in r.text
+    assert "/belajar/dynamic-arrays/unique" in r.text and "/belajar/dynamic-arrays/sequence" in r.text
+    assert "/belajar/dynamic-arrays/spill" not in r.text
     assert "Disallow: /admin/" in client.get("/robots.txt").text
 
 
@@ -242,7 +244,7 @@ def test_modul_selesai_setelah_semua_proyek(client):
     from app import konten
     with db() as c:
         uid = c.execute("select id from pengguna where email='admin@contoh.com'").fetchone()[0]
-        for slug in ("sort", "unique"):
+        for slug in ("sort", "unique", "sequence"):
             for s in konten.isi_pelajaran("dynamic-arrays", slug)["kunci"]["soal"]:
                 c.execute("insert into soal_lulus values (?,?,?,0)", (uid, f"dynamic-arrays/{slug}", s["lembar"]))
     unggah(client, buat_jawaban(semua_benar()))

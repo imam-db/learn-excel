@@ -31,7 +31,7 @@ kartu:
     ...                     # field per jenis, lihat di bawah
 ```
 
-Teks (`isi`, `tanya`, `penjelasan`, `alasan`, `teks` langkah) ditulis dalam Markdown. Rumus memakai pemisah `;` (mesin juga menerima `,`). Sel rumus pada lembar mini selalu di sudut kiri atas area hasil: satu kolom kosong setelah data, baris 2 (untuk data 4 kolom berarti F2).
+Teks (`isi`, `tanya`, `penjelasan`, `alasan`, `teks` langkah) ditulis dalam Markdown. Rumus memakai pemisah `;` (mesin juga menerima `,`). Sel rumus pada lembar mini selalu di sudut kiri atas area hasil: satu kolom kosong setelah data, baris 2 (untuk data 4 kolom berarti F2, untuk 3 kolom E2). Area hasil selebar `max(kolom data, 5)` dan setinggi `max(baris data + 3, 14) − 1` baris (`ukuranLembar` di `mesin-rumus.js`); validator kartu menolak rumus yang hasilnya tidak muat.
 
 ### Jenis kartu
 
@@ -74,7 +74,7 @@ Setiap langkah dalam kartu `langkah` adalah satu keadaan lembar yang utuh (tidak
 ## Mesin rumus
 
 - `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
-- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`; argumen kosong (`;;`).
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`; argumen kosong (`;;`).
 - `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
 
 ## Tes

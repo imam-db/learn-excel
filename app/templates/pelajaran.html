@@ -128,9 +128,9 @@
 <script type="application/json" id="data-kartu">{{ p.kartu_json|tojson }}</script>
 {% endblock %}
 {% block scripts %}
-<script src="/static/mesin-rumus.js"></script>
-<script src="/static/lembar-mini.js"></script>
-<script src="/static/kartu.js"></script>
+<script src="{{ aset('mesin-rumus.js') }}"></script>
+<script src="{{ aset('lembar-mini.js') }}"></script>
+<script src="{{ aset('kartu.js') }}"></script>
 <script>
   const f = document.getElementById("jawaban");
   f && f.addEventListener("change", () => { document.getElementById("namaFile").textContent = f.files[0] ? f.files[0].name : ""; });

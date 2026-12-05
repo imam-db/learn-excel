@@ -20,7 +20,7 @@ modul:
       - {slug: filter, judul: FILTER, folder: 02-filter}
       - {slug: sort, judul: "SORT & SORTBY", folder: 03-sort}
       - {slug: unique, judul: UNIQUE, folder: 04-unique}
-      - {slug: sequence, judul: SEQUENCE}
+      - {slug: sequence, judul: SEQUENCE, folder: 05-sequence}
 
   - slug: migrasi-365
     judul: Migrasi ke 365

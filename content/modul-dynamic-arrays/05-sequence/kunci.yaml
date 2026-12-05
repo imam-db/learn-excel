@@ -1,0 +1,83 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_sequence.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-05-sequence
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1]
+      - [2]
+      - [3]
+      - [4]
+      - [5]
+      - [6]
+      - [7]
+      - [8]
+      - [9]
+      - [10]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Nomor urut yang tidak pernah perlu diketik ulang."
+      petunjuk: "SEQUENCE(rows). Jumlah baris didapat dari ROWS(Data!A2:A11)."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [101]
+      - [103]
+      - [105]
+      - [107]
+      - [109]
+      - [111]
+      - [113]
+      - [115]
+      - [117]
+      - [119]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "start dan step membuat deret apa pun dalam satu rumus."
+      petunjuk: "SEQUENCE(rows; [columns]; [start]; [step]): 10 baris, 1 kolom, mulai 101, lompat 2."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1, "Sari", "Keuangan", 95]
+      - [2, "Nadia", "Pemasaran", 90]
+      - [3, "Rina", "Keuangan", 88]
+      - [4, "Teguh", "Produksi", 84]
+      - [5, "Dimas", "Pemasaran", 81]
+      - [6, "Yusuf", "Keuangan", 79]
+      - [7, "Lestari", "Pemasaran", 76]
+      - [8, "Bayu", "Produksi", 72]
+      - [9, "Agus", "Keuangan", 69]
+      - [10, "Wulan", "Produksi", 67]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE", "SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "Peringkat ikut bergeser sendiri bila nilai berubah."
+      petunjuk: "Jajarkan dengan HSTACK: SEQUENCE(10) dan SORT(Data!A2:C11; 3; -1)."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1, 750000]
+      - [2, 1500000]
+      - [3, 2250000]
+      - [4, 3000000]
+      - [5, 3750000]
+      - [6, 4500000]
+      - [7, 5250000]
+      - [8, 6000000]
+      - [9, 6750000]
+      - [10, 7500000]
+      - [11, 8250000]
+      - [12, 9000000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Ganti angka setoran, seluruh rencana ikut berubah."
+      petunjuk: "Kolom saldo: SEQUENCE(12; 1; 750000; 750000). Jajarkan dengan SEQUENCE(12) memakai HSTACK."

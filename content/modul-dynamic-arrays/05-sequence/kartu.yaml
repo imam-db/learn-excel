@@ -1,0 +1,168 @@
+judul: "SEQUENCE: deret angka otomatis dengan satu rumus"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 5 dari 5"
+ringkas: "Belajar SEQUENCE di Excel 365 lewat kartu interaktif: nomor urut yang tidak rusak saat data berubah, deret dengan start dan step, hitung mundur, papan peringkat bernomor, dan rencana tabungan. Ditutup proyek di Excel asli."
+durasi: "± 12 menit"
+data:
+  - [Nama, Divisi, Nilai]
+  - [Rina, Keuangan, 88]
+  - [Bayu, Produksi, 72]
+  - [Sari, Keuangan, 95]
+  - [Dimas, Pemasaran, 81]
+  - [Wulan, Produksi, 67]
+  - [Yusuf, Keuangan, 79]
+  - [Nadia, Pemasaran, 90]
+  - [Teguh, Produksi, 84]
+  - [Lestari, Pemasaran, 76]
+  - [Agus, Keuangan, 69]
+
+kartu:
+  - jenis: teks
+    judul: Nomor urut yang selalu berantakan
+    isi: |
+      Bagian HR menyusun daftar nilai peserta pelatihan, dan setiap daftar butuh **nomor urut**.
+
+      Biasanya nomor diketik 1, 2, 3 lalu ditarik ke bawah. Begitu data diurutkan, disaring, atau ditambah, nomornya kacau dan harus dibuat ulang. Di Excel 365, nomor urut cukup dibuat dengan **satu rumus**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Apa hasil `=SEQUENCE(5)`?"
+    pilihan:
+      - teks: "Angka 5 di satu sel"
+        alasan: "SEQUENCE tidak mengembalikan satu angka, tetapi sebuah deret yang tumpah ke banyak sel."
+      - teks: "Angka 1 sampai 5, tumpah ke bawah"
+        benar: true
+        alasan: "Tepat. Argumen pertama adalah jumlah **baris**. Tanpa argumen lain, deret mulai dari 1 dan naik 1."
+      - teks: "Angka 1 sampai 5, tumpah ke kanan"
+        alasan: "Hampir. Ke kanan butuh `=SEQUENCE(1;5)`: satu baris, lima kolom."
+
+  - jenis: langkah
+    judul: Begini SEQUENCE bekerja
+    isi: Setiap langkah menambah satu argumen. Perhatikan hasil di E2.
+    lembar: {}
+    langkah:
+      - teks: "`rows`: berapa baris. `=SEQUENCE(5)` memberi 1 sampai 5 ke bawah."
+        rumus: '=SEQUENCE(5)'
+      - teks: "`columns`: berapa kolom. `=SEQUENCE(5;3)` mengisi ke kanan dulu, lalu turun: 1, 2, 3, lalu 4, 5, 6, dan seterusnya."
+        rumus: '=SEQUENCE(5;3)'
+      - teks: "`start`: angka pertama. `=SEQUENCE(5;1;10)` mulai dari 10."
+        rumus: '=SEQUENCE(5;1;10)'
+      - teks: "`step`: besar lompatan. `=SEQUENCE(5;1;10;10)` memberi 10, 20, 30, 40, 50."
+        rumus: '=SEQUENCE(5;1;10;10)'
+
+  - jenis: teks
+    judul: Cara menulis SEQUENCE
+    isi: |
+      ```
+      =SEQUENCE(rows; [columns]; [start]; [step])
+      ```
+
+      | Argumen | Arti | Bawaan |
+      | --- | --- | --- |
+      | `rows` | Jumlah baris | wajib |
+      | `[columns]` | Jumlah kolom | 1 |
+      | `[start]` | Angka pertama | 1 |
+      | `[step]` | Lompatan, boleh negatif | 1 |
+
+      Argumen di tengah boleh dikosongkan: `=SEQUENCE(10;;100)` berarti 10 baris, 1 kolom, mulai 100.
+
+      Tersedia di Excel 365, Excel 2021 ke atas, dan Excel for the web.
+
+  - jenis: susun
+    judul: Nomor urut sebanyak peserta
+    tanya: Susun rumus nomor urut yang jumlahnya **selalu sama dengan jumlah peserta** di A2:A11. Ada potongan pengecoh.
+    potongan: ['=SEQUENCE(', 'ROWS(', 'A2:A11', ')', ')', 'COLUMNS(', '10']
+    jawaban: '=SEQUENCE(ROWS(A2:A11))'
+    penjelasan: "`ROWS(A2:A11)` menghitung jumlah baris, yaitu 10. Bedanya dengan menulis `10` langsung: kalau rentangnya diperbesar, nomor ikut bertambah. `COLUMNS` menghitung kolom, bukan baris."
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di E2 untuk membuat kelipatan 5: **5, 10, 15, … sampai 50** ke bawah."
+    jawaban: '=SEQUENCE(10;1;5;5)'
+    wajib_fungsi: [SEQUENCE]
+    petunjuk:
+      - "Ada berapa angka dari 5 sampai 50 dengan lompatan 5? Itu jumlah barisnya."
+      - "10 baris, 1 kolom, mulai 5, lompat 5."
+    penjelasan: "`=SEQUENCE(10;;5;5)` juga benar, karena kolom bawaannya 1."
+
+  - jenis: pilihan
+    judul: Hitung mundur
+    tanya: "Rumus mana yang menghasilkan **10, 9, 8, … 1**?"
+    pilihan:
+      - teks: '`=SEQUENCE(10;1;10;-1)`'
+        benar: true
+        alasan: "Benar. Mulai dari 10, lompat -1, sebanyak 10 baris, berhenti tepat di 1."
+      - teks: '`=SEQUENCE(10;1;1;-1)`'
+        alasan: "Ini mulai dari 1 lalu turun: 1, 0, -1, … -8."
+      - teks: '`=SEQUENCE(-10)`'
+        alasan: "Jumlah baris tidak boleh negatif. Hasilnya #VALUE!."
+
+  - jenis: langkah
+    judul: Nomor urut untuk hasil FILTER
+    isi: Peserta divisi **Keuangan** saja, tetapi tetap bernomor 1, 2, 3, …
+    langkah:
+      - teks: "Saring dulu peserta Keuangan dengan FILTER. Hasilnya 4 orang."
+        pilih_baris: {rentang: A2:C11, syarat: 'B2:B11="Keuangan"'}
+        rumus: '=FILTER(A2:C11;B2:B11="Keuangan")'
+      - teks: "`ROWS(FILTER(...))` menghitung jumlah barisnya, lalu SEQUENCE membuat nomor sebanyak itu."
+        rumus: '=SEQUENCE(ROWS(FILTER(A2:C11;B2:B11="Keuangan")))'
+      - teks: "`HSTACK` menjajarkan nomor dan data. Ganti divisinya, dan jumlah nomor ikut menyesuaikan."
+        rumus: '=HSTACK(SEQUENCE(ROWS(FILTER(A2:C11;B2:B11="Keuangan")));FILTER(A2:C11;B2:B11="Keuangan"))'
+
+  - jenis: ketik
+    judul: Papan peringkat bernomor
+    tanya: "Tampilkan peringkat **1–10** di kolom pertama, diikuti seluruh data peserta yang diurutkan dari **Nilai tertinggi**."
+    jawaban: '=HSTACK(SEQUENCE(10);SORT(A2:C11;3;-1))'
+    wajib_fungsi: [SEQUENCE, SORT]
+    petunjuk:
+      - "Urutkan data dengan `SORT(A2:C11;3;-1)`: kolom ke-3 (Nilai), menurun."
+      - "Jajarkan `SEQUENCE(10)` di sebelah kirinya dengan `HSTACK(...; ...)`."
+    penjelasan: "Supaya tahan bila peserta bertambah, ganti `10` dengan `ROWS(A2:A11)`. Nomor peringkat tidak pernah ikut terurut, karena ia dibuat terpisah."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: Nomor urut di E2 seharusnya sebanyak peserta, tetapi selalu kelebihan satu. Temukan kesalahannya, perbaiki, lalu tekan **Periksa**.
+    awal: '=SEQUENCE(ROWS(A1:A11))'
+    jawaban: '=SEQUENCE(ROWS(A2:A11))'
+    wajib_fungsi: [SEQUENCE]
+    petunjuk:
+      - "Baris 1 berisi apa?"
+      - "Baris 1 adalah judul kolom, jadi rentangnya harus mulai dari A2."
+    penjelasan: "`A1:A11` ikut menghitung judul kolom, sehingga hasilnya 11. Rentang data dimulai dari baris pertama di bawah judul."
+
+  - jenis: langkah
+    judul: "Rencana tabungan 12 bulan"
+    isi: Setor **Rp500.000** setiap bulan. Berapa saldo di akhir tiap bulan?
+    lembar: {}
+    langkah:
+      - teks: "Kolom pertama: bulan ke-1 sampai 12."
+        rumus: '=SEQUENCE(12)'
+      - teks: "Saldo mulai 500.000 dan bertambah 500.000 tiap bulan: `start` dan `step` sama-sama 500000."
+        rumus: '=SEQUENCE(12;1;500000;500000)'
+      - teks: "`HSTACK` menjajarkan keduanya. Ubah angka setorannya, dan seluruh tabel ikut berubah."
+        rumus: '=HSTACK(SEQUENCE(12);SEQUENCE(12;1;500000;500000))'
+
+  - jenis: teks
+    judul: "Lab bebas: deret di mana-mana"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      Di Excel sungguhan, SEQUENCE juga bisa membuat **deret tanggal**: `=SEQUENCE(7;1;TODAY())` memberi 7 hari mulai hari ini (format selnya sebagai tanggal). Lembar latihan ini belum menampilkan tanggal.
+    lembar:
+      rumus: '=SEQUENCE(5)*SEQUENCE(1;5)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tabel perkalian 5×5", rumus: '=SEQUENCE(5)*SEQUENCE(1;5)'}
+        - {label: "Bilangan genap 2–20", rumus: '=SEQUENCE(10;1;2;2)'}
+        - {label: "Peserta Produksi bernomor", rumus: '=HSTACK(SEQUENCE(ROWS(FILTER(A2:C11;B2:B11="Produksi")));FILTER(A2:C11;B2:B11="Produksi"))'}
+        - {label: "Tiga teratas bernomor", rumus: '=HSTACK(SEQUENCE(3);TAKE(SORT(A2:C11;3;-1);3))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `=SEQUENCE(rows; [columns]; [start]; [step])` membuat deret angka yang tumpah otomatis.
+      - Isi ke kanan dulu, lalu turun. `step` boleh negatif untuk hitung mundur.
+      - `SEQUENCE(ROWS(...))` membuat nomor urut yang ikut bertambah bersama data.
+      - `HSTACK(SEQUENCE(...); data)` menempelkan nomor urut ke hasil FILTER atau SORT.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

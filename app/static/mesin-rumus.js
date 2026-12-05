@@ -169,6 +169,17 @@ const FN = {
     for(const a of args) for(const row of a.d){ const x=row.slice(); while(x.length<c) x.push("#N/A"); d.push(x); }
     return {r:d.length,c,d};
   },
+  SEQUENCE(args){
+    nargs("SEQUENCE",args,1,4);
+    const r=num(scalar(args[0],"rows")), c=args[1]?num(scalar(args[1],"columns")):1;
+    const mulai=args[2]?num(scalar(args[2],"start")):1, lompat=args[3]?num(scalar(args[3],"step")):1;
+    if(r<0||c<0) throw new XErr("#VALUE!","Jumlah baris dan kolom SEQUENCE tidak boleh negatif.");
+    if(Math.trunc(r)===0||Math.trunc(c)===0) throw new XErr("#CALC!","SEQUENCE dengan 0 baris atau kolom menghasilkan array kosong.");
+    const R=Math.trunc(r), C=Math.trunc(c);
+    if(R*C>10000) throw new XErr("#ERR","Di latihan ini SEQUENCE dibatasi 10.000 sel.");
+    const d=[]; for(let i=0;i<R;i++){ const row=[]; for(let j=0;j<C;j++) row.push(mulai+(i*C+j)*lompat); d.push(row); }
+    return {r:R,c:C,d};
+  },
   SUM(args){ let s=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") s+=v; else if(a.r===1&&a.c===1&&v!==null) s+=num(v); return S(s); },
   COUNTA(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(v!==null&&v!=="") n++; return S(n); },
   COUNT(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") n++; return S(n); },
@@ -200,7 +211,7 @@ function evaluate(src, grid){
         const kosong=()=>peek()&&(peek().t===","||peek().t===")");
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:expr()); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:expr()); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XLOOKUP","XMATCH","LET","LAMBDA","SEQUENCE","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
+        if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XLOOKUP","XMATCH","LET","LAMBDA","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
         if(args[0]===null) throw new XErr("#ERR",`Argumen pertama ${t.v} tidak boleh kosong.`);
         try { return FN[t.v](args); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",`Ada argumen ${t.v} yang kosong atau tidak lengkap.`); }
@@ -221,6 +232,12 @@ const EXPLAIN = {
 };
 const explain = e => (EXPLAIN[e.code] ? EXPLAIN[e.code] : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
 
+
+/** Ukuran lembar mini (lembar-mini.js); hasil rumus mulai di baris 2 kolom setelah data + 1 kolom jeda.
+ *  Dipakai juga oleh tests/cek_kartu.cjs untuk memastikan hasil setiap kartu muat. */
+function ukuranLembar(data){
+  return {baris: Math.max(data.length + 3, 14), kolomHasil: Math.max(data[0].length, 5)};
+}
 
 /* ---------- utilitas pembanding & pemeriksa ---------- */
 function samaNilai(a,b){
@@ -255,7 +272,7 @@ function parseRef(ref){
   return {r1:Math.min(r1,r2), c1:Math.min(c1,c2), r2:Math.max(r1,r2), c2:Math.max(c1,c2)};
 }
 
-const api = {XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef};
+const api = {XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar};
 root.MesinRumus = api;
 if(typeof module!=="undefined" && module.exports) module.exports = api;
 })(typeof window!=="undefined" ? window : globalThis);

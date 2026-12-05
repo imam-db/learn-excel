@@ -32,6 +32,7 @@ NUM = "#,##0"
 
 
 def _lebar(ws, header, lebar_kolom):
+    lebar_kolom = list(lebar_kolom[: len(header)]) + [14] * max(0, len(header) - len(lebar_kolom))
     for j, w in enumerate(lebar_kolom, start=1):
         ws.column_dimensions[get_column_letter(j)].width = w
     ws.column_dimensions[get_column_letter(len(header) + 1)].width = 4
@@ -99,7 +100,7 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
 
     for s in soal:
         ws = wb.create_sheet(s["lembar"])
-        _lebar(ws, header, lebar_kolom)
+        _lebar(ws, s.get("header", header), lebar_kolom)
         ws["A1"], ws["A1"].font = s["judul"], f_title
         ws["A2"], ws["A2"].font = s["tugas"], f_body
         ws["A3"] = "Tulis rumusmu di sel kuning A5. Petunjuk ada di komentar sel A5."
@@ -108,7 +109,7 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
         a5 = ws["A5"]
         a5.fill, a5.border = fill_input, box
         a5.comment = Comment("Petunjuk: " + s["petunjuk"], "Belajar Excel 365", width=320, height=110)
-        for r in range(5, 5 + len(data) + 1):
+        for r in range(5, 5 + max(len(data), len(s["hasil"])) + 1):
             for j in s.get("kolom_angka", kolom_angka):
                 ws.cell(row=r, column=j).number_format = NUM
 

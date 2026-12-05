@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | Pelajaran SEQUENCE (13 kartu + proyek 4 soal); lembar mini lebih lebar; perbaikan tombol Jalankan; penanda versi file statis | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran UNIQUE (14 kartu + proyek 4 soal); mesin rumus: UNIQUE lengkap, COUNTIF, HSTACK, VSTACK, argumen kosong | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran format kartu interaktif beranimasi; FILTER dikonversi; pelajaran baru SORT & SORTBY | [format-kartu](docs/specs/format-kartu.md), [0005](docs/adr/0005-pelajaran-format-kartu-interaktif.md) |
 | 2026-12-05 | — | Web MVP: beranda, kurikulum, pelajaran, unggah + nilai, akun magic link, progres, referensi 37 fungsi, daftar tunggu Pro, analitik | [web-mvp](docs/specs/web-mvp.md), [0004](docs/adr/0004-web-fastapi-jinja-sqlite.md) |
@@ -11,6 +12,23 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Pelajaran SEQUENCE
+
+### Ditambah
+- Pelajaran **SEQUENCE** (13 kartu): argumen satu per satu dalam kartu langkah, nomor urut `SEQUENCE(ROWS(...))`, hitung mundur dengan step negatif, nomor urut untuk hasil FILTER, papan peringkat `HSTACK(SEQUENCE(...); SORT(...))`, kartu perbaiki rentang yang ikut judul kolom, rencana tabungan 12 bulan, dan lab (tabel perkalian, bilangan genap).
+- Proyek 4 soal: nomor urut peserta, nomor kursi ganjil mulai 101, papan peringkat bernomor, rencana tabungan. Dibuat oleh `scripts/buat_soal_sequence.py`.
+- Mesin rumus: `SEQUENCE` (dibatasi 10.000 sel di latihan).
+- Validator kartu menolak rumus yang hasilnya tidak muat di lembar mini.
+- Penanda versi pada URL file statis (`aset()` di `app/main.py`, `?v=<waktu ubah>`), supaya browser pengguna tidak memakai JS/CSS lama setelah pembaruan.
+
+### Diubah
+- Area hasil lembar mini kini minimal 5 kolom dan 13 baris (sebelumnya selebar data), sehingga hasil yang lebih lebar dari data (mis. peringkat + 3 kolom) tidak lagi `#SPILL!`.
+- `scripts/soal_umum.py`: lebar kolom lembar soal mengikuti judul kolom soal, dan format angka mencakup hasil yang lebih panjang dari data. File `soal.xlsx` lain dibuat ulang (isi soal dan kunci tidak berubah).
+
+### Diperbaiki
+- Kartu ketik: tombol **Jalankan** kini hanya menjalankan rumus. Sebelumnya tombol ini ikut memeriksa, dan di kartu yang sudah selesai malah pindah ke kartu berikutnya.
+- Kartu ketik yang sudah selesai: setelah halaman dimuat ulang, rumus yang diubah tetap diperiksa, tidak langsung lanjut.
 
 ## 2026-12-05 — Pelajaran UNIQUE
 

@@ -32,7 +32,8 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Format pelajaran kartu interaktif beranimasi | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (FILTER dikonversi) |
 | Pelajaran SORT & SORTBY | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
 | Pelajaran UNIQUE | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
-| Konten 9 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Pelajaran SEQUENCE | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
+| Konten 8 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai (Dynamic arrays tinggal "Spill & operator #") |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
 | Office Add-in | 2 | — | Belum mulai |

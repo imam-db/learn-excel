@@ -24,13 +24,15 @@ function bisaDisusun(potongan, jawaban){
 }
 
 for(const p of masukan.pelajaran){
-  const g = grid(p.data);
+  const g = grid(p.data), ukuran = M.ukuranLembar(p.data);
   p.kartu.forEach((k, i) => {
     const di = `${p.id} kartu ${i + 1} (${k.judul || "tanpa judul"})`;
     const salah = (pesan) => galat.push(`${di}: ${pesan}`);
-    const harusJalan = (rumus, apa) => {
+    const harusJalan = (rumus, apa, tampil = true) => {
       const h = hitung(rumus, g);
       if(h.err) salah(`${apa} "${rumus}" error ${h.err.code}: ${h.err.message}`);
+      else if(tampil && (h.res.r > ukuran.baris - 1 || h.res.c > ukuran.kolomHasil))
+        salah(`${apa} "${rumus}" hasilnya ${h.res.r}×${h.res.c}, tidak muat di lembar mini (maks. ${ukuran.baris - 1}×${ukuran.kolomHasil})`);
       return h;
     };
     if(!JENIS.has(k.jenis)) return salah(`jenis tidak dikenal: ${k.jenis}`);
@@ -54,8 +56,8 @@ for(const p of masukan.pelajaran){
       (k.langkah || []).forEach((L, j) => {
         if(!L.teks) salah(`langkah ${j + 1} tanpa teks`);
         for(const ref of [].concat(L.sorot || [])){ try { M.parseRef(ref); } catch(e){ salah(`langkah ${j + 1}: sorot tidak valid ${ref}`); } }
-        if(L.uji){ harusJalan(L.uji.rumus, `langkah ${j + 1} uji`); try { M.parseRef(L.uji.di); } catch(e){ salah(`langkah ${j + 1}: uji.di tidak valid`); } }
-        if(L.pilih_baris){ harusJalan(L.pilih_baris.syarat, `langkah ${j + 1} syarat`); try { M.parseRef(L.pilih_baris.rentang); } catch(e){ salah(`langkah ${j + 1}: rentang tidak valid`); } }
+        if(L.uji){ harusJalan(L.uji.rumus, `langkah ${j + 1} uji`, false); try { M.parseRef(L.uji.di); } catch(e){ salah(`langkah ${j + 1}: uji.di tidak valid`); } }
+        if(L.pilih_baris){ harusJalan(L.pilih_baris.syarat, `langkah ${j + 1} syarat`, false); try { M.parseRef(L.pilih_baris.rentang); } catch(e){ salah(`langkah ${j + 1}: rentang tidak valid`); } }
         if(L.rumus) harusJalan(L.rumus, `langkah ${j + 1} rumus`);
         if(!L.sorot && !L.uji && !L.pilih_baris && !L.rumus) salah(`langkah ${j + 1} tidak menampilkan apa-apa`);
       });

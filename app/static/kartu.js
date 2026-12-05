@@ -188,6 +188,7 @@ function buat(i){
       sheet = LM.buat(host, {data: DATA.data, rumus: k.awal || "=", bisaUbah: true, status: true, labelTombol: "Jalankan",
                              onEnter: () => c.aksi()});
       if(k.awal) sheet.jalankan();
+      if(c.sudah) el.dataset.terakhir = sheet.input.value;  // kartu selesai: rumus yang diubah tetap diperiksa
       setTimeout(() => { if(!("ontouchstart" in window)) { sheet.input.focus(); const v = sheet.input.value; sheet.input.setSelectionRange(v.length, v.length); } }, reduce ? 0 : 320);
     };
   }

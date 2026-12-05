@@ -28,6 +28,18 @@ DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=DIR / "templates")
 
 
+def aset(nama: str) -> str:
+    """URL file statis dengan penanda versi (waktu ubah file), supaya browser tidak memakai versi lama."""
+    try:
+        v = int((DIR / "static" / nama).stat().st_mtime)
+    except OSError:
+        v = 0
+    return f"/static/{nama}?v={v}"
+
+
+templates.env.globals["aset"] = aset
+
+
 @asynccontextmanager
 async def lifespan(_app):
     init()
