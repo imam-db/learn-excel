@@ -23,7 +23,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 - Kartu boleh punya **rumus dasar** (`dasar`), yaitu spill di sel setelah data yang dirujuk dengan `#`. Di kartu `langkah`, tiap langkah boleh menimpanya. Lembar mini menggeser sel rumus pengguna ke kanan, penilaian browser dan validator memakai grid yang sama.
 - `wajib_fungsi: ["#"]` mewajibkan operator spill, di kartu maupun di proyek. Penilai menerima `A5#` dan bentuk file Excel `_xlfn.ANCHORARRAY(A5)`.
 - Soal proyek boleh punya `sel` (sel yang dinilai) dan `sel_bantu` (sel kuning tambahan) di `scripts/soal_umum.py` dan `kunci.yaml`.
-- Tes: operator `#` di penilai, sel yang dinilai di luar A5, rumus acuan proyek dengan rumus dasar. Total 63 tes.
+- Tes: operator `#` di penilai, sel yang dinilai di luar A5, rumus acuan proyek dengan rumus dasar. Total 64 tes.
 
 ### Diubah
 - `docs/specs/format-kartu.md`: bagian rumus dasar dan operator `#`.
