@@ -224,3 +224,28 @@ def test_tolak_zip_bomb():
         z.writestr("besar.bin", b"\0" * (60 * 1024 * 1024))
     with pytest.raises(FileDitolak, match="terlalu besar"):
         nilai(buf.getvalue(), KUNCI)
+
+
+# ---------- operator spill # (pelajaran Spill) ----------
+
+@pytest.mark.parametrize("rumus, kurang", [
+    ("COUNTIF(Data!B2:B11,_xlfn.ANCHORARRAY(A5))", []),   # cara Excel menyimpan A5#
+    ("ROWS(A5#)", []),
+    ("COUNTIF(Data!B2:B11,_xlfn.UNIQUE(Data!B2:B11))", ["#"]),
+    ('COUNTIF(Data!B2:B11,"A5#")', ["#"]),                  # # di dalam teks tidak dihitung
+])
+def test_wajib_operator_spill(rumus, kurang):
+    from grader.penilai import _wajib_kurang
+    assert _wajib_kurang(rumus, ["#"]) == kurang
+
+
+def test_kunci_spill_menilai_sel_lain_dan_sel_bantu_kuning():
+    folder = AKAR / "content" / "modul-dynamic-arrays" / "01-spill"
+    kunci = muat_kunci(folder / "kunci.yaml")
+    sel = {s["lembar"]: (s["sel"], s.get("sel_bantu")) for s in kunci["soal"]}
+    assert sel["Soal3"] == ("C5", "A5") and sel["Soal4"] == ("F5", "A5")
+    wb = load_workbook(folder / "soal.xlsx")
+    for lembar, (s, bantu) in sel.items():
+        for alamat in filter(None, (s, bantu)):
+            assert wb[lembar][alamat].fill.fgColor.rgb.endswith("FFFF00"), (lembar, alamat)
+        assert wb[lembar][s].comment is not None

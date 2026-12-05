@@ -2,7 +2,7 @@
 
 Platform belajar Excel 365 berbahasa Indonesia: pelajaran singkat, kasus kerja Indonesia, dan latihan yang dinilai otomatis.
 
-Status: **web MVP berjalan lokal** (belum deploy). Pelajaran tersedia (format kartu interaktif): FILTER, SORT & SORTBY, UNIQUE, SEQUENCE.
+Status: **web MVP berjalan lokal** (belum deploy). Pelajaran tersedia (format kartu interaktif): modul Dynamic arrays lengkap (Spill & operator #, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE).
 
 ## Menjalankan
 

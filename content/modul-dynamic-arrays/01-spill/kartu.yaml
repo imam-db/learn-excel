@@ -1,0 +1,179 @@
+judul: "Spill & operator #: satu rumus, banyak hasil"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 1 dari 5"
+ringkas: "Dasar dynamic array Excel 365 lewat kartu interaktif: rumus yang tumpah (spill) ke banyak sel, menghitung seluruh kolom tanpa tarik rumus, #SPILL!, dan operator # untuk merujuk seluruh hasil spill. Ditutup proyek di Excel asli."
+durasi: "± 12 menit"
+data:
+  - [Produk, Kategori, Harga, Stok]
+  - [Kopi Sachet, Minuman, 1500, 240]
+  - [Teh Kotak, Minuman, 4000, 85]
+  - [Mi Instan, Makanan, 3500, 160]
+  - [Pulpen, Alat Tulis, 2500, 8]
+  - [Air Mineral, Minuman, 3000, 120]
+  - [Roti Tawar, Makanan, 15000, 6]
+  - [Buku Tulis, Alat Tulis, 5000, 45]
+  - [Biskuit, Makanan, 9000, 30]
+  - [Spidol, Alat Tulis, 7500, 4]
+  - [Susu UHT, Minuman, 6500, 50]
+
+kartu:
+  - jenis: teks
+    judul: Sepuluh baris, sepuluh rumus?
+    isi: |
+      Pemilik toko minta kolom **harga setelah PPN 11%** untuk semua produk.
+
+      Cara lama: tulis rumus di baris pertama, tarik ke bawah, dan semoga tidak ada baris yang terlewat saat produk bertambah. Di Excel 365, **satu rumus** cukup untuk seluruh kolom. Hasilnya *tumpah* (spill) sendiri ke sel di bawahnya.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Kalau di F2 kamu menulis `=C2:C11*(1+11%)`, apa yang terjadi?"
+    lembar: {}
+    pilihan:
+      - teks: "Error, karena rentang tidak bisa dikalikan"
+        alasan: "Di Excel lama mungkin begitu. Di Excel 365, rentang boleh dikalikan langsung."
+      - teks: "Hanya baris pertama yang dihitung"
+        alasan: "Itu perilaku Excel lama. Excel 365 menghitung semua baris sekaligus."
+      - teks: "Sepuluh hasil tumpah ke F2:F11"
+        benar: true
+        alasan: "Tepat. Satu rumus, sepuluh hasil. Kartu berikutnya memperagakannya."
+
+  - jenis: langkah
+    judul: Begini spill bekerja
+    isi: Ikuti langkahnya, atau tekan **Putar otomatis**.
+    langkah:
+      - teks: "Rentang `C2:C11` berisi **sepuluh** harga."
+        sorot: C2:C11
+      - teks: "`=C2:C11*(1+11%)` menghitung kesepuluhnya sekaligus. Hasilnya **tumpah** ke F2:F11, dibingkai garis biru."
+        rumus: '=C2:C11*(1+11%)'
+      - teks: "Hanya **F2** yang berisi rumus (sel bertepi tebal). F3:F11 hanya menampilkan hasil; di Excel, sel itu tidak bisa diketik terpisah."
+        rumus: '=C2:C11*(1+11%)'
+      - teks: "Dua rentang setinggi sama dikalikan **baris per baris**: Harga × Stok = nilai stok tiap produk."
+        sorot: [C2:C11, D2:D11]
+        rumus: '=C2:C11*D2:D11'
+
+  - jenis: teks
+    judul: Aturan spill
+    isi: |
+      - Rumus yang hasilnya lebih dari satu nilai otomatis **tumpah** ke sel kanan dan bawah.
+      - Hanya sel kiri atas (**sel jangkar**) yang berisi rumus. Hapus sel itu, maka seluruh hasil hilang.
+      - Ukuran area spill **mengikuti hasil**: data bertambah, hasil ikut memanjang.
+      - Area spill harus kosong. Kalau terhalang, muncul `#SPILL!`.
+
+      Tersedia di Excel 365, Excel 2021 ke atas, dan Excel for the web. Di Excel 2019 ke bawah, rumus seperti ini butuh **Ctrl+Shift+Enter** (dibahas di modul *Migrasi ke 365*).
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: Tulis satu rumus di F2 untuk menghitung **nilai stok** (Harga × Stok) semua produk.
+    jawaban: '=C2:C11*D2:D11'
+    petunjuk:
+      - "Harga ada di `C2:C11`, stok di `D2:D11`."
+      - "Kalikan kedua rentang langsung dengan `*`."
+    penjelasan: "Tanpa tarik rumus. Tambah produk baru dan perpanjang rentangnya, maka hasil ikut memanjang."
+
+  - jenis: langkah
+    judul: Area spill ikut berubah
+    isi: Rumus yang sama, syarat berbeda. Perhatikan ukuran bingkai birunya.
+    langkah:
+      - teks: "Produk kategori **Minuman**: empat baris."
+        rumus: '=FILTER(A2:D11;B2:B11="Minuman")'
+      - teks: "Ganti ke **Alat Tulis**: tiga baris. Bingkainya mengecil sendiri."
+        rumus: '=FILTER(A2:D11;B2:B11="Alat Tulis")'
+      - teks: "Hanya kolom Produk dan Stok yang stoknya di bawah 10: area spill menjadi 3 baris × 2 kolom."
+        rumus: '=FILTER(CHOOSECOLS(A2:D11;1;4);D2:D11<10)'
+
+  - jenis: teks
+    judul: "Lab: kenali #SPILL!"
+    isi: |
+      Area spill harus kosong. Coba contoh pertama: ada catatan di F5, jadi hasil tidak bisa tumpah dan muncul `#SPILL!`. Garis putus-putus menunjukkan area yang dibutuhkan.
+
+      Di Excel, klik sel `#SPILL!` lalu pilih *Select Obstructing Cells* untuk menemukan penghalangnya.
+    lembar:
+      rumus: '=C2:C11*(1+11%)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Ada catatan di F5 → #SPILL!", rumus: '=C2:C11*(1+11%)', isi_tambahan: {F5: Catatan}}
+        - {label: "Area kosong → tumpah", rumus: '=C2:C11*(1+11%)'}
+        - {label: "Nama + kategori", rumus: '=A2:A11&" ("&B2:B11&")"'}
+
+  - jenis: teks
+    judul: "Operator #: rujuk seluruh hasil spill"
+    isi: |
+      Hasil spill bisa dipakai rumus lain. Tulis alamat sel jangkarnya, lalu tanda pagar:
+
+      ```
+      =ROWS(F2#)
+      ```
+
+      `F2#` berarti **seluruh** hasil spill yang dimulai di F2, berapa pun ukurannya sekarang. Kalau hasil di F2 bertambah dari 3 menjadi 5 baris, `F2#` ikut menjadi 5 baris. Rujukan biasa seperti `F2:F4` tidak bisa begitu.
+
+      Di Excel, `#` muncul sendiri saat kamu memilih area spill dengan mouse ketika menulis rumus.
+
+  - jenis: langkah
+    judul: Merujuk spill dengan #
+    isi: "F2 sudah berisi `=UNIQUE(B2:B11)`. Rumus di H2 merujuknya dengan `F2#`."
+    dasar: '=UNIQUE(B2:B11)'
+    langkah:
+      - teks: "F2 berisi `=UNIQUE(B2:B11)`: tiga kategori tumpah ke F2:F4. `F2#` merujuk ketiganya."
+        sorot: F2:F4
+      - teks: "`=ROWS(F2#)` menghitung isi area spill: **3** kategori."
+        rumus: '=ROWS(F2#)'
+      - teks: "`=COUNTIF(B2:B11;F2#)` menghitung produk tiap kategori. Karena `F2#` berisi tiga nilai, hasilnya juga tumpah tiga baris."
+        rumus: '=COUNTIF(B2:B11;F2#)'
+      - teks: "Sekarang rumus di F2 diganti: hanya kategori yang punya produk berstok di bawah 10. `F2#` langsung menyesuaikan menjadi **2** kategori, tanpa mengubah rumus di H2."
+        dasar: '=UNIQUE(FILTER(B2:B11;D2:D11<10))'
+        rumus: '=COUNTIF(B2:B11;F2#)'
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "F2 berisi `=UNIQUE(B2:B11)`. Susun rumus di H2 yang menghitung **ada berapa kategori**, dan tetap benar bila kategori bertambah."
+    dasar: '=UNIQUE(B2:B11)'
+    potongan: ['=ROWS(', 'F2#', ')', 'F2:F4', 'F2']
+    jawaban: '=ROWS(F2#)'
+    wajib_fungsi: ['#']
+    penjelasan: "`F2:F4` memberi angka yang sama hari ini, tetapi tidak ikut memanjang saat kategori keempat muncul. `F2#` selalu mengikuti ukuran spill."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "F2 berisi `=UNIQUE(B2:B11)`. Rumus di H2 seharusnya menghitung produk untuk **setiap** kategori, tetapi hanya keluar satu angka. Perbaiki, lalu tekan **Periksa**."
+    dasar: '=UNIQUE(B2:B11)'
+    awal: '=COUNTIF(B2:B11;F2)'
+    jawaban: '=COUNTIF(B2:B11;F2#)'
+    wajib_fungsi: ['#']
+    petunjuk:
+      - "`F2` hanya satu sel: kategori pertama."
+      - "Tambahkan tanda `#` supaya seluruh hasil spill ikut: `F2#`."
+    penjelasan: "Tanpa `#`, rumus hanya merujuk sel jangkar. Dengan `F2#`, kriterianya berisi ketiga kategori, jadi hasilnya ikut tumpah tiga baris."
+
+  - jenis: ketik
+    judul: "Hitung dari hasil FILTER"
+    tanya: "F2 berisi daftar produk berstok **di bawah 10** (empat kolom, F2:I4). Tulis rumus di K2 untuk menjumlahkan **stok** semua produk di daftar itu."
+    dasar: '=FILTER(A2:D11;D2:D11<10)'
+    jawaban: '=SUM(CHOOSECOLS(F2#;4))'
+    wajib_fungsi: ['#']
+    petunjuk:
+      - "Ambil kolom ke-4 (Stok) dari hasil spill dengan `CHOOSECOLS(F2#;4)`."
+      - "Bungkus dengan `SUM(...)`."
+    penjelasan: "Totalnya 18. Kalau stok produk lain turun di bawah 10, produk itu masuk ke F2# dan totalnya ikut berubah."
+
+  - jenis: pilihan
+    judul: "Kapan # menghasilkan #REF!?"
+    tanya: "Rumus `=ROWS(B2#)` menghasilkan `#REF!`. Kenapa?"
+    pilihan:
+      - teks: "B2 berisi teks biasa, bukan rumus yang hasilnya tumpah"
+        benar: true
+        alasan: "Betul. Operator `#` hanya berlaku untuk sel jangkar sebuah spill. B2 hanya berisi \"Minuman\" yang diketik langsung."
+      - teks: "ROWS tidak boleh dipakai bersama #"
+        alasan: "Boleh. `=ROWS(F2#)` di kartu sebelumnya berjalan normal."
+      - teks: "Tanda # harus ditulis sebelum alamat: #B2"
+        alasan: "Bukan. Tanda pagar ditulis setelah alamat sel jangkar, mis. `F2#`."
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - Rumus yang hasilnya banyak nilai **tumpah** ke sel kanan dan bawah. Hanya sel jangkar yang berisi rumus.
+      - Rentang bisa dihitung langsung: `=C2:C11*D2:D11`, tanpa tarik rumus.
+      - Area spill harus kosong; kalau terhalang, muncul `#SPILL!`.
+      - `F2#` merujuk **seluruh** hasil spill di F2 dan ikut berubah ukuran.
+      - `#` di sel yang bukan sel jangkar spill menghasilkan `#REF!`.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal, lalu lanjut ke FILTER.

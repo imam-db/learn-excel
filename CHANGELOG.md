@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | Pelajaran Spill & operator # (14 kartu + proyek 4 soal); operator `#` dan rumus dasar di kartu; proyek dengan dua sel rumus; modul Dynamic arrays lengkap | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran SEQUENCE (13 kartu + proyek 4 soal); lembar mini lebih lebar; perbaikan tombol Jalankan; penanda versi file statis | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran UNIQUE (14 kartu + proyek 4 soal); mesin rumus: UNIQUE lengkap, COUNTIF, HSTACK, VSTACK, argumen kosong | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran format kartu interaktif beranimasi; FILTER dikonversi; pelajaran baru SORT & SORTBY | [format-kartu](docs/specs/format-kartu.md), [0005](docs/adr/0005-pelajaran-format-kartu-interaktif.md) |
@@ -12,6 +13,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Pelajaran Spill & operator #
+
+### Ditambah
+- Pelajaran **Spill & operator #** (14 kartu), pelajaran pertama modul Dynamic arrays: rentang dihitung langsung (`=C2:C11*(1+11%)`, `=C2:C11*D2:D11`), aturan sel jangkar, area spill yang ikut berubah ukuran, lab `#SPILL!`, operator `#` (`ROWS(F2#)`, `COUNTIF(B2:B11;F2#)`, `SUM(CHOOSECOLS(F2#;4))`), kartu perbaiki "lupa #", dan `#REF!` pada `#` yang salah sasaran.
+- Proyek 4 soal: harga + PPN, nilai stok, jumlah produk per kategori (`A5` daftar, `C5` merujuk `A5#`), dan jumlah produk berstok menipis (`F5` = `ROWS(A5#)`). Dibuat oleh `scripts/buat_soal_spill.py`.
+- Mesin rumus: rujukan spill `F2#` (dengan `#REF!` bila sel bukan jangkar spill), persen (`11%`), `pasangSpill()` dan `wajibKurang()`.
+- Kartu boleh punya **rumus dasar** (`dasar`), yaitu spill di sel setelah data yang dirujuk dengan `#`. Di kartu `langkah`, tiap langkah boleh menimpanya. Lembar mini menggeser sel rumus pengguna ke kanan, penilaian browser dan validator memakai grid yang sama.
+- `wajib_fungsi: ["#"]` mewajibkan operator spill, di kartu maupun di proyek. Penilai menerima `A5#` dan bentuk file Excel `_xlfn.ANCHORARRAY(A5)`.
+- Soal proyek boleh punya `sel` (sel yang dinilai) dan `sel_bantu` (sel kuning tambahan) di `scripts/soal_umum.py` dan `kunci.yaml`.
+- Tes: operator `#` di penilai, sel yang dinilai di luar A5, rumus acuan proyek dengan rumus dasar. Total 63 tes.
+
+### Diubah
+- `docs/specs/format-kartu.md`: bagian rumus dasar dan operator `#`.
+- Tes web memakai XLOOKUP sebagai contoh pelajaran yang belum tersedia.
 
 ## 2026-12-05 — Pelajaran SEQUENCE
 

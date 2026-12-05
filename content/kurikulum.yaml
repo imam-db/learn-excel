@@ -16,7 +16,7 @@ modul:
     folder: modul-dynamic-arrays
     ringkas: Satu rumus, banyak hasil yang tumpah otomatis. Inti cara kerja Excel 365.
     pelajaran:
-      - {slug: spill, judul: "Spill & operator #"}
+      - {slug: spill, judul: "Spill & operator #", folder: 01-spill}
       - {slug: filter, judul: FILTER, folder: 02-filter}
       - {slug: sort, judul: "SORT & SORTBY", folder: 03-sort}
       - {slug: unique, judul: UNIQUE, folder: 04-unique}

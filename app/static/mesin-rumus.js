@@ -30,9 +30,10 @@ function tokenize(src){
     if(ch==="“"||ch==="”") throw new XErr("#ERR","Pakai tanda kutip biasa (\") bukan tanda kutip miring (“ ”).");
     if((m=/^\$?([A-Za-z]{1,3})\$?(\d+)(?::\$?([A-Za-z]{1,3})\$?(\d+))?(?![A-Za-z0-9_(.])/.exec(rest))){
       const c1=colIndex(m[1]), r1=+m[2]-1, c2=m[3]?colIndex(m[3]):c1, r2=m[4]?+m[4]-1:r1;
+      if(!m[3] && s[i+m[0].length]==="#"){ toks.push({t:"spill",r:r1,c:c1,txt:m[0]+"#"}); i+=m[0].length+1; continue; }
       toks.push({t:"ref",c1:Math.min(c1,c2),r1:Math.min(r1,r2),c2:Math.max(c1,c2),r2:Math.max(r1,r2),txt:m[0]}); i+=m[0].length; continue;
     }
-    if((m=/^\d+(\.\d+)?/.exec(rest))){ toks.push({t:"num",v:parseFloat(m[0])}); i+=m[0].length; continue; }
+    if((m=/^\d+(\.\d+)?%?/.exec(rest))){ toks.push({t:"num",v:m[0].endsWith("%")?parseFloat(m[0])/100:parseFloat(m[0])}); i+=m[0].length; continue; }
     if((m=/^[A-Za-z_][A-Za-z0-9_.]*/.exec(rest))){ toks.push({t:"name",v:m[0].toUpperCase()}); i+=m[0].length; continue; }
     if((m=/^(<>|<=|>=|[=<>+\-*\/&])/.exec(rest))){ toks.push({t:"op",v:m[0]}); i+=m[0].length; continue; }
     if(ch==="("||ch===")"){ toks.push({t:ch}); i++; continue; }
@@ -200,9 +201,14 @@ function evaluate(src, grid){
   function mul(){ let a=unary(); while(isOp("*")||isOp("/")){ const op=next().v, b=unary(); a=bc(a,b,(x,y)=>{ if(op==="/"){ if(num(y)===0) throw new XErr("#DIV/0!","Pembagian dengan nol."); return num(x)/num(y);} return num(x)*num(y); }); } return a; }
   function unary(){ if(isOp("-")){ next(); return mapA(unary(),x=>-num(x)); } if(isOp("+")){ next(); return unary(); } return primary(); }
   function primary(){
-    const t=next();
+    let t=next();
     if(!t) throw new XErr("#ERR","Rumus belum lengkap.");
     if(t.t==="num"||t.t==="str") return S(t.v);
+    if(t.t==="spill"){
+      const sp=grid.spill&&grid.spill[addr(t.r,t.c)];
+      if(!sp) throw new XErr("#REF!",`${addr(t.r,t.c)} bukan sel rumus yang hasilnya tumpah, jadi ${t.txt} tidak merujuk apa-apa.`);
+      t={t:"ref",r1:sp.r1,c1:sp.c1,r2:sp.r2,c2:sp.c2};
+    }
     if(t.t==="ref"){ const d=[]; for(let r=t.r1;r<=t.r2;r++){ const row=[]; for(let c=t.c1;c<=t.c2;c++) row.push(grid[r]&&grid[r][c]!==undefined?grid[r][c]:null); d.push(row);} return {r:t.r2-t.r1+1,c:t.c2-t.c1+1,d}; }
     if(t.t==="("){ const v=expr(); expect(")"); return v; }
     if(t.t==="name"){
@@ -263,7 +269,29 @@ function hitung(src, grid){
   catch(e){ return {err: e instanceof XErr ? e : new XErr("#ERR","Rumus belum bisa dibaca.")}; }
 }
 function gridDari(data, nrows, ncols){
-  return Array.from({length:nrows},(_,r)=>Array.from({length:ncols},(_,c)=> (data[r]&&data[r][c]!==undefined)?data[r][c]:null));
+  const g=Array.from({length:nrows},(_,r)=>Array.from({length:ncols},(_,c)=> (data[r]&&data[r][c]!==undefined)?data[r][c]:null));
+  g.spill={};  // "F2" -> {r1,c1,r2,c2}: area spill per sel rumus, untuk operator #
+  return g;
+}
+/** Hitung rumus di sel `sel` (mis. "F2"), tulis hasilnya ke grid, dan daftarkan spill-nya.
+ *  Mengembalikan {res} atau {err}; grid tidak berubah bila error. */
+function pasangSpill(grid, rumus, sel){
+  const p=parseRef(sel), h=hitung(rumus, grid);
+  if(h.err) return h;
+  const {r,c,d}=h.res;
+  for(let a=0;a<r;a++) for(let b=0;b<c;b++){
+    const rr=p.r1+a, cc=p.c1+b;
+    if(!grid[rr]||cc>=grid[rr].length) return {err:new XErr("#SPILL!","Hasilnya melewati batas lembar.")};
+    if((a||b)&&grid[rr][cc]!==null) return {err:new XErr("#SPILL!",`Sel ${addr(rr,cc)} sudah berisi data.`)};
+  }
+  for(let a=0;a<r;a++) for(let b=0;b<c;b++) grid[p.r1+a][p.c1+b]=d[a][b];
+  grid.spill[addr(p.r1,p.c1)]={r1:p.r1,c1:p.c1,r2:p.r1+r-1,c2:p.c1+c-1};
+  return h;
+}
+/** Fungsi/operator wajib yang belum dipakai rumus. "#" = operator spill (F2#, di file Excel: ANCHORARRAY). */
+function wajibKurang(rumus, wajib){
+  const dipakai=fungsiDipakai(rumus), tanpaTeks=String(rumus).replace(/"[^"]*"/g,'""');
+  return (wajib||[]).filter(f=> f==="#" ? !(/[A-Za-z]+\d+#/.test(tanpaTeks)||dipakai.has("ANCHORARRAY")) : !dipakai.has(String(f).toUpperCase()));
 }
 function parseRef(ref){
   const m=/^\$?([A-Za-z]+)\$?(\d+)(?::\$?([A-Za-z]+)\$?(\d+))?$/.exec(String(ref).trim());
@@ -272,7 +300,7 @@ function parseRef(ref){
   return {r1:Math.min(r1,r2), c1:Math.min(c1,c2), r2:Math.max(r1,r2), c2:Math.max(c1,c2)};
 }
 
-const api = {XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar};
+const api = {XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar, pasangSpill, wajibKurang};
 root.MesinRumus = api;
 if(typeof module!=="undefined" && module.exports) module.exports = api;
 })(typeof window!=="undefined" ? window : globalThis);

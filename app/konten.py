@@ -65,7 +65,8 @@ def _siapkan_kartu(k: dict) -> tuple[dict, dict]:
     mesin = {
         "jenis": k["jenis"],
         "lembar": k.get("lembar"),
-        "langkah": [{x: L[x] for x in ("sorot", "uji", "pilih_baris", "rumus") if x in L} for L in k.get("langkah", [])],
+        "dasar": k.get("dasar") or "",
+        "langkah": [{x: L[x] for x in ("sorot", "uji", "pilih_baris", "rumus", "dasar") if x in L} for L in k.get("langkah", [])],
         "pilihan": [{"benar": bool(o.get("benar")), "alasan_html": _md_baris(o.get("alasan"))} for o in k.get("pilihan", [])],
         "jawaban": k.get("jawaban"),
         "awal": k.get("awal"),

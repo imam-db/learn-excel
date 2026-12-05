@@ -18,7 +18,15 @@ KONTEN = AKAR / "content"
 NODE = shutil.which("node")
 
 # Rumus acuan proyek per soal. Di file soal data ada di lembar "Data"; di mesin data ada di A1.
+# Pasangan (dasar, rumus): rumus dasar dipasang di sel setelah data (F2 untuk 4 kolom) dan
+# dirujuk dengan F2#, meniru sel_bantu A5 + A5# di file soal.
 RUMUS_PROYEK = {
+    "modul-dynamic-arrays/01-spill": {
+        "Soal1": "=C2:C11*(1+11%)",
+        "Soal2": "=C2:C11*D2:D11",
+        "Soal3": ("=UNIQUE(B2:B11)", "=COUNTIF(B2:B11;F2#)"),
+        "Soal4": ("=FILTER(A2:D11;D2:D11<10)", "=ROWS(F2#)"),
+    },
     "modul-dynamic-arrays/02-filter": {
         "Soal1": '=FILTER(A2:D11;B2:B11="Jawa Barat")',
         "Soal2": '=FILTER(A2:D11;(B2:B11="Jawa Barat")*(C2:C11>5000000))',
@@ -57,7 +65,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
@@ -78,7 +86,9 @@ def test_kartu_dan_mesin_lewat_node():
         for s in kunci["soal"]:
             rumus = RUMUS_PROYEK.get(rel, {}).get(s["lembar"])
             assert rumus, f"rumus acuan proyek {rel} {s['lembar']} belum didaftarkan di test_kartu.py"
-            kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "harap": s["hasil_diharapkan"]})
+            dasar, rumus = rumus if isinstance(rumus, tuple) else (None, rumus)
+            kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar,
+                          "harap": s["hasil_diharapkan"]})
     out = subprocess.run([NODE, str(AKAR / "tests" / "cek_kartu.cjs")], input=json.dumps({"pelajaran": pelajaran, "kasus_mesin": kasus}),
                          capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert out.returncode == 0, out.stderr

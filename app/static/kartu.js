@@ -14,6 +14,20 @@ const hitungEl = root.querySelector(".pm-hitung");
 const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "bx365-kartu-" + root.dataset.pelajaran;
 const gridPenilai = M.gridDari(DATA.data, Math.max(DATA.data.length + 30, 40), 30);
+const SEL_DASAR = M.addr(1, DATA.data[0].length + 1);  // rumus dasar selalu di baris 2, satu kolom setelah data
+
+/** Grid untuk menilai kartu: dengan rumus dasar (spill yang dirujuk lewat operator #) bila ada. */
+const gridKartu = new Map();
+function gridUntuk(k){
+  if(!k.dasar) return gridPenilai;
+  if(!gridKartu.has(k)){ const g = M.gridDari(DATA.data, Math.max(DATA.data.length + 30, 40), 30); M.pasangSpill(g, k.dasar, SEL_DASAR); gridKartu.set(k, g); }
+  return gridKartu.get(k);
+}
+/** Lembar mini untuk kartu k, membawa rumus dasarnya. */
+function buatLembar(host, k, opts){
+  const semua = [k.dasar, ...(k.langkah || []).map(L => L.dasar)].filter(Boolean);
+  return LM.buat(host, {...opts, data: DATA.data, dasar: k.dasar || "", dasarSemua: semua});
+}
 
 let st = {cur: 0, sampai: 0};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if(s) st = {cur: s.cur|0, sampai: s.sampai|0}; } catch(e){}
@@ -35,7 +49,7 @@ function tampilPenjelasan(el){ const p = el.querySelector(".penjelasan"); if(p){
 function utama(el, label, aktif){ const b = el.querySelector(".k-utama"); b.textContent = label; b.disabled = !aktif; return b; }
 
 function nilaiHasil(out, k){
-  const exp = M.hitung(k.jawaban, gridPenilai).res;
+  const exp = M.hitung(k.jawaban, gridUntuk(k)).res;
   if(out.kosong) return {ok:false, jenis:"hint", pesan:"Tulis rumusnya dulu, diawali tanda <code>=</code>."};
   if(out.err){
     const e = out.err;
@@ -48,8 +62,8 @@ function nilaiHasil(out, k){
     if(r.r !== exp.r) return {ok:false, jenis:"bad", pesan:`Hasilmu ${r.r} baris, seharusnya ${exp.r} baris.`};
     return {ok:false, jenis:"bad", pesan:"Ukurannya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan."};
   }
-  const dipakai = M.fungsiDipakai(out.rumus);
-  const kurang = (k.wajib_fungsi||[]).filter(f => !dipakai.has(f.toUpperCase()));
+  const kurang = M.wajibKurang(out.rumus, k.wajib_fungsi);
+  if(kurang.includes("#")) return {ok:false, jenis:"hint", pesan:"Hasilnya benar, tetapi kartu ini mengajak memakai <b>operator #</b> untuk merujuk hasil spill, mis. <code>"+SEL_DASAR+"#</code>."};
   if(kurang.length) return {ok:false, jenis:"hint", pesan:`Hasilnya benar, tetapi kartu ini mengajak memakai fungsi <code>${kurang.join(", ")}</code>.`};
   return {ok:true};
 }
@@ -107,7 +121,7 @@ function buat(i){
     if(host && k.lembar){
       c.masuk = () => {
         if(sheet) return;
-        sheet = LM.buat(host, {data: DATA.data, rumus: k.lembar.rumus || "", bisaUbah: !!k.lembar.bisa_ubah, status: !!k.lembar.rumus || !!k.lembar.bisa_ubah});
+        sheet = buatLembar(host, k, {rumus: k.lembar.rumus || "", bisaUbah: !!k.lembar.bisa_ubah, status: !!k.lembar.rumus || !!k.lembar.bisa_ubah});
         if(k.lembar.rumus) sheet.jalankan();
         el.querySelectorAll(".tries button").forEach(b => b.onclick = () => {
           const ct = k.lembar.contoh[+b.dataset.j]; sheet.set(ct.rumus, ct.isi_tambahan || null);
@@ -140,7 +154,7 @@ function buat(i){
       timer = setInterval(() => { if(j >= n-1) berhenti(); else tampil(j+1); }, 2600);
     };
     c.masuk = () => {
-      if(!sheet){ sheet = LM.buat(host, {data: DATA.data, bisaUbah: false, status: true, labelTombol: null}); tampil(0); }
+      if(!sheet){ sheet = buatLembar(host, k, {bisaUbah: false, status: true, labelTombol: null}); tampil(0); }
     };
     c.keluar = berhenti;
   }
@@ -169,7 +183,7 @@ function buat(i){
     };
     if(host && k.lembar) c.masuk = () => {
       if(sheet) return;
-      sheet = LM.buat(host, {data: DATA.data, rumus: k.lembar.rumus || "", bisaUbah: !!k.lembar.bisa_ubah, status: !!k.lembar.rumus, labelTombol: k.lembar.bisa_ubah ? undefined : null});
+      sheet = buatLembar(host, k, {rumus: k.lembar.rumus || "", bisaUbah: !!k.lembar.bisa_ubah, status: !!k.lembar.rumus, labelTombol: k.lembar.bisa_ubah ? undefined : null});
       if(k.lembar.rumus) sheet.jalankan();
     };
   }
@@ -185,7 +199,7 @@ function buat(i){
     if(btnJawaban) btnJawaban.onclick = () => { sheet.input.value = k.jawaban; sheet.input.focus(); fb(el, "hint", "Jawabannya sudah diisi. Pahami dulu, lalu tekan <b>Periksa</b>."); };
     c.masuk = () => {
       if(sheet) return;
-      sheet = LM.buat(host, {data: DATA.data, rumus: k.awal || "=", bisaUbah: true, status: true, labelTombol: "Jalankan",
+      sheet = buatLembar(host, k, {rumus: k.awal || "=", bisaUbah: true, status: true, labelTombol: "Jalankan",
                              onEnter: () => c.aksi()});
       if(k.awal) sheet.jalankan();
       if(c.sudah) el.dataset.terakhir = sheet.input.value;  // kartu selesai: rumus yang diubah tetap diperiksa
@@ -215,7 +229,7 @@ function buat(i){
       if(c.sudah) return selesai(i);
       const f = urut.map(j => k.potongan[j]).join("");
       lembarHost.hidden = false;
-      if(!sheetHasil) sheetHasil = LM.buat(lembarHost, {data: DATA.data, bisaUbah: false, status: true, labelTombol: null});
+      if(!sheetHasil) sheetHasil = buatLembar(lembarHost, k, {bisaUbah: false, status: true, labelTombol: null});
       const out = sheetHasil.set(f);
       const h = nilaiHasil(out, k);
       if(h.ok) berhasil(); else gagal(h);

@@ -24,10 +24,21 @@ function bisaDisusun(potongan, jawaban){
 }
 
 for(const p of masukan.pelajaran){
-  const g = grid(p.data), ukuran = M.ukuranLembar(p.data);
+  const ukuran = M.ukuranLembar(p.data), selDasar = M.addr(1, p.data[0].length + 1);
   p.kartu.forEach((k, i) => {
     const di = `${p.id} kartu ${i + 1} (${k.judul || "tanpa judul"})`;
     const salah = (pesan) => galat.push(`${di}: ${pesan}`);
+    // grid dengan rumus dasar (spill yang dirujuk lewat #), sama seperti di browser
+    const gridDengan = (dasar) => {
+      const gg = grid(p.data);
+      if(dasar){
+        const h = M.pasangSpill(gg, dasar, selDasar); jumlah++;
+        if(h.err) salah(`rumus dasar "${dasar}" error ${h.err.code}: ${h.err.message}`);
+        else if(h.res.r > ukuran.baris - 1) salah(`rumus dasar "${dasar}" terlalu tinggi untuk lembar mini`);
+      }
+      return gg;
+    };
+    let g = gridDengan(k.dasar);
     const harusJalan = (rumus, apa, tampil = true) => {
       const h = hitung(rumus, g);
       if(h.err) salah(`${apa} "${rumus}" error ${h.err.code}: ${h.err.message}`);
@@ -53,14 +64,17 @@ for(const p of masukan.pelajaran){
 
     if(k.jenis === "langkah"){
       if(!(k.langkah || []).length) salah("kartu langkah butuh minimal satu langkah");
+      const gKartu = g;
       (k.langkah || []).forEach((L, j) => {
+        g = L.dasar !== undefined ? gridDengan(L.dasar) : gKartu;
         if(!L.teks) salah(`langkah ${j + 1} tanpa teks`);
         for(const ref of [].concat(L.sorot || [])){ try { M.parseRef(ref); } catch(e){ salah(`langkah ${j + 1}: sorot tidak valid ${ref}`); } }
         if(L.uji){ harusJalan(L.uji.rumus, `langkah ${j + 1} uji`, false); try { M.parseRef(L.uji.di); } catch(e){ salah(`langkah ${j + 1}: uji.di tidak valid`); } }
         if(L.pilih_baris){ harusJalan(L.pilih_baris.syarat, `langkah ${j + 1} syarat`, false); try { M.parseRef(L.pilih_baris.rentang); } catch(e){ salah(`langkah ${j + 1}: rentang tidak valid`); } }
         if(L.rumus) harusJalan(L.rumus, `langkah ${j + 1} rumus`);
-        if(!L.sorot && !L.uji && !L.pilih_baris && !L.rumus) salah(`langkah ${j + 1} tidak menampilkan apa-apa`);
+        if(!L.sorot && !L.uji && !L.pilih_baris && !L.rumus && L.dasar === undefined) salah(`langkah ${j + 1} tidak menampilkan apa-apa`);
       });
+      g = gKartu;
     }
 
     if(k.jenis === "pilihan"){
@@ -75,8 +89,7 @@ for(const p of masukan.pelajaran){
       if(!k.tanya) salah("butuh tanya");
       if(!k.jawaban) return salah("butuh jawaban");
       const h = harusJalan(k.jawaban, "jawaban");
-      const dipakai = M.fungsiDipakai(k.jawaban);
-      for(const f of k.wajib_fungsi || []) if(!dipakai.has(f.toUpperCase())) salah(`jawaban tidak memakai fungsi wajib ${f}`);
+      for(const f of M.wajibKurang(k.jawaban, k.wajib_fungsi)) salah(`jawaban tidak memakai fungsi wajib ${f}`);
       if(k.awal && h.res){
         const a = hitung(k.awal, g);
         if(a.res && M.samaHasil(a.res, h.res, !!k.urutan_bebas)) salah("rumus awal sudah benar; kartu perbaiki tidak menantang");
@@ -87,7 +100,9 @@ for(const p of masukan.pelajaran){
 }
 
 for(const kasus of masukan.kasus_mesin){
-  const h = hitung(kasus.rumus, grid(kasus.data));
+  const gk = grid(kasus.data);
+  if(kasus.dasar){ const d = M.pasangSpill(gk, kasus.dasar, M.addr(1, kasus.data[0].length + 1)); if(d.err) galat.push(`mesin ${kasus.nama}: dasar ${d.err.code}`); }
+  const h = hitung(kasus.rumus, gk);
   const harap = {r: kasus.harap.length, c: kasus.harap[0].length, d: kasus.harap};
   if(h.err) galat.push(`mesin ${kasus.nama}: ${h.err.code} ${h.err.message}`);
   else if(!M.samaHasil(h.res, harap, false)) galat.push(`mesin ${kasus.nama}: hasil ${JSON.stringify(h.res.d)} ≠ kunci ${JSON.stringify(kasus.harap)}`);

@@ -54,6 +54,23 @@ Setiap langkah dalam kartu `langkah` adalah satu keadaan lembar yang utuh (tidak
 | `pilih_baris: {rentang: "A2:D11", syarat: 'B2:B11="Jawa Barat"'}` | Baris yang memenuhi syarat menyala; baris lain meredup |
 | `rumus: '=FILTER(…)'` | Rumus dijalankan di sel hasil; hasil spill muncul bergiliran |
 
+### Rumus dasar dan operator `#` (pelajaran Spill)
+
+Operator `#` merujuk seluruh hasil spill sebuah sel, mis. `=SUM(F2#)`. Supaya ada spill yang bisa dirujuk, kartu boleh punya **rumus dasar**:
+
+```yaml
+- jenis: ketik
+  dasar: '=UNIQUE(B2:B11)'   # dijalankan dulu di sel hasil pertama (F2 untuk data 4 kolom)
+  jawaban: '=COUNTIF(B2:B11;F2#)'
+```
+
+- `dasar` berlaku di kartu jenis apa pun yang menampilkan lembar. Di kartu `langkah`, setiap langkah boleh menimpanya dengan `dasar` sendiri (mis. untuk menunjukkan area spill yang membesar/mengecil); `dasar: ""` berarti tanpa rumus dasar.
+- Hasil rumus dasar tampil seperti spill biasa (bingkai biru, label sel rumus). Sel rumus pengguna bergeser ke kanan: satu kolom kosong setelah area dasar terlebar di kartu itu.
+- Mesin: token `F2#` dibaca sebagai rujukan spill. Grid membawa daftar spill (`grid.spill`); `F2#` di sel yang bukan sel rumus spill menghasilkan `#REF!`. Fungsi bantu `pasangSpill(grid, rumus, sel)` menghitung rumus, menulis hasilnya ke grid, dan mendaftarkan spill-nya; dipakai oleh lembar mini, penilaian di browser, dan validator.
+- `wajib_fungsi` boleh berisi `"#"`: rumus harus memakai operator spill (`F2#`). Di file Excel, `F2#` tersimpan sebagai `_xlfn.ANCHORARRAY(F2)`, jadi penilai proyek menerima keduanya.
+
+Proyek boleh meminta dua rumus di satu lembar soal: `sel` (sel yang dinilai, bawaan `A5`) dan `sel_bantu` (sel kuning tambahan, mis. `A5` untuk daftar yang dirujuk dengan `A5#` dari `C5`). Hanya `sel` yang dinilai, karena progres disimpan per lembar.
+
 ### Animasi antarmuka
 
 - Perpindahan kartu: geser dan memudar (maju dari kanan, mundur dari kiri), sekitar 300 ms.
@@ -74,7 +91,7 @@ Setiap langkah dalam kartu `langkah` adalah satu keadaan lembar yang utuh (tidak
 ## Mesin rumus
 
 - `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
-- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`; argumen kosong (`;;`).
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`; argumen kosong (`;;`); rujukan spill `F2#`.
 - `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
 
 ## Tes

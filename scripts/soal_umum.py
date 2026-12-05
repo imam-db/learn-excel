@@ -41,6 +41,8 @@ def _lebar(ws, header, lebar_kolom):
 
 def _baris_judul(ws, header, row):
     for j, h in enumerate(header, start=1):
+        if h is None:  # kolom jeda di antara dua area rumus
+            continue
         c = ws.cell(row=row, column=j, value=h)
         c.font, c.fill, c.border = f_head, fill_head, box
         c.alignment = Alignment(horizontal="center")
@@ -64,8 +66,12 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
         ("Cara mengerjakan", f_bold),
         ("1. Buka file ini di Excel 365 atau Excel for the web (gratis dengan akun Microsoft).", f_body),
         (f"2. Data ada di lembar \"Data\" (A1:{akhir}). Jangan ubah lembar itu.", f_body),
-        (f"3. Di setiap lembar soal, tulis SATU rumus di sel kuning A5. Hasilnya akan tumpah (spill) ke bawah dan ke kanan.", f_body),
-        ("4. Pastikan area di bawah dan di kanan A5 kosong, supaya tidak muncul #SPILL!.", f_body),
+        (("3. Di setiap lembar soal, tulis rumus di sel kuning (A5, dan di beberapa soal satu sel kuning lagi). Hasilnya akan tumpah (spill) ke bawah dan ke kanan."
+          if any(s.get("sel_bantu") for s in soal) else
+          "3. Di setiap lembar soal, tulis SATU rumus di sel kuning A5. Hasilnya akan tumpah (spill) ke bawah dan ke kanan."), f_body),
+        ("4. Pastikan area di bawah dan di kanan sel rumus kosong, supaya tidak muncul #SPILL!."
+         if any(s.get("sel_bantu") for s in soal) else
+         "4. Pastikan area di bawah dan di kanan A5 kosong, supaya tidak muncul #SPILL!.", f_body),
         ("5. Simpan file (.xlsx), lalu unggah di halaman pelajaran untuk dinilai otomatis.", f_body),
         ("", None),
         ("Keterangan sel", f_bold),
@@ -103,12 +109,14 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
         _lebar(ws, s.get("header", header), lebar_kolom)
         ws["A1"], ws["A1"].font = s["judul"], f_title
         ws["A2"], ws["A2"].font = s["tugas"], f_body
-        ws["A3"] = "Tulis rumusmu di sel kuning A5. Petunjuk ada di komentar sel A5."
+        sel, bantu = s.get("sel", "A5"), s.get("sel_bantu")
+        ws["A3"] = (f"Tulis rumus di sel kuning {bantu}, lalu di sel kuning {sel}. Yang dinilai: {sel}. Petunjuk ada di komentar sel {sel}."
+                    if bantu else "Tulis rumusmu di sel kuning A5. Petunjuk ada di komentar sel A5.")
         ws["A3"].font = f_sub
         _baris_judul(ws, s.get("header", header), 4)
-        a5 = ws["A5"]
-        a5.fill, a5.border = fill_input, box
-        a5.comment = Comment("Petunjuk: " + s["petunjuk"], "Belajar Excel 365", width=320, height=110)
+        for alamat in filter(None, (bantu, sel)):
+            ws[alamat].fill, ws[alamat].border = fill_input, box
+        ws[sel].comment = Comment("Petunjuk: " + s["petunjuk"], "Belajar Excel 365", width=320, height=110)
         for r in range(5, 5 + max(len(data), len(s["hasil"])) + 1):
             for j in s.get("kolom_angka", kolom_angka):
                 ws.cell(row=r, column=j).number_format = NUM
@@ -128,7 +136,8 @@ def buat_kunci(path: Path, *, id_pelajaran: str, skrip: str, soal: list[dict]) -
     for s in soal:
         lines += [
             f"  - lembar: {s['lembar']}",
-            "    sel: A5                 # sel rumus = sudut kiri atas area spill",
+            f"    sel: {s.get('sel', 'A5')}                 # sel rumus = sudut kiri atas area spill",
+            *([f"    sel_bantu: {s['sel_bantu']}           # sel kuning lain yang dirujuk dengan #"] if s.get("sel_bantu") else []),
             "    hasil_diharapkan:",
             *[f"      - {json.dumps(r, ensure_ascii=False)}" for r in s["hasil"]],
             f"    urutan_penting: {'true' if s.get('urutan_penting') else 'false'}",

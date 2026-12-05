@@ -21,10 +21,15 @@ function buat(host, opts){
   const nc = data[0].length;
   const NROWS = M.ukuranLembar(data).baris;
   const NOUT = M.ukuranLembar(data).kolomHasil;
-  const NCOLS = nc + 1 + NOUT;
-  const target = {r:1, c:nc+1};
+  // Rumus dasar (opsional): spill yang bisa dirujuk dengan operator #, diletakkan di baris 2 setelah data.
+  const selDasar = {r:1, c:nc+1};
+  const lebarDasar = Math.max(0, ...(opts.dasarSemua || [opts.dasar]).filter(Boolean).map(f=>{
+    const h = M.hitung(f, M.gridDari(data, NROWS, nc + 1)); return h.res ? h.res.c : 1; }));
+  const target = {r:1, c: lebarDasar ? nc + 2 + lebarDasar : nc + 1};
+  const NCOLS = target.c + NOUT;
+  let dasar = opts.dasar || "", areaDasar = null;
   const lebar = [...Array(nc)].map((_,c)=>lebarKolom(data,c));
-  const COLW = [...lebar, 28, ...[...Array(NOUT)].map((_,j)=>j<nc?lebar[j]:64)];
+  const COLW = [...lebar, 28, ...(lebarDasar ? [...Array(lebarDasar)].map(()=>90).concat([28]) : []), ...[...Array(NOUT)].map((_,j)=>j<nc?lebar[j]:64)];
   let grid = M.gridDari(data, NROWS, NCOLS);
   const bisaUbah = opts.bisaUbah !== false;
 
@@ -57,6 +62,12 @@ function buat(host, opts){
       const td=cells[r][c], v=grid[r][c];
       td.className=(r===0&&v!==null&&c<nc?"hdr ":"")+(typeof v==="number"?"num":"");
       td.textContent=fmt(v); td.removeAttribute("style"); td.title="";
+    }
+    if(areaDasar){
+      const {r1,c1,r2,c2}=areaDasar;
+      for(let r=r1;r<=r2;r++) for(let c=c1;c<=c2;c++) cells[r][c].classList.add("spilled","dasar");
+      garis(r1,c1,r2-r1+1,c2-c1+1,"2px solid var(--spill)");
+      const a=sel(r1,c1); a.classList.add("anchor"); a.title=`${addr(r1,c1)} berisi rumus ${dasar}. Rujuk seluruh hasilnya dengan ${addr(r1,c1)}#`;
     }
     sel(target.r,target.c).classList.add("anchor");
   }
@@ -107,10 +118,13 @@ function buat(host, opts){
   function setIsiTambahan(extra){
     grid = M.gridDari(data, NROWS, NCOLS);
     for(const k in (extra||{})){ const p=M.parseRef(k); grid[p.r1][p.c1]=extra[k]; }
+    areaDasar = null;
+    if(dasar){ const h = M.pasangSpill(grid, dasar, addr(selDasar.r, selDasar.c)); if(h.res) areaDasar = grid.spill[addr(selDasar.r, selDasar.c)]; }
   }
 
   /** Terapkan satu langkah animasi: {sorot, uji:{rumus,di}, pilih_baris:{rentang,syarat}, rumus}. */
   function terapkanLangkah(L){
+    dasar = L.dasar !== undefined ? L.dasar : (opts.dasar || "");
     setIsiTambahan(null);
     bersihkan();
     input.value = L.rumus || "";
@@ -149,6 +163,7 @@ function buat(host, opts){
   input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); opts.onEnter ? opts.onEnter() : jalankan(); } });
   btn && btn.addEventListener("click", ()=> jalankan());  // tombol hanya menjalankan; Enter boleh diambil alih (mis. Periksa)
   input.value = opts.rumus || "";
+  setIsiTambahan(null);
   bersihkan();
 
   return {

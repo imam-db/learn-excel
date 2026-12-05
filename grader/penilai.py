@@ -92,6 +92,21 @@ def _fungsi_dipakai(rumus: str) -> set[str]:
     return {m.upper() for m in re.findall(r"([A-Za-z][A-Za-z0-9.]*)\s*\(", tanpa_teks)}
 
 
+def _wajib_kurang(rumus: str, wajib: list[str]) -> list[str]:
+    """Fungsi wajib yang belum dipakai. "#" berarti operator spill (A5#), yang di file Excel
+    tersimpan sebagai _xlfn.ANCHORARRAY(A5)."""
+    dipakai = _fungsi_dipakai(rumus)
+    tanpa_teks = re.sub(r'"[^"]*"', '""', rumus)
+    kurang = []
+    for f in wajib:
+        if f == "#":
+            if "ANCHORARRAY" not in dipakai and not re.search(r"[A-Za-z]+\d+#", tanpa_teks):
+                kurang.append(f)
+        elif f.upper() not in dipakai:
+            kurang.append(f)
+    return kurang
+
+
 def _area(ws_v, anchor, nilai_formula):
     """Kembalikan nilai area hasil sebagai list baris."""
     if isinstance(nilai_formula, ArrayFormula) and nilai_formula.ref:
@@ -183,7 +198,9 @@ def periksa_soal(wb_f, wb_v, soal: dict) -> HasilSoal:
             return gagal("urutan_salah", "Isinya sudah benar, tetapi urutannya belum sesuai permintaan soal.")
         return gagal("isi_beda", "Jumlah baris dan kolomnya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan.")
 
-    kurang = [f for f in soal.get("wajib_fungsi", []) if f.upper() not in _fungsi_dipakai(rumus)]
+    kurang = _wajib_kurang(rumus, soal.get("wajib_fungsi", []))
+    if "#" in kurang:
+        return gagal("fungsi_wajib", f"Hasilnya benar, tetapi soal ini harus merujuk hasil spill dengan operator # (mis. {soal.get('sel_bantu', 'A5')}#).", False)
     if kurang:
         return gagal("fungsi_wajib", f"Hasilnya benar, tetapi soal ini harus memakai fungsi {', '.join(kurang)}.", False)
 
