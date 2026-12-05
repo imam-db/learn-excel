@@ -4,11 +4,31 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | Pelajaran format kartu interaktif beranimasi; FILTER dikonversi; pelajaran baru SORT & SORTBY | [format-kartu](docs/specs/format-kartu.md), [0005](docs/adr/0005-pelajaran-format-kartu-interaktif.md) |
 | 2026-12-05 | — | Web MVP: beranda, kurikulum, pelajaran, unggah + nilai, akun magic link, progres, referensi 37 fungsi, daftar tunggu Pro, analitik | [web-mvp](docs/specs/web-mvp.md), [0004](docs/adr/0004-web-fastapi-jinja-sqlite.md) |
 | 2026-12-05 | — | Penilai otomatis `grader/` + 19 tes | [mvp](docs/specs/mvp.md), [0003](docs/adr/0003-penilai-python-openpyxl.md) |
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Format kartu interaktif + pelajaran SORT & SORTBY
+
+### Ditambah
+- Format pelajaran kartu (`kartu.yaml`, ADR 0005) dengan lima jenis kartu: `teks`, `langkah`, `pilihan`, `ketik`, `susun`. Satu kartu per layar, bilah progres, tombol Periksa/Lanjut, petunjuk bertahap, "Lihat jawaban" setelah dua kali salah, dan layar selesai yang mengarah ke proyek Excel asli.
+- Animasi: transisi kartu, goyang saat salah, denyut saat benar, sel hasil spill muncul bertahap, dan kartu `langkah` yang memutar rumus langkah demi langkah (sorot rentang, lencana TRUE/FALSE per baris, baris terpilih menyala, hasil tumpah). Tersedia mode putar otomatis. Semua animasi mematuhi `prefers-reduced-motion`.
+- `app/static/mesin-rumus.js`: mesin rumus browser (FILTER, SORT, SORTBY, TAKE, DROP, CHOOSECOLS, UNIQUE, SUM, COUNTA, COUNT, ROWS, COLUMNS, operator perbandingan/aritmetika, pemisah `;` dan `,`). Dipakai juga oleh tes lewat Node.
+- `app/static/kartu.js`: pemutar kartu. Posisi tersimpan di `localStorage`; bila login, progres dikirim ke `POST /api/progres-kartu` (CSRF lewat header `X-CSRF`, tidak pernah mundur, peristiwa `kartu_selesai`).
+- Tabel `kartu_progres`; halaman Progres menampilkan "x/y kartu" dan status proyek.
+- Pelajaran **SORT & SORTBY** (13 kartu) dengan proyek 4 soal: SORT menurun, SORTBY dua kunci, SORTBY menurut hasil hitungan, TAKE tiga teratas.
+- `scripts/soal_umum.py` (fungsi bersama pembuat soal) dan `scripts/buat_soal_sort.py`.
+- `tests/test_kartu.py` + `tests/cek_kartu.cjs`: validasi setiap kartu dengan mesin rumus asli, cek data kartu sama dengan file soal, dan cek hasil mesin sama dengan kunci proyek yang dihitung Python. Total 53 tes.
+
+### Diubah
+- Pelajaran FILTER dikonversi dari `pelajaran.md` ke `kartu.yaml` (13 kartu, dua kartu `langkah` beranimasi). `pelajaran.md` dihapus.
+- `app/static/lembar-mini.js` ditulis ulang di atas mesin rumus, dengan dukungan sorot, uji, dan pilih baris untuk animasi langkah.
+- `scripts/buat_soal_filter.py` memakai `soal_umum.py`; isi soal dan kunci tidak berubah.
+- Pelajaran dianggap tersedia bila foldernya berisi `kartu.yaml`, `soal.xlsx`, dan `kunci.yaml`.
+- Dokumen: `docs/specs/web-mvp.md`, `docs/roadmap.md`, `docs/README.md`, `README.md`, `CLAUDE.md`.
 
 ## 2026-12-05 — Web MVP
 

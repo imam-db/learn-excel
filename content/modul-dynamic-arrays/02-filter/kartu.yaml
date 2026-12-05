@@ -1,0 +1,169 @@
+judul: "FILTER: ambil data yang memenuhi syarat"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 2 dari 5"
+ringkas: "Belajar fungsi FILTER di Excel 365 lewat kartu interaktif: cara kerjanya langkah demi langkah, beberapa syarat sekaligus, dan menangani #CALC! serta #SPILL!. Ditutup proyek di Excel asli."
+durasi: "± 12 menit"
+data:
+  - [Produk, Wilayah, Penjualan, Bulan]
+  - [Kopi Arabika, Jawa Barat, 7250000, Jan]
+  - [Teh Melati, Jawa Timur, 3100000, Jan]
+  - [Gula Aren, Jawa Barat, 4800000, Jan]
+  - [Kopi Robusta, Bali, 6400000, Feb]
+  - [Kopi Arabika, Jawa Timur, 5900000, Feb]
+  - [Teh Melati, Jawa Barat, 8150000, Feb]
+  - [Madu Hutan, Bali, 2750000, Mar]
+  - [Gula Aren, Jawa Timur, 4200000, Mar]
+  - [Kopi Robusta, Jawa Barat, 3600000, Mar]
+  - [Madu Hutan, Jawa Barat, 5300000, Mar]
+
+kartu:
+  - jenis: teks
+    judul: Atasanmu butuh data, sekarang
+    isi: |
+      "Tolong kirim semua penjualan **Jawa Barat**, ya." Data tokonya ada di bawah.
+
+      Dulu caranya: AutoFilter, salin, tempel ke lembar baru, lalu ulangi setiap kali datanya berubah. Di Excel 365, cukup **satu rumus**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: Lihat kolom **Wilayah**. Ada berapa baris penjualan Jawa Barat?
+    lembar: {}
+    pilihan:
+      - teks: "3 baris"
+        alasan: "Coba hitung lagi kolom B. Jawa Barat muncul lebih sering dari itu."
+      - teks: "5 baris"
+        benar: true
+        alasan: "Tepat: baris 2, 4, 7, 10, dan 11. FILTER akan mengambil kelima baris ini sekaligus."
+      - teks: "6 baris"
+        alasan: "Kebanyakan. Mungkin ada baris Jawa Timur yang ikut terhitung?"
+
+  - jenis: langkah
+    judul: Begini FILTER bekerja
+    isi: Ikuti langkahnya. Tekan **Langkah berikutnya** atau **Putar otomatis**.
+    langkah:
+      - teks: "Pertama, **array**: data yang ingin diambil, yaitu seluruh tabel tanpa judul, `A2:D11`."
+        sorot: A2:D11
+      - teks: "Lalu **syarat**. Kita uji kolom Wilayah, `B2:B11`."
+        sorot: B2:B11
+      - teks: "`B2:B11=\"Jawa Barat\"` menilai setiap baris: **TRUE** bila cocok, **FALSE** bila tidak."
+        uji: {rumus: 'B2:B11="Jawa Barat"', di: B2:B11}
+      - teks: "FILTER hanya mengambil baris yang **TRUE**."
+        pilih_baris: {rentang: A2:D11, syarat: 'B2:B11="Jawa Barat"'}
+      - teks: "Hasilnya **tumpah** (spill) ke F2 dan sekitarnya. Hanya F2 yang berisi rumus; garis biru menandai area spill."
+        rumus: '=FILTER(A2:D11;B2:B11="Jawa Barat")'
+
+  - jenis: teks
+    judul: Cara menulisnya
+    isi: |
+      ```
+      =FILTER(array; include; [if_empty])
+      ```
+
+      | Argumen | Arti |
+      | --- | --- |
+      | `array` | Data yang diambil, mis. `A2:D11` |
+      | `include` | Syarat setinggi array, mis. `B2:B11="Jawa Barat"` |
+      | `[if_empty]` | Opsional. Ditampilkan bila tidak ada yang cocok |
+
+      Excel berpengaturan Indonesia memakai pemisah **titik koma** (`;`), pengaturan Inggris memakai **koma** (`,`). Di sini keduanya diterima.
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: Susun rumus untuk menampilkan semua penjualan wilayah **Bali**. Hati-hati, ada potongan pengecoh.
+    potongan: ['=FILTER(', 'A2:D11', ';', 'B2:B11="Bali"', ')', 'C2:C11="Bali"', 'B2:B11']
+    jawaban: '=FILTER(A2:D11;B2:B11="Bali")'
+    penjelasan: "Array dulu (`A2:D11`), lalu syarat di kolom Wilayah (`B2:B11=\"Bali\"`). Kolom C berisi angka penjualan, jadi tidak mungkin sama dengan \"Bali\"."
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: Tulis rumus di F2 untuk menampilkan semua penjualan bulan **Maret** (kolom D berisi `Mar`).
+    jawaban: '=FILTER(A2:D11;D2:D11="Mar")'
+    wajib_fungsi: [FILTER]
+    petunjuk:
+      - "Array-nya tetap `A2:D11`."
+      - "Syaratnya ada di kolom Bulan: `D2:D11=\"Mar\"`."
+    penjelasan: "Teks pembanding selalu diapit tanda kutip, dan tidak membedakan huruf besar/kecil: `\"mar\"` juga cocok."
+
+  - jenis: pilihan
+    judul: Syarat berupa angka
+    tanya: Rumus mana yang menampilkan penjualan **di atas 6 juta**?
+    pilihan:
+      - teks: '`=FILTER(A2:D11;C2:C11>6000000)`'
+        benar: true
+        alasan: "Benar. Angka ditulis polos, tanpa titik ribuan dan tanpa tanda kutip."
+      - teks: '`=FILTER(A2:D11;C2:C11>6.000.000)`'
+        alasan: "Titik ribuan membuat Excel bingung. Tulis 6000000 tanpa pemisah."
+      - teks: '`=FILTER(A2:D11;C2:C11>"6000000")`'
+        alasan: "Dengan tanda kutip, 6000000 menjadi teks. Membandingkan angka dengan teks tidak memberi hasil yang kamu mau."
+
+  - jenis: langkah
+    judul: "Dua syarat: tanda * berarti DAN"
+    isi: Penjualan **Jawa Barat** yang **di atas 5 juta**. Perhatikan bagaimana dua syarat digabung.
+    langkah:
+      - teks: "Syarat pertama: Wilayah = Jawa Barat."
+        uji: {rumus: 'B2:B11="Jawa Barat"', di: B2:B11}
+      - teks: "Syarat kedua: Penjualan > 5.000.000."
+        uji: {rumus: 'C2:C11>5000000', di: C2:C11}
+      - teks: "Dikalikan: TRUE×TRUE = 1, selain itu 0. Hanya baris yang memenuhi **keduanya** yang lolos."
+        uji: {rumus: '(B2:B11="Jawa Barat")*(C2:C11>5000000)', di: D2:D11}
+        pilih_baris: {rentang: A2:D11, syarat: '(B2:B11="Jawa Barat")*(C2:C11>5000000)'}
+      - teks: "Hasilnya tiga baris. Bungkus tiap syarat dengan kurung."
+        rumus: '=FILTER(A2:D11;(B2:B11="Jawa Barat")*(C2:C11>5000000))'
+
+  - jenis: ketik
+    judul: "Tanda + berarti ATAU"
+    tanya: Tampilkan penjualan wilayah **Bali atau Jawa Timur**.
+    jawaban: '=FILTER(A2:D11;(B2:B11="Bali")+(B2:B11="Jawa Timur"))'
+    wajib_fungsi: [FILTER]
+    petunjuk:
+      - "Buat dua syarat: `(B2:B11=\"Bali\")` dan `(B2:B11=\"Jawa Timur\")`."
+      - "Gabungkan dengan `+` supaya cukup salah satu yang terpenuhi."
+    penjelasan: "`*` = DAN (semua syarat), `+` = ATAU (salah satu syarat)."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: Rumus di F2 menghasilkan error. Temukan kesalahannya, perbaiki, lalu tekan **Periksa**.
+    awal: '=FILTER(A2:D11;B2:B10="Jawa Barat")'
+    jawaban: '=FILTER(A2:D11;B2:B11="Jawa Barat")'
+    petunjuk:
+      - "Bandingkan tinggi rentang array dan rentang syarat."
+      - "Array sampai baris 11, syarat hanya sampai baris 10."
+    penjelasan: "Rentang syarat harus **setinggi** array. Selisih satu baris saja sudah menghasilkan `#VALUE!`."
+
+  - jenis: pilihan
+    judul: "Kalau tidak ada yang cocok?"
+    tanya: Rumus di F2 mencari wilayah **Papua**, padahal datanya tidak ada. Bagaimana supaya hasilnya teks *Tidak ada data*, bukan `#CALC!`?
+    lembar: {rumus: '=FILTER(A2:D11;B2:B11="Papua")', harap_error: "#CALC!"}
+    pilihan:
+      - teks: 'Bungkus dengan `IFERROR(...)`'
+        alasan: "Bisa jalan, tetapi FILTER sudah punya argumen khusus untuk ini, dan IFERROR juga menyembunyikan error lain."
+      - teks: 'Tambahkan argumen ketiga: `;"Tidak ada data"`'
+        benar: true
+        alasan: "Tepat. `=FILTER(A2:D11;B2:B11=\"Papua\";\"Tidak ada data\")`. Argumen if_empty dibuat untuk kasus ini."
+      - teks: "Hapus syaratnya"
+        alasan: "Tanpa syarat, rumusnya tidak menyaring apa-apa lagi."
+
+  - jenis: teks
+    judul: "Lab bebas: kenali #SPILL!"
+    isi: |
+      Hasil spill butuh ruang kosong. Kalau ada sel berisi sesuatu di jalurnya, muncul `#SPILL!`. Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      Seluruh hasil spill bisa dirujuk dengan operator `#`, mis. `=ROWS(F2#)`.
+    lembar:
+      rumus: '=FILTER(A2:D11;B2:B11="Jawa Barat")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Ada isi di G4 → #SPILL!", rumus: '=FILTER(A2:D11;B2:B11="Jawa Barat")', isi_tambahan: {G4: Catatan}}
+        - {label: "Penjualan > 6 juta", rumus: '=FILTER(A2:D11;C2:C11>6000000)'}
+        - {label: "Urutkan dengan SORT", rumus: '=SORT(FILTER(A2:D11;B2:B11="Jawa Timur");3;-1)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `=FILTER(array; include; [if_empty])` mengambil baris yang syaratnya TRUE.
+      - Hasil tumpah otomatis. Rujuk seluruhnya dengan `F2#`.
+      - `*` = DAN, `+` = ATAU. Bungkus tiap syarat dengan kurung.
+      - Rentang syarat harus setinggi array.
+      - Isi `if_empty` supaya hasil kosong tidak menjadi `#CALC!`.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

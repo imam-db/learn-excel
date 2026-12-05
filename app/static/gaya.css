@@ -188,3 +188,108 @@ table.grid td.pop{animation:pop .35s ease-out both}
   .cta{flex-direction:column; align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* ================= Pemutar kartu (ADR 0005) ================= */
+.pemutar{margin:8px 0 0}
+.pm-atas{display:none; align-items:center; gap:12px; margin-bottom:14px}
+.js .pemutar.siap .pm-atas{display:flex}
+.pm-bar{flex:1; display:flex; gap:4px}
+.pm-bar i{flex:1; height:6px; border-radius:99px; background:#e4e1d9; position:relative; overflow:hidden}
+.pm-bar i::after{content:""; position:absolute; inset:0; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pm-bar i.isi::after{transform:scaleX(1)}
+.pm-bar i.kini{box-shadow:0 0 0 2px var(--accent-soft)}
+.pm-hitung{font:600 13px var(--mono); color:var(--muted); min-width:56px; text-align:right}
+
+.kartu{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:26px 28px 20px; margin-bottom:18px; box-shadow:0 1px 0 rgba(0,0,0,.02), 0 8px 24px -16px rgba(28,34,48,.18)}
+.js .pemutar.siap .kartu{display:none; margin-bottom:0}
+.js .pemutar.siap .kartu.aktif{display:block}
+.kartu h2{margin:4px 0 12px; font-size:24px}
+.k-label{font:600 12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--accent)}
+.k-langkah .k-label{color:var(--amber)}
+.kartu .prose p:last-child{margin-bottom:10px}
+.kartu .tanya{font-size:17px}
+.k-aksi{display:flex; align-items:center; gap:8px; margin-top:18px; padding-top:16px; border-top:1px solid var(--line); flex-wrap:wrap}
+.k-aksi .sp{flex:1}
+.k-aksi .btn.primary{min-width:120px}
+.btn.ghost{background:none; border-color:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+.kartu .fb{margin-top:14px}
+.fb.hint{background:var(--accent-soft); color:#262f8f; border:1px solid #d3d7fa}
+.fb .cek{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--ok); color:#fff; font-size:13px; margin-right:4px; vertical-align:-4px}
+.fb.ok .cek{animation:pantul .5s cubic-bezier(.3,1.6,.5,1) both}
+.penjelasan{margin-top:12px; padding:14px 16px; border-radius:10px; background:#faf9f6; border:1px solid var(--line); font-size:15px}
+.penjelasan p:last-child{margin:0}
+
+/* pilihan */
+.opsi{display:grid; gap:10px; margin-top:6px}
+.opsi-btn{display:flex; align-items:center; gap:12px; text-align:left; font:inherit; font-size:15px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--paper); cursor:pointer; color:var(--ink); transition:border-color .18s, background .18s, transform .12s}
+.opsi-btn:hover{border-color:#c9c5ba}
+.opsi-btn:active{transform:scale(.99)}
+.opsi-btn code{font-size:.9em}
+.opsi-huruf{flex:none; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font:700 13px var(--mono); background:#efede7; color:var(--muted); transition:background .18s, color .18s}
+.opsi-btn.dipilih{border-color:var(--accent); background:var(--accent-soft)}
+.opsi-btn.dipilih .opsi-huruf{background:var(--accent); color:#fff}
+.opsi-btn.benar{border-color:var(--ok); background:var(--ok-soft)}
+.opsi-btn.benar .opsi-huruf{background:var(--ok); color:#fff}
+.opsi-btn.salah{border-color:var(--bad); background:var(--bad-soft)}
+.opsi-btn.salah .opsi-huruf{background:var(--bad); color:#fff}
+.terkunci .opsi-btn{cursor:default}
+
+/* susun */
+.susun-tray{min-height:58px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:10px 12px; border:1.5px dashed #c9c5ba; border-radius:12px; background:#faf9f6; margin:6px 0 12px; font:15px var(--mono)}
+.susun-kosong{color:var(--muted); font:14px inherit; font-family:inherit}
+.susun-potongan{display:flex; flex-wrap:wrap; gap:8px}
+.token{font:600 15px var(--mono); padding:9px 12px; border-radius:9px; border:1.5px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer; box-shadow:0 2px 0 #e4e1d9; transition:transform .12s, opacity .2s, box-shadow .12s}
+.token:hover{transform:translateY(-1px)}
+.token:active{transform:translateY(1px); box-shadow:none}
+.token.dipakai{opacity:.25; pointer-events:none; box-shadow:none}
+.token.di-tray{border-color:var(--accent); background:var(--accent-soft); box-shadow:none}
+.token.masuk{animation:pop-token .22s cubic-bezier(.3,1.5,.5,1) both}
+
+/* langkah */
+.langkah-list{list-style:none; padding:0; margin:12px 0 0; counter-reset:l}
+.langkah-list li{display:none; position:relative; padding:12px 14px 12px 46px; border-radius:10px; background:var(--amber-soft); border:1px solid #f1d9ad; font-size:16px}
+.langkah-list li::before{counter-increment:l; content:counter(l); position:absolute; left:12px; top:11px; width:24px; height:24px; border-radius:50%; background:var(--amber); color:#fff; display:grid; place-items:center; font:700 12px var(--mono)}
+.langkah-list li.kini{display:block}
+.no-js .langkah-list li, html:not(.js) .langkah-list li{display:block; margin-bottom:6px}
+.langkah-kontrol{display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap}
+.l-hitung{font:600 13px var(--mono); color:var(--muted); min-width:120px; text-align:center}
+
+/* lembar mini: efek langkah */
+table.grid td{position:relative; transition:background .25s, opacity .3s}
+table.grid td.sorot{background:#fff4e0; animation:sorot-in .4s ease-out both}
+table.grid td.nyala{background:#e5f4ec; animation:nyala-in .45s ease-out both}
+table.grid td.redup{opacity:.32}
+table.grid td.uji{padding-right:52px}
+.lencana{position:absolute; right:4px; top:50%; transform:translateY(-50%); font:700 10px var(--mono); padding:2px 5px; border-radius:5px; animation:lencana-in .35s cubic-bezier(.3,1.6,.5,1) both}
+.lencana.t{background:var(--ok); color:#fff}
+.lencana.f{background:#e4e1d9; color:#6a7183}
+
+/* animasi kartu */
+.kartu.masuk-kanan{animation:dari-kanan .34s cubic-bezier(.2,.8,.2,1) both}
+.kartu.masuk-kiri{animation:dari-kiri .34s cubic-bezier(.2,.8,.2,1) both}
+.kartu.goyang{animation:goyang .42s cubic-bezier(.36,.07,.19,.97) both}
+.kartu.benar{animation:denyut .6s ease-out both}
+.muncul{animation:naik .3s cubic-bezier(.2,.8,.2,1) both}
+.kartu-selesai{text-align:center}
+.kartu-selesai .k-aksi{text-align:left}
+.selesai-ikon{width:64px; height:64px; margin:6px auto 10px; border-radius:50%; background:var(--ok); color:#fff; display:grid; place-items:center; font-size:30px; font-weight:700}
+.kartu-selesai.rayakan .selesai-ikon{animation:pantul .7s cubic-bezier(.3,1.6,.5,1) both}
+
+@keyframes dari-kanan{from{opacity:0; transform:translateX(36px)}}
+@keyframes dari-kiri{from{opacity:0; transform:translateX(-36px)}}
+@keyframes goyang{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes denyut{0%{box-shadow:0 0 0 0 rgba(31,122,77,.35)}100%{box-shadow:0 0 0 14px rgba(31,122,77,0)}}
+@keyframes naik{from{opacity:0; transform:translateY(8px)}}
+@keyframes pantul{0%{transform:scale(.3); opacity:0}60%{transform:scale(1.15); opacity:1}100%{transform:scale(1)}}
+@keyframes pop-token{from{transform:scale(.6); opacity:0}}
+@keyframes sorot-in{from{background:#ffe3b0}}
+@keyframes nyala-in{from{background:#bfe8d0}}
+@keyframes lencana-in{from{opacity:0; transform:translateY(-50%) scale(.4)}}
+
+@media (max-width:600px){
+  .kartu{padding:20px 16px 16px; border-radius:14px}
+  .kartu h2{font-size:20px}
+  .k-aksi .btn.primary{flex:1}
+}
+@media (prefers-reduced-motion:reduce){ .pm-bar i::after{transition:none} }

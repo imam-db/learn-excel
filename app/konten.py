@@ -22,7 +22,7 @@ def kurikulum() -> list[dict]:
             folder = KONTEN / m.get("folder", "") / p.get("folder", "") if p.get("folder") else None
             p["_folder"] = folder
             p["tersedia"] = bool(
-                folder and all((folder / f).is_file() for f in ("pelajaran.md", "soal.xlsx", "kunci.yaml"))
+                folder and all((folder / f).is_file() for f in ("kartu.yaml", "soal.xlsx", "kunci.yaml"))
             )
             p["jumlah_soal"] = len(muat_kunci(folder / "kunci.yaml")["soal"]) if p["tersedia"] else 0
     return data["modul"]
@@ -36,11 +36,45 @@ def cari_pelajaran(modul: str, slug: str) -> dict | None:
     return next((p for p in semua_pelajaran() if p["modul"] == modul and p["slug"] == slug), None)
 
 
-def _front_matter(teks: str) -> tuple[dict, str]:
-    if teks.startswith("---"):
-        _, fm, isi = teks.split("---", 2)
-        return yaml.safe_load(fm) or {}, isi
-    return {}, teks
+JENIS_KARTU = {"teks", "langkah", "pilihan", "ketik", "susun"}
+
+
+def _md(teks: str | None) -> str:
+    return markdown.markdown(teks or "", extensions=["tables", "fenced_code"]) if teks else ""
+
+
+def _md_baris(teks: str | None) -> str:
+    """Markdown satu baris tanpa pembungkus <p>."""
+    html = _md(str(teks) if teks is not None else "")
+    if html.startswith("<p>") and html.endswith("</p>") and html.count("<p>") == 1:
+        html = html[3:-4]
+    return html
+
+
+def _siapkan_kartu(k: dict) -> tuple[dict, dict]:
+    """Kembalikan (kartu untuk template, data mesin untuk JavaScript)."""
+    if k.get("jenis") not in JENIS_KARTU:
+        raise ValueError(f"Jenis kartu tidak dikenal: {k.get('jenis')}")
+    t = dict(k)
+    t["isi_html"] = _md(k.get("isi"))
+    t["tanya_html"] = _md(k.get("tanya"))
+    t["penjelasan_html"] = _md(k.get("penjelasan"))
+    t["langkah"] = [{**L, "teks_html": _md_baris(L.get("teks"))} for L in k.get("langkah", [])]
+    t["pilihan"] = [{**o, "teks_html": _md_baris(o.get("teks")), "alasan_html": _md_baris(o.get("alasan"))}
+                    for o in k.get("pilihan", [])]
+    mesin = {
+        "jenis": k["jenis"],
+        "lembar": k.get("lembar"),
+        "langkah": [{x: L[x] for x in ("sorot", "uji", "pilih_baris", "rumus") if x in L} for L in k.get("langkah", [])],
+        "pilihan": [{"benar": bool(o.get("benar")), "alasan_html": _md_baris(o.get("alasan"))} for o in k.get("pilihan", [])],
+        "jawaban": k.get("jawaban"),
+        "awal": k.get("awal"),
+        "wajib_fungsi": k.get("wajib_fungsi", []),
+        "urutan_bebas": bool(k.get("urutan_bebas")),
+        "potongan": k.get("potongan", []),
+        "petunjuk_html": [_md_baris(x) for x in k.get("petunjuk", [])],
+    }
+    return t, mesin
 
 
 @lru_cache
@@ -48,10 +82,18 @@ def isi_pelajaran(modul: str, slug: str) -> dict | None:
     p = cari_pelajaran(modul, slug)
     if not p or not p["tersedia"]:
         return None
-    meta, md = _front_matter((p["_folder"] / "pelajaran.md").read_text(encoding="utf-8"))
-    html = markdown.markdown(md, extensions=["tables", "fenced_code", "attr_list"])
+    meta = yaml.safe_load((p["_folder"] / "kartu.yaml").read_text(encoding="utf-8"))
+    pasangan = [_siapkan_kartu(k) for k in meta["kartu"]]
     kunci = muat_kunci(p["_folder"] / "kunci.yaml")
-    return {**p, "meta": meta, "html": html, "kunci": kunci, "jumlah_soal": len(kunci["soal"])}
+    return {
+        **p,
+        "meta": meta,
+        "kartu": [a for a, _ in pasangan],
+        "kartu_json": {"data": meta["data"], "kartu": [b for _, b in pasangan]},
+        "jumlah_kartu": len(pasangan),
+        "kunci": kunci,
+        "jumlah_soal": len(kunci["soal"]),
+    }
 
 
 def modul_dari(pelajaran_id: str) -> dict | None:

@@ -50,14 +50,24 @@ def test_halaman_publik(client, path):
 
 
 def test_pelajaran_belum_tersedia_404(client):
-    assert client.get("/belajar/dynamic-arrays/sort").status_code == 404
+    assert client.get("/belajar/dynamic-arrays/unique").status_code == 404
     assert client.get("/belajar/tidak-ada/apa").status_code == 404
 
 
-def test_lembar_mini_dan_konten(client):
-    r = client.get(PEL)
-    assert 'class="lembar-mini"' in r.text and "/static/lembar-mini.js" in r.text
-    assert client.get("/static/lembar-mini.js").status_code == 200
+@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort"])
+def test_kartu_dirender_server(client, path):
+    from app import konten
+    r = client.get(path)
+    assert r.status_code == 200
+    _, modul, slug = path.strip("/").split("/")
+    p = konten.isi_pelajaran(modul, slug)
+    assert r.text.count('<section class="kartu k-') == p["jumlah_kartu"]
+    for k in p["kartu"]:
+        assert k["judul"].replace("&", "&amp;").replace('"', "&#34;") in r.text or k["judul"] in r.text, k["judul"]
+    assert 'id="data-kartu"' in r.text and "k-langkah" in r.text
+    for js in ("mesin-rumus.js", "lembar-mini.js", "kartu.js"):
+        assert f"/static/{js}" in r.text
+        assert client.get(f"/static/{js}").status_code == 200
 
 
 def test_unduh_soal_dan_kunci_tertutup(client):
@@ -88,7 +98,8 @@ def test_semua_halaman_fungsi_tanpa_tautan_mati(client):
 
 def test_sitemap_dan_robots(client):
     r = client.get("/sitemap.xml")
-    assert PEL in r.text and "/referensi/FILTER" in r.text and "/belajar/dynamic-arrays/sort" not in r.text
+    assert PEL in r.text and "/belajar/dynamic-arrays/sort" in r.text and "/referensi/FILTER" in r.text
+    assert "/belajar/dynamic-arrays/unique" not in r.text
     assert "Disallow: /admin/" in client.get("/robots.txt").text
 
 
@@ -128,7 +139,7 @@ def test_alur_login_progres(client):
     url = masuk(client)
     r = client.get(url, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/progres" and client.cookies.get("sesi")
-    assert "Belum mulai" in client.get("/progres").text
+    assert "Proyek belum" in client.get("/progres").text
 
     j = semua_benar()
     j["Soal4"] = (j["Soal4"][0], [["#CALC!"]])
@@ -136,7 +147,7 @@ def test_alur_login_progres(client):
     assert "3/4 soal" in client.get("/progres").text
     unggah(client, buat_jawaban(semua_benar()))
     r = client.get("/progres")
-    assert "Selesai" in r.text and "4/4" in r.text
+    assert "Proyek selesai" in r.text and "4/4" in r.text
 
 
 def test_token_sekali_pakai(client):
@@ -189,5 +200,50 @@ def test_admin_metrik(client):
     client.get("/pro")
     r = client.get("/admin/metrik")
     assert r.status_code == 200
-    for nama in ("daftar", "latihan_dikirim", "latihan_lulus", "modul_selesai", "klik_pro"):
+    for nama in ("daftar", "latihan_dikirim", "latihan_lulus", "klik_pro"):
         assert f"<td>{nama}</td>" in r.text, nama
+    # modul Dynamic arrays punya 2 pelajaran tersedia; baru FILTER yang selesai
+    assert "<td>modul_selesai</td>" not in r.text
+
+
+# ---------- progres kartu ----------
+
+def kirim_progres(c, sampai, pelajaran="dynamic-arrays/filter", csrf_header=True):
+    token = csrf(c, PEL)
+    headers = {"X-CSRF": token} if csrf_header else {}
+    return c.post("/api/progres-kartu", json={"pelajaran": pelajaran, "sampai": sampai}, headers=headers)
+
+
+def test_progres_kartu_butuh_csrf_dan_login(client):
+    assert kirim_progres(client, 3, csrf_header=False).status_code == 403
+    assert kirim_progres(client, 3).status_code == 401
+
+
+def test_progres_kartu_tersimpan_dan_tidak_mundur(client):
+    from app import konten
+    n = konten.isi_pelajaran("dynamic-arrays", "filter")["jumlah_kartu"]
+    client.get(masuk(client))
+    assert kirim_progres(client, 3).json() == {"ok": True, "sampai": 3}
+    assert kirim_progres(client, 1).json()["sampai"] == 3
+    assert f"3/{n} kartu" in client.get("/progres").text
+    assert 'data-sampai="3"' in client.get(PEL).text
+    assert kirim_progres(client, n + 1).status_code == 400
+    assert kirim_progres(client, 2, pelajaran="tidak/ada").status_code == 400
+    assert kirim_progres(client, n).json()["sampai"] == n
+    from app.db import db
+    with db() as c:
+        assert c.execute("select count(*) from peristiwa where nama='kartu_selesai'").fetchone()[0] == 1
+
+
+def test_modul_selesai_setelah_semua_proyek(client):
+    client.get(masuk(client, "admin@contoh.com"))
+    unggah(client, buat_jawaban(semua_benar()))
+    from app.db import db
+    from app import konten
+    with db() as c:
+        uid = c.execute("select id from pengguna where email='admin@contoh.com'").fetchone()[0]
+        for s in konten.isi_pelajaran("dynamic-arrays", "sort")["kunci"]["soal"]:
+            c.execute("insert into soal_lulus values (?,?,?,0)", (uid, "dynamic-arrays/sort", s["lembar"]))
+    unggah(client, buat_jawaban(semua_benar()))
+    with db() as c:
+        assert c.execute("select count(*) from peristiwa where nama='modul_selesai'").fetchone()[0] == 1

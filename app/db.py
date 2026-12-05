@@ -48,6 +48,13 @@ create table if not exists peristiwa(
   waktu integer not null
 );
 create index if not exists idx_peristiwa_nama on peristiwa(nama);
+create table if not exists kartu_progres(
+  pengguna_id integer not null references pengguna(id),
+  pelajaran text not null,
+  sampai integer not null,
+  waktu integer not null,
+  primary key (pengguna_id, pelajaran)
+);
 """
 
 

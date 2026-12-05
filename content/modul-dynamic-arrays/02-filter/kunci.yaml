@@ -1,4 +1,4 @@
-# Aturan penilaian pelajaran FILTER. Dibuat oleh scripts/buat_soal_filter.py — jangan diedit manual.
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_filter.py — jangan diedit manual.
 # File ini TIDAK dibagikan ke pengguna.
 id: dynamic-arrays-02-filter
 file_soal: soal.xlsx
@@ -13,7 +13,7 @@ soal:
       - ["Madu Hutan", "Jawa Barat", 5300000, "Mar"]
     urutan_penting: false
     toleransi: 0.01
-    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
     pesan:
       lulus: "Rapi sekali."
       petunjuk: "Array: Data!A2:D11. Syarat: kolom Wilayah sama dengan \"Jawa Barat\"."
@@ -25,7 +25,7 @@ soal:
       - ["Madu Hutan", "Jawa Barat", 5300000, "Mar"]
     urutan_penting: false
     toleransi: 0.01
-    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
     pesan:
       lulus: "Mantap, dua syarat beres."
       petunjuk: "Gabungkan dua syarat dengan tanda * dan bungkus tiap syarat dengan kurung. Tulis angka tanpa titik: 5000000."
@@ -37,7 +37,7 @@ soal:
       - ["Teh Melati", "Jawa Timur", 3100000, "Jan"]
     urutan_penting: true
     toleransi: 0.01
-    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
     pesan:
       lulus: "Hasilnya terurut sempurna."
       petunjuk: "Bungkus FILTER dengan SORT. Penjualan ada di kolom ke-3 hasil; -1 berarti urut menurun."
@@ -47,7 +47,7 @@ soal:
       - ["Tidak ada data"]
     urutan_penting: false
     toleransi: 0.01
-    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
     pesan:
       lulus: "Sekarang tidak ada error yang menakutkan."
       petunjuk: "Tanpa argumen ketiga hasilnya #CALC!. Isi argumen ketiga (if_empty) dengan teks dalam tanda kutip."

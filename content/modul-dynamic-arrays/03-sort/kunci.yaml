@@ -1,0 +1,74 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_sort.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-03-sort
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Eka", "Jakarta", 160000000, 168000000]
+      - ["Gita", "Bandung", 130000000, 149500000]
+      - ["Bunga", "Jakarta", 150000000, 141000000]
+      - ["Andi", "Bandung", 120000000, 132000000]
+      - ["Intan", "Surabaya", 125000000, 125000000]
+      - ["Citra", "Surabaya", 100000000, 118000000]
+      - ["Hadi", "Jakarta", 140000000, 112000000]
+      - ["Joko", "Bandung", 95000000, 102600000]
+      - ["Dedi", "Bandung", 110000000, 99000000]
+      - ["Fajar", "Surabaya", 90000000, 86400000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "Juara penjualan langsung terlihat di atas."
+      petunjuk: "SORT(array; sort_index; sort_order). Realisasi ada di kolom ke-4; -1 berarti urut menurun."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Gita", "Bandung", 130000000, 149500000]
+      - ["Andi", "Bandung", 120000000, 132000000]
+      - ["Joko", "Bandung", 95000000, 102600000]
+      - ["Dedi", "Bandung", 110000000, 99000000]
+      - ["Eka", "Jakarta", 160000000, 168000000]
+      - ["Bunga", "Jakarta", 150000000, 141000000]
+      - ["Hadi", "Jakarta", 140000000, 112000000]
+      - ["Intan", "Surabaya", 125000000, 125000000]
+      - ["Citra", "Surabaya", 100000000, 118000000]
+      - ["Fajar", "Surabaya", 90000000, 86400000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SORTBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Rapi per cabang, terurut di dalamnya."
+      petunjuk: "Pakai SORTBY dengan dua pasang kunci: kolom Cabang dengan 1, lalu kolom Realisasi dengan -1."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Citra", "Surabaya", 100000000, 118000000]
+      - ["Gita", "Bandung", 130000000, 149500000]
+      - ["Andi", "Bandung", 120000000, 132000000]
+      - ["Joko", "Bandung", 95000000, 102600000]
+      - ["Eka", "Jakarta", 160000000, 168000000]
+      - ["Intan", "Surabaya", 125000000, 125000000]
+      - ["Fajar", "Surabaya", 90000000, 86400000]
+      - ["Bunga", "Jakarta", 150000000, 141000000]
+      - ["Dedi", "Bandung", 110000000, 99000000]
+      - ["Hadi", "Jakarta", 140000000, 112000000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SORTBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Inilah kekuatan SORTBY: urutkan menurut apa saja, tanpa kolom bantu."
+      petunjuk: "Kunci urutan SORTBY boleh berupa hitungan: Data!D2:D11/Data!C2:C11."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Eka", "Jakarta", 160000000, 168000000]
+      - ["Gita", "Bandung", 130000000, 149500000]
+      - ["Bunga", "Jakarta", 150000000, 141000000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TAKE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Papan peringkat siap dipajang."
+      petunjuk: "Urutkan dulu dengan SORT, lalu ambil 3 baris teratas dengan TAKE(…; 3)."

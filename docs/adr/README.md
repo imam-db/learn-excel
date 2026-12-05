@@ -8,3 +8,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0002](0002-penilaian-mvp-lewat-unggah-xlsx.md) | Penilaian latihan MVP lewat unggah file .xlsx | Diterima | 2026-12-05 |
 | [0003](0003-penilai-python-openpyxl.md) | Penilai ditulis dengan Python + openpyxl | Diterima | 2026-12-05 |
 | [0004](0004-web-fastapi-jinja-sqlite.md) | Web MVP memakai FastAPI + Jinja2 + SQLite dalam satu layanan Python | Diterima | 2026-12-05 |
+| [0005](0005-pelajaran-format-kartu-interaktif.md) | Pelajaran memakai format kartu interaktif beranimasi | Diterima | 2026-12-05 |

@@ -1,0 +1,153 @@
+judul: "SORT & SORTBY: urutkan data dengan satu rumus"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 3 dari 5"
+ringkas: "Belajar SORT dan SORTBY di Excel 365 lewat kartu interaktif: urut naik/turun, beberapa kunci, urut menurut hasil hitungan, dan peringkat teratas dengan TAKE. Ditutup proyek di Excel asli."
+durasi: "± 12 menit"
+data:
+  - [Sales, Cabang, Target, Realisasi]
+  - [Andi, Bandung, 120000000, 132000000]
+  - [Bunga, Jakarta, 150000000, 141000000]
+  - [Citra, Surabaya, 100000000, 118000000]
+  - [Dedi, Bandung, 110000000, 99000000]
+  - [Eka, Jakarta, 160000000, 168000000]
+  - [Fajar, Surabaya, 90000000, 86400000]
+  - [Gita, Bandung, 130000000, 149500000]
+  - [Hadi, Jakarta, 140000000, 112000000]
+  - [Intan, Surabaya, 125000000, 125000000]
+  - [Joko, Bandung, 95000000, 102600000]
+
+kartu:
+  - jenis: teks
+    judul: Rapat bulanan, 10 menit lagi
+    isi: |
+      Manajer penjualan minta papan peringkat sales: **siapa paling tinggi realisasinya?**
+
+      Mengurutkan lewat menu Sort mengubah data asli, dan harus diulang setiap ada angka baru. Di Excel 365, hasil urutan bisa dibuat dengan **satu rumus** yang ikut berubah otomatis.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: Lihat kolom **Realisasi**. Siapa yang realisasinya paling besar?
+    lembar: {}
+    pilihan:
+      - teks: Gita
+        alasan: "Gita besar (149,5 juta), tetapi masih ada yang lebih besar."
+      - teks: Eka
+        benar: true
+        alasan: "Betul, Eka dengan 168 juta. Dengan SORT, nama ini otomatis berada di urutan teratas."
+      - teks: Bunga
+        alasan: "Bunga punya 141 juta. Lihat lagi baris Eka."
+
+  - jenis: langkah
+    judul: Begini SORT bekerja
+    isi: Ikuti langkahnya, atau tekan **Putar otomatis**.
+    langkah:
+      - teks: "Pertama, **array**: data yang diurutkan, `A2:D11`."
+        sorot: A2:D11
+      - teks: "**sort_index** memilih kolom acuan. Realisasi adalah kolom ke-**4** dalam array."
+        sorot: D2:D11
+      - teks: "**sort_order**: `1` = naik (terkecil dulu), `-1` = turun (terbesar dulu)."
+        sorot: D2:D11
+        rumus: '=SORT(A2:D11;4;1)'
+      - teks: "Dengan `-1`, juara penjualan langsung di atas. Data aslinya tidak berubah sama sekali."
+        rumus: '=SORT(A2:D11;4;-1)'
+
+  - jenis: teks
+    judul: Cara menulis SORT
+    isi: |
+      ```
+      =SORT(array; [sort_index]; [sort_order]; [by_col])
+      ```
+
+      | Argumen | Arti |
+      | --- | --- |
+      | `array` | Data yang diurutkan |
+      | `[sort_index]` | Nomor kolom acuan dalam array. Bawaan 1 |
+      | `[sort_order]` | `1` naik (bawaan), `-1` turun |
+      | `[by_col]` | `TRUE` untuk mengurutkan per kolom. Jarang dipakai |
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: Susun rumus untuk mengurutkan data menurut **nama Sales dari A ke Z**.
+    potongan: ['=SORT(', 'A2:D11', ';', '1', ';', '1', ')', '4', '-1']
+    jawaban: '=SORT(A2:D11;1;1)'
+    penjelasan: "Kolom Sales adalah kolom ke-1, dan A ke Z berarti urut naik (`1`). Karena keduanya nilai bawaan, `=SORT(A2:D11)` juga memberi hasil yang sama."
+
+  - jenis: ketik
+    judul: Giliranmu
+    tanya: Urutkan data dari **Target terkecil** ke terbesar.
+    jawaban: '=SORT(A2:D11;3;1)'
+    wajib_fungsi: [SORT]
+    petunjuk:
+      - "Target adalah kolom ke-3."
+      - "Terkecil dulu berarti urut naik: `1` (atau dikosongkan)."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: Rumus di F2 ingin mengurutkan Realisasi dari terbesar, tetapi error. Perbaiki.
+    awal: '=SORT(A2:D11;4;"turun")'
+    jawaban: '=SORT(A2:D11;4;-1)'
+    petunjuk:
+      - "sort_order harus berupa angka, bukan kata."
+    penjelasan: "SORT hanya mengenal `1` dan `-1` untuk arah urutan. Teks seperti \"turun\" menghasilkan `#VALUE!`."
+
+  - jenis: langkah
+    judul: "SORTBY: urutkan dengan beberapa kunci"
+    isi: Manajer ingin melihat **per cabang**, dan di dalam tiap cabang yang terbaik di atas. SORT hanya punya satu kunci, jadi kita pakai **SORTBY**.
+    langkah:
+      - teks: "Kunci pertama: **Cabang** dari A ke Z."
+        sorot: B2:B11
+      - teks: "Kunci kedua: **Realisasi** dari terbesar. Dipakai bila kunci pertama sama."
+        sorot: [B2:B11, D2:D11]
+      - teks: "`=SORTBY(A2:D11; B2:B11; 1; D2:D11; -1)` berarti pasangan rentang acuan dan arah, ditulis berurutan."
+        rumus: '=SORTBY(A2:D11;B2:B11;1;D2:D11;-1)'
+
+  - jenis: pilihan
+    judul: SORT atau SORTBY?
+    tanya: Apa kelebihan utama **SORTBY** dibanding SORT?
+    pilihan:
+      - teks: "SORTBY lebih cepat dihitung"
+        alasan: "Kecepatannya kurang lebih sama. Bedanya ada di cara menentukan acuan urutan."
+      - teks: "Acuannya berupa rentang atau hitungan apa saja, dan bisa beberapa kunci"
+        benar: true
+        alasan: "Tepat. SORTBY tidak memakai nomor kolom, tetapi rentang acuan, termasuk hasil hitungan seperti `D2:D11-C2:C11`."
+      - teks: "SORTBY bisa mengurutkan teks, SORT tidak"
+        alasan: "SORT juga bisa mengurutkan teks, mis. nama dari A ke Z."
+
+  - jenis: ketik
+    judul: Urutkan menurut hasil hitungan
+    tanya: Urutkan data dari **selisih terbesar** antara Realisasi dan Target (Realisasi − Target), tanpa kolom bantu.
+    jawaban: '=SORTBY(A2:D11;D2:D11-C2:C11;-1)'
+    wajib_fungsi: [SORTBY]
+    petunjuk:
+      - "Acuan urutan SORTBY boleh berupa hitungan: `D2:D11-C2:C11`."
+      - "Terbesar dulu berarti `-1`."
+    penjelasan: "Gita (+19,5 juta) teratas, Hadi (−28 juta) terbawah. Tidak perlu kolom selisih tambahan di tabel."
+
+  - jenis: langkah
+    judul: "Bonus: tiga teratas dengan TAKE"
+    isi: Papan peringkat biasanya hanya menampilkan beberapa nama teratas.
+    langkah:
+      - teks: "Urutkan dulu dari Realisasi terbesar."
+        rumus: '=SORT(A2:D11;4;-1)'
+      - teks: "`TAKE(…; 3)` mengambil 3 baris pertama dari hasil itu."
+        rumus: '=TAKE(SORT(A2:D11;4;-1);3)'
+
+  - jenis: ketik
+    judul: Dua terbawah
+    tanya: Tampilkan **2 sales dengan Realisasi terkecil** (semua kolom).
+    jawaban: '=TAKE(SORT(A2:D11;4;1);2)'
+    urutan_bebas: true
+    wajib_fungsi: [TAKE]
+    petunjuk:
+      - "Urutkan naik dengan SORT, lalu ambil 2 baris pertama dengan TAKE."
+      - "Cara lain: urut turun lalu `TAKE(…; -2)` untuk 2 baris terakhir."
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `=SORT(array; kolom; 1/-1)` mengurutkan menurut satu kolom dalam array.
+      - `=SORTBY(array; acuan1; arah1; acuan2; arah2; …)` bisa beberapa kunci dan acuan berupa hitungan.
+      - Arah urutan selalu angka: `1` naik, `-1` turun.
+      - `TAKE(hasil; n)` mengambil n baris teratas; `n` negatif mengambil dari bawah.
+
+      Berikutnya: proyek 4 soal di Excel sungguhan.

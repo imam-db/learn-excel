@@ -29,7 +29,9 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Soal .xlsx + kunci pelajaran FILTER | 1 | [specs/mvp.md](specs/mvp.md) | Selesai |
 | Penilai otomatis (`grader/`) | 1 | [specs/mvp.md](specs/mvp.md) | Selesai, diuji dengan file tiruan; perlu uji file Excel asli |
 | Web MVP (akun, unggah, progres, analitik) | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai, belum deploy |
-| Konten 11 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Format pelajaran kartu interaktif beranimasi | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (FILTER dikonversi) |
+| Pelajaran SORT & SORTBY | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
+| Konten 10 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
 | Office Add-in | 2 | — | Belum mulai |

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ p.meta.judul or p.judul }} — Belajar Excel 365{% endblock %}
+{% block title %}{{ p.meta.judul }} — Belajar Excel 365{% endblock %}
 {% block desc %}{{ p.meta.ringkas }}{% endblock %}
+{% block head %}<script>document.documentElement.classList.add("js");</script>{% endblock %}
 {% block main %}
+{% set label = {"teks": "Konsep", "langkah": "Lihat cara kerjanya", "pilihan": "Tebak", "ketik": "Coba sendiri", "susun": "Susun rumus"} %}
 <div class="wrap">
   {% include "_sidebar.html" %}
   <article class="lesson-body">
@@ -9,14 +11,80 @@
     <h1>{{ p.meta.judul }}</h1>
     <div class="meta">
       {% if p.meta.durasi %}<span class="chip">{{ p.meta.durasi }}</span>{% endif %}
-      <span class="chip">{{ p.jumlah_soal }} soal latihan</span>
-      <span class="chip">Excel 365 &amp; Excel for the web</span>
+      <span class="chip">{{ p.jumlah_kartu }} kartu</span>
+      <span class="chip">Proyek {{ p.jumlah_soal }} soal di Excel</span>
     </div>
 
-    <div class="prose">{{ p.html|safe }}</div>
+    <div class="pemutar" id="pemutar" data-pelajaran="{{ p.id }}" data-login="{{ 1 if pengguna else 0 }}" data-sampai="{{ kartu_sampai or 0 }}" data-csrf="{{ csrf }}">
+      <div class="pm-atas" aria-hidden="true">
+        <div class="pm-bar">{% for k in p.kartu %}<i></i>{% endfor %}</div>
+        <span class="pm-hitung"></span>
+      </div>
+
+      {% for k in p.kartu %}
+      <section class="kartu k-{{ k.jenis }}" data-i="{{ loop.index0 }}" aria-label="Kartu {{ loop.index }} dari {{ p.jumlah_kartu }}">
+        <div class="k-label">{{ label[k.jenis] }}</div>
+        <h2>{{ k.judul }}</h2>
+        {% if k.isi_html %}<div class="prose">{{ k.isi_html|safe }}</div>{% endif %}
+        {% if k.tanya_html %}<div class="prose tanya">{{ k.tanya_html|safe }}</div>{% endif %}
+
+        {% if k.jenis == "langkah" %}
+          <div class="k-lembar"></div>
+          <ol class="langkah-list">{% for L in k.langkah %}<li>{{ L.teks_html|safe }}</li>{% endfor %}</ol>
+          <div class="langkah-kontrol">
+            <button type="button" class="btn l-prev" aria-label="Langkah sebelumnya">◀</button>
+            <span class="l-hitung"></span>
+            <button type="button" class="btn l-next">Langkah berikutnya ▶</button>
+            <button type="button" class="btn ghost l-putar">▶ Putar otomatis</button>
+          </div>
+        {% elif "lembar" in k or k.jenis == "ketik" %}
+          <div class="k-lembar"></div>
+        {% endif %}
+
+        {% if k.lembar and k.lembar.contoh %}
+          <div class="tries">{% for c in k.lembar.contoh %}<button type="button" data-j="{{ loop.index0 }}">{{ c.label }}</button>{% endfor %}</div>
+        {% endif %}
+
+        {% if k.jenis == "pilihan" %}
+          <div class="opsi" role="radiogroup">
+            {% for o in k.pilihan %}<button type="button" class="opsi-btn" role="radio" aria-checked="false" data-j="{{ loop.index0 }}"><span class="opsi-huruf">{{ "ABCDEFG"[loop.index0] }}</span><span>{{ o.teks_html|safe }}</span></button>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if k.jenis == "susun" %}
+          <div class="susun-tray" aria-live="polite"><span class="susun-kosong">Ketuk potongan di bawah untuk menyusun rumus</span></div>
+          <div class="susun-potongan">{% for t in k.potongan %}<button type="button" class="token" data-j="{{ loop.index0 }}">{{ t }}</button>{% endfor %}</div>
+          <div class="k-lembar susun-lembar" hidden></div>
+        {% endif %}
+
+        <div class="fb" role="status" aria-live="polite"></div>
+        {% if k.penjelasan_html %}<div class="penjelasan" hidden>{{ k.penjelasan_html|safe }}</div>{% endif %}
+
+        <div class="k-aksi">
+          <button type="button" class="btn k-kembali">← Kembali</button>
+          <span class="sp"></span>
+          {% if k.petunjuk %}<button type="button" class="btn ghost k-petunjuk">Petunjuk</button>{% endif %}
+          <button type="button" class="btn ghost k-jawaban" hidden>Lihat jawaban</button>
+          <button type="button" class="btn primary k-utama">Lanjut</button>
+        </div>
+      </section>
+      {% endfor %}
+
+      <section class="kartu kartu-selesai" data-i="{{ p.jumlah_kartu }}">
+        <div class="selesai-ikon" aria-hidden="true">✓</div>
+        <h2>Semua kartu selesai!</h2>
+        <p class="muted">Satu langkah lagi: buktikan di Excel sungguhan lewat proyek {{ p.jumlah_soal }} soal.</p>
+        <div class="k-aksi">
+          <button type="button" class="btn k-ulang">Ulangi kartu</button>
+          <span class="sp"></span>
+          <a class="btn primary" href="#latihan">Kerjakan proyek ↓</a>
+        </div>
+      </section>
+    </div>
+    <noscript><p class="note">Aktifkan JavaScript untuk mencoba kartu interaktif. Isi kartu tetap bisa dibaca di atas.</p></noscript>
 
     <section class="latihan" id="latihan">
-      <h2>Latihan di Excel</h2>
+      <h2>Proyek: kerjakan di Excel asli</h2>
       <div class="grid3 steps3">
         <div class="card"><div class="k">LANGKAH 1</div><h3>Unduh soal</h3><p>Berisi data, {{ p.jumlah_soal }} soal, dan petunjuk.</p>
           <a class="btn primary" href="/belajar/{{ p.modul }}/{{ p.slug }}/soal.xlsx" download>Unduh {{ p.slug }}-latihan.xlsx</a></div>
@@ -32,7 +100,7 @@
           <input type="file" id="jawaban" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
         </label>
         <button class="btn primary" type="submit">Nilai jawaban</button>
-        {% if not pengguna %}<p class="muted small"><a href="/masuk?next={{ request.url.path }}">Masuk</a> supaya progresmu tersimpan.</p>{% endif %}
+        {% if not pengguna %}<p class="muted small"><a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> supaya progresmu tersimpan.</p>{% endif %}
       </form>
 
       {% if ditolak %}
@@ -51,15 +119,18 @@
             </li>
             {% endfor %}
           </ul>
-          {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan. <a href="/masuk?next={{ request.url.path|replace('/nilai','') }}">Masuk</a> untuk menyimpan progres.</p>{% endif %}
+          {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan. <a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> untuk menyimpan progres.</p>{% endif %}
         </div>
       {% endif %}
     </section>
   </article>
 </div>
+<script type="application/json" id="data-kartu">{{ p.kartu_json|tojson }}</script>
 {% endblock %}
 {% block scripts %}
+<script src="/static/mesin-rumus.js"></script>
 <script src="/static/lembar-mini.js"></script>
+<script src="/static/kartu.js"></script>
 <script>
   const f = document.getElementById("jawaban");
   f && f.addEventListener("change", () => { document.getElementById("namaFile").textContent = f.files[0] ? f.files[0].name : ""; });

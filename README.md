@@ -2,7 +2,7 @@
 
 Platform belajar Excel 365 berbahasa Indonesia: pelajaran singkat, kasus kerja Indonesia, dan latihan yang dinilai otomatis.
 
-Status: **web MVP berjalan lokal** (belum deploy). Pelajaran tersedia: FILTER.
+Status: **web MVP berjalan lokal** (belum deploy). Pelajaran tersedia (format kartu interaktif): FILTER, SORT & SORTBY.
 
 ## Menjalankan
 
@@ -16,7 +16,7 @@ python -m uvicorn app.main:app --reload
 
 Buka http://localhost:8000. Tanpa `APP_SECRET`, aplikasi berjalan dalam mode pengembangan: tautan masuk ditampilkan di halaman, tidak dikirim lewat email. Data tersimpan di `data/app.db`.
 
-Tes semua (penilai + web):
+Tes semua (penilai, web, validasi kartu; validasi kartu butuh Node.js):
 
 ```powershell
 python -m pytest
@@ -28,7 +28,7 @@ Variabel lingkungan untuk produksi: `APP_SECRET`, `APP_BASE_URL`, `APP_DB`, `SMT
 
 - `app/`: aplikasi web (FastAPI + Jinja2 + SQLite)
 - `grader/`: penilai jawaban `.xlsx` (bisa juga dipakai lewat `python -m grader <kunci.yaml> <jawaban.xlsx>`)
-- `content/`: kurikulum, pelajaran (Markdown + soal + kunci), referensi fungsi
+- `content/`: kurikulum, pelajaran (`kartu.yaml` + soal + kunci), referensi fungsi
 - `scripts/`: pembuat file soal
 - `prototype/`: prototipe awal satu file (dibekukan)
 - `tests/`: tes

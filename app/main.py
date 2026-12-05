@@ -13,7 +13,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -65,6 +65,14 @@ def periksa_csrf(request: Request, token: str) -> None:
         raise HTTPException(403, "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.")
 
 
+def kartu_pengguna(uid: int | None) -> dict[str, int]:
+    if uid is None:
+        return {}
+    with db() as c:
+        return {r["pelajaran"]: r["sampai"] for r in c.execute(
+            "select pelajaran, sampai from kartu_progres where pengguna_id=?", (uid,))}
+
+
 def progres_pengguna(uid: int | None) -> dict[str, set[str]]:
     if uid is None:
         return {}
@@ -102,7 +110,9 @@ def belajar(request: Request):
 def pelajaran(request: Request, modul: str, slug: str):
     p = ambil_pelajaran(modul, slug)
     u = pengguna_saat_ini(request)
-    return render(request, "pelajaran.html", p=p, pengguna=u, progres=progres_pengguna(u["id"] if u else None))
+    uid = u["id"] if u else None
+    return render(request, "pelajaran.html", p=p, pengguna=u, progres=progres_pengguna(uid),
+                  kartu_sampai=kartu_pengguna(uid).get(p["id"], 0))
 
 
 @app.get("/belajar/{modul}/{slug}/soal.xlsx")
@@ -147,7 +157,38 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
                     _cek_modul_selesai(c, uid, p["id"])
 
     return render(request, "pelajaran.html", status=400 if ditolak else 200, p=p, pengguna=u,
-                  progres=progres_pengguna(uid), hasil=hasil, ditolak=ditolak)
+                  progres=progres_pengguna(uid), hasil=hasil, ditolak=ditolak,
+                  kartu_sampai=kartu_pengguna(uid).get(p["id"], 0))
+
+
+@app.post("/api/progres-kartu")
+async def progres_kartu(request: Request):
+    token = request.headers.get("x-csrf", "")
+    cookie = request.cookies.get("csrf")
+    if not cookie or not token or not secrets.compare_digest(cookie, token):
+        return JSONResponse({"ok": False, "pesan": "CSRF"}, status_code=403)
+    u = pengguna_saat_ini(request)
+    if not u:
+        return JSONResponse({"ok": False, "pesan": "Belum masuk"}, status_code=401)
+    try:
+        body = await request.json()
+        modul, slug = str(body["pelajaran"]).split("/", 1)
+        sampai = int(body["sampai"])
+    except Exception:
+        return JSONResponse({"ok": False, "pesan": "Data tidak valid"}, status_code=400)
+    p = konten.isi_pelajaran(modul, slug)
+    if not p or not 0 <= sampai <= p["jumlah_kartu"]:
+        return JSONResponse({"ok": False, "pesan": "Data tidak valid"}, status_code=400)
+    with db() as c:
+        lama = c.execute("select sampai from kartu_progres where pengguna_id=? and pelajaran=?", (u["id"], p["id"])).fetchone()
+        lama = lama["sampai"] if lama else 0
+        if sampai > lama:
+            c.execute("insert into kartu_progres values (?,?,?,?) on conflict(pengguna_id, pelajaran) "
+                      "do update set sampai=excluded.sampai, waktu=excluded.waktu",
+                      (u["id"], p["id"], sampai, int(time.time())))
+            if sampai == p["jumlah_kartu"]:
+                catat(c, "kartu_selesai", u["id"], pelajaran=p["id"])
+    return {"ok": True, "sampai": max(sampai, lama)}
 
 
 @app.get("/belajar/{modul}/{slug}/nilai")
@@ -226,7 +267,10 @@ def progres(request: Request):
     with db() as c:
         riwayat = c.execute("select pelajaran, skor, waktu from percobaan where pengguna_id=? order by waktu desc limit 10",
                             (u["id"],)).fetchall()
-    return render(request, "progres.html", pengguna=u, progres=progres_pengguna(u["id"]), jumlah=jumlah, riwayat=riwayat)
+    kartu_total = {p["id"]: konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_kartu"]
+                   for p in konten.semua_pelajaran() if p["tersedia"]}
+    return render(request, "progres.html", pengguna=u, progres=progres_pengguna(u["id"]), jumlah=jumlah,
+                  riwayat=riwayat, kartu=kartu_pengguna(u["id"]), kartu_total=kartu_total)
 
 
 # ---------------- referensi ----------------

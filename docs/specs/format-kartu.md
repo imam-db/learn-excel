@@ -1,0 +1,95 @@
+# Spesifikasi: Pelajaran format kartu interaktif beranimasi
+
+> Status: dikerjakan — 2026-12-05. Keputusan: [ADR 0005](../adr/0005-pelajaran-format-kartu-interaktif.md). Menggantikan `pelajaran.md` di [web-mvp.md](web-mvp.md).
+
+## Tujuan
+
+Pelajaran terasa seperti Brilliant: satu kartu per layar, langsung mencoba, umpan balik instan, dan cara kerja rumus diperagakan langkah demi langkah dengan animasi. Pelajaran ditutup proyek di Excel asli.
+
+## Struktur file
+
+```
+content/<modul>/<pelajaran>/
+  kartu.yaml   # isi pelajaran (menggantikan pelajaran.md)
+  soal.xlsx    # proyek penutup
+  kunci.yaml   # kunci proyek
+```
+
+### `kartu.yaml`
+
+```yaml
+judul: "FILTER: ambil data yang memenuhi syarat"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 2 dari 5"
+ringkas: "Deskripsi untuk mesin pencari."
+durasi: "± 12 menit"
+data:                       # data lembar mini; baris pertama = judul kolom
+  - [Produk, Wilayah, Penjualan, Bulan]
+  - [Kopi Arabika, Jawa Barat, 7250000, Jan]
+kartu:
+  - jenis: teks | langkah | pilihan | ketik | susun
+    judul: "Judul singkat kartu"
+    ...                     # field per jenis, lihat di bawah
+```
+
+Teks (`isi`, `tanya`, `penjelasan`, `alasan`, `teks` langkah) ditulis dalam Markdown. Rumus memakai pemisah `;` (mesin juga menerima `,`). Sel rumus pada lembar mini selalu di sudut kiri atas area hasil: satu kolom kosong setelah data, baris 2 (untuk data 4 kolom berarti F2).
+
+### Jenis kartu
+
+| Jenis | Field | Cara dinilai |
+| --- | --- | --- |
+| `teks` | `isi`, opsional `lembar` | Tidak dinilai; tombol Lanjut |
+| `langkah` | `isi` (opsional), `langkah: [...]` | Tidak dinilai; pengguna memutar langkah (Berikutnya/Sebelumnya/Putar otomatis), Lanjut aktif setelah langkah terakhir |
+| `pilihan` | `tanya`, opsional `lembar`, `pilihan: [{teks, benar, alasan}]` | Benar bila memilih opsi `benar: true`; alasan opsi tampil sebagai umpan balik |
+| `ketik` | `tanya`, `jawaban`, opsional `awal`, `wajib_fungsi`, `urutan_bebas`, `petunjuk: [...]`, `penjelasan` | Rumus pengguna dihitung mesin; benar bila hasilnya sama dengan hasil `jawaban` (dan fungsi wajib dipakai). `awal` berisi rumus salah untuk soal "perbaiki rumus" |
+| `susun` | `tanya`, `potongan: [...]`, `jawaban`, opsional `penjelasan` | Pengguna mengetuk potongan secara berurutan; rumus hasil susunan dihitung dan dibandingkan seperti `ketik`. Potongan pengecoh boleh ada |
+
+`lembar` (opsional di `teks`/`pilihan`): `{rumus, bisa_ubah: bool, contoh: [{label, rumus, isi_tambahan: {G4: "Catatan"}}]}`.
+
+Setiap langkah dalam kartu `langkah` adalah satu keadaan lembar yang utuh (tidak menumpuk), berisi `teks` dan kombinasi dari:
+
+| Field | Efek animasi |
+| --- | --- |
+| `sorot: "B2:B11"` | Rentang disorot (bingkai + latar berwarna, muncul halus) |
+| `uji: {rumus: 'B2:B11="Jawa Barat"', di: "B2:B11"}` | Hasil ekspresi tampil sebagai lencana TRUE/FALSE di sel `di`, muncul bergiliran per sel |
+| `pilih_baris: {rentang: "A2:D11", syarat: 'B2:B11="Jawa Barat"'}` | Baris yang memenuhi syarat menyala; baris lain meredup |
+| `rumus: '=FILTER(…)'` | Rumus dijalankan di sel hasil; hasil spill muncul bergiliran |
+
+### Animasi antarmuka
+
+- Perpindahan kartu: geser dan memudar (maju dari kanan, mundur dari kiri), sekitar 300 ms.
+- Benar: tanda ✓ memantul dan kartu berdenyut hijau. Salah: kartu bergoyang singkat dan umpan balik muncul dari bawah.
+- Bilah progres per kartu terisi halus.
+- Hasil spill muncul bergiliran per sel (stagger).
+- Pilihan yang dipilih berubah warna dengan transisi; opsi benar disorot setelah dinilai.
+- `prefers-reduced-motion: reduce` mematikan semua animasi; langkah tetap bisa diputar manual.
+
+## Pemutar kartu
+
+- Server merender semua kartu sebagai `<section class="kartu">` (isi lengkap di HTML untuk SEO dan tanpa JavaScript). JavaScript (`kartu.js`) menampilkan satu kartu per layar.
+- Navigasi: Periksa → umpan balik → Lanjut. Tombol Kembali ke kartu sebelumnya. Enter = Periksa/Lanjut.
+- Setelah 2 kali salah muncul tombol "Lihat jawaban". Petunjuk bertahap diambil dari `petunjuk`.
+- Selesai semua kartu: layar selesai, lalu arahkan ke proyek (unduh dan unggah `.xlsx`).
+- Progres kartu: disimpan di `localStorage`. Untuk pengguna yang login, juga dikirim ke `POST /api/progres-kartu` (`{pelajaran, sampai}`, CSRF lewat header `X-CSRF`), disimpan di tabel `kartu_progres`, dan dicatat sebagai peristiwa `kartu_selesai` saat kartu terakhir tuntas.
+
+## Mesin rumus
+
+- `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE, TAKE, DROP, CHOOSECOLS, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`.
+- `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
+
+## Tes
+
+- `tests/cek_kartu.mjs` (Node) dijalankan dari `tests/test_kartu.py`:
+  - semua `kartu.yaml` valid (jenis dikenal, field wajib ada, tepat satu opsi benar);
+  - setiap `jawaban`, `rumus` langkah, `uji`, dan `syarat` bisa dihitung mesin tanpa error;
+  - rumus `awal` pada kartu perbaiki memang menghasilkan jawaban yang berbeda;
+  - setiap `jawaban` susun bisa dibentuk dari potongan yang tersedia;
+  - **mesin vs kunci**: rumus acuan proyek FILTER dan SORT dihitung mesin dan hasilnya harus sama dengan `kunci.yaml` (dihitung di Python).
+- `tests/test_web.py`: halaman pelajaran merender kartu; API progres menolak tanpa CSRF/login dan menyimpan saat login.
+
+## Kriteria selesai
+
+- [x] FILTER dikonversi ke kartu, termasuk minimal satu kartu `langkah` beranimasi.
+- [x] Pelajaran SORT & SORTBY tersedia dalam format kartu, dengan proyek `.xlsx`.
+- [x] Semua tes lulus, termasuk validasi kartu lewat Node.
+- [x] Dicoba di browser: navigasi, animasi, keempat jenis kartu interaktif, dan progres tersimpan.

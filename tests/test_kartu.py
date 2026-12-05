@@ -1,0 +1,75 @@
+"""Validasi kartu pelajaran dan mesin rumus browser (docs/specs/format-kartu.md).
+
+Menjalankan tests/cek_kartu.cjs dengan Node: setiap rumus di kartu dihitung oleh mesin
+yang sama dengan yang dipakai browser, dan hasil mesin dibandingkan dengan kunci proyek
+(yang dihitung di Python oleh skrip pembuat soal).
+"""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+from openpyxl import load_workbook
+
+AKAR = Path(__file__).resolve().parent.parent
+KONTEN = AKAR / "content"
+NODE = shutil.which("node")
+
+# Rumus acuan proyek per soal. Di file soal data ada di lembar "Data"; di mesin data ada di A1.
+RUMUS_PROYEK = {
+    "modul-dynamic-arrays/02-filter": {
+        "Soal1": '=FILTER(A2:D11;B2:B11="Jawa Barat")',
+        "Soal2": '=FILTER(A2:D11;(B2:B11="Jawa Barat")*(C2:C11>5000000))',
+        "Soal3": '=SORT(FILTER(A2:D11;B2:B11="Jawa Timur");3;-1)',
+        "Soal4": '=FILTER(A2:D11;B2:B11="Sumatera Utara";"Tidak ada data")',
+    },
+    "modul-dynamic-arrays/03-sort": {
+        "Soal1": "=SORT(A2:D11;4;-1)",
+        "Soal2": "=SORTBY(A2:D11;B2:B11;1;D2:D11;-1)",
+        "Soal3": "=SORTBY(A2:D11;D2:D11/C2:C11;-1)",
+        "Soal4": "=TAKE(SORT(A2:D11;4;-1);3)",
+    },
+}
+
+
+def folder_pelajaran():
+    return sorted(p.parent for p in KONTEN.glob("*/*/kartu.yaml"))
+
+
+def data_soal(folder: Path):
+    ws = load_workbook(folder / "soal.xlsx")["Data"]
+    return [[c for c in row] for row in ws.iter_rows(values_only=True) if any(v is not None for v in row[:4])]
+
+
+def test_ada_pelajaran_kartu():
+    nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
+    assert {"modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort"} <= nama
+
+
+@pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
+def test_data_kartu_sama_dengan_file_soal(folder):
+    kartu = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
+    soal = [row[: len(kartu["data"][0])] for row in data_soal(folder)]
+    assert kartu["data"] == soal, "data di kartu.yaml harus sama dengan lembar Data di soal.xlsx"
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_kartu_dan_mesin_lewat_node():
+    pelajaran, kasus = [], []
+    for folder in folder_pelajaran():
+        rel = folder.relative_to(KONTEN).as_posix()
+        k = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
+        pelajaran.append({"id": rel, "data": k["data"], "kartu": k["kartu"]})
+        kunci = yaml.safe_load((folder / "kunci.yaml").read_text(encoding="utf-8"))
+        for s in kunci["soal"]:
+            rumus = RUMUS_PROYEK.get(rel, {}).get(s["lembar"])
+            assert rumus, f"rumus acuan proyek {rel} {s['lembar']} belum didaftarkan di test_kartu.py"
+            kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "harap": s["hasil_diharapkan"]})
+    out = subprocess.run([NODE, str(AKAR / "tests" / "cek_kartu.cjs")], input=json.dumps({"pelajaran": pelajaran, "kasus_mesin": kasus}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert out.returncode == 0, out.stderr
+    hasil = json.loads(out.stdout)
+    assert hasil["jumlah_cek"] > 30
+    assert hasil["galat"] == [], "\n".join(hasil["galat"])

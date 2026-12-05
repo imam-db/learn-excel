@@ -12,7 +12,8 @@
         {% set lulus = (progres.get(x.id) or [])|length %}
         <li>
           <a href="/belajar/{{ x.modul }}/{{ x.slug }}">{{ x.judul }}</a>
-          <span class="chip {% if lulus >= jumlah[x.id] %}ok{% endif %}">{% if lulus >= jumlah[x.id] %}Selesai{% elif lulus %}{{ lulus }}/{{ jumlah[x.id] }} soal{% else %}Belum mulai{% endif %}</span>
+          <span class="chip">{{ kartu.get(x.id, 0) }}/{{ kartu_total[x.id] }} kartu</span>
+          <span class="chip {% if lulus >= jumlah[x.id] %}ok{% endif %}">{% if lulus >= jumlah[x.id] %}Proyek selesai{% elif lulus %}Proyek {{ lulus }}/{{ jumlah[x.id] }} soal{% else %}Proyek belum{% endif %}</span>
         </li>
       {% else %}
         <li class="soon"><span>Pelajaran modul ini segera tersedia.</span></li>

@@ -18,7 +18,7 @@ modul:
     pelajaran:
       - {slug: spill, judul: "Spill & operator #"}
       - {slug: filter, judul: FILTER, folder: 02-filter}
-      - {slug: sort, judul: "SORT & SORTBY"}
+      - {slug: sort, judul: "SORT & SORTBY", folder: 03-sort}
       - {slug: unique, judul: UNIQUE}
       - {slug: sequence, judul: SEQUENCE}
 
