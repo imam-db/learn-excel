@@ -1,0 +1,53 @@
+# Aturan penilaian pelajaran FILTER. Dibuat oleh scripts/buat_soal_filter.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-02-filter
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Kopi Arabika", "Jawa Barat", 7250000, "Jan"]
+      - ["Gula Aren", "Jawa Barat", 4800000, "Jan"]
+      - ["Teh Melati", "Jawa Barat", 8150000, "Feb"]
+      - ["Kopi Robusta", "Jawa Barat", 3600000, "Mar"]
+      - ["Madu Hutan", "Jawa Barat", 5300000, "Mar"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    pesan:
+      lulus: "Rapi sekali."
+      petunjuk: "Array: Data!A2:D11. Syarat: kolom Wilayah sama dengan \"Jawa Barat\"."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Kopi Arabika", "Jawa Barat", 7250000, "Jan"]
+      - ["Teh Melati", "Jawa Barat", 8150000, "Feb"]
+      - ["Madu Hutan", "Jawa Barat", 5300000, "Mar"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    pesan:
+      lulus: "Mantap, dua syarat beres."
+      petunjuk: "Gabungkan dua syarat dengan tanda * dan bungkus tiap syarat dengan kurung. Tulis angka tanpa titik: 5000000."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Kopi Arabika", "Jawa Timur", 5900000, "Feb"]
+      - ["Gula Aren", "Jawa Timur", 4200000, "Mar"]
+      - ["Teh Melati", "Jawa Timur", 3100000, "Jan"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    pesan:
+      lulus: "Hasilnya terurut sempurna."
+      petunjuk: "Bungkus FILTER dengan SORT. Penjualan ada di kolom ke-3 hasil; -1 berarti urut menurun."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Tidak ada data"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    pesan:
+      lulus: "Sekarang tidak ada error yang menakutkan."
+      petunjuk: "Tanpa argumen ketiga hasilnya #CALC!. Isi argumen ketiga (if_empty) dengan teks dalam tanda kutip."

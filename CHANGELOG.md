@@ -4,8 +4,19 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Soal .xlsx pelajaran FILTER
+
+### Ditambah
+- `scripts/buat_soal_filter.py`: membuat file soal dan kunci dari satu sumber data.
+- `content/modul-dynamic-arrays/02-filter/soal.xlsx`: lembar Petunjuk, Data (A1:D11), dan Soal1–Soal4. Setiap soal punya sel jawaban kuning di A5 dengan petunjuk di komentar sel. Soalnya sama dengan 4 tantangan di prototipe.
+- `content/modul-dynamic-arrays/02-filter/kunci.yaml`: hasil yang diharapkan per soal, `urutan_penting`, `wajib_fungsi`, dan pesan.
+
+### Diubah
+- `docs/specs/mvp.md`: format `kunci.yaml` disesuaikan dengan contoh nyata. Nilai yang diharapkan kini disimpan di `kunci.yaml`, bukan di lembar tersembunyi file soal.
 
 ## 2026-12-05 — Prototipe pelajaran FILTER
 

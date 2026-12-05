@@ -26,6 +26,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | --- | --- | --- | --- |
 | Rencana produk & riset awal pesaing | — | [rencana-produk.md](rencana-produk.md) | Draf selesai |
 | Prototipe halaman pelajaran (FILTER) | 1 | [../prototype/pelajaran-filter.html](../prototype/pelajaran-filter.html) | Selesai, siap diuji ke calon pengguna |
+| Soal .xlsx + kunci pelajaran FILTER | 1 | [specs/mvp.md](specs/mvp.md) | Selesai (penilai belum dibuat) |
 | MVP: pelajaran + penilai unggah xlsx | 1 | [specs/mvp.md](specs/mvp.md) | Spesifikasi draf |
 | Referensi fungsi 365 | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Office Add-in | 2 | — | Belum mulai |

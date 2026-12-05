@@ -45,21 +45,23 @@ content/
 
 ### Format aturan penilaian (`kunci.yaml`)
 
+Contoh nyata: [content/modul-dynamic-arrays/02-filter/kunci.yaml](../../content/modul-dynamic-arrays/02-filter/kunci.yaml). File soal dan kunci dibuat oleh skrip (mis. `scripts/buat_soal_filter.py`), jadi data dan kunci selalu sinkron. **Nilai yang diharapkan disimpan di `kunci.yaml`, bukan di lembar tersembunyi file soal**, supaya pengguna tidak bisa membuka kuncinya.
+
 ```yaml
-id: fondasi-02-xlookup
-lembar: Latihan
-cek:
-  - sel: F2            # sel jawaban (atau awal area spill)
-    hasil_diharapkan: "Kunci!F2:F11"   # area nilai referensi (lembar tersembunyi di file kunci)
+id: dynamic-arrays-02-filter
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                  # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:        # nilai seluruh area spill, baris demi baris
+      - ["Kopi Arabika", "Jawa Barat", 7250000, "Jan"]
+      - ["Gula Aren", "Jawa Barat", 4800000, "Jan"]
+    urutan_penting: false    # true bila soal menuntut urutan (mis. SORT)
     toleransi: 0.01
-  - sel: F2
-    rumus_harus_memuat: [XLOOKUP]     # petunjuk, bukan syarat lulus
-    rumus_dilarang: [VLOOKUP]
-    bobot: petunjuk
-pesan:
-  lulus: "Mantap! XLOOKUP-mu sudah benar."
-  hasil_salah: "Hasil di F2:F11 belum cocok. Cek argumen lookup_array."
-  pakai_vlookup: "Hasilnya benar, tapi coba pakai XLOOKUP ya."
+    wajib_fungsi: [FILTER]   # dicek di teks rumus
+    pesan:
+      lulus: "Rapi sekali."
+      petunjuk: "Array: Data!A2:D11. Syarat: kolom Wilayah sama dengan \"Jawa Barat\"."
 ```
 
 Aturan:
