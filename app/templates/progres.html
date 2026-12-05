@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Progres — Belajar Excel 365{% endblock %}
+{% block main %}
+<div class="col">
+  <h1>Progres belajarmu</h1>
+  <p class="muted">Masuk sebagai {{ pengguna.email }}</p>
+  {% for m in kurikulum %}
+  <section class="modul">
+    <h2><span class="n">{{ loop.index }}</span>{{ m.judul }}</h2>
+    <ol class="daftar">
+      {% for x in m.pelajaran if x.tersedia %}
+        {% set lulus = (progres.get(x.id) or [])|length %}
+        <li>
+          <a href="/belajar/{{ x.modul }}/{{ x.slug }}">{{ x.judul }}</a>
+          <span class="chip {% if lulus >= jumlah[x.id] %}ok{% endif %}">{% if lulus >= jumlah[x.id] %}Selesai{% elif lulus %}{{ lulus }}/{{ jumlah[x.id] }} soal{% else %}Belum mulai{% endif %}</span>
+        </li>
+      {% else %}
+        <li class="soon"><span>Pelajaran modul ini segera tersedia.</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+  {% if riwayat %}
+  <h2>Unggahan terakhir</h2>
+  <table class="tabel">
+    <tr><th>Pelajaran</th><th>Skor</th><th>Waktu</th></tr>
+    {% for r in riwayat %}<tr><td>{{ r.pelajaran }}</td><td>{{ r.skor }}</td><td class="waktu" data-t="{{ r.waktu }}"></td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString("id-ID"));</script>{% endblock %}

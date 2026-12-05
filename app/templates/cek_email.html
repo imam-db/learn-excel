@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Cek email — Belajar Excel 365{% endblock %}
+{% block main %}
+<div class="col narrow">
+  <h1>Cek emailmu</h1>
+  <p class="lead">Tautan masuk dikirim ke <b>{{ email }}</b>. Tautan berlaku 15 menit dan hanya bisa dipakai sekali.</p>
+  {% if tautan_dev %}
+  <div class="note"><span><b>Mode pengembangan.</b> Email tidak dikirim. Pakai tautan ini: <a href="{{ tautan_dev }}" id="tautanDev">Masuk sekarang</a></span></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<aside class="side" aria-label="Daftar pelajaran">
+  {% for m in kurikulum %}
+  <div class="mod">
+    <h4>Modul {{ loop.index }} · {{ m.judul }}</h4>
+    {% for x in m.pelajaran %}
+      {% set lulus = (progres.get(x.id) or [])|length %}
+      {% set aktif = p is defined and p.id == x.id %}
+      {% if x.tersedia %}
+        <a class="lesson{% if aktif %} cur{% endif %}{% if x.jumlah_soal and lulus >= x.jumlah_soal %} done{% endif %}" href="/belajar/{{ x.modul }}/{{ x.slug }}"{% if aktif %} aria-current="page"{% endif %}><span class="dot"></span>{{ x.judul }}</a>
+      {% else %}
+        <span class="lesson soon"><span class="dot"></span>{{ x.judul }}<em>segera</em></span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+</aside>

@@ -1,0 +1,91 @@
+"""Login magic link dan cookie sesi (lihat docs/specs/web-mvp.md)."""
+from __future__ import annotations
+
+import logging
+import os
+import re
+import secrets
+import smtplib
+from email.message import EmailMessage
+
+from itsdangerous import BadSignature, URLSafeTimedSerializer
+
+log = logging.getLogger("belajar-excel")
+
+UMUR_TOKEN = 15 * 60
+UMUR_SESI = 30 * 24 * 3600
+POLA_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def mode_dev() -> bool:
+    return not os.environ.get("APP_SECRET")
+
+
+def _rahasia() -> str:
+    return os.environ.get("APP_SECRET") or "dev-rahasia-jangan-dipakai-di-produksi"
+
+
+def _ser(salt: str) -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(_rahasia(), salt=salt)
+
+
+def base_url() -> str:
+    return os.environ.get("APP_BASE_URL", "http://localhost:8000").rstrip("/")
+
+
+def normalisasi_email(email: str) -> str | None:
+    email = (email or "").strip().lower()
+    return email if len(email) <= 254 and POLA_EMAIL.match(email) else None
+
+
+def path_aman(next_: str | None) -> str:
+    """Hanya izinkan path lokal untuk redirect (cegah open redirect)."""
+    if next_ and next_.startswith("/") and not next_.startswith("//") and "\\" not in next_:
+        return next_
+    return "/progres"
+
+
+def buat_token_masuk(email: str, next_: str) -> str:
+    return _ser("masuk").dumps({"e": email, "j": secrets.token_urlsafe(12), "n": path_aman(next_)})
+
+
+def baca_token_masuk(token: str) -> dict | None:
+    try:
+        return _ser("masuk").loads(token, max_age=UMUR_TOKEN)
+    except BadSignature:  # termasuk SignatureExpired
+        return None
+
+
+def buat_sesi(pengguna_id: int) -> str:
+    return _ser("sesi").dumps(pengguna_id)
+
+
+def baca_sesi(nilai: str | None) -> int | None:
+    if not nilai:
+        return None
+    try:
+        return int(_ser("sesi").loads(nilai, max_age=UMUR_SESI))
+    except (BadSignature, ValueError, TypeError):
+        return None
+
+
+def kirim_tautan(email: str, tautan: str) -> bool:
+    """Kirim tautan masuk lewat SMTP. Mengembalikan False bila SMTP belum dikonfigurasi."""
+    host = os.environ.get("SMTP_HOST")
+    if not host:
+        log.info("SMTP belum dikonfigurasi; tautan masuk hanya ditampilkan di halaman (mode dev).")
+        return False
+    msg = EmailMessage()
+    msg["Subject"] = "Tautan masuk Belajar Excel 365"
+    msg["From"] = os.environ.get("SMTP_FROM", "noreply@localhost")
+    msg["To"] = email
+    msg.set_content(
+        "Halo!\n\nKlik tautan berikut untuk masuk (berlaku 15 menit, sekali pakai):\n\n"
+        f"{tautan}\n\nAbaikan email ini bila kamu tidak meminta masuk."
+    )
+    with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT", "587")), timeout=15) as s:
+        s.starttls()
+        if os.environ.get("SMTP_USER"):
+            s.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
+        s.send_message(msg)
+    return True

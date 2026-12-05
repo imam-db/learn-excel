@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero col">
+  <p class="eyebrow">Khusus Excel 365 · Bahasa Indonesia</p>
+  <h1>Kuasai cara kerja Excel yang modern, bukan sekadar menonton video.</h1>
+  <p class="lead">FILTER, XLOOKUP, dynamic arrays, Power Query. Pelajari lewat kasus kerja Indonesia, kerjakan di Excel-mu sendiri, dan dapatkan nilai otomatis dalam hitungan detik.</p>
+  <div class="actions">
+    {% if pertama %}<a class="btn primary" href="/belajar/{{ pertama.modul }}/{{ pertama.slug }}">Mulai pelajaran {{ pertama.judul }}</a>{% endif %}
+    <a class="btn" href="/belajar">Lihat kurikulum</a>
+  </div>
+</section>
+
+<section class="col grid3">
+  <div class="card"><div class="k">01</div><h3>Fokus Excel 365</h3><p>Setiap pelajaran memakai cara 365: hasil yang tumpah (spill), fungsi modern, dan otomatisasi. Cara lama hanya dibahas di modul migrasi.</p></div>
+  <div class="card"><div class="k">02</div><h3>Latihan dinilai otomatis</h3><p>Unduh soal, kerjakan di Excel 365 atau Excel for the web, lalu unggah. Hasil dan rumusmu diperiksa, lengkap dengan petunjuk bila belum tepat.</p></div>
+  <div class="card"><div class="k">03</div><h3>Kasus kerja Indonesia</h3><p>Penjualan toko, stok gudang, gaji, dan absensi. Data yang mirip pekerjaanmu sehari-hari.</p></div>
+</section>
+
+<section class="col">
+  <h2>Kurikulum</h2>
+  <div class="grid3">
+    {% for m in kurikulum %}
+    <a class="card link" href="/belajar#{{ m.slug }}">
+      <div class="k">Modul {{ loop.index }}</div>
+      <h3>{{ m.judul }}</h3>
+      <p>{{ m.ringkas }}</p>
+      <p class="muted small">{{ m.pelajaran|length }} pelajaran · {{ m.pelajaran|selectattr('tersedia')|list|length }} tersedia</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="col split">
+  <div>
+    <h2>Referensi fungsi 365</h2>
+    <p>{{ jumlah_fungsi }} fungsi modern dijelaskan singkat dalam bahasa Indonesia, lengkap dengan sintaks dan contoh.</p>
+    <a class="btn" href="/referensi">Buka referensi</a>
+  </div>
+  <div>
+    <h2>Paket Pro</h2>
+    <p>Semua modul, latihan tanpa batas, dan sertifikat. Daftar tunggu dibuka sekarang.</p>
+    <a class="btn" href="/pro">Lihat paket Pro</a>
+  </div>
+</section>
+{% endblock %}

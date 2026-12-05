@@ -28,8 +28,10 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Prototipe halaman pelajaran (FILTER) | 1 | [../prototype/pelajaran-filter.html](../prototype/pelajaran-filter.html) | Selesai, siap diuji ke calon pengguna |
 | Soal .xlsx + kunci pelajaran FILTER | 1 | [specs/mvp.md](specs/mvp.md) | Selesai |
 | Penilai otomatis (`grader/`) | 1 | [specs/mvp.md](specs/mvp.md) | Selesai, diuji dengan file tiruan; perlu uji file Excel asli |
-| MVP: web (akun, unggah, progres) | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
-| Referensi fungsi 365 | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Web MVP (akun, unggah, progres, analitik) | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai, belum deploy |
+| Konten 11 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
 | Office Add-in | 2 | — | Belum mulai |
 | Jalur per peran | 2 | — | Belum mulai |
 | Pembayaran & sertifikat | 2 | — | Belum mulai |

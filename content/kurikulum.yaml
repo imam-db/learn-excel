@@ -1,0 +1,32 @@
+# Daftar modul dan pelajaran. Pelajaran dianggap tersedia bila `folder`-nya berisi
+# pelajaran.md, soal.xlsx, dan kunci.yaml (lihat docs/specs/web-mvp.md).
+modul:
+  - slug: fondasi-365
+    judul: Fondasi 365
+    folder: modul-fondasi-365
+    ringkas: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
+    pelajaran:
+      - {slug: table, judul: "Table & structured references"}
+      - {slug: xlookup, judul: XLOOKUP}
+      - {slug: ifs-switch, judul: "IFS & SWITCH"}
+      - {slug: textjoin, judul: "TEXTJOIN & CONCAT"}
+
+  - slug: dynamic-arrays
+    judul: Dynamic arrays
+    folder: modul-dynamic-arrays
+    ringkas: Satu rumus, banyak hasil yang tumpah otomatis. Inti cara kerja Excel 365.
+    pelajaran:
+      - {slug: spill, judul: "Spill & operator #"}
+      - {slug: filter, judul: FILTER, folder: 02-filter}
+      - {slug: sort, judul: "SORT & SORTBY"}
+      - {slug: unique, judul: UNIQUE}
+      - {slug: sequence, judul: SEQUENCE}
+
+  - slug: migrasi-365
+    judul: Migrasi ke 365
+    folder: modul-migrasi-365
+    ringkas: Ganti kebiasaan lama dengan cara 365 yang lebih singkat dan tahan perubahan.
+    pelajaran:
+      - {slug: vlookup-ke-xlookup, judul: "VLOOKUP → XLOOKUP"}
+      - {slug: cse-ke-dynamic-array, judul: "Rumus CSE → dynamic array"}
+      - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable"}

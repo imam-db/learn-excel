@@ -4,10 +4,32 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | Web MVP: beranda, kurikulum, pelajaran, unggah + nilai, akun magic link, progres, referensi 37 fungsi, daftar tunggu Pro, analitik | [web-mvp](docs/specs/web-mvp.md), [0004](docs/adr/0004-web-fastapi-jinja-sqlite.md) |
 | 2026-12-05 | — | Penilai otomatis `grader/` + 19 tes | [mvp](docs/specs/mvp.md), [0003](docs/adr/0003-penilai-python-openpyxl.md) |
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Web MVP
+
+### Ditambah
+- `app/`: aplikasi FastAPI + Jinja2 + SQLite (ADR 0004).
+  - Halaman: beranda, kurikulum, pelajaran, progres, referensi, Pro, admin metrik, 404, `sitemap.xml`, `robots.txt`.
+  - Pelajaran dari Markdown dengan lembar mini interaktif (`app/static/lembar-mini.js`, disalin dari prototipe).
+  - Unduh soal dan unggah jawaban yang dinilai langsung oleh `grader`. Hasil per soal tampil di halaman; file unggahan tidak disimpan.
+  - Login magic link: token bertanda tangan, berlaku 15 menit, sekali pakai. Di mode dev, tautan ditampilkan di halaman; di produksi dikirim lewat SMTP.
+  - Cookie sesi httponly SameSite=Lax, CSRF double-submit di semua POST, `next` hanya boleh path lokal.
+  - Progres per soal, riwayat unggahan, daftar tunggu Pro.
+  - Analitik peristiwa: `daftar`, `latihan_dikirim`, `latihan_lulus`, `modul_selesai`, `klik_pro`, `daftar_tunggu`.
+  - Footer menyatakan situs tidak berafiliasi dengan Microsoft.
+- `content/kurikulum.yaml`, `content/modul-dynamic-arrays/02-filter/pelajaran.md`, `content/referensi/fungsi.yaml` (37 fungsi Excel 365 dengan sintaks, argumen, dan contoh).
+- `tests/test_web.py`: 26 tes web (total 45 tes).
+- `docs/specs/web-mvp.md`, ADR 0004, `.claude/launch.json`.
+
+### Diubah
+- `docs/specs/mvp.md`: stack web diganti dari Next.js + Postgres menjadi FastAPI + SQLite.
+- `README.md`: cara menjalankan, struktur folder, variabel lingkungan. `CLAUDE.md`: perintah menjalankan dan alur menambah soal.
+- `requirements.txt`: paket web ditambahkan. `.gitignore`: abaikan `data/`.
 
 ## 2026-12-05 — Penilai otomatis
 

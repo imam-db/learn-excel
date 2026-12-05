@@ -2,10 +2,38 @@
 
 Platform belajar Excel 365 berbahasa Indonesia: pelajaran singkat, kasus kerja Indonesia, dan latihan yang dinilai otomatis.
 
-Status: **tahap perencanaan + prototipe**.
+Status: **web MVP berjalan lokal** (belum deploy). Pelajaran tersedia: FILTER.
 
-- Penilai jawaban: `pip install -r requirements.txt`, lalu `python -m grader content/modul-dynamic-arrays/02-filter/kunci.yaml jawaban.xlsx`. Tes: `python -m pytest`.
-- Prototipe pelajaran FILTER: buka [prototype/pelajaran-filter.html](prototype/pelajaran-filter.html) di browser. Satu file, tanpa instalasi.
+## Menjalankan
+
+```powershell
+pip install -r requirements.txt
+```
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+Buka http://localhost:8000. Tanpa `APP_SECRET`, aplikasi berjalan dalam mode pengembangan: tautan masuk ditampilkan di halaman, tidak dikirim lewat email. Data tersimpan di `data/app.db`.
+
+Tes semua (penilai + web):
+
+```powershell
+python -m pytest
+```
+
+Variabel lingkungan untuk produksi: `APP_SECRET`, `APP_BASE_URL`, `APP_DB`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `ADMIN_EMAILS` (lihat [docs/specs/web-mvp.md](docs/specs/web-mvp.md)).
+
+## Struktur
+
+- `app/`: aplikasi web (FastAPI + Jinja2 + SQLite)
+- `grader/`: penilai jawaban `.xlsx` (bisa juga dipakai lewat `python -m grader <kunci.yaml> <jawaban.xlsx>`)
+- `content/`: kurikulum, pelajaran (Markdown + soal + kunci), referensi fungsi
+- `scripts/`: pembuat file soal
+- `prototype/`: prototipe awal satu file (dibekukan)
+- `tests/`: tes
+
+## Dokumen
 
 - Rencana produk: [docs/rencana-produk.md](docs/rencana-produk.md)
 - Spesifikasi MVP: [docs/specs/mvp.md](docs/specs/mvp.md)

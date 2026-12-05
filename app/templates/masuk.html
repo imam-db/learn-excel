@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Masuk — Belajar Excel 365{% endblock %}
+{% block main %}
+<div class="col narrow">
+  <h1>Masuk</h1>
+  <p class="lead">Tanpa kata sandi. Kami kirim tautan masuk ke emailmu.</p>
+  {% if galat %}<div class="fb bad show" role="alert">{{ galat }}</div>{% endif %}
+  <form method="post" action="/masuk" class="card form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="{{ email or '' }}" autocomplete="email" required placeholder="nama@contoh.com">
+    <button class="btn primary" type="submit">Kirim tautan masuk</button>
+  </form>
+</div>
+{% endblock %}

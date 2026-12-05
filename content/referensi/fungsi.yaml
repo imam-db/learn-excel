@@ -1,0 +1,504 @@
+# Referensi fungsi Excel 365. Contoh memakai pemisah ";" (pengaturan wilayah Indonesia).
+# Data contoh: tabel penjualan A1:D11 (Produk, Wilayah, Penjualan, Bulan) seperti di pelajaran FILTER.
+# Field: nama, kategori, ringkas, sintaks, argumen [[nama, arti]], contoh [{rumus, hasil}], catatan, pelajaran, terkait.
+fungsi:
+  # ---------------- Dynamic arrays ----------------
+  - nama: FILTER
+    kategori: Dynamic arrays
+    ringkas: Mengambil baris atau kolom yang memenuhi syarat.
+    sintaks: "=FILTER(array; include; [if_empty])"
+    argumen:
+      - [array, Data yang ingin disaring.]
+      - [include, "Deretan TRUE/FALSE setinggi (atau selebar) array, mis. B2:B11=\"Bali\"."]
+      - ["[if_empty]", "Nilai bila tidak ada yang cocok. Tanpa ini hasilnya #CALC!."]
+    contoh:
+      - rumus: '=FILTER(A2:D11; B2:B11="Jawa Barat")'
+        hasil: Semua baris penjualan wilayah Jawa Barat.
+      - rumus: '=FILTER(A2:D11; (B2:B11="Bali")*(C2:C11>5000000); "Tidak ada")'
+        hasil: "Penjualan Bali di atas 5 juta; * berarti DAN."
+    pelajaran: dynamic-arrays/filter
+    terkait: [SORT, UNIQUE, XLOOKUP, CHOOSECOLS]
+
+  - nama: SORT
+    kategori: Dynamic arrays
+    ringkas: Mengurutkan isi rentang atau array.
+    sintaks: "=SORT(array; [sort_index]; [sort_order]; [by_col])"
+    argumen:
+      - [array, Data yang diurutkan.]
+      - ["[sort_index]", "Nomor kolom (atau baris) acuan urutan. Bawaan 1."]
+      - ["[sort_order]", "1 = naik (bawaan), -1 = turun."]
+      - ["[by_col]", "TRUE untuk mengurutkan per kolom. Bawaan FALSE (per baris)."]
+    contoh:
+      - rumus: "=SORT(A2:D11; 3; -1)"
+        hasil: Tabel diurutkan dari penjualan terbesar.
+    terkait: [SORTBY, FILTER, TAKE]
+
+  - nama: SORTBY
+    kategori: Dynamic arrays
+    ringkas: Mengurutkan array berdasarkan rentang lain, bisa beberapa kunci.
+    sintaks: "=SORTBY(array; by_array1; [sort_order1]; [by_array2; sort_order2]; …)"
+    argumen:
+      - [array, Data yang diurutkan.]
+      - [by_array1, Rentang acuan urutan (setinggi array).]
+      - ["[sort_order1]", "1 = naik, -1 = turun."]
+    contoh:
+      - rumus: "=SORTBY(A2:D11; B2:B11; 1; C2:C11; -1)"
+        hasil: Urut per wilayah, lalu penjualan terbesar di tiap wilayah.
+    terkait: [SORT, FILTER]
+
+  - nama: UNIQUE
+    kategori: Dynamic arrays
+    ringkas: Mengambil daftar nilai unik (tanpa duplikat).
+    sintaks: "=UNIQUE(array; [by_col]; [exactly_once])"
+    argumen:
+      - [array, Data sumber.]
+      - ["[by_col]", "TRUE untuk membandingkan per kolom. Bawaan FALSE."]
+      - ["[exactly_once]", "TRUE untuk hanya mengambil nilai yang muncul tepat sekali."]
+    contoh:
+      - rumus: "=UNIQUE(B2:B11)"
+        hasil: "Daftar wilayah: Jawa Barat, Jawa Timur, Bali."
+      - rumus: "=SORT(UNIQUE(A2:A11))"
+        hasil: Daftar produk unik, urut abjad.
+    terkait: [SORT, FILTER, GROUPBY]
+
+  - nama: SEQUENCE
+    kategori: Dynamic arrays
+    ringkas: Membuat deret angka berurutan.
+    sintaks: "=SEQUENCE(rows; [columns]; [start]; [step])"
+    argumen:
+      - [rows, Jumlah baris.]
+      - ["[columns]", Jumlah kolom. Bawaan 1.]
+      - ["[start]", Angka awal. Bawaan 1.]
+      - ["[step]", Selisih antarangka. Bawaan 1.]
+    contoh:
+      - rumus: "=SEQUENCE(10)"
+        hasil: Angka 1 sampai 10 ke bawah, cocok untuk nomor urut.
+      - rumus: '=TEXT(DATE(2026; SEQUENCE(12); 1); "mmmm")'
+        hasil: Nama 12 bulan.
+    terkait: [RANDARRAY, EXPAND]
+
+  - nama: RANDARRAY
+    kategori: Dynamic arrays
+    ringkas: Membuat array angka acak.
+    sintaks: "=RANDARRAY([rows]; [columns]; [min]; [max]; [integer])"
+    argumen:
+      - ["[rows], [columns]", Ukuran hasil. Bawaan 1.]
+      - ["[min], [max]", Rentang nilai. Bawaan 0 sampai 1.]
+      - ["[integer]", "TRUE untuk bilangan bulat."]
+    contoh:
+      - rumus: "=RANDARRAY(5; 1; 1; 100; TRUE)"
+        hasil: 5 bilangan bulat acak antara 1 dan 100.
+    catatan: Nilainya berubah setiap kali lembar dihitung ulang.
+    terkait: [SEQUENCE, SORTBY]
+
+  # ---------------- Pencarian & pilih data ----------------
+  - nama: XLOOKUP
+    kategori: Pencarian & pilih data
+    ringkas: Mencari nilai dan mengembalikan hasil dari kolom mana pun. Pengganti VLOOKUP/HLOOKUP.
+    sintaks: "=XLOOKUP(lookup_value; lookup_array; return_array; [if_not_found]; [match_mode]; [search_mode])"
+    argumen:
+      - [lookup_value, Nilai yang dicari.]
+      - [lookup_array, Rentang tempat mencari.]
+      - [return_array, "Rentang hasil (boleh di kiri lookup_array, boleh beberapa kolom)."]
+      - ["[if_not_found]", "Nilai bila tidak ketemu (menggantikan IFERROR)."]
+      - ["[match_mode]", "0 = sama persis (bawaan), -1/1 = terdekat lebih kecil/besar, 2 = wildcard."]
+      - ["[search_mode]", "1 = dari atas (bawaan), -1 = dari bawah."]
+    contoh:
+      - rumus: '=XLOOKUP("Madu Hutan"; A2:A11; C2:C11; "Tidak ada")'
+        hasil: Penjualan baris Madu Hutan pertama.
+      - rumus: '=XLOOKUP("Madu Hutan"; A2:A11; C2:C11; ; 0; -1)'
+        hasil: Mencari dari bawah, jadi mengambil kemunculan terakhir.
+    terkait: [XMATCH, FILTER, CHOOSECOLS]
+
+  - nama: XMATCH
+    kategori: Pencarian & pilih data
+    ringkas: Mengembalikan posisi sebuah nilai dalam rentang. Versi modern MATCH.
+    sintaks: "=XMATCH(lookup_value; lookup_array; [match_mode]; [search_mode])"
+    argumen:
+      - [lookup_value, Nilai yang dicari.]
+      - [lookup_array, Rentang tempat mencari.]
+      - ["[match_mode]", "0 = sama persis (bawaan), -1/1 = terdekat, 2 = wildcard."]
+      - ["[search_mode]", "1 = dari awal, -1 = dari akhir."]
+    contoh:
+      - rumus: '=XMATCH("Penjualan"; A1:D1)'
+        hasil: "3, karena Penjualan adalah kolom ke-3."
+    terkait: [XLOOKUP, CHOOSECOLS]
+
+  - nama: CHOOSECOLS
+    kategori: Pencarian & pilih data
+    ringkas: Mengambil kolom tertentu dari array.
+    sintaks: "=CHOOSECOLS(array; col_num1; [col_num2]; …)"
+    argumen:
+      - [array, Data sumber.]
+      - [col_num1, "Nomor kolom yang diambil; angka negatif dihitung dari kanan."]
+    contoh:
+      - rumus: '=CHOOSECOLS(FILTER(A2:D11; B2:B11="Bali"); 1; 3)'
+        hasil: Hanya kolom Produk dan Penjualan dari hasil FILTER.
+    terkait: [CHOOSEROWS, TAKE, FILTER]
+
+  - nama: CHOOSEROWS
+    kategori: Pencarian & pilih data
+    ringkas: Mengambil baris tertentu dari array.
+    sintaks: "=CHOOSEROWS(array; row_num1; [row_num2]; …)"
+    argumen:
+      - [array, Data sumber.]
+      - [row_num1, "Nomor baris yang diambil; angka negatif dihitung dari bawah."]
+    contoh:
+      - rumus: "=CHOOSEROWS(A2:D11; 1; -1)"
+        hasil: Baris pertama dan terakhir data.
+    terkait: [CHOOSECOLS, TAKE, DROP]
+
+  - nama: TAKE
+    kategori: Pencarian & pilih data
+    ringkas: Mengambil sejumlah baris/kolom dari awal atau akhir array.
+    sintaks: "=TAKE(array; rows; [columns])"
+    argumen:
+      - [array, Data sumber.]
+      - [rows, "Jumlah baris; negatif berarti dari bawah."]
+      - ["[columns]", "Jumlah kolom; negatif berarti dari kanan."]
+    contoh:
+      - rumus: "=TAKE(SORT(A2:D11; 3; -1); 3)"
+        hasil: 3 penjualan terbesar.
+    terkait: [DROP, SORT, CHOOSEROWS]
+
+  - nama: DROP
+    kategori: Pencarian & pilih data
+    ringkas: Membuang sejumlah baris/kolom dari awal atau akhir array.
+    sintaks: "=DROP(array; rows; [columns])"
+    argumen:
+      - [array, Data sumber.]
+      - [rows, "Jumlah baris yang dibuang; negatif berarti dari bawah."]
+      - ["[columns]", "Jumlah kolom yang dibuang."]
+    contoh:
+      - rumus: "=DROP(A1:D11; 1)"
+        hasil: Data tanpa baris judul.
+    terkait: [TAKE, CHOOSEROWS]
+
+  - nama: TRIMRANGE
+    kategori: Pencarian & pilih data
+    ringkas: Membuang baris dan kolom kosong di tepi rentang, supaya rentang ikut menyesuaikan data.
+    sintaks: "=TRIMRANGE(range; [trim_rows]; [trim_cols])"
+    argumen:
+      - [range, Rentang yang dirapikan.]
+      - ["[trim_rows]", "0 = tidak, 1 = kosong di awal, 2 = kosong di akhir, 3 = keduanya (bawaan)."]
+      - ["[trim_cols]", Sama seperti trim_rows untuk kolom.]
+    contoh:
+      - rumus: '=FILTER(TRIMRANGE(A2:D1000); TRIMRANGE(B2:B1000)="Bali")'
+        hasil: "Rentang besar disiapkan untuk data baru, tanpa ikut membawa baris kosong."
+    catatan: Fungsi baru; pastikan Microsoft 365-mu sudah mendapat pembaruan terkini.
+    terkait: [FILTER, TAKE, DROP]
+
+  # ---------------- Susun ulang array ----------------
+  - nama: VSTACK
+    kategori: Susun ulang array
+    ringkas: Menumpuk beberapa array secara vertikal (atas-bawah).
+    sintaks: "=VSTACK(array1; [array2]; …)"
+    argumen:
+      - ["array1, array2, …", "Array yang ditumpuk berurutan."]
+    contoh:
+      - rumus: "=VSTACK(Jan!A2:D50; Feb!A2:D50)"
+        hasil: Data Januari dan Februari digabung menjadi satu tabel.
+    terkait: [HSTACK, TOCOL]
+
+  - nama: HSTACK
+    kategori: Susun ulang array
+    ringkas: Menjajarkan beberapa array secara horizontal (kiri-kanan).
+    sintaks: "=HSTACK(array1; [array2]; …)"
+    argumen:
+      - ["array1, array2, …", "Array yang dijajarkan berurutan."]
+    contoh:
+      - rumus: "=HSTACK(UNIQUE(B2:B11); SUMIFS(C2:C11; B2:B11; UNIQUE(B2:B11)))"
+        hasil: Tabel wilayah beserta total penjualannya.
+    terkait: [VSTACK, CHOOSECOLS]
+
+  - nama: TOCOL
+    kategori: Susun ulang array
+    ringkas: Mengubah array menjadi satu kolom.
+    sintaks: "=TOCOL(array; [ignore]; [scan_by_column])"
+    argumen:
+      - [array, Data sumber.]
+      - ["[ignore]", "0 = simpan semua, 1 = abaikan kosong, 2 = abaikan error, 3 = keduanya."]
+      - ["[scan_by_column]", "TRUE untuk membaca per kolom."]
+    contoh:
+      - rumus: "=UNIQUE(TOCOL(F2:H20; 1))"
+        hasil: Semua nama dari beberapa kolom jadi satu daftar unik.
+    terkait: [TOROW, WRAPROWS]
+
+  - nama: TOROW
+    kategori: Susun ulang array
+    ringkas: Mengubah array menjadi satu baris.
+    sintaks: "=TOROW(array; [ignore]; [scan_by_column])"
+    argumen:
+      - [array, Data sumber.]
+      - ["[ignore]", "0 = simpan semua, 1 = abaikan kosong, 2 = abaikan error, 3 = keduanya."]
+    contoh:
+      - rumus: "=TOROW(UNIQUE(B2:B11))"
+        hasil: Daftar wilayah berjajar ke kanan, cocok untuk judul kolom.
+    terkait: [TOCOL, WRAPCOLS]
+
+  - nama: WRAPROWS
+    kategori: Susun ulang array
+    ringkas: Memotong satu deret menjadi beberapa baris dengan lebar tetap.
+    sintaks: "=WRAPROWS(vector; wrap_count; [pad_with])"
+    argumen:
+      - [vector, Satu baris atau kolom data.]
+      - [wrap_count, Jumlah nilai per baris.]
+      - ["[pad_with]", "Pengisi sel sisa. Tanpa ini sel sisa berisi #N/A."]
+    contoh:
+      - rumus: '=WRAPROWS(A2:A13; 3; "")'
+        hasil: 12 nama disusun menjadi 4 baris × 3 kolom.
+    terkait: [WRAPCOLS, TOCOL]
+
+  - nama: WRAPCOLS
+    kategori: Susun ulang array
+    ringkas: Memotong satu deret menjadi beberapa kolom dengan tinggi tetap.
+    sintaks: "=WRAPCOLS(vector; wrap_count; [pad_with])"
+    argumen:
+      - [vector, Satu baris atau kolom data.]
+      - [wrap_count, Jumlah nilai per kolom.]
+      - ["[pad_with]", Pengisi sel sisa.]
+    contoh:
+      - rumus: '=WRAPCOLS(A2:A13; 4; "")'
+        hasil: 12 nama disusun menjadi 3 kolom berisi 4 nama.
+    terkait: [WRAPROWS, TOROW]
+
+  - nama: EXPAND
+    kategori: Susun ulang array
+    ringkas: Memperbesar array ke ukuran tertentu.
+    sintaks: "=EXPAND(array; rows; [columns]; [pad_with])"
+    argumen:
+      - [array, Data sumber.]
+      - ["rows, [columns]", Ukuran akhir.]
+      - ["[pad_with]", "Pengisi sel tambahan. Tanpa ini berisi #N/A."]
+    contoh:
+      - rumus: '=EXPAND(UNIQUE(B2:B11); 5; ; "-")'
+        hasil: Daftar wilayah selalu 5 baris; sisanya diisi tanda -.
+    terkait: [VSTACK, TAKE]
+
+  # ---------------- Teks ----------------
+  - nama: TEXTSPLIT
+    kategori: Teks
+    ringkas: Memecah teks menjadi beberapa kolom/baris berdasarkan pemisah.
+    sintaks: "=TEXTSPLIT(text; col_delimiter; [row_delimiter]; [ignore_empty]; [match_mode]; [pad_with])"
+    argumen:
+      - [text, Teks yang dipecah.]
+      - [col_delimiter, Pemisah antarkolom.]
+      - ["[row_delimiter]", Pemisah antarbaris.]
+      - ["[ignore_empty]", "TRUE untuk mengabaikan bagian kosong."]
+    contoh:
+      - rumus: '=TEXTSPLIT("Budi Santoso, Jakarta"; ", ")'
+        hasil: "Dua sel: Budi Santoso | Jakarta."
+    terkait: [TEXTBEFORE, TEXTAFTER, TEXTJOIN]
+
+  - nama: TEXTBEFORE
+    kategori: Teks
+    ringkas: Mengambil teks sebelum pemisah tertentu.
+    sintaks: "=TEXTBEFORE(text; delimiter; [instance_num]; [match_mode]; [match_end]; [if_not_found])"
+    argumen:
+      - [text, Teks sumber.]
+      - [delimiter, Pemisah.]
+      - ["[instance_num]", "Pemisah ke berapa; negatif dihitung dari akhir."]
+      - ["[if_not_found]", Nilai bila pemisah tidak ada.]
+    contoh:
+      - rumus: '=TEXTBEFORE("budi@contoh.co.id"; "@")'
+        hasil: budi
+    terkait: [TEXTAFTER, TEXTSPLIT]
+
+  - nama: TEXTAFTER
+    kategori: Teks
+    ringkas: Mengambil teks setelah pemisah tertentu.
+    sintaks: "=TEXTAFTER(text; delimiter; [instance_num]; [match_mode]; [match_end]; [if_not_found])"
+    argumen:
+      - [text, Teks sumber.]
+      - [delimiter, Pemisah.]
+      - ["[instance_num]", "Pemisah ke berapa; negatif dihitung dari akhir."]
+    contoh:
+      - rumus: '=TEXTAFTER("INV/2026/0123"; "/"; -1)'
+        hasil: "0123 (bagian setelah garis miring terakhir)."
+    terkait: [TEXTBEFORE, TEXTSPLIT]
+
+  - nama: TEXTJOIN
+    kategori: Teks
+    ringkas: Menggabungkan banyak teks dengan pemisah.
+    sintaks: "=TEXTJOIN(delimiter; ignore_empty; text1; [text2]; …)"
+    argumen:
+      - [delimiter, "Pemisah, mis. \", \"."]
+      - [ignore_empty, "TRUE untuk melewati sel kosong."]
+      - ["text1, …", Teks atau rentang yang digabung.]
+    contoh:
+      - rumus: '=TEXTJOIN(", "; TRUE; UNIQUE(B2:B11))'
+        hasil: "Jawa Barat, Jawa Timur, Bali"
+    terkait: [TEXTSPLIT, CONCAT]
+
+  - nama: CONCAT
+    kategori: Teks
+    ringkas: Menggabungkan teks dari sel atau rentang. Pengganti CONCATENATE.
+    sintaks: "=CONCAT(text1; [text2]; …)"
+    argumen:
+      - ["text1, …", Teks atau rentang yang digabung tanpa pemisah.]
+    contoh:
+      - rumus: '=CONCAT(A2; " - "; B2)'
+        hasil: Kopi Arabika - Jawa Barat
+    terkait: [TEXTJOIN]
+
+  - nama: REGEXTEST
+    kategori: Teks
+    ringkas: Memeriksa apakah teks cocok dengan pola regex.
+    sintaks: "=REGEXTEST(text; pattern; [case_sensitivity])"
+    argumen:
+      - [text, Teks yang diperiksa.]
+      - [pattern, Pola regular expression.]
+      - ["[case_sensitivity]", "0 = peka huruf besar/kecil (bawaan), 1 = tidak."]
+    contoh:
+      - rumus: '=REGEXTEST(E2; "^08\d{8,11}$")'
+        hasil: "TRUE bila E2 berformat nomor HP Indonesia (08 diikuti 8–11 angka)."
+    catatan: Fungsi REGEX tergolong baru; pastikan Microsoft 365-mu sudah diperbarui.
+    terkait: [REGEXEXTRACT, REGEXREPLACE]
+
+  - nama: REGEXEXTRACT
+    kategori: Teks
+    ringkas: Mengambil bagian teks yang cocok dengan pola regex.
+    sintaks: "=REGEXEXTRACT(text; pattern; [return_mode]; [case_sensitivity])"
+    argumen:
+      - [text, Teks sumber.]
+      - [pattern, Pola regular expression.]
+      - ["[return_mode]", "0 = kecocokan pertama (bawaan), 1 = semua kecocokan, 2 = grup tangkapan."]
+    contoh:
+      - rumus: '=REGEXEXTRACT("Pesanan INV-2026-0042 lunas"; "INV-\d{4}-\d{4}")'
+        hasil: INV-2026-0042
+    terkait: [REGEXTEST, REGEXREPLACE, TEXTAFTER]
+
+  - nama: REGEXREPLACE
+    kategori: Teks
+    ringkas: Mengganti bagian teks yang cocok dengan pola regex.
+    sintaks: "=REGEXREPLACE(text; pattern; replacement; [occurrence]; [case_sensitivity])"
+    argumen:
+      - [text, Teks sumber.]
+      - [pattern, Pola regular expression.]
+      - [replacement, Teks pengganti.]
+      - ["[occurrence]", "0 = semua (bawaan), n = kecocokan ke-n."]
+    contoh:
+      - rumus: '=REGEXREPLACE("0812-3456-7890"; "\D"; "")'
+        hasil: "081234567890 (semua karakter selain angka dibuang)."
+    terkait: [REGEXTEST, REGEXEXTRACT, SUBSTITUTE]
+
+  # ---------------- Logika & rumus lanjut ----------------
+  - nama: IFS
+    kategori: Logika & rumus lanjut
+    ringkas: Memeriksa beberapa syarat berurutan tanpa IF bertumpuk.
+    sintaks: "=IFS(logical_test1; value_if_true1; [logical_test2; value_if_true2]; …)"
+    argumen:
+      - [logical_test1, Syarat pertama.]
+      - [value_if_true1, Hasil bila syarat pertama TRUE.]
+    contoh:
+      - rumus: '=IFS(C2>=7000000; "Tinggi"; C2>=4000000; "Sedang"; TRUE; "Rendah")'
+        hasil: Kategori penjualan. TRUE di akhir berfungsi sebagai "selain itu".
+    terkait: [SWITCH, LET]
+
+  - nama: SWITCH
+    kategori: Logika & rumus lanjut
+    ringkas: Mencocokkan satu nilai dengan daftar pilihan.
+    sintaks: "=SWITCH(expression; value1; result1; [value2; result2]; …; [default])"
+    argumen:
+      - [expression, Nilai yang dicocokkan.]
+      - ["value1, result1", Pasangan nilai dan hasilnya.]
+      - ["[default]", Hasil bila tidak ada yang cocok.]
+    contoh:
+      - rumus: '=SWITCH(D2; "Jan"; "Q1"; "Feb"; "Q1"; "Mar"; "Q1"; "Lainnya")'
+        hasil: Mengubah bulan menjadi kuartal.
+    terkait: [IFS, XLOOKUP]
+
+  - nama: LET
+    kategori: Logika & rumus lanjut
+    ringkas: Memberi nama pada nilai di dalam rumus supaya lebih rapi dan cepat.
+    sintaks: "=LET(name1; name_value1; [name2; name_value2; …]; calculation)"
+    argumen:
+      - [name1, "Nama variabel (huruf, tanpa spasi)."]
+      - [name_value1, Nilai atau rumus untuk nama itu.]
+      - [calculation, Rumus akhir yang memakai nama-nama tadi.]
+    contoh:
+      - rumus: '=LET(jb; FILTER(A2:D11; B2:B11="Jawa Barat"); SORT(jb; 3; -1))'
+        hasil: Hasil FILTER diberi nama jb, lalu diurutkan.
+    terkait: [LAMBDA, FILTER]
+
+  - nama: LAMBDA
+    kategori: Logika & rumus lanjut
+    ringkas: Membuat fungsi buatan sendiri yang bisa dipakai ulang.
+    sintaks: "=LAMBDA([parameter1; parameter2; …]; calculation)"
+    argumen:
+      - ["[parameter1], …", Nama input fungsi.]
+      - [calculation, Rumus yang memakai parameter.]
+    contoh:
+      - rumus: "=LAMBDA(harga; harga*1,11)(C2)"
+        hasil: "Harga termasuk PPN 11%. Simpan di Name Manager, mis. dengan nama PlusPPN, lalu pakai =PlusPPN(C2)."
+    catatan: "Contoh memakai koma desimal (1,11) sesuai pengaturan Indonesia; di pengaturan Inggris tulis 1.11."
+    terkait: [LET, MAP, BYROW, REDUCE]
+
+  - nama: MAP
+    kategori: Logika & rumus lanjut
+    ringkas: Menjalankan LAMBDA untuk setiap nilai dalam array.
+    sintaks: "=MAP(array1; [array2]; …; lambda)"
+    argumen:
+      - [array1, Data yang diproses per nilai.]
+      - [lambda, "LAMBDA dengan parameter sebanyak array."]
+    contoh:
+      - rumus: '=MAP(C2:C11; LAMBDA(x; IF(x>5000000; "Target"; "-")))'
+        hasil: Penanda Target untuk setiap penjualan di atas 5 juta.
+    terkait: [LAMBDA, BYROW, REDUCE]
+
+  - nama: BYROW
+    kategori: Logika & rumus lanjut
+    ringkas: Menjalankan LAMBDA untuk setiap baris dan mengembalikan satu hasil per baris.
+    sintaks: "=BYROW(array; lambda)"
+    argumen:
+      - [array, Data yang diproses per baris.]
+      - [lambda, LAMBDA dengan satu parameter (baris).]
+    contoh:
+      - rumus: "=BYROW(E2:G11; LAMBDA(b; SUM(b)))"
+        hasil: Total per baris dalam satu rumus.
+    terkait: [BYCOL, MAP, LAMBDA]
+
+  - nama: REDUCE
+    kategori: Logika & rumus lanjut
+    ringkas: Mengolah array menjadi satu hasil akhir dengan akumulator.
+    sintaks: "=REDUCE([initial_value]; array; lambda)"
+    argumen:
+      - ["[initial_value]", Nilai awal akumulator.]
+      - [array, Data yang diproses.]
+      - [lambda, "LAMBDA(akumulator; nilai) yang menghasilkan akumulator baru."]
+    contoh:
+      - rumus: "=REDUCE(0; C2:C11; LAMBDA(total; x; IF(x>5000000; total+x; total)))"
+        hasil: Jumlah penjualan yang di atas 5 juta saja.
+    terkait: [SCAN, MAP, LAMBDA]
+
+  # ---------------- Ringkas data ----------------
+  - nama: GROUPBY
+    kategori: Ringkas data
+    ringkas: Meringkas data per kelompok dengan satu rumus, seperti PivotTable yang ikut berubah otomatis.
+    sintaks: "=GROUPBY(row_fields; values; function; [field_headers]; [total_depth]; [sort_order]; [filter_array]; [field_relationship])"
+    argumen:
+      - [row_fields, Kolom pengelompokan (mis. Wilayah).]
+      - [values, Kolom yang diringkas (mis. Penjualan).]
+      - [function, "Fungsi ringkasan: SUM, AVERAGE, COUNT, MAX, dll. (tanpa tanda kurung)."]
+      - ["[sort_order]", "Nomor kolom acuan urutan; negatif berarti menurun."]
+      - ["[filter_array]", Syarat TRUE/FALSE untuk menyaring baris sebelum diringkas.]
+    contoh:
+      - rumus: "=GROUPBY(B2:B11; C2:C11; SUM)"
+        hasil: Total penjualan per wilayah, lengkap dengan baris total.
+      - rumus: "=GROUPBY(B2:B11; C2:C11; SUM; ; ; -2)"
+        hasil: Sama, diurutkan dari total terbesar.
+    terkait: [PIVOTBY, UNIQUE, SUMIFS]
+
+  - nama: PIVOTBY
+    kategori: Ringkas data
+    ringkas: Membuat tabel ringkasan dua arah (baris × kolom) dengan satu rumus.
+    sintaks: "=PIVOTBY(row_fields; col_fields; values; function; [field_headers]; [row_total_depth]; [row_sort_order]; [col_total_depth]; [col_sort_order]; [filter_array]; [relative_to])"
+    argumen:
+      - [row_fields, Kelompok di baris.]
+      - [col_fields, Kelompok di kolom.]
+      - [values, Kolom yang diringkas.]
+      - [function, "Fungsi ringkasan, mis. SUM."]
+    contoh:
+      - rumus: "=PIVOTBY(B2:B11; D2:D11; C2:C11; SUM)"
+        hasil: Total penjualan per wilayah (baris) dan per bulan (kolom).
+    terkait: [GROUPBY]

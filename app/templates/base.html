@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Belajar Excel 365{% endblock %}</title>
+<meta name="description" content="{% block desc %}Belajar Excel 365 dalam bahasa Indonesia: pelajaran singkat, kasus kerja nyata, dan latihan yang dinilai otomatis.{% endblock %}">
+<link rel="stylesheet" href="/static/gaya.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Belajar Excel 365, beranda"><span class="mark">fx</span> <span class="brand-text">Belajar Excel 365</span></a>
+  <nav>
+    <a href="/belajar">Belajar</a>
+    <a href="/referensi">Referensi</a>
+    <a href="/pro">Pro</a>
+    {% if pengguna %}
+      <a href="/progres">Progres</a>
+      <form method="post" action="/keluar" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Keluar</button></form>
+    {% else %}
+      <a class="btn small primary" href="/masuk?next={{ request.url.path }}">Masuk</a>
+    {% endif %}
+  </nav>
+</header>
+{% if dev %}<div class="devbar">Mode pengembangan: APP_SECRET belum diisi, email tidak dikirim.</div>{% endif %}
+<main>{% block main %}{% endblock %}</main>
+<footer>
+  <div class="col">
+    <p>Belajar Excel 365 · platform belajar mandiri berbahasa Indonesia.</p>
+    <p class="muted">Tidak berafiliasi dengan Microsoft. Microsoft, Excel, dan Microsoft 365 adalah merek dagang Microsoft Corporation.</p>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

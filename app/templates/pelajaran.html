@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ p.meta.judul or p.judul }} — Belajar Excel 365{% endblock %}
+{% block desc %}{{ p.meta.ringkas }}{% endblock %}
+{% block main %}
+<div class="wrap">
+  {% include "_sidebar.html" %}
+  <article class="lesson-body">
+    <div class="crumb">{{ p.meta.modul_label }}</div>
+    <h1>{{ p.meta.judul }}</h1>
+    <div class="meta">
+      {% if p.meta.durasi %}<span class="chip">{{ p.meta.durasi }}</span>{% endif %}
+      <span class="chip">{{ p.jumlah_soal }} soal latihan</span>
+      <span class="chip">Excel 365 &amp; Excel for the web</span>
+    </div>
+
+    <div class="prose">{{ p.html|safe }}</div>
+
+    <section class="latihan" id="latihan">
+      <h2>Latihan di Excel</h2>
+      <div class="grid3 steps3">
+        <div class="card"><div class="k">LANGKAH 1</div><h3>Unduh soal</h3><p>Berisi data, {{ p.jumlah_soal }} soal, dan petunjuk.</p>
+          <a class="btn primary" href="/belajar/{{ p.modul }}/{{ p.slug }}/soal.xlsx" download>Unduh {{ p.slug }}-latihan.xlsx</a></div>
+        <div class="card"><div class="k">LANGKAH 2</div><h3>Kerjakan</h3><p>Buka di Excel 365 atau Excel for the web (gratis dengan akun Microsoft). Tulis rumus di sel kuning, lalu simpan.</p></div>
+        <div class="card"><div class="k">LANGKAH 3</div><h3>Unggah</h3><p>Jawabanmu dinilai otomatis dalam hitungan detik.</p></div>
+      </div>
+
+      <form class="upload card" method="post" action="/belajar/{{ p.modul }}/{{ p.slug }}/nilai#hasil" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label class="drop" for="jawaban">
+          <span class="drop-title">Pilih file jawaban (.xlsx)</span>
+          <span class="muted small" id="namaFile">Maks. 5 MB. File tidak disimpan setelah dinilai.</span>
+          <input type="file" id="jawaban" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        </label>
+        <button class="btn primary" type="submit">Nilai jawaban</button>
+        {% if not pengguna %}<p class="muted small"><a href="/masuk?next={{ request.url.path }}">Masuk</a> supaya progresmu tersimpan.</p>{% endif %}
+      </form>
+
+      {% if ditolak %}
+        <div class="fb bad show" id="hasil" role="alert"><b>File tidak bisa dinilai.</b> {{ ditolak }}</div>
+      {% elif hasil %}
+        <div class="hasil card" id="hasil" role="status">
+          <div class="skor {% if hasil.lulus_semua %}ok{% endif %}">
+            <span class="big">{{ hasil.skor }}</span>
+            <span>{% if hasil.lulus_semua %}Semua soal benar. Pelajaran selesai! 🎉{% else %}soal benar. Perbaiki yang belum, lalu unggah lagi.{% endif %}</span>
+          </div>
+          <ul class="per-soal">
+            {% for s in hasil.soal %}
+            <li class="{{ 'ok' if s.lulus else 'bad' }}">
+              <span class="ico" aria-hidden="true">{{ '✓' if s.lulus else '!' }}</span>
+              <div><b>{{ s.lembar }}</b><p>{{ s.pesan }}</p></div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan. <a href="/masuk?next={{ request.url.path|replace('/nilai','') }}">Masuk</a> untuk menyimpan progres.</p>{% endif %}
+        </div>
+      {% endif %}
+    </section>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/lembar-mini.js"></script>
+<script>
+  const f = document.getElementById("jawaban");
+  f && f.addEventListener("change", () => { document.getElementById("namaFile").textContent = f.files[0] ? f.files[0].name : ""; });
+</script>
+{% endblock %}

@@ -75,9 +75,9 @@ Aturan:
 4. Simpan hasil ke progres pengguna. File unggahan **dihapus** setelah dinilai (tidak disimpan).
 
 ### Usulan teknologi (belum final, diputuskan di ADR terpisah saat mulai coding)
-- Web: Next.js (atau Astro untuk halaman konten) — halaman referensi dirender statis demi SEO.
+- Web: ~~Next.js~~ → **FastAPI + Jinja2 + SQLite** dalam satu layanan Python ([ADR 0004](../adr/0004-web-fastapi-jinja-sqlite.md)). Rincian: [web-mvp.md](web-mvp.md).
 - Penilai: **Python + `openpyxl`** (diputuskan di [ADR 0003](../adr/0003-penilai-python-openpyxl.md)), sudah dibuat di `grader/`. Jalankan: `python -m grader <kunci.yaml> <jawaban.xlsx>`.
-- Data: Postgres (pengguna, progres, daftar tunggu).
+- Data: SQLite untuk MVP (pindah ke Postgres bila perlu, lewat ADR baru).
 - Hosting: platform serverless murah; unggahan diproses langsung tanpa disimpan permanen.
 
 ## Tes

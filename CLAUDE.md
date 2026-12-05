@@ -10,6 +10,12 @@ Platform belajar **Excel 365** berbahasa Indonesia, berbasis latihan yang dinila
 - Status fitur dijaga di `docs/roadmap.md`.
 - Bahasa dokumen: Indonesia.
 
+## Menjalankan
+
+- Web: `python -m uvicorn app.main:app --reload` (konfigurasi `.claude/launch.json` bernama `web`).
+- Tes: `python -m pytest`.
+- Soal baru: buat skrip di `scripts/` yang menghasilkan `soal.xlsx` dan `kunci.yaml` sekaligus, lalu tambahkan `pelajaran.md` dan daftarkan di `content/kurikulum.yaml`.
+
 ## Prinsip konten
 
 - Ajarkan cara Excel 365 (dynamic arrays, XLOOKUP, LET/LAMBDA, Power Query). Cara lama hanya di modul "Migrasi ke 365".

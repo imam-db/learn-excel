@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Metrik — Belajar Excel 365{% endblock %}
+{% block main %}
+<div class="col">
+  <h1>Metrik</h1>
+  <p>Pengguna: <b>{{ tot.pengguna }}</b> · Daftar tunggu: <b>{{ tot.daftar_tunggu }}</b></p>
+  <table class="tabel">
+    <tr><th>Peristiwa</th><th>Jumlah</th><th>Pengguna unik (login)</th></tr>
+    {% for r in per %}<tr><td>{{ r.nama }}</td><td>{{ r.n }}</td><td>{{ r.orang }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

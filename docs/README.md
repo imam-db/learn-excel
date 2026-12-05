@@ -4,7 +4,7 @@
 | --- | --- |
 | [rencana-produk.md](rencana-produk.md) | Masalah, visi, persona, posisi pasar & perbandingan pesaing, kurikulum, model bisnis, metrik, risiko |
 | [roadmap.md](roadmap.md) | Tahapan dan tabel status fitur |
-| [specs/](specs/) | Spesifikasi teknis per fitur — ditulis **sebelum** implementasi |
+| [specs/](specs/) | Spesifikasi teknis per fitur, ditulis **sebelum** implementasi: [mvp.md](specs/mvp.md), [web-mvp.md](specs/web-mvp.md) |
 | [adr/](adr/README.md) | Catatan keputusan besar (kenapa) |
 | [../CHANGELOG.md](../CHANGELOG.md) | Apa yang berubah, terbaru di atas |
 

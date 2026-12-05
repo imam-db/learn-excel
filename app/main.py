@@ -1,0 +1,316 @@
+"""Aplikasi web MVP Belajar Excel 365 (lihat docs/specs/web-mvp.md).
+
+Jalankan (dev):  uvicorn app.main:app --reload
+"""
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from grader import FileDitolak, nilai
+from grader.penilai import MAKS_UKURAN
+
+from . import auth, konten
+from .db import catat, db, init
+
+DIR = Path(__file__).resolve().parent
+templates = Jinja2Templates(directory=DIR / "templates")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    init()
+    yield
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
+
+
+# ---------------- helper ----------------
+
+def pengguna_saat_ini(request: Request):
+    uid = auth.baca_sesi(request.cookies.get("sesi"))
+    if uid is None:
+        return None
+    with db() as c:
+        return c.execute("select id, email from pengguna where id=?", (uid,)).fetchone()
+
+
+def render(request: Request, nama: str, status: int = 200, **ctx) -> HTMLResponse:
+    token = request.cookies.get("csrf") or secrets.token_urlsafe(24)
+    ctx.setdefault("pengguna", pengguna_saat_ini(request))
+    resp = templates.TemplateResponse(
+        request, nama, {"csrf": token, "dev": auth.mode_dev(), "kurikulum": konten.kurikulum(), **ctx}, status_code=status
+    )
+    if request.cookies.get("csrf") != token:
+        resp.set_cookie("csrf", token, httponly=True, samesite="lax", secure=not auth.mode_dev())
+    return resp
+
+
+def periksa_csrf(request: Request, token: str) -> None:
+    cookie = request.cookies.get("csrf")
+    if not cookie or not token or not secrets.compare_digest(cookie, token):
+        raise HTTPException(403, "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.")
+
+
+def progres_pengguna(uid: int | None) -> dict[str, set[str]]:
+    if uid is None:
+        return {}
+    with db() as c:
+        rows = c.execute("select pelajaran, lembar from soal_lulus where pengguna_id=?", (uid,)).fetchall()
+    out: dict[str, set[str]] = {}
+    for r in rows:
+        out.setdefault(r["pelajaran"], set()).add(r["lembar"])
+    return out
+
+
+def ambil_pelajaran(modul: str, slug: str) -> dict:
+    p = konten.isi_pelajaran(modul, slug)
+    if not p:
+        raise HTTPException(404)
+    return p
+
+
+# ---------------- halaman publik ----------------
+
+@app.get("/", response_class=HTMLResponse)
+def beranda(request: Request):
+    tersedia = [p for p in konten.semua_pelajaran() if p["tersedia"]]
+    return render(request, "beranda.html", pertama=tersedia[0] if tersedia else None,
+                  jumlah_fungsi=len(konten.referensi()))
+
+
+@app.get("/belajar", response_class=HTMLResponse)
+def belajar(request: Request):
+    u = pengguna_saat_ini(request)
+    return render(request, "belajar.html", pengguna=u, progres=progres_pengguna(u["id"] if u else None))
+
+
+@app.get("/belajar/{modul}/{slug}", response_class=HTMLResponse)
+def pelajaran(request: Request, modul: str, slug: str):
+    p = ambil_pelajaran(modul, slug)
+    u = pengguna_saat_ini(request)
+    return render(request, "pelajaran.html", p=p, pengguna=u, progres=progres_pengguna(u["id"] if u else None))
+
+
+@app.get("/belajar/{modul}/{slug}/soal.xlsx")
+def unduh_soal(modul: str, slug: str):
+    p = ambil_pelajaran(modul, slug)
+    return FileResponse(
+        p["_folder"] / "soal.xlsx",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename=f"{slug}-latihan.xlsx",
+    )
+
+
+@app.post("/belajar/{modul}/{slug}/nilai", response_class=HTMLResponse)
+async def nilai_jawaban(request: Request, modul: str, slug: str,
+                        jawaban: UploadFile = File(...), csrf: str = Form("")):
+    periksa_csrf(request, csrf)
+    p = ambil_pelajaran(modul, slug)
+    u = pengguna_saat_ini(request)
+    uid = u["id"] if u else None
+    data = await jawaban.read(MAKS_UKURAN + 1)
+    try:
+        hasil = nilai(data, p["kunci"])
+        ditolak = None
+    except FileDitolak as e:
+        hasil, ditolak = None, str(e)
+
+    if hasil:
+        with db() as c:
+            catat(c, "latihan_dikirim", uid, pelajaran=p["id"], skor=hasil["skor"])
+            if uid is not None:
+                now = int(time.time())
+                c.execute(
+                    "insert into percobaan(pengguna_id, pelajaran, skor, lulus_semua, detail, waktu) values (?,?,?,?,?,?)",
+                    (uid, p["id"], hasil["skor"], int(hasil["lulus_semua"]), json.dumps(hasil, ensure_ascii=False), now),
+                )
+                for s in hasil["soal"]:
+                    if s["lulus"]:
+                        c.execute("insert or ignore into soal_lulus values (?,?,?,?)", (uid, p["id"], s["lembar"], now))
+            if hasil["lulus_semua"]:
+                catat(c, "latihan_lulus", uid, pelajaran=p["id"])
+                if uid is not None:
+                    _cek_modul_selesai(c, uid, p["id"])
+
+    return render(request, "pelajaran.html", status=400 if ditolak else 200, p=p, pengguna=u,
+                  progres=progres_pengguna(uid), hasil=hasil, ditolak=ditolak)
+
+
+@app.get("/belajar/{modul}/{slug}/nilai")
+def nilai_get(modul: str, slug: str):
+    ambil_pelajaran(modul, slug)
+    return RedirectResponse(f"/belajar/{modul}/{slug}#latihan", status_code=303)
+
+
+def _cek_modul_selesai(c, uid: int, pelajaran_id: str) -> None:
+    m = konten.modul_dari(pelajaran_id)
+    tersedia = [x for x in m["pelajaran"] if x["tersedia"]]
+    for x in tersedia:
+        jumlah = konten.isi_pelajaran(x["modul"], x["slug"])["jumlah_soal"]
+        lulus = c.execute("select count(*) from soal_lulus where pengguna_id=? and pelajaran=?", (uid, x["id"])).fetchone()[0]
+        if lulus < jumlah:
+            return
+    sudah = c.execute("select 1 from peristiwa where nama='modul_selesai' and pengguna_id=? and data like ?",
+                      (uid, f'%"{m["slug"]}"%')).fetchone()
+    if not sudah:
+        catat(c, "modul_selesai", uid, modul=m["slug"])
+
+
+# ---------------- akun ----------------
+
+@app.get("/masuk", response_class=HTMLResponse)
+def masuk(request: Request, next: str = "/progres"):
+    return render(request, "masuk.html", next=auth.path_aman(next))
+
+
+@app.post("/masuk", response_class=HTMLResponse)
+def masuk_kirim(request: Request, email: str = Form(""), next: str = Form("/progres"), csrf: str = Form("")):
+    periksa_csrf(request, csrf)
+    alamat = auth.normalisasi_email(email)
+    if not alamat:
+        return render(request, "masuk.html", status=400, next=auth.path_aman(next), galat="Alamat email belum benar.", email=email)
+    tautan = f"{auth.base_url()}/masuk/verifikasi?token={auth.buat_token_masuk(alamat, next)}"
+    terkirim = auth.kirim_tautan(alamat, tautan)
+    return render(request, "cek_email.html", email=alamat, tautan_dev=None if terkirim else (tautan if auth.mode_dev() else None))
+
+
+@app.get("/masuk/verifikasi")
+def verifikasi(request: Request, token: str = ""):
+    data = auth.baca_token_masuk(token)
+    if not data:
+        return render(request, "masuk.html", status=400, next="/progres", galat="Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru.")
+    with db() as c:
+        if c.execute("select 1 from token_terpakai where jti=?", (data["j"],)).fetchone():
+            return render(request, "masuk.html", status=400, next="/progres", galat="Tautan ini sudah dipakai. Minta tautan baru.")
+        c.execute("insert into token_terpakai values (?,?)", (data["j"], int(time.time())))
+        row = c.execute("select id from pengguna where email=?", (data["e"],)).fetchone()
+        if row:
+            uid = row["id"]
+        else:
+            uid = c.execute("insert into pengguna(email, dibuat) values (?,?)", (data["e"], int(time.time()))).lastrowid
+            catat(c, "daftar", uid)
+    resp = RedirectResponse(auth.path_aman(data.get("n")), status_code=303)
+    resp.set_cookie("sesi", auth.buat_sesi(uid), max_age=auth.UMUR_SESI, httponly=True, samesite="lax", secure=not auth.mode_dev())
+    return resp
+
+
+@app.post("/keluar")
+def keluar(request: Request, csrf: str = Form("")):
+    periksa_csrf(request, csrf)
+    resp = RedirectResponse("/", status_code=303)
+    resp.delete_cookie("sesi")
+    return resp
+
+
+@app.get("/progres", response_class=HTMLResponse)
+def progres(request: Request):
+    u = pengguna_saat_ini(request)
+    if not u:
+        return RedirectResponse("/masuk?next=/progres", status_code=303)
+    jumlah = {p["id"]: konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_soal"]
+              for p in konten.semua_pelajaran() if p["tersedia"]}
+    with db() as c:
+        riwayat = c.execute("select pelajaran, skor, waktu from percobaan where pengguna_id=? order by waktu desc limit 10",
+                            (u["id"],)).fetchall()
+    return render(request, "progres.html", pengguna=u, progres=progres_pengguna(u["id"]), jumlah=jumlah, riwayat=riwayat)
+
+
+# ---------------- referensi ----------------
+
+@app.get("/referensi", response_class=HTMLResponse)
+def referensi(request: Request):
+    return render(request, "referensi.html", kategori=konten.kategori_referensi())
+
+
+@app.get("/referensi/{nama}", response_class=HTMLResponse)
+def fungsi(request: Request, nama: str):
+    f = konten.cari_fungsi(nama)
+    if not f:
+        raise HTTPException(404)
+    if nama != f["nama"]:
+        return RedirectResponse(f"/referensi/{f['nama']}", status_code=301)
+    pel = None
+    if f.get("pelajaran"):
+        m, s = f["pelajaran"].split("/")
+        pel = konten.cari_pelajaran(m, s)
+    terkait = [t for t in f.get("terkait", []) if konten.cari_fungsi(t)]
+    return render(request, "fungsi.html", f={**f, "terkait": terkait}, pel=pel)
+
+
+# ---------------- Pro ----------------
+
+@app.get("/pro", response_class=HTMLResponse)
+def pro(request: Request):
+    u = pengguna_saat_ini(request)
+    with db() as c:
+        catat(c, "klik_pro", u["id"] if u else None)
+    return render(request, "pro.html", pengguna=u)
+
+
+@app.post("/pro", response_class=HTMLResponse)
+def pro_daftar(request: Request, email: str = Form(""), csrf: str = Form("")):
+    periksa_csrf(request, csrf)
+    alamat = auth.normalisasi_email(email)
+    if not alamat:
+        return render(request, "pro.html", status=400, galat="Alamat email belum benar.", email=email)
+    u = pengguna_saat_ini(request)
+    with db() as c:
+        baru = c.execute("insert or ignore into daftar_tunggu values (?,?)", (alamat, int(time.time()))).rowcount
+        if baru:
+            catat(c, "daftar_tunggu", u["id"] if u else None)
+    return render(request, "pro.html", pengguna=u, terdaftar=True)
+
+
+# ---------------- admin & SEO ----------------
+
+@app.get("/admin/metrik", response_class=HTMLResponse)
+def metrik(request: Request):
+    u = pengguna_saat_ini(request)
+    admin = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
+    if not u or u["email"] not in admin:
+        raise HTTPException(404)
+    with db() as c:
+        per = c.execute("select nama, count(*) n, count(distinct pengguna_id) orang from peristiwa group by nama order by nama").fetchall()
+        tot = {
+            "pengguna": c.execute("select count(*) from pengguna").fetchone()[0],
+            "daftar_tunggu": c.execute("select count(*) from daftar_tunggu").fetchone()[0],
+        }
+    return render(request, "metrik.html", per=per, tot=tot)
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots():
+    return f"User-agent: *\nDisallow: /admin/\nSitemap: {auth.base_url()}/sitemap.xml\n"
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    base = auth.base_url()
+    urls = ["/", "/belajar", "/referensi", "/pro"]
+    urls += [f"/belajar/{p['modul']}/{p['slug']}" for p in konten.semua_pelajaran() if p["tersedia"]]
+    urls += [f"/referensi/{f['nama']}" for f in konten.referensi()]
+    body = "".join(f"<url><loc>{escape(base + u)}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
+    return Response(xml, media_type="application/xml")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def galat_http(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404:
+        return render(request, "galat.html", status=404, judul="Halaman tidak ditemukan",
+                      pesan="Halaman yang kamu cari tidak ada atau belum tersedia.")
+    return render(request, "galat.html", status=exc.status_code, judul="Ada masalah", pesan=str(exc.detail))
