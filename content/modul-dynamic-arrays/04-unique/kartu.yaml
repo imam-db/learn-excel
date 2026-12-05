@@ -1,0 +1,181 @@
+judul: "UNIQUE: daftar tanpa dobel dengan satu rumus"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 4 dari 5"
+ringkas: "Belajar UNIQUE di Excel 365 lewat kartu interaktif: daftar tanpa dobel, unik per baris, beda \"tanpa dobel\" dan \"muncul tepat sekali\", menghitung nilai berbeda, dan rekap kecil dengan COUNTIF + HSTACK. Ditutup proyek di Excel asli."
+durasi: "± 12 menit"
+data:
+  - [Pelanggan, Kota, Produk, Nilai]
+  - [Toko Makmur, Bandung, Kopi Arabika, 1250000]
+  - [Warung Bu Sri, Semarang, Teh Melati, 480000]
+  - [Toko Makmur, Bandung, Gula Aren, 620000]
+  - [CV Sinar Jaya, Surabaya, Kopi Robusta, 2100000]
+  - [Kedai Pak Darto, Yogyakarta, Kopi Arabika, 950000]
+  - [Warung Bu Sri, Semarang, Kopi Robusta, 540000]
+  - [Toko Berkah, Bandung, Madu Hutan, 780000]
+  - [CV Sinar Jaya, Surabaya, Teh Melati, 1600000]
+  - [Toko Makmur, Bandung, Kopi Arabika, 1100000]
+  - [Koperasi Tani Maju, Malang, Gula Aren, 1350000]
+  - [Kedai Pak Darto, Yogyakarta, Madu Hutan, 400000]
+  - [UD Sentosa, Bandung, Kopi Robusta, 860000]
+
+kartu:
+  - jenis: teks
+    judul: "Kota mana saja pelanggan kita?"
+    isi: |
+      Bagian pemasaran minta **daftar kota pelanggan**, tanpa ada yang dobel, untuk merencanakan kunjungan. Data transaksinya ada di bawah.
+
+      Dulu caranya: salin kolom, lalu *Remove Duplicates*, dan ulangi setiap ada transaksi baru. Di Excel 365, cukup **satu rumus** yang ikut berubah sendiri.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: Lihat kolom **Kota**. Ada berapa kota yang **berbeda**?
+    lembar: {}
+    pilihan:
+      - teks: "4 kota"
+        alasan: "Kurang satu. Coba cek lagi baris 11."
+      - teks: "5 kota"
+        benar: true
+        alasan: "Tepat: Bandung, Semarang, Surabaya, Yogyakarta, dan Malang. UNIQUE akan mengambil kelimanya."
+      - teks: "12 kota"
+        alasan: "Itu jumlah baris transaksinya. Banyak kota yang muncul berulang, terutama Bandung."
+
+  - jenis: langkah
+    judul: Begini UNIQUE bekerja
+    isi: Ikuti langkahnya, atau tekan **Putar otomatis**.
+    langkah:
+      - teks: "**array**: data yang ingin dibuang dobelnya, yaitu kolom Kota `B2:B13`."
+        sorot: B2:B13
+      - teks: "UNIQUE membaca dari atas. Setiap kota diambil saat **pertama kali** muncul: Bandung (B2), Semarang (B3), Surabaya (B5), Yogyakarta (B6), Malang (B11)."
+        sorot: [B2, B3, B5, B6, B11]
+      - teks: "Baris lainnya hanya pengulangan, jadi **dilewati**. Bandung saja muncul lima kali."
+        sorot: [B4, B7, B8, B9, B10, B12, B13]
+      - teks: "Hasilnya tumpah ke F2: lima kota, urut sesuai kemunculan pertama. Tambah transaksi dari kota baru, dan daftar ini ikut bertambah."
+        rumus: '=UNIQUE(B2:B13)'
+
+  - jenis: teks
+    judul: Cara menulis UNIQUE
+    isi: |
+      ```
+      =UNIQUE(array; [by_col]; [exactly_once])
+      ```
+
+      | Argumen | Arti |
+      | --- | --- |
+      | `array` | Data yang dibuang dobelnya, mis. `B2:B13` |
+      | `[by_col]` | Opsional. `TRUE` = bandingkan per kolom. Hampir selalu dikosongkan |
+      | `[exactly_once]` | Opsional. `TRUE` = hanya ambil yang muncul **tepat sekali** |
+
+      Huruf besar/kecil dianggap sama: `Bandung` dan `bandung` dihitung satu. Tetapi `Bandung ` (dengan spasi di akhir) dianggap berbeda.
+
+      Tersedia di Excel 365, Excel 2021 ke atas, dan Excel for the web.
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: Susun rumus untuk menampilkan daftar **produk** yang pernah terjual, tanpa dobel. Ada potongan pengecoh.
+    potongan: ['=UNIQUE(', 'C2:C13', ')', 'B2:B13', 'C2:D13']
+    jawaban: '=UNIQUE(C2:C13)'
+    penjelasan: "Produk ada di kolom C. Kalau kolom D (Nilai) ikut, UNIQUE membandingkan pasangan produk + nilai, sehingga hampir semua baris dianggap berbeda."
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: Tulis rumus di F2 untuk menampilkan daftar **pelanggan** tanpa dobel.
+    jawaban: '=UNIQUE(A2:A13)'
+    wajib_fungsi: [UNIQUE]
+    petunjuk:
+      - "Pelanggan ada di kolom A."
+      - "Rentangnya `A2:A13`, tanpa judul kolom."
+    penjelasan: "Tujuh pelanggan berbeda dari dua belas transaksi. Judul kolom tidak ikut supaya tidak muncul sebagai salah satu pelanggan."
+
+  - jenis: pilihan
+    judul: "Unik per baris"
+    lembar: {}
+    tanya: "Kalau array-nya tiga kolom sekaligus, `=UNIQUE(A2:C13)`, hasilnya berapa baris?"
+    pilihan:
+      - teks: "7 baris, sebanyak pelanggan"
+        alasan: "UNIQUE tidak hanya melihat kolom pertama. Satu baris dianggap dobel hanya bila **ketiga** kolomnya sama."
+      - teks: "11 baris"
+        benar: true
+        alasan: "Betul. Hanya baris 2 dan baris 10 yang sama persis (Toko Makmur, Bandung, Kopi Arabika), jadi satu dibuang."
+      - teks: "12 baris, tidak ada yang dibuang"
+        alasan: "Hampir. Coba bandingkan baris 2 dan baris 10."
+
+  - jenis: langkah
+    judul: Dobel berarti sama di semua kolom
+    isi: Lihat kenapa hasilnya 11 baris.
+    langkah:
+      - teks: "Array tiga kolom: Pelanggan, Kota, Produk."
+        sorot: A2:C13
+      - teks: "Hanya dua baris ini yang sama persis di ketiga kolom. Toko Makmur memang tiga kali muncul, tetapi baris 4 produknya berbeda."
+        sorot: [A2:C2, A10:C10]
+      - teks: "Hasilnya 11 baris: kombinasi pelanggan, kota, dan produk tanpa dobel."
+        rumus: '=UNIQUE(A2:C13)'
+
+  - jenis: langkah
+    judul: '"Tanpa dobel" vs "muncul tepat sekali"'
+    isi: Argumen ketiga mengubah pertanyaannya. Perhatikan bedanya.
+    langkah:
+      - teks: "Hitung dulu berapa kali tiap pelanggan muncul. Toko Makmur 3 kali, Warung Bu Sri 2 kali, dan seterusnya."
+        uji: {rumus: 'COUNTIF(A2:A13;A2:A13)', di: A2:A13}
+      - teks: "Dengan `exactly_once` = TRUE, UNIQUE hanya mengambil yang muncul **satu kali**."
+        pilih_baris: {rentang: A2:D13, syarat: 'COUNTIF(A2:A13;A2:A13)=1'}
+      - teks: "Hasilnya tiga pelanggan yang baru sekali belanja. Argumen kedua dikosongkan dengan `;;`."
+        rumus: '=UNIQUE(A2:A13;;TRUE)'
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di F2 seharusnya menampilkan kota yang **hanya punya satu transaksi**, tetapi hasilnya malah semua 12 kota, termasuk yang dobel. Perbaiki, lalu tekan **Periksa**."
+    awal: '=UNIQUE(B2:B13;TRUE)'
+    jawaban: '=UNIQUE(B2:B13;;TRUE)'
+    wajib_fungsi: [UNIQUE]
+    petunjuk:
+      - "TRUE-nya ada di posisi argumen kedua. Argumen kedua itu apa?"
+      - "Argumen kedua adalah `by_col`. `exactly_once` ada di posisi ketiga: `;;TRUE`."
+    penjelasan: "Posisi argumen menentukan artinya. `TRUE` di posisi kedua (`by_col`) membuat UNIQUE membandingkan kolom, bukan baris, jadi satu kolom dikembalikan apa adanya. Hasil yang benar: hanya Malang."
+
+  - jenis: ketik
+    judul: Ada berapa pelanggan?
+    tanya: Tulis rumus yang menghasilkan **satu angka**, yaitu jumlah pelanggan yang berbeda.
+    jawaban: '=COUNTA(UNIQUE(A2:A13))'
+    wajib_fungsi: [UNIQUE]
+    petunjuk:
+      - "Buat dulu daftar pelanggan tanpa dobel dengan UNIQUE."
+      - "Hitung isi daftar itu dengan `COUNTA(...)`."
+    penjelasan: "`COUNTA(UNIQUE(...))` adalah cara 365 untuk menghitung nilai berbeda. `ROWS(UNIQUE(...))` juga benar."
+
+  - jenis: langkah
+    judul: "Rekap kecil: UNIQUE + COUNTIF + HSTACK"
+    isi: Berapa kali tiap produk terjual? Satu rumus, tanpa PivotTable.
+    langkah:
+      - teks: "Kolom pertama: daftar produk tanpa dobel."
+        sorot: C2:C13
+        rumus: '=UNIQUE(C2:C13)'
+      - teks: "`COUNTIF(C2:C13; UNIQUE(C2:C13))` menghitung setiap produk di daftar itu sekaligus. Hasilnya ikut tumpah: 3, 2, 2, 3, 2."
+        rumus: '=COUNTIF(C2:C13;UNIQUE(C2:C13))'
+      - teks: "`HSTACK` menjajarkan keduanya menjadi tabel dua kolom. Ada transaksi produk baru? Tabelnya bertambah sendiri."
+        rumus: '=HSTACK(UNIQUE(C2:C13);COUNTIF(C2:C13;UNIQUE(C2:C13)))'
+
+  - jenis: teks
+    judul: "Lab bebas: gabungkan dengan fungsi lain"
+    isi: |
+      UNIQUE paling berguna bila digabung. Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      `HSTACK` butuh Excel 365 atau Excel for the web; belum ada di Excel 2021.
+    lembar:
+      rumus: '=SORT(UNIQUE(C2:C13))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Produk A ke Z", rumus: '=SORT(UNIQUE(C2:C13))'}
+        - {label: "Pelanggan di Bandung", rumus: '=UNIQUE(FILTER(A2:A13;B2:B13="Bandung"))'}
+        - {label: "Pasangan pelanggan + kota", rumus: '=UNIQUE(A2:B13)'}
+        - {label: "Jumlah kota", rumus: '=COUNTA(UNIQUE(B2:B13))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `=UNIQUE(array)` membuang dobel dan mempertahankan urutan kemunculan pertama.
+      - Array banyak kolom: baris dianggap dobel hanya bila **semua** kolomnya sama.
+      - `=UNIQUE(array;;TRUE)` hanya mengambil yang muncul **tepat sekali**.
+      - `SORT(UNIQUE(...))` untuk daftar A ke Z, `COUNTA(UNIQUE(...))` untuk menghitung nilai berbeda.
+      - `HSTACK(UNIQUE(...); COUNTIF(...; UNIQUE(...)))` untuk rekap kecil tanpa PivotTable.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_unique.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-04-unique
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung"]
+      - ["Semarang"]
+      - ["Surabaya"]
+      - ["Yogyakarta"]
+      - ["Malang"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu rumus, daftar kota yang selalu mutakhir."
+      petunjuk: "UNIQUE(array). Kota ada di kolom B: Data!B2:B13."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Gula Aren"]
+      - ["Kopi Arabika"]
+      - ["Kopi Robusta"]
+      - ["Madu Hutan"]
+      - ["Teh Melati"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "Daftar produk rapi, siap jadi pilihan dropdown."
+      petunjuk: "Bungkus UNIQUE dengan SORT: SORT(UNIQUE(Data!C2:C13))."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Toko Berkah"]
+      - ["Koperasi Tani Maju"]
+      - ["UD Sentosa"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Ini beda \"tanpa dobel\" dan \"muncul tepat sekali\"."
+      petunjuk: "Argumen ketiga UNIQUE, exactly_once, diisi TRUE: UNIQUE(Data!A2:A13;;TRUE)."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung", 5]
+      - ["Semarang", 2]
+      - ["Surabaya", 2]
+      - ["Yogyakarta", 2]
+      - ["Malang", 1]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "COUNTIF"]   # dicek di teks rumus
+    pesan:
+      lulus: "Rekap kecil tanpa PivotTable, dan ikut bertambah bila ada kota baru."
+      petunjuk: "Gabungkan dua array berdampingan dengan HSTACK: daftar UNIQUE kota, dan COUNTIF(Data!B2:B13; daftar kota itu)."

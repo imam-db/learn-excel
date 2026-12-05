@@ -50,11 +50,11 @@ def test_halaman_publik(client, path):
 
 
 def test_pelajaran_belum_tersedia_404(client):
-    assert client.get("/belajar/dynamic-arrays/unique").status_code == 404
+    assert client.get("/belajar/dynamic-arrays/sequence").status_code == 404
     assert client.get("/belajar/tidak-ada/apa").status_code == 404
 
 
-@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort"])
+@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort", "/belajar/dynamic-arrays/unique"])
 def test_kartu_dirender_server(client, path):
     from app import konten
     r = client.get(path)
@@ -99,7 +99,7 @@ def test_semua_halaman_fungsi_tanpa_tautan_mati(client):
 def test_sitemap_dan_robots(client):
     r = client.get("/sitemap.xml")
     assert PEL in r.text and "/belajar/dynamic-arrays/sort" in r.text and "/referensi/FILTER" in r.text
-    assert "/belajar/dynamic-arrays/unique" not in r.text
+    assert "/belajar/dynamic-arrays/unique" in r.text and "/belajar/dynamic-arrays/sequence" not in r.text
     assert "Disallow: /admin/" in client.get("/robots.txt").text
 
 
@@ -202,7 +202,7 @@ def test_admin_metrik(client):
     assert r.status_code == 200
     for nama in ("daftar", "latihan_dikirim", "latihan_lulus", "klik_pro"):
         assert f"<td>{nama}</td>" in r.text, nama
-    # modul Dynamic arrays punya 2 pelajaran tersedia; baru FILTER yang selesai
+    # modul Dynamic arrays punya beberapa pelajaran tersedia; baru FILTER yang selesai
     assert "<td>modul_selesai</td>" not in r.text
 
 
@@ -242,8 +242,9 @@ def test_modul_selesai_setelah_semua_proyek(client):
     from app import konten
     with db() as c:
         uid = c.execute("select id from pengguna where email='admin@contoh.com'").fetchone()[0]
-        for s in konten.isi_pelajaran("dynamic-arrays", "sort")["kunci"]["soal"]:
-            c.execute("insert into soal_lulus values (?,?,?,0)", (uid, "dynamic-arrays/sort", s["lembar"]))
+        for slug in ("sort", "unique"):
+            for s in konten.isi_pelajaran("dynamic-arrays", slug)["kunci"]["soal"]:
+                c.execute("insert into soal_lulus values (?,?,?,0)", (uid, f"dynamic-arrays/{slug}", s["lembar"]))
     unggah(client, buat_jawaban(semua_benar()))
     with db() as c:
         assert c.execute("select count(*) from peristiwa where nama='modul_selesai'").fetchone()[0] == 1

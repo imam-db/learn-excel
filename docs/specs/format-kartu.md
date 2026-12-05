@@ -74,7 +74,7 @@ Setiap langkah dalam kartu `langkah` adalah satu keadaan lembar yang utuh (tidak
 ## Mesin rumus
 
 - `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
-- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE, TAKE, DROP, CHOOSECOLS, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`.
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`; argumen kosong (`;;`).
 - `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
 
 ## Tes

@@ -31,7 +31,8 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Web MVP (akun, unggah, progres, analitik) | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai, belum deploy |
 | Format pelajaran kartu interaktif beranimasi | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (FILTER dikonversi) |
 | Pelajaran SORT & SORTBY | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
-| Konten 10 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Pelajaran UNIQUE | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
+| Konten 9 pelajaran lain | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
 | Office Add-in | 2 | — | Belum mulai |

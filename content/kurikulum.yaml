@@ -1,5 +1,5 @@
 # Daftar modul dan pelajaran. Pelajaran dianggap tersedia bila `folder`-nya berisi
-# pelajaran.md, soal.xlsx, dan kunci.yaml (lihat docs/specs/web-mvp.md).
+# kartu.yaml, soal.xlsx, dan kunci.yaml (lihat docs/specs/format-kartu.md).
 modul:
   - slug: fondasi-365
     judul: Fondasi 365
@@ -19,7 +19,7 @@ modul:
       - {slug: spill, judul: "Spill & operator #"}
       - {slug: filter, judul: FILTER, folder: 02-filter}
       - {slug: sort, judul: "SORT & SORTBY", folder: 03-sort}
-      - {slug: unique, judul: UNIQUE}
+      - {slug: unique, judul: UNIQUE, folder: 04-unique}
       - {slug: sequence, judul: SEQUENCE}
 
   - slug: migrasi-365

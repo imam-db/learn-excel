@@ -4,12 +4,26 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-05 | — | Pelajaran UNIQUE (14 kartu + proyek 4 soal); mesin rumus: UNIQUE lengkap, COUNTIF, HSTACK, VSTACK, argumen kosong | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran format kartu interaktif beranimasi; FILTER dikonversi; pelajaran baru SORT & SORTBY | [format-kartu](docs/specs/format-kartu.md), [0005](docs/adr/0005-pelajaran-format-kartu-interaktif.md) |
 | 2026-12-05 | — | Web MVP: beranda, kurikulum, pelajaran, unggah + nilai, akun magic link, progres, referensi 37 fungsi, daftar tunggu Pro, analitik | [web-mvp](docs/specs/web-mvp.md), [0004](docs/adr/0004-web-fastapi-jinja-sqlite.md) |
 | 2026-12-05 | — | Penilai otomatis `grader/` + 19 tes | [mvp](docs/specs/mvp.md), [0003](docs/adr/0003-penilai-python-openpyxl.md) |
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-05 — Pelajaran UNIQUE
+
+### Ditambah
+- Pelajaran **UNIQUE** (14 kartu): cara kerja langkah demi langkah (kemunculan pertama disorot), unik per baris pada array banyak kolom, "tanpa dobel" vs `exactly_once`, kartu perbaiki posisi argumen (`;TRUE` vs `;;TRUE`), `COUNTA(UNIQUE(...))`, dan rekap `HSTACK(UNIQUE(...); COUNTIF(...))`.
+- Proyek 4 soal: daftar kota, produk A ke Z, pelanggan sekali beli, rekap transaksi per kota. Dibuat oleh `scripts/buat_soal_unique.py`.
+- Mesin rumus: `COUNTIF` (kriteria boleh array, mendukung `">5"`, `"<>X"`), `HSTACK`, `VSTACK`; `UNIQUE` kini mendukung `by_col` dan `exactly_once`.
+
+### Diubah
+- Mesin rumus menerima argumen kosong (mis. `UNIQUE(A2:A13;;TRUE)`); argumen pertama yang kosong memberi pesan jelas.
+- `content/kurikulum.yaml`: komentar kini merujuk `kartu.yaml`; UNIQUE didaftarkan.
+- Tes: rumus acuan proyek UNIQUE di `tests/test_kartu.py`; tes web memakai SEQUENCE sebagai contoh pelajaran yang belum tersedia. Total 55 tes.
+- Dokumen: `docs/specs/format-kartu.md` (daftar fungsi mesin), `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-05 — Format kartu interaktif + pelajaran SORT & SORTBY
 

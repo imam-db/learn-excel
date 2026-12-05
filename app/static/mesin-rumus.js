@@ -77,6 +77,7 @@ function truthy(x){
 function nargs(name,args,min,max){
   if(args.length<min||args.length>max) throw new XErr("#ERR",`${name} butuh ${min===max?min:min+"–"+max} argumen, kamu memberi ${args.length}.`);
 }
+const transpose = a => ({r:a.c,c:a.r,d:Array.from({length:a.c},(_,j)=>a.d.map(row=>row[j]))});
 const FN = {
   FILTER(args){
     nargs("FILTER",args,2,3);
@@ -136,9 +137,37 @@ const FN = {
   },
   UNIQUE(args){
     nargs("UNIQUE",args,1,3);
+    const byCol=args[1]?truthy(scalar(args[1],"by_col")):false, sekali=args[2]?truthy(scalar(args[2],"exactly_once")):false;
+    const a=byCol?transpose(args[0]):args[0];
+    const kunci=row=>JSON.stringify(row.map(v=>typeof v==="string"?v.toLowerCase():v));
+    const hitungan=new Map();
+    for(const row of a.d){ const k=kunci(row); hitungan.set(k,(hitungan.get(k)||0)+1); }
     const seen=new Set(), d=[];
-    for(const row of args[0].d){ const k=JSON.stringify(row.map(v=>typeof v==="string"?v.toLowerCase():v)); if(!seen.has(k)){ seen.add(k); d.push(row.slice()); } }
-    return {r:d.length,c:args[0].c,d};
+    for(const row of a.d){ const k=kunci(row); if(seen.has(k)) continue; seen.add(k); if(!sekali||hitungan.get(k)===1) d.push(row.slice()); }
+    if(!d.length) throw new XErr("#CALC!","Tidak ada nilai yang muncul tepat sekali.");
+    const out={r:d.length,c:a.c,d};
+    return byCol?transpose(out):out;
+  },
+  COUNTIF(args){
+    nargs("COUNTIF",args,2,2);
+    const [rng,krit]=args, nilai=rng.d.flat();
+    return mapA(krit,k=>{
+      let op="=", v=k;
+      if(typeof k==="string"){ const m=/^(<>|<=|>=|=|<|>)(.*)$/.exec(k); if(m){ op=m[1]; v=m[2]; if(v.trim()!==""&&!isNaN(Number(v))) v=Number(v); } }
+      return nilai.filter(x=>x!==null&&cmp(op,x,v)).length;
+    });
+  },
+  HSTACK(args){
+    if(!args.length) throw new XErr("#ERR","HSTACK butuh minimal 1 argumen.");
+    const r=Math.max(...args.map(a=>a.r)), d=[];
+    for(let i=0;i<r;i++){ const row=[]; for(const a of args) for(let j=0;j<a.c;j++) row.push(i<a.r?a.d[i][j]:"#N/A"); d.push(row); }
+    return {r,c:d[0].length,d};
+  },
+  VSTACK(args){
+    if(!args.length) throw new XErr("#ERR","VSTACK butuh minimal 1 argumen.");
+    const c=Math.max(...args.map(a=>a.c)), d=[];
+    for(const a of args) for(const row of a.d){ const x=row.slice(); while(x.length<c) x.push("#N/A"); d.push(x); }
+    return {r:d.length,c,d};
   },
   SUM(args){ let s=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") s+=v; else if(a.r===1&&a.c===1&&v!==null) s+=num(v); return S(s); },
   COUNTA(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(v!==null&&v!=="") n++; return S(n); },
@@ -168,10 +197,13 @@ function evaluate(src, grid){
     if(t.t==="name"){
       if(peek()&&peek().t==="("){
         next(); const args=[];
-        if(!(peek()&&peek().t===")")){ args.push(expr()); while(peek()&&peek().t===","){ next(); args.push(expr()); } }
+        const kosong=()=>peek()&&(peek().t===","||peek().t===")");
+        if(!(peek()&&peek().t===")")){ args.push(kosong()?null:expr()); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:expr()); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XLOOKUP","XMATCH","LET","LAMBDA","VSTACK","HSTACK","SEQUENCE","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
-        return FN[t.v](args);
+        if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XLOOKUP","XMATCH","LET","LAMBDA","SEQUENCE","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
+        if(args[0]===null) throw new XErr("#ERR",`Argumen pertama ${t.v} tidak boleh kosong.`);
+        try { return FN[t.v](args); }
+        catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",`Ada argumen ${t.v} yang kosong atau tidak lengkap.`); }
       }
       if(t.v==="TRUE") return S(true); if(t.v==="FALSE") return S(false);
       throw new XErr("#NAME?",`"${t.v}" tidak dikenal. Teks harus diapit tanda kutip, mis. "Bali".`);

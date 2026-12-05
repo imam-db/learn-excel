@@ -31,6 +31,12 @@ RUMUS_PROYEK = {
         "Soal3": "=SORTBY(A2:D11;D2:D11/C2:C11;-1)",
         "Soal4": "=TAKE(SORT(A2:D11;4;-1);3)",
     },
+    "modul-dynamic-arrays/04-unique": {
+        "Soal1": "=UNIQUE(B2:B13)",
+        "Soal2": "=SORT(UNIQUE(C2:C13))",
+        "Soal3": "=UNIQUE(A2:A13;;TRUE)",
+        "Soal4": "=HSTACK(UNIQUE(B2:B13);COUNTIF(B2:B13;UNIQUE(B2:B13)))",
+    },
 }
 
 
@@ -45,7 +51,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort"} <= nama
+    assert {"modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
