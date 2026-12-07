@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Sistem desain baru "Peta Jalur Komuter": modul = jalur berwarna, pelajaran = stasiun; font Overpass di-host sendiri; semua halaman ditata ulang | [DESIGN](DESIGN.md), [0008](docs/adr/0008-identitas-visual-peta-jalur-komuter.md) |
 | 2026-12-07 | — | Tombol "Laporkan nilai salah" di halaman hasil (opsional melampirkan file), halaman admin laporan | [laporan-nilai](docs/specs/laporan-nilai.md), [0007](docs/adr/0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md) |
 | 2026-12-07 | — | Uji Excel for the web ditunda; unggahan dipantau per aplikasi pembuat file di `/admin/metrik`; skrip uji web disiapkan untuk nanti | [mvp](docs/specs/mvp.md), [web-mvp](docs/specs/web-mvp.md) |
 | 2026-12-07 | — | Persiapan deploy: Dockerfile + Compose/Caddy, penjaga konfigurasi produksi, header keamanan, batas laju, `/healthz`, SQLite WAL, skrip cadangan | [deploy](docs/specs/deploy.md), [0006](docs/adr/0006-hosting-satu-kontainer-dengan-disk.md) |
@@ -24,6 +25,26 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Sistem desain "Peta Jalur Komuter"
+
+Tampilan lama yang terasa seperti templat diganti total. Kurikulum kini digambar sebagai peta jalur komuter.
+
+### Ditambah
+- `DESIGN.md` (token, komponen, aturan) dan `PRODUCT.md` (konteks produk untuk keputusan desain).
+- Font Overpass dan Overpass Mono (woff2 variabel, lisensi OFL di `app/static/font/OFL.txt`), di-host sendiri sesuai CSP.
+- Warna jalur per modul (`jalur` di `app/konten.py`): Fondasi 365 vermilion, Dynamic arrays teal, Migrasi ke 365 kuning.
+- Beranda: peta jaringan semua modul dengan penanda "Mulai di sini" / "Anda di sini" menuju pelajaran pertama yang belum lulus.
+- Logo sementara berupa simpul jalur (SVG), `theme-color`, preload font.
+- ADR 0008.
+
+### Diubah
+- `gaya.css` ditulis ulang. Nama kelas yang dipakai JavaScript tetap; alias token lama dipertahankan.
+- Sidebar, halaman Belajar, dan Progres memakai peta strip vertikal per modul.
+- Halaman pelajaran: lencana jalur + "Stasiun N dari M", bar kemajuan kartu berupa stasiun di garis, tiga langkah proyek berupa stasiun.
+- Halaman Pro memakai tabel perbandingan paket; Referensi memakai daftar, bukan kartu.
+- Ikon glyph (✓, ▶, ←, 🎉) diganti panah SVG dan tanda status CSS dengan teks pembaca layar.
+- Header kartu: judul di kiri, jenis kartu di kanan (tidak ada lagi label huruf kapital di atas judul).
 
 ## 2026-12-07 — Laporkan nilai salah
 

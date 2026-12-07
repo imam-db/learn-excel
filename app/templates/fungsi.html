@@ -20,7 +20,7 @@
   {% endif %}
   {% if f.catatan %}<div class="note"><span><b>Catatan.</b> {{ f.catatan }}</span></div>{% endif %}
   {% if pel and pel.tersedia %}
-  <div class="card cta"><div><b>Pelajari lebih dalam</b><p class="muted">Pelajaran {{ pel.judul }} dengan latihan yang dinilai otomatis.</p></div><a class="btn primary" href="/belajar/{{ pel.modul }}/{{ pel.slug }}">Buka pelajaran</a></div>
+  <div class="card cta jalur-{{ pel.jalur }}"><div><b>Pelajari lebih dalam</b><p class="muted">Pelajaran {{ pel.judul }} dengan latihan yang dinilai otomatis.</p></div><a class="btn primary" href="/belajar/{{ pel.modul }}/{{ pel.slug }}">Buka pelajaran</a></div>
   {% endif %}
   {% if f.terkait %}
   <h2>Fungsi terkait</h2>

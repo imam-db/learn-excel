@@ -1,33 +1,46 @@
 {% extends "base.html" %}
 {% block main %}
 <section class="hero col">
-  <p class="eyebrow">Khusus Excel 365 · Bahasa Indonesia</p>
-  <h1>Kuasai cara kerja Excel yang modern, bukan sekadar menonton video.</h1>
-  <p class="lead">FILTER, XLOOKUP, dynamic arrays, Power Query. Pelajari lewat kasus kerja Indonesia, kerjakan di Excel-mu sendiri, dan dapatkan nilai otomatis dalam hitungan detik.</p>
+  <h1>Kuasai Excel 365, satu stasiun demi satu stasiun.</h1>
+  <p class="lead">FILTER, XLOOKUP, dynamic arrays. Pelajari lewat kasus kerja Indonesia, kerjakan di Excel-mu sendiri, dan dapatkan nilai otomatis dalam hitungan detik.</p>
   <div class="actions">
-    {% if pertama %}<a class="btn primary" href="/belajar/{{ pertama.modul }}/{{ pertama.slug }}">Mulai pelajaran {{ pertama.judul }}</a>{% endif %}
-    <a class="btn" href="/belajar">Lihat kurikulum</a>
+    {% if pertama %}<a class="btn primary jalur-{{ pertama.jalur }}" href="/belajar/{{ pertama.modul }}/{{ pertama.slug }}">{% if progres %}Lanjut ke {{ pertama.judul }}{% else %}Mulai dari {{ pertama.judul }}{% endif %}
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
+    <a class="btn" href="/belajar">Lihat semua jalur</a>
   </div>
-</section>
 
-<section class="col grid3">
-  <div class="card"><div class="k">01</div><h3>Fokus Excel 365</h3><p>Setiap pelajaran memakai cara 365: hasil yang tumpah (spill), fungsi modern, dan otomatisasi. Cara lama hanya dibahas di modul migrasi.</p></div>
-  <div class="card"><div class="k">02</div><h3>Latihan dinilai otomatis</h3><p>Unduh soal, kerjakan di Excel 365 atau Excel for the web, lalu unggah. Hasil dan rumusmu diperiksa, lengkap dengan petunjuk bila belum tepat.</p></div>
-  <div class="card"><div class="k">03</div><h3>Kasus kerja Indonesia</h3><p>Penjualan toko, stok gudang, gaji, dan absensi. Data yang mirip pekerjaanmu sehari-hari.</p></div>
-</section>
-
-<section class="col">
-  <h2>Kurikulum</h2>
-  <div class="grid3">
+  <div class="peta" role="group" aria-label="Peta kurikulum">
     {% for m in kurikulum %}
-    <a class="card link" href="/belajar#{{ m.slug }}">
-      <div class="k">Modul {{ loop.index }}</div>
-      <h3>{{ m.judul }}</h3>
-      <p>{{ m.ringkas }}</p>
-      <p class="muted small">{{ m.pelajaran|length }} pelajaran · {{ m.pelajaran|selectattr('tersedia')|list|length }} tersedia</p>
-    </a>
+    <div class="peta-baris jalur-{{ m.jalur }}">
+      <div>
+        <a class="lencana-jalur" href="/belajar#{{ m.slug }}">{{ m.judul }}</a>
+        <span class="peta-ket">{{ m.pelajaran|length }} stasiun</span>
+      </div>
+      <ol class="lintas" style="--n:{{ m.pelajaran|length }}">
+        {% for x in m.pelajaran %}
+          {% set lulus = (progres.get(x.id) or [])|length %}
+          {% set kini = pertama and x.id == pertama.id %}
+          <li class="{% if not x.tersedia %}segera{% elif x.jumlah_soal and lulus >= x.jumlah_soal %}lulus{% endif %}{% if kini %} kini{% endif %}">
+            {% if x.tersedia %}
+              <a href="/belajar/{{ x.modul }}/{{ x.slug }}"{% if kini %} aria-current="step"{% endif %}><span class="titik"></span><span class="nama">{{ x.judul }}</span>{% if kini %}<span class="di-sini">{% if progres %}Anda di sini{% else %}Mulai di sini{% endif %}</span>{% endif %}</a>
+            {% else %}
+              <span class="stn"><span class="titik"></span><span class="nama">{{ x.judul }}</span></span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
     {% endfor %}
   </div>
+</section>
+
+<section class="col alur" aria-labelledby="judul-alur">
+  <h2 id="judul-alur">Satu perjalanan, tiga pemberhentian</h2>
+  <ol>
+    <li><h3>Kartu interaktif</h3><p>Penjelasan singkat, lalu langsung ketik rumus di lembar mini yang benar-benar menghitung.</p></li>
+    <li><h3>Kerjakan di Excel</h3><p>Unduh file soal dengan data kerja Indonesia, kerjakan di Excel 365 atau Excel for the web.</p></li>
+    <li><h3>Unggah, langsung dinilai</h3><p>Hasil dan fungsi yang kamu pakai diperiksa per soal, lengkap dengan petunjuk bila belum tepat.</p></li>
+  </ol>
 </section>
 
 <section class="col split">

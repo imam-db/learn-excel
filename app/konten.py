@@ -15,10 +15,12 @@ KONTEN = Path(__file__).resolve().parent.parent / "content"
 @lru_cache
 def kurikulum() -> list[dict]:
     data = yaml.safe_load((KONTEN / "kurikulum.yaml").read_text(encoding="utf-8"))
-    for m in data["modul"]:
+    for nomor, m in enumerate(data["modul"], start=1):
+        m["jalur"] = (nomor - 1) % 3 + 1  # warna jalur di peta (DESIGN.md): 1 vermilion, 2 teal, 3 kuning
         for p in m["pelajaran"]:
             p["id"] = f"{m['slug']}/{p['slug']}"
             p["modul"] = m["slug"]
+            p["jalur"] = m["jalur"]
             folder = KONTEN / m.get("folder", "") / p.get("folder", "") if p.get("folder") else None
             p["_folder"] = folder
             p["tersedia"] = bool(

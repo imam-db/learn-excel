@@ -5,18 +5,18 @@
   <h1>Progres belajarmu</h1>
   <p class="muted">Masuk sebagai {{ pengguna.email }}</p>
   {% for m in kurikulum %}
-  <section class="modul">
-    <h2><span class="n">{{ loop.index }}</span>{{ m.judul }}</h2>
-    <ol class="daftar">
+  <section class="modul jalur-{{ m.jalur }}">
+    <div class="modul-kepala"><span class="lencana-jalur">{{ m.judul }}</span></div>
+    <ol class="strip">
       {% for x in m.pelajaran if x.tersedia %}
         {% set lulus = (progres.get(x.id) or [])|length %}
-        <li>
+        <li class="{% if lulus >= jumlah[x.id] %}lulus{% endif %}">
           <a href="/belajar/{{ x.modul }}/{{ x.slug }}">{{ x.judul }}</a>
           <span class="chip">{{ kartu.get(x.id, 0) }}/{{ kartu_total[x.id] }} kartu</span>
           <span class="chip {% if lulus >= jumlah[x.id] %}ok{% endif %}">{% if lulus >= jumlah[x.id] %}Proyek selesai{% elif lulus %}Proyek {{ lulus }}/{{ jumlah[x.id] }} soal{% else %}Proyek belum{% endif %}</span>
         </li>
       {% else %}
-        <li class="soon"><span>Pelajaran modul ini segera tersedia.</span></li>
+        <li class="segera"><span>Pelajaran modul ini segera tersedia.</span></li>
       {% endfor %}
     </ol>
   </section>

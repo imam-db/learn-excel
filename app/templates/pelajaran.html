@@ -4,10 +4,12 @@
 {% block head %}<script>document.documentElement.classList.add("js");</script>{% endblock %}
 {% block main %}
 {% set label = {"teks": "Konsep", "langkah": "Lihat cara kerjanya", "pilihan": "Tebak", "ketik": "Coba sendiri", "susun": "Susun rumus"} %}
-<div class="wrap">
+{% set modul = kurikulum|selectattr("slug", "equalto", p.id.split("/")[0])|first %}
+{% set urutan = modul.pelajaran|map(attribute="id")|list %}
+<div class="wrap jalur-{{ modul.jalur }}">
   {% include "_sidebar.html" %}
   <article class="lesson-body">
-    <div class="crumb">{{ p.meta.modul_label }}</div>
+    <div class="crumb"><a class="lencana-jalur" href="/belajar#{{ modul.slug }}">{{ modul.judul }}</a><span>Stasiun <span class="angka">{{ urutan.index(p.id) + 1 }}</span> dari <span class="angka">{{ urutan|length }}</span></span></div>
     <h1>{{ p.meta.judul }}</h1>
     <div class="meta">
       {% if p.meta.durasi %}<span class="chip">{{ p.meta.durasi }}</span>{% endif %}
@@ -23,8 +25,7 @@
 
       {% for k in p.kartu %}
       <section class="kartu k-{{ k.jenis }}" data-i="{{ loop.index0 }}" aria-label="Kartu {{ loop.index }} dari {{ p.jumlah_kartu }}">
-        <div class="k-label">{{ label[k.jenis] }}</div>
-        <h2>{{ k.judul }}</h2>
+        <header class="k-kepala"><h2>{{ k.judul }}</h2><span class="k-jenis">{{ label[k.jenis] }}</span></header>
         {% if k.isi_html %}<div class="prose">{{ k.isi_html|safe }}</div>{% endif %}
         {% if k.tanya_html %}<div class="prose tanya">{{ k.tanya_html|safe }}</div>{% endif %}
 
@@ -32,10 +33,10 @@
           <div class="k-lembar"></div>
           <ol class="langkah-list">{% for L in k.langkah %}<li>{{ L.teks_html|safe }}</li>{% endfor %}</ol>
           <div class="langkah-kontrol">
-            <button type="button" class="btn l-prev" aria-label="Langkah sebelumnya">◀</button>
+            <button type="button" class="btn l-prev" aria-label="Langkah sebelumnya"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4L3 9l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <span class="l-hitung"></span>
-            <button type="button" class="btn l-next">Langkah berikutnya ▶</button>
-            <button type="button" class="btn ghost l-putar">▶ Putar otomatis</button>
+            <button type="button" class="btn l-next">Langkah berikutnya <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="btn ghost l-putar">Putar otomatis</button>
           </div>
         {% elif "lembar" in k or k.jenis == "ketik" %}
           <div class="k-lembar"></div>
@@ -61,7 +62,7 @@
         {% if k.penjelasan_html %}<div class="penjelasan" hidden>{{ k.penjelasan_html|safe }}</div>{% endif %}
 
         <div class="k-aksi">
-          <button type="button" class="btn k-kembali">← Kembali</button>
+          <button type="button" class="btn k-kembali"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4L3 9l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Kembali</button>
           <span class="sp"></span>
           {% if k.petunjuk %}<button type="button" class="btn ghost k-petunjuk">Petunjuk</button>{% endif %}
           <button type="button" class="btn ghost k-jawaban" hidden>Lihat jawaban</button>
@@ -71,13 +72,13 @@
       {% endfor %}
 
       <section class="kartu kartu-selesai" data-i="{{ p.jumlah_kartu }}">
-        <div class="selesai-ikon" aria-hidden="true">✓</div>
-        <h2>Semua kartu selesai!</h2>
+        <div class="selesai-ikon" aria-hidden="true"></div>
+        <h2>Semua kartu selesai</h2>
         <p class="muted">Satu langkah lagi: buktikan di Excel sungguhan lewat proyek {{ p.jumlah_soal }} soal.</p>
         <div class="k-aksi">
           <button type="button" class="btn k-ulang">Ulangi kartu</button>
           <span class="sp"></span>
-          <a class="btn primary" href="#latihan">Kerjakan proyek ↓</a>
+          <a class="btn primary" href="#latihan">Kerjakan proyek <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v11M4 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </section>
     </div>
@@ -85,12 +86,12 @@
 
     <section class="latihan" id="latihan">
       <h2>Proyek: kerjakan di Excel asli</h2>
-      <div class="grid3 steps3">
-        <div class="card"><div class="k">LANGKAH 1</div><h3>Unduh soal</h3><p>Berisi data, {{ p.jumlah_soal }} soal, dan petunjuk.</p>
-          <a class="btn primary" href="/belajar/{{ p.modul }}/{{ p.slug }}/soal.xlsx" download>Unduh {{ p.slug }}-latihan.xlsx</a></div>
-        <div class="card"><div class="k">LANGKAH 2</div><h3>Kerjakan</h3><p>Buka di Excel 365 atau Excel for the web (gratis dengan akun Microsoft). Tulis rumus di sel kuning, lalu simpan.</p></div>
-        <div class="card"><div class="k">LANGKAH 3</div><h3>Unggah</h3><p>Jawabanmu dinilai otomatis dalam hitungan detik.</p></div>
-      </div>
+      <ol class="langkah-proyek">
+        <li><h3>Unduh soal</h3><p>Berisi data, {{ p.jumlah_soal }} soal, dan petunjuk.</p>
+          <a class="btn primary" href="/belajar/{{ p.modul }}/{{ p.slug }}/soal.xlsx" download>Unduh {{ p.slug }}-latihan.xlsx</a></li>
+        <li><h3>Kerjakan di Excel</h3><p>Buka di Excel 365 atau Excel for the web (gratis dengan akun Microsoft). Tulis rumus di sel kuning, lalu simpan.</p></li>
+        <li><h3>Unggah</h3><p>Jawabanmu dinilai otomatis dalam hitungan detik.</p></li>
+      </ol>
 
       <form class="upload card" method="post" action="/belajar/{{ p.modul }}/{{ p.slug }}/nilai#hasil" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -109,12 +110,12 @@
         <div class="hasil card" id="hasil" role="status">
           <div class="skor {% if hasil.lulus_semua %}ok{% endif %}">
             <span class="big">{{ hasil.skor }}</span>
-            <span>{% if hasil.lulus_semua %}Semua soal benar. Pelajaran selesai! 🎉{% else %}soal benar. Perbaiki yang belum, lalu unggah lagi.{% endif %}</span>
+            <span>{% if hasil.lulus_semua %}Semua soal benar. Stasiun ini selesai.{% else %}soal benar. Perbaiki yang belum, lalu unggah lagi.{% endif %}</span>
           </div>
           <ul class="per-soal">
             {% for s in hasil.soal %}
             <li class="{{ 'ok' if s.lulus else 'bad' }}">
-              <span class="ico" aria-hidden="true">{{ '✓' if s.lulus else '!' }}</span>
+              <span class="ico" aria-hidden="true"></span><span class="sr">{{ "Lulus" if s.lulus else "Belum tepat" }}:</span>
               <div><b>{{ s.lembar }}</b><p>{{ s.pesan }}</p></div>
             </li>
             {% endfor %}

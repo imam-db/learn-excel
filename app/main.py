@@ -145,7 +145,11 @@ def ambil_pelajaran(modul: str, slug: str) -> dict:
 @app.get("/", response_class=HTMLResponse)
 def beranda(request: Request):
     tersedia = [p for p in konten.semua_pelajaran() if p["tersedia"]]
-    return render(request, "beranda.html", pertama=tersedia[0] if tersedia else None,
+    u = pengguna_saat_ini(request)
+    progres = progres_pengguna(u["id"] if u else None)
+    # stasiun berikutnya: pelajaran tersedia pertama yang proyeknya belum lulus semua
+    berikut = next((p for p in tersedia if len(progres.get(p["id"], ())) < p["jumlah_soal"]), tersedia[0] if tersedia else None)
+    return render(request, "beranda.html", pengguna=u, progres=progres, pertama=berikut,
                   jumlah_fungsi=len(konten.referensi()))
 
 

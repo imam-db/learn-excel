@@ -3,19 +3,19 @@
 {% block desc %}Kurikulum belajar Excel 365 berbahasa Indonesia: fondasi 365, dynamic arrays, dan migrasi dari cara lama.{% endblock %}
 {% block main %}
 <div class="col">
-  <h1>Kurikulum</h1>
-  <p class="lead">Mulai dari mana saja. Pelajaran bertanda <em>segera</em> sedang disiapkan.</p>
+  <h1>Semua jalur</h1>
+  <p class="lead">Setiap jalur satu modul, setiap stasiun satu pelajaran. Naik di mana saja; stasiun bergaris putus-putus sedang disiapkan.</p>
   {% for m in kurikulum %}
-  <section class="modul" id="{{ m.slug }}">
-    <h2><span class="n">{{ loop.index }}</span>{{ m.judul }}</h2>
+  <section class="modul jalur-{{ m.jalur }}" id="{{ m.slug }}">
+    <div class="modul-kepala"><span class="lencana-jalur">{{ m.judul }}</span></div>
     <p class="muted">{{ m.ringkas }}</p>
-    <ol class="daftar">
+    <ol class="strip">
       {% for x in m.pelajaran %}
         {% set lulus = (progres.get(x.id) or [])|length %}
-        <li class="{% if not x.tersedia %}soon{% endif %}">
+        <li class="{% if not x.tersedia %}segera{% elif x.jumlah_soal and lulus >= x.jumlah_soal %}lulus{% endif %}">
           {% if x.tersedia %}
             <a href="/belajar/{{ x.modul }}/{{ x.slug }}">{{ x.judul }}</a>
-            {% if pengguna %}<span class="chip {% if lulus >= x.jumlah_soal %}ok{% endif %}">{{ lulus }}/{{ x.jumlah_soal }} soal</span>{% else %}<span class="chip">{{ x.jumlah_soal }} soal</span>{% endif %}
+            {% if pengguna %}<span class="chip {% if lulus >= x.jumlah_soal %}ok{% endif %}"><span class="angka">{{ lulus }}/{{ x.jumlah_soal }}</span> soal</span>{% else %}<span class="chip"><span class="angka">{{ x.jumlah_soal }}</span> soal</span>{% endif %}
           {% else %}
             <span>{{ x.judul }}</span><em>segera</em>
           {% endif %}

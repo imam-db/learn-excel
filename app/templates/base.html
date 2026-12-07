@@ -5,21 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Belajar Excel 365{% endblock %}</title>
 <meta name="description" content="{% block desc %}Belajar Excel 365 dalam bahasa Indonesia: pelajaran singkat, kasus kerja nyata, dan latihan yang dinilai otomatis.{% endblock %}">
+<meta name="theme-color" content="#15171c">
+<link rel="preload" href="/static/font/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ aset('gaya.css') }}">
 {% block head %}{% endblock %}
 </head>
 <body>
+<!-- impeccable:direction
+THESIS: Kurikulum adalah jaringan jalur komuter: modul = jalur berwarna, pelajaran = stasiun, progres = kereta yang sudah lewat. Menolak beranda edtech standar (hero + tiga kartu fitur + progress bar).
+OWN-WORLD: Kertas peta putih, papan stasiun #15171c bertulisan putih, garis jalur 6–8px vermilion #d9481f / teal #0b7f81 / kuning #e9a100, stasiun bulat bercincin tebal, huruf rambu Overpass 800, angka Overpass Mono tabular, sudut 3px.
+STORY: Pengunjung melihat seluruh rute belajarnya sekaligus, tahu posisinya, lalu naik di stasiun berikutnya; di kartu, kemajuan adalah kereta yang bergerak di jalur.
+FIRST VIEWPORT: Judul besar kiri atas, tombol 'Mulai' gelap; di bawahnya peta tiga jalur penuh lebar dengan stasiun yang bisa diklik dan penanda 'Anda di sini'.
+FORM: Peta Jalur Komuter, kandidat 7 dari daftar sendiri, seed fcfc759f.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
 <header class="top">
-  <a class="brand" href="/" aria-label="Belajar Excel 365, beranda"><span class="mark">fx</span> <span class="brand-text">Belajar Excel 365</span></a>
-  <nav>
-    <a href="/belajar">Belajar</a>
-    <a href="/referensi">Referensi</a>
-    <a href="/pro">Pro</a>
+  <a class="brand" href="/" aria-label="Belajar Excel 365, beranda">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="0" y="11" width="30" height="8" rx="4" fill="#0b7f81"/><rect x="11" y="0" width="8" height="30" rx="4" fill="#d9481f"/><circle cx="15" cy="15" r="7.5" fill="#fff" stroke="#e9a100" stroke-width="3.5"/></svg>
+    <span class="brand-text">Belajar Excel 365</span>
+  </a>
+  <nav aria-label="Utama">
+    {% set path = request.url.path %}
+    <a href="/belajar"{% if path.startswith('/belajar') %} aria-current="page"{% endif %}>Belajar</a>
+    <a href="/referensi"{% if path.startswith('/referensi') %} aria-current="page"{% endif %}>Referensi</a>
+    <a href="/pro"{% if path.startswith('/pro') %} aria-current="page"{% endif %}>Pro</a>
     {% if pengguna %}
-      <a href="/progres">Progres</a>
+      <a href="/progres"{% if path.startswith('/progres') %} aria-current="page"{% endif %}>Progres</a>
       <form method="post" action="/keluar" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Keluar</button></form>
     {% else %}
-      <a class="btn small primary" href="/masuk?next={{ request.url.path }}">Masuk</a>
+      <a class="btn small" href="/masuk?next={{ request.url.path }}">Masuk</a>
     {% endif %}
   </nav>
 </header>
@@ -27,7 +41,8 @@
 <main>{% block main %}{% endblock %}</main>
 <footer>
   <div class="col">
-    <p>Belajar Excel 365 · platform belajar mandiri berbahasa Indonesia.</p>
+    <div class="kaki-jalur" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p><b>Belajar Excel 365</b>&ensp;·&ensp;platform belajar mandiri berbahasa Indonesia.</p>
     <p class="muted">Tidak berafiliasi dengan Microsoft. Microsoft, Excel, dan Microsoft 365 adalah merek dagang Microsoft Corporation.</p>
   </div>
 </footer>

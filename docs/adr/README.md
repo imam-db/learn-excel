@@ -11,3 +11,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0005](0005-pelajaran-format-kartu-interaktif.md) | Pelajaran memakai format kartu interaktif beranimasi | Diterima | 2026-12-05 |
 | [0006](0006-hosting-satu-kontainer-dengan-disk.md) | Produksi berjalan sebagai satu kontainer dengan disk persisten, bukan serverless | Diterima | 2026-12-07 |
 | [0007](0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md) | File jawaban disimpan hanya bila pengguna melaporkan nilai salah | Diterima | 2026-12-07 |
+| [0008](0008-identitas-visual-peta-jalur-komuter.md) | Identitas visual "Peta Jalur Komuter" dengan font Overpass yang di-host sendiri | Diterima | 2026-12-07 |

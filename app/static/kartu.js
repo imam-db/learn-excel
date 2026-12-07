@@ -112,7 +112,7 @@ function buat(i){
   }
   function berhasil(pesan){
     c.sudah = true;
-    fb(el, "ok", `<span class="cek" aria-hidden="true">✓</span> <b>Benar!</b> ${pesan||""}`);
+    fb(el, "ok", `<span class="cek" aria-hidden="true"></span><b>Benar.</b> ${pesan||""}`);
     ulangAnim(el, "benar"); tampilPenjelasan(el);
     if(btnJawaban) btnJawaban.hidden = true;
     utama(el, "Lanjut", true);
@@ -146,13 +146,13 @@ function buat(i){
       prev.disabled = j === 0; next.disabled = j === n-1;
       if(j === n-1){ c.sudah = true; utama(el, "Lanjut", true); berhenti(); }
     }
-    function berhenti(){ if(timer){ clearInterval(timer); timer = null; } putar.textContent = "▶ Putar otomatis"; }
+    function berhenti(){ if(timer){ clearInterval(timer); timer = null; } putar.textContent = "Putar otomatis"; }
     prev.onclick = () => { berhenti(); tampil(j-1); };
     next.onclick = () => { berhenti(); tampil(j+1); };
     putar.onclick = () => {
       if(timer){ berhenti(); return; }
       if(j >= n-1) tampil(0);
-      putar.textContent = "⏸ Jeda";
+      putar.textContent = "Jeda";
       timer = setInterval(() => { if(j >= n-1) berhenti(); else tampil(j+1); }, 2600);
     };
     c.masuk = () => {

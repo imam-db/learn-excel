@@ -1,0 +1,122 @@
+{
+  "title": "Pilih dunia visual Belajar Excel 365",
+  "question": "Undian memilih \"Peta Jalur Komuter\". Ambil, pilih alternatif, atau undi ulang.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Peta Jalur Komuter",
+      "kicker": "THE ROLL",
+      "lineage": "Peta jalur kereta komuter dan papan stasiun Jabodetabek (gaya umum, bukan merek operator)",
+      "thesis": "Kurikulum sebagai jaringan jalur: tiap modul satu jalur berwarna, tiap pelajaran satu stasiun, progresmu adalah kereta yang sudah lewat.",
+      "palette": ["#ffffff", "#15171c", "#e4572e", "#0f8b8d", "#f2a900", "#c7ccd4"],
+      "materials": ["garis jalur tebal berwarna", "papan stasiun gelap bertulisan putih", "huruf rambu humanis (Overpass)", "angka monospace (Overpass Mono)"],
+      "viewport": "Beranda dan /belajar: peta jalur tiga modul melintang penuh lebar, stasiun bisa diklik, posisi terakhirmu ditandai; papan stasiun gelap di atas menyebut 'Berikutnya: FILTER, 12 menit'.",
+      "risk": "Metafora bisa berlebihan bila dipaksakan ke kartu dan lembar mini; di sana bahasa rambu harus mundur dan rumus yang memimpin.",
+      "raised": [
+        {"from": "challenger-timetable-rack", "raise": "Status soal adalah tanda di sel tetap: bulat penuh lulus, cincin belum, coret merah salah; tidak ada badge warna-warni."},
+        {"from": "challenger-ikeda-datamatics", "raise": "Semua angka (skor, durasi, nilai di lembar mini) memakai angka tabular monospace pada kepadatan data, rata kanan."},
+        {"from": "challenger-botanical-folio", "raise": "Setiap kartu pelajaran dibingkai pada skala dan garis dasar yang sama, sehingga berpindah kartu terasa seperti berpindah peron, bukan berpindah halaman."},
+        {"from": "challenger-character-catalog", "raise": "Referensi fungsi adalah roster terbatas dengan perabot tetap di posisi yang sama: sintaks, prasyarat versi, stasiun pelajaran."}
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "Kwitansi & Stempel Kantor",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Buku kwitansi rangkap, kertas karbon, dan stempel ungu 'DITERIMA' di meja admin kantor Indonesia",
+      "thesis": "Setiap jawaban yang lulus dicap seperti dokumen kantor yang sah: penilaian adalah stempel, bukan konfeti.",
+      "palette": ["#fbfbf8", "#1d2433", "#5b3fa0", "#1f3fbf", "#f6d6df", "#c0392b"],
+      "materials": ["lembar kwitansi bergaris rangkap", "tinta stempel ungu", "tulisan pulpen biru", "nomor seri berlubang"],
+      "viewport": "Halaman pelajaran sebagai blok formulir bernomor; hasil penilaian turun sebagai stempel ungu miring per soal.",
+      "risk": "Dekat dengan rut 'kertas krem' yang paling sering dihasilkan AI; harus dibuat tajam dan birokratis, bukan nostalgia hangat."
+    },
+    {
+      "id": "challenger-terminal-yellow",
+      "label": "Rambu Bandara Kuning",
+      "verdict": "competitive",
+      "lineage": "Sistem rambu terminal bandara internasional: panel kuning, huruf hitam, angka gerbang monumental",
+      "thesis": "Setiap layar hanya menunjukkan keputusan berikutnya, dengan jarak dalam menit.",
+      "palette": ["#ffd200", "#111111", "#ffffff", "#2b2b2b"],
+      "materials": ["panel kuning menggantung", "piktogram putih di kotak hitam", "panah terkunci ke tepi panel"],
+      "viewport": "Pita kuning lengket di atas: 'Pelajaran 2 dari 5 · Soal 3 · 4 menit lagi'.",
+      "case": "Menyatu baik untuk kejelasan langkah; kalah pada identifikasi karena bandara bukan keseharian kerja penggunanya.",
+      "risk": "Kuning penuh melelahkan untuk sesi belajar 12 menit dan bentrok dengan sel kuning di file soal."
+    },
+    {
+      "id": "challenger-monochrome",
+      "label": "Monokrom Produk",
+      "verdict": "competitive",
+      "lineage": "Halaman produk software monokrom: klaim selalu dipasangkan dengan bukti antarmuka",
+      "thesis": "Setiap penjelasan langsung diikuti lembar mini yang membuktikannya.",
+      "palette": ["#fafafa", "#0b0b0c", "#6b6f76", "#3a5bff"],
+      "materials": ["skala netral halus", "tangkapan antarmuka berbingkai", "tombol garis tipis"],
+      "viewport": "Kalimat pendek di kiri, lembar mini hidup di kanan, berganti pasangan saat digulir.",
+      "case": "Unggul pada kejelasan pasangan klaim-bukti; kalah pada identifikasi, terasa seperti SaaS mana saja.",
+      "risk": "Paling mudah jatuh kembali ke tampilan generik yang ingin ditinggalkan."
+    },
+    {
+      "id": "challenger-timetable-rack",
+      "label": "Rak Jadwal Kaca",
+      "verdict": "declined",
+      "lineage": "Jadwal saku maskapai 1971 di meja lampu",
+      "thesis": "Satu ukuran huruf; peringkat dibawa tebal, huruf kapital, dan garis.",
+      "palette": ["#d9a400", "#1c1c1c", "#f4efe1", "#c8361b", "#1d6b46"],
+      "materials": ["kaca berwarna miring", "dasar goldenrod menyala"],
+      "viewport": "Rak slide miring berisi pelajaran.",
+      "case": "Kalah di kedua sumbu: miring dan satu ukuran huruf menyulitkan membaca rumus.",
+      "kept": "Status sebagai tanda di sel tetap (penuh, cincin, coret).",
+      "risk": "Sulit dibaca untuk pemula."
+    },
+    {
+      "id": "challenger-ikeda-datamatics",
+      "label": "Medan Data Hitam-Putih",
+      "verdict": "declined",
+      "lineage": "Instalasi data barcode hitam-putih",
+      "thesis": "Kolom barcode dan angka monospace padat.",
+      "palette": ["#000000", "#ffffff"],
+      "materials": ["batang barcode", "kurva sinus"],
+      "viewport": "Dinding batang vertikal dengan angka di tepi.",
+      "case": "Kalah di kedua sumbu: dingin dan berkedip, menakutkan bagi pemula.",
+      "kept": "Angka tabular monospace pada kepadatan data.",
+      "risk": "Strobo tidak cocok untuk belajar."
+    },
+    {
+      "id": "challenger-botanical-folio",
+      "label": "Folio Botani",
+      "verdict": "declined",
+      "lineage": "Lempeng botani berskala tetap per musim",
+      "thesis": "Satu tanaman di lima lempeng dengan skala yang sama.",
+      "palette": ["#f3ecd9", "#5a4632", "#3f7d3a", "#c0392b"],
+      "materials": ["lempeng krem", "garis sepia"],
+      "viewport": "Lima lempeng sejajar.",
+      "case": "Kalah di kedua sumbu, dan jatuh ke rut krem-serif.",
+      "kept": "Bingkai kartu berskala dan garis dasar tetap.",
+      "risk": "Rut krem."
+    },
+    {
+      "id": "challenger-character-catalog",
+      "label": "Katalog Maskot",
+      "verdict": "declined",
+      "lineage": "Katalog barang karakter berperingkat",
+      "thesis": "Roster maskot dengan papan nama dan ulang tahun.",
+      "palette": ["#ffd6e0", "#c9f0ff", "#fff1b8", "#ffffff"],
+      "materials": ["pastel datar", "garis putih"],
+      "viewport": "Grid maskot berperingkat.",
+      "case": "Kalah di kedua sumbu: gamifikasi kekanakan untuk pekerja kantor.",
+      "kept": "Roster terbatas dengan perabot tetap per entri.",
+      "risk": "Tidak serius."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code", "toggle": false},
+  "canon": true,
+  "canonCard": {
+    "label": "Standar kategori",
+    "thesis": "Platform belajar interaktif pada umumnya, dikerjakan rapi.",
+    "palette": ["#ffffff", "#141414", "#5b5bd6", "#f4f4f5"],
+    "materials": ["grid bersih", "ilustrasi datar", "progress bar"],
+    "viewport": "Hero dengan judul besar, tombol 'Mulai belajar', kartu fitur tiga kolom.",
+    "risk": "Tidak bisa dibedakan dari pesaing, dan itu yang terasa sebagai 'AI slop' sekarang."
+  },
+  "steer": true
+}

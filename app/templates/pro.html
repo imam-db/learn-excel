@@ -4,16 +4,25 @@
 <div class="col">
   <h1>Paket Pro</h1>
   <p class="lead">Belum dibuka. Daftar tunggu supaya kamu yang pertama tahu, plus harga khusus pendaftar awal.</p>
-  <div class="grid3">
-    <div class="card"><div class="k">GRATIS</div><h3>Selamanya</h3><ul><li>Modul Fondasi 365</li><li>Referensi fungsi</li><li>Latihan dinilai otomatis untuk pelajaran gratis</li></ul></div>
-    <div class="card hl"><div class="k">PRO</div><h3>Segera</h3><ul><li>Semua modul, termasuk Power Query, LET/LAMBDA, Python in Excel</li><li>Jalur belajar per peran</li><li>Sertifikat dengan proyek akhir</li></ul></div>
-    <div class="card"><div class="k">TIM</div><h3>Untuk perusahaan</h3><ul><li>Kelas untuk karyawan</li><li>Dasbor progres tim</li><li>Materi sesuai kebutuhan</li></ul></div>
-  </div>
+  <table class="tarif">
+    <thead>
+      <tr><td></td><th scope="col">Gratis<span>selamanya</span></th><th scope="col" class="pro">Pro<span>segera</span></th><th scope="col">Tim<span>untuk perusahaan</span></th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Modul Fondasi 365</th><td class="ya">Ya</td><td class="pro ya">Ya</td><td class="ya">Ya</td></tr>
+      <tr><th scope="row">Referensi fungsi</th><td class="ya">Ya</td><td class="pro ya">Ya</td><td class="ya">Ya</td></tr>
+      <tr><th scope="row">Latihan dinilai otomatis</th><td>Pelajaran gratis</td><td class="pro ya">Semua pelajaran</td><td class="ya">Semua pelajaran</td></tr>
+      <tr><th scope="row">Power Query, LET/LAMBDA, Python in Excel</th><td class="tidak">Tidak</td><td class="pro ya">Ya</td><td class="ya">Ya</td></tr>
+      <tr><th scope="row">Jalur belajar per peran</th><td class="tidak">Tidak</td><td class="pro ya">Ya</td><td class="ya">Ya</td></tr>
+      <tr><th scope="row">Sertifikat dengan proyek akhir</th><td class="tidak">Tidak</td><td class="pro ya">Ya</td><td class="ya">Ya</td></tr>
+      <tr><th scope="row">Kelas karyawan dan dasbor progres tim</th><td class="tidak">Tidak</td><td class="pro tidak">Tidak</td><td class="ya">Ya</td></tr>
+    </tbody>
+  </table>
   {% if terdaftar %}
-    <div class="fb ok show" role="status"><b>Terima kasih!</b> Kamu sudah masuk daftar tunggu.</div>
+    <div class="fb ok show" role="status"><b>Terima kasih.</b> Kamu sudah masuk daftar tunggu.</div>
   {% else %}
     {% if galat %}<div class="fb bad show" role="alert">{{ galat }}</div>{% endif %}
-    <form method="post" action="/pro" class="card form inline-form">
+    <form method="post" action="/pro" class="form inline-form">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label for="email" class="sr">Email</label>
       <input type="email" id="email" name="email" required placeholder="nama@contoh.com" value="{{ email or (pengguna.email if pengguna else '') }}">

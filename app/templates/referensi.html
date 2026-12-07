@@ -11,7 +11,7 @@
     <h2>{{ kat }}</h2>
     <div class="ref-grid">
       {% for f in daftar %}
-      <a class="card link ref" href="/referensi/{{ f.nama }}"><code class="fn">{{ f.nama }}</code><span>{{ f.ringkas }}</span></a>
+      <a class="ref" href="/referensi/{{ f.nama }}"><code class="fn">{{ f.nama }}</code><span>{{ f.ringkas }}</span></a>
       {% endfor %}
     </div>
   </section>
