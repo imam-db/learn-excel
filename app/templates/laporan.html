@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Laporan nilai — Belajar Excel 365{% endblock %}
+{% block main %}
+<div class="col">
+  <h1>Laporan nilai salah</h1>
+  <p class="muted">100 laporan terbaru. File lampiran sudah dibersihkan dari nama penyusun dan folder simpan, dan dihapus otomatis 90 hari setelah laporan masuk. <a href="/admin/metrik">Metrik</a></p>
+  <table class="tabel laporan-admin">
+    <tr><th>#</th><th>Waktu</th><th>Pelajaran</th><th>Pelapor</th><th>Komentar</th><th>Hasil di halaman</th><th>Dinilai ulang</th><th>Aplikasi</th><th>File</th></tr>
+    {% for r in laporan %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td class="waktu" data-t="{{ r.waktu }}"></td>
+      <td>{{ r.pelajaran }}</td>
+      <td>{{ r.email or "anonim" }}</td>
+      <td class="komentar">{{ r.komentar or "—" }}</td>
+      <td>{{ r.ringkasan or "—" }}</td>
+      <td>{% if r.hasil and r.hasil.ditolak %}ditolak: {{ r.hasil.ditolak }}{% elif r.hasil %}{{ r.hasil.skor }} ({% for x in r.hasil.soal %}{{ x.lembar }}:{{ x.kode }}{% if not loop.last %} {% endif %}{% endfor %}){% else %}—{% endif %}</td>
+      <td>{{ r.aplikasi or "—" }}</td>
+      <td>{% if r.ada_file %}<a href="/admin/laporan/{{ r.id }}/jawaban.xlsx">unduh</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">Belum ada laporan.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString("id-ID"));</script>{% endblock %}

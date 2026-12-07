@@ -90,7 +90,7 @@ Langkah 1–3 dikerjakan pemilik produk, karena membuat akun, membayar, dan meng
    docker compose exec -T app python scripts/cadangkan_db.py /data/cadangan/app-$(date +%F).db
    ```
 
-   Salin hasilnya ke luar server, lalu hapus cadangan yang lebih tua dari 14 hari. Coba pulihkan satu kali sebelum mengundang pengguna.
+   Salin hasilnya ke luar server, lalu hapus cadangan yang lebih tua dari 14 hari. Simpan cadangan di tempat yang sama rahasianya dengan server, karena isinya mencakup email pengguna dan file yang dilampirkan di laporan nilai ([ADR 0007](../adr/0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md)). Coba pulihkan satu kali sebelum mengundang pengguna.
 8. **Pemantauan.** Pasang pemantau uptime luar ke `/healthz`. Log dibaca dengan `docker compose logs -f app`.
 
 **Memperbarui aplikasi:** `git pull && docker compose up -d --build`. Jeda yang terjadi hanya beberapa detik, dan data tetap aman di volume `data`.

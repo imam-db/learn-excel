@@ -122,6 +122,29 @@
           {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan. <a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> untuk menyimpan progres.</p>{% endif %}
         </div>
       {% endif %}
+
+      {% if laporan_terkirim %}
+        <div class="fb ok show" id="lapor" role="status"><b>Terima kasih, laporanmu sudah kami terima.</b> Kami akan memeriksanya untuk memperbaiki penilaian.</div>
+      {% elif hasil or ditolak or galat_laporan %}
+        <details class="lapor card" id="lapor" {% if galat_laporan %}open{% endif %}>
+          <summary>Nilainya terasa salah? Laporkan</summary>
+          <form method="post" action="/belajar/{{ p.modul }}/{{ p.slug }}/laporan#lapor" enctype="multipart/form-data">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="ringkasan" value="{% if ditolak %}ditolak{% elif hasil %}{% for s in hasil.soal %}{{ s.lembar }}:{{ s.kode }}{% if not loop.last %} {% endif %}{% endfor %}{% else %}{{ ringkasan or '' }}{% endif %}">
+            {% if galat_laporan %}<div class="fb bad show" role="alert">{{ galat_laporan }}</div>{% endif %}
+            <label for="komentarLapor">Apa yang salah?</label>
+            <textarea id="komentarLapor" name="komentar" rows="3" maxlength="1000" placeholder="Mis. Soal2 saya yakin benar, rumus saya =FILTER(...)">{{ komentar_laporan or '' }}</textarea>
+            <label for="fileLapor">Lampirkan file jawabanmu <span class="muted">(opsional, sangat membantu)</span></label>
+            <input type="file" id="fileLapor" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+            <p class="muted small">Pilih lagi file yang tadi diunggah. Bila dilampirkan, file disimpan supaya tim bisa memeriksa penilaiannya. Sebelum disimpan, nama penyusun dan lokasi folder di properti file dihapus. File dihapus otomatis setelah 90 hari dan hanya dibuka oleh tim kami.</p>
+            {% if not pengguna %}
+            <label for="emailLapor">Email <span class="muted">(opsional, bila ingin dikabari)</span></label>
+            <input type="email" id="emailLapor" name="email" maxlength="254" value="{{ email_laporan or '' }}" autocomplete="email">
+            {% endif %}
+            <button class="btn" type="submit">Kirim laporan</button>
+          </form>
+        </details>
+      {% endif %}
     </section>
   </article>
 </div>

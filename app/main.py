@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from grader import FileDitolak, nilai
-from grader.penilai import MAKS_UKURAN
+from grader.penilai import MAKS_UKURAN, aplikasi_pembuat, bersihkan_metadata, periksa_file
 
 from . import auth, konten
 from .batas import Pembatas
@@ -212,6 +212,64 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
                   kartu_sampai=kartu_pengguna(uid).get(p["id"], 0))
 
 
+UMUR_FILE_LAPORAN = 90 * 24 * 3600  # file lampiran laporan dihapus setelah 90 hari (ADR 0007)
+
+
+@app.post("/belajar/{modul}/{slug}/laporan", response_class=HTMLResponse)
+async def lapor_nilai(request: Request, modul: str, slug: str, komentar: str = Form(""), ringkasan: str = Form(""),
+                      email: str = Form(""), jawaban: UploadFile | None = File(None), csrf: str = Form("")):
+    """Laporan "nilai terasa salah" (docs/specs/laporan-nilai.md). File hanya disimpan bila dilampirkan."""
+    periksa_csrf(request, csrf)
+    p = ambil_pelajaran(modul, slug)
+    u = pengguna_saat_ini(request)
+    uid = u["id"] if u else None
+    komentar = komentar.strip()[:1000]
+    ringkasan = ringkasan.strip()[:500]
+    data = await jawaban.read(MAKS_UKURAN + 1) if jawaban is not None and jawaban.filename else b""
+
+    def tampil(status: int = 200, **ctx) -> HTMLResponse:
+        return render(request, "pelajaran.html", status=status, p=p, pengguna=u, progres=progres_pengguna(uid),
+                      kartu_sampai=kartu_pengguna(uid).get(p["id"], 0), **ctx)
+
+    def gagal(pesan: str) -> HTMLResponse:
+        return tampil(400, galat_laporan=pesan, komentar_laporan=komentar, ringkasan=ringkasan, email_laporan=email)
+
+    alamat = None
+    if not u and email.strip():
+        alamat = auth.normalisasi_email(email)
+        if not alamat:
+            return gagal("Alamat email belum benar. Kosongkan saja bila tidak ingin dikabari.")
+    if not komentar and not data:
+        return gagal("Tulis apa yang salah, atau lampirkan file jawabanmu.")
+    batasi(request, f"laporan:{ip_klien(request)}", 5, 3600)
+
+    berkas = hasil = aplikasi = None
+    if data:
+        try:
+            periksa_file(data)
+            berkas = bersihkan_metadata(data)
+        except FileDitolak as e:
+            return gagal(f"File tidak bisa dilampirkan. {e}")
+        except Exception:
+            return gagal("File tidak bisa dilampirkan. File .xlsx rusak atau tidak lengkap.")
+        aplikasi = aplikasi_pembuat(berkas)
+        try:  # dinilai ulang di server; ringkasan dari halaman hanya pelengkap
+            h = nilai(berkas, p["kunci"])
+            hasil = {"skor": h["skor"], "soal": [{"lembar": x["lembar"], "kode": x["kode"]} for x in h["soal"]]}
+        except FileDitolak as e:
+            hasil = {"ditolak": str(e)}
+
+    now = int(time.time())
+    with db() as c:
+        c.execute("update laporan set file = null where file is not null and waktu < ?", (now - UMUR_FILE_LAPORAN,))
+        c.execute("insert into laporan(pengguna_id, email, pelajaran, komentar, ringkasan, hasil, aplikasi, file, waktu) "
+                  "values (?,?,?,?,?,?,?,?,?)",
+                  (uid, alamat, p["id"], komentar, ringkasan or None,
+                   json.dumps(hasil, ensure_ascii=False) if hasil else None, aplikasi, berkas, now))
+        catat(c, "laporan_nilai", uid, pelajaran=p["id"], ada_file=berkas is not None)
+    return tampil(laporan_terkirim=True)
+
+
 @app.post("/api/progres-kartu")
 async def progres_kartu(request: Request):
     token = request.headers.get("x-csrf", "")
@@ -381,12 +439,43 @@ def pro_daftar(request: Request, email: str = Form(""), csrf: str = Form("")):
 
 # ---------------- admin & SEO ----------------
 
-@app.get("/admin/metrik", response_class=HTMLResponse)
-def metrik(request: Request):
+def wajib_admin(request: Request):
+    """Halaman admin hanya untuk email di ADMIN_EMAILS; selain itu 404 supaya keberadaannya tidak terlihat."""
     u = pengguna_saat_ini(request)
     admin = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
     if not u or u["email"] not in admin:
         raise HTTPException(404)
+    return u
+
+
+@app.get("/admin/laporan", response_class=HTMLResponse)
+def daftar_laporan(request: Request):
+    wajib_admin(request)
+    with db() as c:
+        rows = c.execute("""
+            select l.id, l.pelajaran, l.komentar, l.ringkasan, l.hasil, l.aplikasi, l.waktu,
+                   l.file is not null ada_file, coalesce(p.email, l.email) email
+            from laporan l left join pengguna p on p.id = l.pengguna_id
+            order by l.id desc limit 100""").fetchall()
+    laporan = [{**dict(r), "hasil": json.loads(r["hasil"]) if r["hasil"] else None} for r in rows]
+    return render(request, "laporan.html", laporan=laporan)
+
+
+@app.get("/admin/laporan/{lid}/jawaban.xlsx")
+def unduh_laporan(request: Request, lid: int):
+    wajib_admin(request)
+    with db() as c:
+        r = c.execute("select file from laporan where id = ?", (lid,)).fetchone()
+    if not r or r["file"] is None:
+        raise HTTPException(404)
+    return Response(r["file"], media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="laporan-{lid}.xlsx"',
+                             "Cache-Control": "no-store"})
+
+
+@app.get("/admin/metrik", response_class=HTMLResponse)
+def metrik(request: Request):
+    wajib_admin(request)
     with db() as c:
         per = c.execute("select nama, count(*) n, count(distinct pengguna_id) orang from peristiwa group by nama order by nama").fetchall()
         # Unggahan per aplikasi pembuat file: bila satu aplikasi (mis. Excel for the web) jauh lebih sering

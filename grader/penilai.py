@@ -257,6 +257,27 @@ def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal
     return HasilSoal(lembar, True, "lulus", "Benar! " + pesan.get("lulus", ""))
 
 
+def bersihkan_metadata(data: bytes) -> bytes:
+    """Hapus data pribadi dari properti file: nama penyusun/pengubah (docProps/core.xml) dan folder simpan
+    (x15ac:absPath di xl/workbook.xml, berisi nama pengguna Windows). Isi sel tidak diubah."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as zin, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            isi = zin.read(item.filename)
+            if item.filename == "docProps/core.xml":
+                teks = isi.decode("utf-8")
+                teks = re.sub(r"<cp:lastModifiedBy>.*?</cp:lastModifiedBy>", "<cp:lastModifiedBy>penguji</cp:lastModifiedBy>", teks)
+                teks = re.sub(r"<dc:creator>.*?</dc:creator>", "<dc:creator>learn-excel</dc:creator>", teks)
+                isi = teks.encode("utf-8")
+            elif item.filename == "xl/workbook.xml":
+                teks = isi.decode("utf-8")
+                teks = re.sub(r"<mc:AlternateContent\b(?:(?!</mc:AlternateContent>).)*?x15ac:absPath.*?</mc:AlternateContent>",
+                              "", teks, flags=re.S)
+                isi = teks.encode("utf-8")
+            zout.writestr(item, isi)
+    return buf.getvalue()
+
+
 def aplikasi_pembuat(data: bytes) -> str:
     """Aplikasi yang terakhir menyimpan file, dari docProps/app.xml (mis. "Microsoft Excel 16.0300").
 

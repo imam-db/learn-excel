@@ -55,6 +55,18 @@ create table if not exists kartu_progres(
   waktu integer not null,
   primary key (pengguna_id, pelajaran)
 );
+create table if not exists laporan(
+  id integer primary key,
+  pengguna_id integer references pengguna(id),
+  email text,
+  pelajaran text not null,
+  komentar text not null,
+  ringkasan text,
+  hasil text,
+  aplikasi text,
+  file blob,
+  waktu integer not null
+);
 """
 
 

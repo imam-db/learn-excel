@@ -15,13 +15,11 @@ Rekam ulang bila soal atau kunci sebuah pelajaran berubah.
 File dari Excel for the web (lihat scripts/siapkan_uji_excel_web.py) dimasukkan dengan:
     python scripts/rekam_excel365.py --dari-web uji-excel-web/hasil
 """
-import io
 import json
 import re
 import shutil
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -30,7 +28,7 @@ sys.path.insert(0, str(AKAR / "tests"))
 from test_kartu import RUMUS_PROYEK  # noqa: E402
 
 sys.path.insert(0, str(AKAR))
-from grader import muat_kunci  # noqa: E402
+from grader import muat_kunci, penilai  # noqa: E402
 
 REF = re.compile(r"(?<![A-Za-z0-9_!\[.$])(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)(?![A-Za-z0-9_(\[#])")
 
@@ -61,23 +59,8 @@ def ke_excel(rumus: str) -> str:
 
 
 def bersihkan_metadata(path: Path) -> None:
-    """Hapus nama pengguna Office dari docProps/core.xml."""
-    buf = io.BytesIO()
-    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:
-        for item in zin.infolist():
-            isi = zin.read(item.filename)
-            if item.filename == "docProps/core.xml":
-                teks = isi.decode("utf-8")
-                teks = re.sub(r"<cp:lastModifiedBy>.*?</cp:lastModifiedBy>", "<cp:lastModifiedBy>penguji</cp:lastModifiedBy>", teks)
-                teks = re.sub(r"<dc:creator>.*?</dc:creator>", "<dc:creator>learn-excel</dc:creator>", teks)
-                isi = teks.encode("utf-8")
-            elif item.filename == "xl/workbook.xml":  # folder tempat file disimpan (berisi nama pengguna Windows)
-                teks = isi.decode("utf-8")
-                teks = re.sub(r"<mc:AlternateContent\b(?:(?!</mc:AlternateContent>).)*?x15ac:absPath.*?</mc:AlternateContent>",
-                              "", teks, flags=re.S)
-                isi = teks.encode("utf-8")
-            zout.writestr(item, isi)
-    path.write_bytes(buf.getvalue())
+    """Hapus nama pengguna Office dan folder simpan dari file (lihat grader.penilai.bersihkan_metadata)."""
+    path.write_bytes(penilai.bersihkan_metadata(path.read_bytes()))
 
 
 def rencana_benar() -> list[tuple[str, str, dict]]:

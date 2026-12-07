@@ -323,3 +323,107 @@ def test_smtp_gagal_tidak_jadi_galat_500(client, monkeypatch):
     monkeypatch.setattr(auth, "kirim_tautan", gagal)
     r = client.post("/masuk", data={"email": "budi@contoh.com", "csrf": csrf(client, "/masuk")})
     assert r.status_code == 503 and "gagal dikirim" in r.text
+
+
+# ---------------- laporan nilai salah (docs/specs/laporan-nilai.md) ----------------
+
+def _dengan_nama_pribadi(data: bytes) -> bytes:
+    """Sisipkan nama penyusun pribadi ke docProps/core.xml, seperti file yang disimpan Excel."""
+    import io as _io
+    buf = _io.BytesIO()
+    with zipfile.ZipFile(_io.BytesIO(data)) as zin, zipfile.ZipFile(buf, "w") as zout:
+        for item in zin.infolist():
+            isi = zin.read(item.filename)
+            if item.filename == "docProps/core.xml":
+                teks = isi.decode("utf-8")
+                teks = re.sub(r"<cp:lastModifiedBy>.*?</cp:lastModifiedBy>|<cp:lastModifiedBy/>", "", teks)
+                teks = teks.replace("</cp:coreProperties>", "<cp:lastModifiedBy>Budi Rahasia</cp:lastModifiedBy></cp:coreProperties>")
+                isi = teks.encode("utf-8")
+            zout.writestr(item, isi)
+    return buf.getvalue()
+
+
+def lapor(c, data: dict, berkas: bytes | None = None):
+    files = {"jawaban": ("jawaban.xlsx", berkas, "application/octet-stream")} if berkas is not None else None
+    return c.post(f"{PEL}/laporan", data={"csrf": csrf(c, PEL), **data}, files=files)
+
+
+def baris_laporan():
+    import sqlite3
+    import os
+    with sqlite3.connect(os.environ["APP_DB"]) as k:
+        k.row_factory = sqlite3.Row
+        return k.execute("select * from laporan order by id").fetchall()
+
+
+def test_tautan_laporan_muncul_di_bawah_hasil(client):
+    assert "Laporkan" not in client.get(PEL).text
+    r = unggah(client, buat_jawaban(semua_benar()))
+    assert "Nilainya terasa salah? Laporkan" in r.text
+    assert 'name="ringkasan" value="Soal1:lulus' in r.text
+    r = unggah(client, b"bukan xlsx")
+    assert "Nilainya terasa salah? Laporkan" in r.text and 'value="ditolak"' in r.text
+
+
+def test_laporan_dengan_file_disimpan_bersih_dan_dinilai_ulang(client):
+    berkas = _dengan_nama_pribadi(buat_jawaban(semua_benar()))
+    assert b"Budi Rahasia" in zipfile.ZipFile(io.BytesIO(berkas)).read("docProps/core.xml")
+    r = lapor(client, {"komentar": "Soal1 harusnya benar", "ringkasan": "Soal1:isi_beda", "email": "Budi@Contoh.com"}, berkas)
+    assert r.status_code == 200 and "laporanmu sudah kami terima" in r.text
+    (row,) = baris_laporan()
+    assert row["komentar"] == "Soal1 harusnya benar" and row["ringkasan"] == "Soal1:isi_beda"
+    assert row["email"] == "budi@contoh.com" and row["pelajaran"] == "dynamic-arrays/filter"
+    import json
+    hasil = json.loads(row["hasil"])
+    lulus, total = hasil["skor"].split("/")
+    assert lulus == total and all(s["kode"] == "lulus" for s in hasil["soal"])
+    z = zipfile.ZipFile(io.BytesIO(row["file"]))
+    assert b"Budi Rahasia" not in z.read("docProps/core.xml")
+    assert "Openpyxl" in row["aplikasi"]
+
+
+def test_laporan_kosong_dan_file_bukan_xlsx_ditolak(client):
+    r = lapor(client, {"komentar": "  "})
+    assert r.status_code == 400 and "Tulis apa yang salah" in r.text
+    r = lapor(client, {"komentar": "coba"}, b"bukan xlsx")
+    assert r.status_code == 400 and "File tidak bisa dilampirkan" in r.text
+    r = lapor(client, {"komentar": "coba", "email": "bukan-email"})
+    assert r.status_code == 400 and "email belum benar" in r.text
+    assert baris_laporan() == []
+
+
+def test_laporan_tanpa_file_dan_batas_laju(client):
+    kode = [lapor(client, {"komentar": f"laporan {i}"}).status_code for i in range(6)]
+    assert kode == [200] * 5 + [429]
+    rows = baris_laporan()
+    assert len(rows) == 5 and all(r["file"] is None and r["hasil"] is None for r in rows)
+
+
+def test_file_laporan_lama_dihapus_setelah_90_hari(client):
+    import os
+    import sqlite3
+    lapor(client, {"komentar": "lama"}, buat_jawaban(semua_benar()))
+    with sqlite3.connect(os.environ["APP_DB"]) as k:
+        k.execute("update laporan set waktu = waktu - 91 * 24 * 3600")
+    lapor(client, {"komentar": "baru"}, buat_jawaban(semua_benar()))
+    lama, baru = baris_laporan()
+    assert lama["file"] is None and lama["komentar"] == "lama"
+    assert baru["file"] is not None
+
+
+def test_admin_laporan_hanya_untuk_admin(client):
+    lapor(client, {"komentar": "cek <b>tebal</b>"}, buat_jawaban(semua_benar()))
+    assert client.get("/admin/laporan").status_code == 404
+    assert client.get("/admin/laporan/1/jawaban.xlsx").status_code == 404
+    client.get(masuk(client, "budi@contoh.com"))
+    assert client.get("/admin/laporan").status_code == 404
+    assert client.get("/admin/laporan/1/jawaban.xlsx").status_code == 404
+    client.cookies.clear()
+    client.get(masuk(client, "admin@contoh.com"))
+    r = client.get("/admin/laporan")
+    assert r.status_code == 200 and "cek &lt;b&gt;tebal&lt;/b&gt;" in r.text
+    assert 'href="/admin/laporan/1/jawaban.xlsx"' in r.text
+    f = client.get("/admin/laporan/1/jawaban.xlsx")
+    assert f.status_code == 200 and "attachment" in f.headers["content-disposition"]
+    assert zipfile.is_zipfile(io.BytesIO(f.content))
+    assert client.get("/admin/laporan/99/jawaban.xlsx").status_code == 404

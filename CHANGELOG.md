@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Tombol "Laporkan nilai salah" di halaman hasil (opsional melampirkan file), halaman admin laporan | [laporan-nilai](docs/specs/laporan-nilai.md), [0007](docs/adr/0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md) |
 | 2026-12-07 | — | Uji Excel for the web ditunda; unggahan dipantau per aplikasi pembuat file di `/admin/metrik`; skrip uji web disiapkan untuk nanti | [mvp](docs/specs/mvp.md), [web-mvp](docs/specs/web-mvp.md) |
 | 2026-12-07 | — | Persiapan deploy: Dockerfile + Compose/Caddy, penjaga konfigurasi produksi, header keamanan, batas laju, `/healthz`, SQLite WAL, skrip cadangan | [deploy](docs/specs/deploy.md), [0006](docs/adr/0006-hosting-satu-kontainer-dengan-disk.md) |
 | 2026-12-07 | — | Uji penilai dengan file yang disimpan Excel desktop 365 asli; #SPILL!/#CALC! dikenali; `spasi_penting`; error di sebagian hasil | [mvp](docs/specs/mvp.md) |
@@ -23,6 +24,26 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Laporkan nilai salah
+
+Pengguna bisa memberi tahu bila menurutnya penilaian salah, dan boleh melampirkan file jawabannya supaya tim bisa memeriksa.
+
+### Ditambah
+- Tautan "Nilainya terasa salah? Laporkan" di bawah hasil penilaian (juga saat file ditolak). Formulirnya berisi komentar, lampiran file (opsional), dan email (opsional, untuk yang belum masuk). Formulir dibangun dengan `<details>`, jadi tetap jalan tanpa JavaScript.
+- `POST /belajar/{modul}/{slug}/laporan`:
+  - file lampiran diperiksa seperti unggahan biasa, dibersihkan dari nama penyusun dan folder simpan, lalu dinilai ulang di server;
+  - batas 5 laporan per IP per jam;
+  - peristiwa analitik `laporan_nilai`.
+- Tabel `laporan`. File lampiran dihapus otomatis 90 hari setelah laporan masuk, sedangkan teksnya tetap disimpan.
+- `/admin/laporan` (daftar 100 terbaru) dan unduhan file lampiran, hanya untuk `ADMIN_EMAILS`. Tautan ke sana dari `/admin/metrik`.
+- `bersihkan_metadata()` di penilai, dipakai juga oleh `scripts/rekam_excel365.py`.
+- 6 tes web.
+- Spesifikasi `docs/specs/laporan-nilai.md`, ADR 0007.
+
+### Diubah
+- `mvp.md`: pengecualian "file tidak disimpan" untuk file yang dilampirkan di laporan.
+- `deploy.md`: cadangan database harus dijaga sama rahasianya dengan server.
 
 ## 2026-12-07 — Pemantauan unggahan per aplikasi pembuat file
 

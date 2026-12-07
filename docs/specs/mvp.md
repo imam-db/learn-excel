@@ -77,7 +77,7 @@ Aturan:
 1. Pengguna unggah `.xlsx` (maks. 5 MB; tolak `.xlsm`).
 2. Server membaca file: nilai tersimpan (cached values) **dan** teks rumus. Excel 365 menyimpan hasil terakhir di file, jadi tidak perlu menghitung ulang.
 3. Jalankan aturan `kunci.yaml` → hasil: lulus/belum + pesan per cek.
-4. Simpan hasil ke progres pengguna. File unggahan **dihapus** setelah dinilai (tidak disimpan).
+4. Simpan hasil ke progres pengguna. File unggahan **dihapus** setelah dinilai (tidak disimpan). Pengecualian: file yang pengguna lampirkan sendiri di formulir "Laporkan nilai salah" disimpan maksimal 90 hari setelah metadata pribadinya dihapus ([ADR 0007](../adr/0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md)).
 
 ### Usulan teknologi (belum final, diputuskan di ADR terpisah saat mulai coding)
 - Web: ~~Next.js~~ → **FastAPI + Jinja2 + SQLite** dalam satu layanan Python ([ADR 0004](../adr/0004-web-fastapi-jinja-sqlite.md)). Rincian: [web-mvp.md](web-mvp.md).
