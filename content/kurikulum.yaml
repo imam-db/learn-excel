@@ -7,7 +7,7 @@ modul:
     ringkas: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
     pelajaran:
       - {slug: table, judul: "Table & structured references"}
-      - {slug: xlookup, judul: XLOOKUP}
+      - {slug: xlookup, judul: XLOOKUP, folder: 02-xlookup}
       - {slug: ifs-switch, judul: "IFS & SWITCH"}
       - {slug: textjoin, judul: "TEXTJOIN & CONCAT"}
 

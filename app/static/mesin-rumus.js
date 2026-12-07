@@ -170,6 +170,52 @@ const FN = {
     for(const a of args) for(const row of a.d){ const x=row.slice(); while(x.length<c) x.push("#N/A"); d.push(x); }
     return {r:d.length,c,d};
   },
+  XLOOKUP(args){
+    nargs("XLOOKUP",args,3,6);
+    const [nilai, cari, ambil] = args;
+    const gagal = args[3] || null;
+    const mode = args[4] ? num(scalar(args[4],"match_mode")) : 0, arah = args[5] ? num(scalar(args[5],"search_mode")) : 1;
+    if(![0,-1,1,2].includes(mode)) throw new XErr("#VALUE!","match_mode harus 0 (persis), -1 (persis atau lebih kecil), 1 (persis atau lebih besar), atau 2 (wildcard).");
+    if(![1,-1,2,-2].includes(arah)) throw new XErr("#VALUE!","search_mode harus 1, -1, 2, atau -2.");
+    let tegak;
+    if(cari.c===1) tegak=true; else if(cari.r===1) tegak=false;
+    else throw new XErr("#VALUE!","lookup_array harus satu kolom atau satu baris.");
+    const n = tegak ? cari.r : cari.c, daftar = tegak ? cari.d.map(r=>r[0]) : cari.d[0];
+    if((tegak ? ambil.r : ambil.c)!==n) throw new XErr("#VALUE!",`return_array harus ${tegak?"setinggi":"selebar"} lookup_array (${n} ${tegak?"baris":"kolom"}), mis. sama-sama baris 2 sampai 11.`);
+    // wildcard Excel: * = teks apa saja, ? = satu karakter, ~* / ~? / ~~ = tanda itu sendiri
+    const pola = v => {
+      const s = txt(v).toLowerCase(); let re = "";
+      for(let i=0;i<s.length;i++){
+        const ch = s[i];
+        if(ch==="~" && "*?~".includes(s[i+1] || "")){ re += "\\" + s[++i]; continue; }
+        re += ch==="*" ? ".*" : ch==="?" ? "." : ch.replace(/[.+^${}()|[\]\\/-]/g, "\$&");
+      }
+      return new RegExp("^" + re + "$");
+    };
+    function posisi(v){
+      const urut = [...Array(n).keys()]; if(arah<0) urut.reverse();
+      if(mode===2){ const re=pola(v); return urut.find(i=>daftar[i]!==null && re.test(txt(daftar[i]).toLowerCase())); }
+      const persis = urut.find(i=>daftar[i]!==null && compare(daftar[i],v)===0);
+      if(persis!==undefined || mode===0) return persis;
+      let terbaik;
+      for(const i of urut){
+        const x=daftar[i]; if(x===null || rank(x)!==rank(v)) continue;
+        const k=compare(x,v);
+        if(mode===-1 && k<0 && (terbaik===undefined || compare(x,daftar[terbaik])>0)) terbaik=i;
+        if(mode===1 && k>0 && (terbaik===undefined || compare(x,daftar[terbaik])<0)) terbaik=i;
+      }
+      return terbaik;
+    }
+    const baris = i => tegak ? {r:1,c:ambil.c,d:[ambil.d[i].slice()]} : {r:ambil.r,c:1,d:ambil.d.map(r=>[r[i]])};
+    if(nilai.r===1 && nilai.c===1){
+      const i=posisi(nilai.d[0][0]);
+      if(i===undefined){ if(gagal) return gagal; throw new XErr("#N/A",`"${fmt(nilai.d[0][0])}" tidak ditemukan di lookup_array.`); }
+      return baris(i);
+    }
+    // nilai yang dicari berupa array: satu hasil per nilai, ikut tumpah
+    if((tegak ? ambil.c : ambil.r)!==1) throw new XErr("#VALUE!","Kalau yang dicari banyak nilai sekaligus, return_array harus satu kolom (atau satu baris).");
+    return mapA(nilai, v=>{ const i=posisi(v); if(i===undefined) return gagal ? gagal.d[0][0] : "#N/A"; return tegak ? ambil.d[i][0] : ambil.d[0][i]; });
+  },
   SEQUENCE(args){
     nargs("SEQUENCE",args,1,4);
     const r=num(scalar(args[0],"rows")), c=args[1]?num(scalar(args[1],"columns")):1;
@@ -217,7 +263,7 @@ function evaluate(src, grid){
         const kosong=()=>peek()&&(peek().t===","||peek().t===")");
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:expr()); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:expr()); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XLOOKUP","XMATCH","LET","LAMBDA","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
+        if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XMATCH","LET","LAMBDA","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
         if(args[0]===null) throw new XErr("#ERR",`Argumen pertama ${t.v} tidak boleh kosong.`);
         try { return FN[t.v](args); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",`Ada argumen ${t.v} yang kosong atau tidak lengkap.`); }
@@ -236,7 +282,10 @@ const EXPLAIN = {
   "#CALC!": "FILTER tidak menemukan data yang cocok, dan argumen ketiga (if_empty) kosong. Tambahkan teks, mis. ;\"Tidak ada data\".",
   "#SPILL!": "Area tumpahan terhalang sel yang sudah berisi data. Pindahkan rumus ke sel yang area di kanan-bawahnya kosong.",
 };
-const explain = e => (EXPLAIN[e.code] ? EXPLAIN[e.code] : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
+const EXPLAIN_TAMBAHAN = {
+  "#N/A": "Untuk XLOOKUP, isi argumen keempat (if_not_found), mis. ;\"Tidak ditemukan\".",
+};
+const explain = e => (EXPLAIN[e.code] ? EXPLAIN[e.code] : EXPLAIN_TAMBAHAN[e.code] ? e.message+" "+EXPLAIN_TAMBAHAN[e.code] : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
 
 
 /** Ukuran lembar mini (lembar-mini.js); hasil rumus mulai di baris 2 kolom setelah data + 1 kolom jeda.

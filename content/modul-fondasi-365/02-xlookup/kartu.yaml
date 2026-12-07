@@ -1,0 +1,181 @@
+judul: "XLOOKUP: cari data tanpa menghitung nomor kolom"
+modul_label: "Modul 1 · Fondasi 365 · Pelajaran 2 dari 4"
+ringkas: "Belajar XLOOKUP di Excel 365 lewat kartu interaktif: cari berdasarkan kode, cari ke kiri, ambil beberapa kolom sekaligus, if_not_found, pencocokan perkiraan untuk tabel bonus, dan pencarian banyak nilai yang tumpah. Ditutup proyek di Excel asli."
+durasi: "± 14 menit"
+data:
+  - [NIK, Nama, Divisi, KPI, null, Batas KPI, Bonus]
+  - [K-101, Andi, Keuangan, 82, null, 0, 0]
+  - [K-102, Bunga, Pemasaran, 91, null, 70, 500000]
+  - [K-103, Citra, Produksi, 68, null, 80, 1000000]
+  - [K-104, Dedi, Keuangan, 75, null, 90, 2000000]
+  - [K-105, Eka, Pemasaran, 88, null, null, null]
+  - [K-106, Fajar, Produksi, 95, null, null, null]
+  - [K-107, Gita, Keuangan, 59, null, null, null]
+  - [K-108, Hadi, Produksi, 80, null, null, null]
+  - [K-109, Intan, Pemasaran, 73, null, null, null]
+  - [K-110, Joko, Produksi, 86, null, null, null]
+
+kartu:
+  - jenis: teks
+    judul: "\"Divisinya K-104 apa, ya?\""
+    isi: |
+      Bagian HR sering ditanya data karyawan berdasarkan **NIK**. Di sebelah kiri ada data karyawan, di kanan (F:G) ada tabel bonus berdasarkan KPI.
+
+      Dulu jawabannya `VLOOKUP`: harus menghitung nomor kolom, tidak bisa mencari ke kiri, dan rusak kalau ada kolom yang disisipkan. Di Excel 365, gunakan **XLOOKUP**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Cari manual dulu: karyawan dengan NIK **K-104** bekerja di divisi apa?"
+    lembar: {}
+    pilihan:
+      - teks: Keuangan
+        benar: true
+        alasan: "Tepat: baris 5, Dedi, Keuangan. XLOOKUP melakukan pencarian ini untukmu, berapa pun banyak barisnya."
+      - teks: Produksi
+        alasan: "Itu divisi K-103 (Citra). Lihat satu baris di bawahnya."
+      - teks: Pemasaran
+        alasan: "Belum tepat. Cari K-104 di kolom NIK, lalu lihat kolom Divisi di baris yang sama."
+
+  - jenis: langkah
+    judul: Begini XLOOKUP bekerja
+    isi: "Rumusnya: `=XLOOKUP(\"K-104\";A2:A11;C2:C11)`. Ikuti langkahnya."
+    langkah:
+      - teks: "**lookup_value**: yang dicari, `\"K-104\"`. **lookup_array**: tempat mencarinya, kolom NIK `A2:A11`."
+        sorot: A2:A11
+      - teks: "XLOOKUP memeriksa dari atas sampai menemukan yang **cocok**."
+        uji: {rumus: 'A2:A11="K-104"', di: A2:A11}
+      - teks: "**return_array**: kolom yang diambil, `C2:C11`. Nilainya diambil dari baris yang cocok."
+        sorot: C2:C11
+        pilih_baris: {rentang: A2:D11, syarat: 'A2:A11="K-104"'}
+      - teks: "Hasilnya **Keuangan**. Tidak ada nomor kolom yang perlu dihitung; kalau ada kolom baru disisipkan, rumus tetap benar."
+        rumus: '=XLOOKUP("K-104";A2:A11;C2:C11)'
+
+  - jenis: teks
+    judul: Cara menulis XLOOKUP
+    isi: |
+      ```
+      =XLOOKUP(lookup_value; lookup_array; return_array; [if_not_found]; [match_mode]; [search_mode])
+      ```
+
+      | Argumen | Arti |
+      | --- | --- |
+      | `lookup_value` | Yang dicari, mis. `"K-104"` atau sel `D2` |
+      | `lookup_array` | Kolom tempat mencari, mis. `A2:A11` |
+      | `return_array` | Kolom (atau beberapa kolom) yang diambil, setinggi `lookup_array` |
+      | `[if_not_found]` | Opsional. Ditampilkan bila tidak ketemu, pengganti `#N/A` |
+      | `[match_mode]` | Opsional. `0` persis (bawaan), `-1` persis atau lebih kecil, `1` persis atau lebih besar, `2` wildcard |
+      | `[search_mode]` | Opsional. `1` dari atas (bawaan), `-1` dari bawah |
+
+      Huruf besar/kecil tidak dibedakan. Tersedia di Excel 365, Excel 2021 ke atas, dan Excel for the web.
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: Susun rumus untuk menampilkan **KPI** karyawan NIK **K-106**. Ada potongan pengecoh.
+    potongan: ['=XLOOKUP(', '"K-106"', ';', 'A2:A11', ';', 'D2:D11', ')', 'C2:C11', '4']
+    jawaban: '=XLOOKUP("K-106";A2:A11;D2:D11)'
+    penjelasan: "KPI ada di kolom D, jadi return_array-nya `D2:D11`. Angka `4` adalah cara VLOOKUP (nomor kolom); XLOOKUP menunjuk kolomnya langsung."
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: Tulis rumus di I2 untuk menampilkan **nama** karyawan dengan NIK **K-109**.
+    jawaban: '=XLOOKUP("K-109";A2:A11;B2:B11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Cari di kolom NIK (`A2:A11`)."
+      - "Nama ada di kolom B: return_array-nya `B2:B11`."
+    penjelasan: "Teks yang dicari diapit tanda kutip. Kalau NIK-nya ada di sebuah sel, cukup tulis alamat selnya, mis. `A10`."
+
+  - jenis: pilihan
+    judul: Mencari ke kiri
+    tanya: "Kamu tahu namanya **Eka** dan butuh **NIK**-nya. NIK ada di kiri kolom Nama. Rumus mana yang benar?"
+    pilihan:
+      - teks: '`=XLOOKUP("Eka";B2:B11;A2:A11)`'
+        benar: true
+        alasan: "Benar. Cari di kolom Nama, ambil dari kolom NIK. XLOOKUP tidak peduli kolom yang diambil ada di kiri atau kanan."
+      - teks: '`=XLOOKUP("Eka";A2:A11;B2:B11)`'
+        alasan: "Terbalik: rumus ini mencari \"Eka\" di kolom NIK, jadi hasilnya #N/A."
+      - teks: "Tidak bisa, harus memindahkan kolom NIK ke kanan dulu"
+        alasan: "Itu keterbatasan VLOOKUP. XLOOKUP bisa mengambil dari kolom mana saja."
+
+  - jenis: ketik
+    judul: Beberapa kolom sekaligus
+    tanya: "Tampilkan **Nama, Divisi, dan KPI** karyawan **K-105** dengan satu rumus. Hasilnya tumpah ke kanan."
+    jawaban: '=XLOOKUP("K-105";A2:A11;B2:D11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "return_array boleh lebih dari satu kolom."
+      - "Ambil tiga kolom sekaligus: `B2:D11`."
+    penjelasan: "Satu rumus memberi seluruh baris data yang kamu perlukan. Dengan VLOOKUP, ini butuh tiga rumus dengan nomor kolom berbeda."
+
+  - jenis: langkah
+    judul: "Kalau tidak ketemu: if_not_found"
+    isi: NIK **K-999** tidak ada di data. Lihat bedanya.
+    langkah:
+      - teks: "Tanpa argumen keempat, hasilnya `#N/A` (not available)."
+        rumus: '=XLOOKUP("K-999";A2:A11;B2:B11)'
+        harap_error: "#N/A"
+      - teks: "Dengan argumen keempat, kamu menentukan sendiri teksnya. Tidak perlu `IFERROR` lagi."
+        rumus: '=XLOOKUP("K-999";A2:A11;B2:B11;"Tidak terdaftar")'
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di I2 seharusnya menampilkan nama karyawan **K-107**, tetapi hasilnya error. Temukan kesalahannya, perbaiki, lalu tekan **Periksa**."
+    awal: '=XLOOKUP("K-107";A2:A11;B2:B10)'
+    jawaban: '=XLOOKUP("K-107";A2:A11;B2:B11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Bandingkan tinggi lookup_array dan return_array."
+      - "`A2:A11` sampai baris 11, `B2:B10` hanya sampai baris 10."
+    penjelasan: "lookup_array dan return_array harus **setinggi**. Selisih satu baris saja menghasilkan `#VALUE!`."
+
+  - jenis: langkah
+    judul: "Tabel bonus: persis atau lebih kecil"
+    isi: Bonus ditentukan tabel di F2:G5. KPI **82** milik Andi tidak ada di tabel. Bagaimana XLOOKUP memilih?
+    langkah:
+      - teks: "Tabel bonus: KPI **minimal** 0, 70, 80, 90, dengan bonus masing-masing."
+        sorot: F2:G5
+      - teks: "KPI Andi 82. Tidak ada angka 82 di kolom Batas KPI."
+        sorot: [D2, F2:F5]
+      - teks: "`match_mode` **-1** berarti: kalau tidak ada yang persis, ambil yang **lebih kecil terdekat**. Batas yang ≤ 82 adalah 0, 70, dan 80; yang terdekat 80."
+        uji: {rumus: 'F2:F5<=82', di: F2:F5}
+      - teks: "Hasilnya bonus baris 80: **1.000.000**. Argumen keempat dikosongkan dengan `;;`."
+        rumus: '=XLOOKUP(D2;F2:F5;G2:G5;;-1)'
+
+  - jenis: ketik
+    judul: Bonus semua karyawan sekaligus
+    tanya: "Tulis **satu** rumus di I2 yang menampilkan bonus untuk **kesepuluh** karyawan, urut sesuai data."
+    jawaban: '=XLOOKUP(D2:D11;F2:F5;G2:G5;;-1)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "lookup_value boleh berupa rentang: semua KPI, `D2:D11`."
+      - "Sisanya sama seperti kartu sebelumnya: `F2:F5`, `G2:G5`, `;;-1`."
+    penjelasan: "Karena yang dicari ada sepuluh, hasilnya ikut tumpah sepuluh baris. Inilah XLOOKUP bertemu dynamic array: tidak perlu menarik rumus ke bawah."
+
+  - jenis: teks
+    judul: "Lab bebas: trik XLOOKUP lainnya"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - **Wildcard** (`match_mode` 2): `*` = teks apa saja, `?` = satu karakter.
+      - **Dari bawah** (`search_mode` -1): ambil kemunculan terakhir.
+      - **Dua arah**: XLOOKUP di dalam XLOOKUP, mencari baris dan kolom sekaligus.
+    lembar:
+      rumus: '=XLOOKUP("Ci*";B2:B11;A2:D11;;2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama diawali \"Ci\"", rumus: '=XLOOKUP("Ci*";B2:B11;A2:D11;;2)'}
+        - {label: "Karyawan Produksi terakhir", rumus: '=XLOOKUP("Produksi";C2:C11;B2:B11;;0;-1)'}
+        - {label: "Dua arah: kolom dipilih dari judulnya", rumus: '=XLOOKUP("K-110";A2:A11;XLOOKUP("Divisi";A1:D1;A2:D11))'}
+        - {label: "Nama + bonus semua karyawan", rumus: '=HSTACK(B2:B11;XLOOKUP(D2:D11;F2:F5;G2:G5;;-1))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `=XLOOKUP(dicari; kolom_cari; kolom_ambil)`: tanpa nomor kolom, bisa ke kiri.
+      - return_array boleh beberapa kolom: satu rumus mengambil seluruh baris.
+      - Argumen keempat menggantikan `#N/A` dengan teksmu sendiri.
+      - `match_mode` -1 untuk tabel berjenjang (bonus, komisi, predikat); tabel tidak perlu diurutkan.
+      - lookup_value berupa rentang menghasilkan banyak hasil yang tumpah.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

@@ -1,0 +1,54 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_xlookup.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-02-xlookup
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Hadi", "Produksi", 80]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tiga kolom sekaligus, tanpa menghitung nomor kolom."
+      petunjuk: "return_array boleh beberapa kolom sekaligus: XLOOKUP(\"K-108\"; Data!A2:A11; Data!B2:D11)."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["K-109"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Hal yang tidak bisa dilakukan VLOOKUP tanpa trik."
+      petunjuk: "Cari di kolom Nama (B), ambil dari kolom NIK (A): XLOOKUP(\"Intan\"; Data!B2:B11; Data!A2:A11)."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1000000]
+      - [2000000]
+      - [0]
+      - [500000]
+      - [1000000]
+      - [2000000]
+      - [0]
+      - [1000000]
+      - [500000]
+      - [1000000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Sepuluh pencarian dalam satu rumus yang tumpah."
+      petunjuk: "Cari seluruh KPI sekaligus dengan pencocokan \"persis atau lebih kecil\": XLOOKUP(Data!D2:D11; Data!F2:F5; Data!G2:G5; ; -1)."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Belum terdaftar"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Laporan tetap rapi meski ada data yang belum lengkap."
+      petunjuk: "Isi argumen keempat XLOOKUP (if_not_found) dengan \"Belum terdaftar\"."

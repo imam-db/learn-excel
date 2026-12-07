@@ -34,7 +34,8 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Pelajaran UNIQUE | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
 | Pelajaran SEQUENCE | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
 | Pelajaran Spill & operator # | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (modul Dynamic arrays lengkap) |
-| Konten 7 pelajaran lain (Fondasi 365, Migrasi ke 365) | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
+| Pelajaran XLOOKUP | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |
+| Konten 6 pelajaran lain (Fondasi 365: Table, IFS & SWITCH, TEXTJOIN; Migrasi ke 365) | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/mvp.md](specs/mvp.md) | Belum mulai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
 | Office Add-in | 2 | — | Belum mulai |

@@ -52,7 +52,7 @@ Setiap langkah dalam kartu `langkah` adalah satu keadaan lembar yang utuh (tidak
 | `sorot: "B2:B11"` | Rentang disorot (bingkai + latar berwarna, muncul halus) |
 | `uji: {rumus: 'B2:B11="Jawa Barat"', di: "B2:B11"}` | Hasil ekspresi tampil sebagai lencana TRUE/FALSE di sel `di`, muncul bergiliran per sel |
 | `pilih_baris: {rentang: "A2:D11", syarat: 'B2:B11="Jawa Barat"'}` | Baris yang memenuhi syarat menyala; baris lain meredup |
-| `rumus: '=FILTER(…)'` | Rumus dijalankan di sel hasil; hasil spill muncul bergiliran |
+| `rumus: '=FILTER(…)'` | Rumus dijalankan di sel hasil; hasil spill muncul bergiliran. Tambahkan `harap_error: "#N/A"` bila error itu memang sedang diperagakan |
 
 ### Rumus dasar dan operator `#` (pelajaran Spill)
 
@@ -91,7 +91,7 @@ Proyek boleh meminta dua rumus di satu lembar soal: `sel` (sel yang dinilai, baw
 ## Mesin rumus
 
 - `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
-- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`; argumen kosong (`;;`); rujukan spill `F2#`.
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, XLOOKUP (semua match_mode termasuk wildcard, search_mode 1/-1, lookup_value berupa array), SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`, persen; argumen kosong (`;;`); rujukan spill `F2#`.
 - `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
 
 ## Tes

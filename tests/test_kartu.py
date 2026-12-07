@@ -21,6 +21,12 @@ NODE = shutil.which("node")
 # Pasangan (dasar, rumus): rumus dasar dipasang di sel setelah data (F2 untuk 4 kolom) dan
 # dirujuk dengan F2#, meniru sel_bantu A5 + A5# di file soal.
 RUMUS_PROYEK = {
+    "modul-fondasi-365/02-xlookup": {
+        "Soal1": '=XLOOKUP("K-108";A2:A11;B2:D11)',
+        "Soal2": '=XLOOKUP("Intan";B2:B11;A2:A11)',
+        "Soal3": "=XLOOKUP(D2:D11;F2:F5;G2:G5;;-1)",
+        "Soal4": '=XLOOKUP("K-120";A2:A11;C2:C11;"Belum terdaftar")',
+    },
     "modul-dynamic-arrays/01-spill": {
         "Soal1": "=C2:C11*(1+11%)",
         "Soal2": "=C2:C11*D2:D11",
@@ -65,7 +71,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/02-xlookup"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)

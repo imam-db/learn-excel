@@ -71,7 +71,10 @@ for(const p of masukan.pelajaran){
         for(const ref of [].concat(L.sorot || [])){ try { M.parseRef(ref); } catch(e){ salah(`langkah ${j + 1}: sorot tidak valid ${ref}`); } }
         if(L.uji){ harusJalan(L.uji.rumus, `langkah ${j + 1} uji`, false); try { M.parseRef(L.uji.di); } catch(e){ salah(`langkah ${j + 1}: uji.di tidak valid`); } }
         if(L.pilih_baris){ harusJalan(L.pilih_baris.syarat, `langkah ${j + 1} syarat`, false); try { M.parseRef(L.pilih_baris.rentang); } catch(e){ salah(`langkah ${j + 1}: rentang tidak valid`); } }
-        if(L.rumus) harusJalan(L.rumus, `langkah ${j + 1} rumus`);
+        if(L.rumus && L.harap_error){
+          const h = hitung(L.rumus, g);
+          if(!h.err || h.err.code !== L.harap_error) salah(`langkah ${j + 1}: rumus seharusnya menghasilkan ${L.harap_error}`);
+        } else if(L.rumus) harusJalan(L.rumus, `langkah ${j + 1} rumus`);
         if(!L.sorot && !L.uji && !L.pilih_baris && !L.rumus && L.dasar === undefined) salah(`langkah ${j + 1} tidak menampilkan apa-apa`);
       });
       g = gKartu;

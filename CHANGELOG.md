@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Pelajaran XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Fondasi 365; XLOOKUP di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran Spill & operator # (14 kartu + proyek 4 soal); operator `#` dan rumus dasar di kartu; proyek dengan dua sel rumus; modul Dynamic arrays lengkap | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran SEQUENCE (13 kartu + proyek 4 soal); lembar mini lebih lebar; perbaikan tombol Jalankan; penanda versi file statis | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran UNIQUE (14 kartu + proyek 4 soal); mesin rumus: UNIQUE lengkap, COUNTIF, HSTACK, VSTACK, argumen kosong | [format-kartu](docs/specs/format-kartu.md) |
@@ -13,6 +14,19 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pelajaran XLOOKUP
+
+### Ditambah
+- Pelajaran **XLOOKUP** (14 kartu) di modul Fondasi 365: cara kerja langkah demi langkah, cari ke kiri, beberapa kolom sekaligus, `if_not_found` (dengan peragaan `#N/A`), kartu perbaiki rentang yang tidak setinggi, tabel bonus dengan `match_mode` -1, pencarian banyak nilai yang tumpah, dan lab (wildcard, cari dari bawah, XLOOKUP dua arah).
+- Proyek 4 soal: data satu karyawan (3 kolom), cari NIK dari nama, bonus semua karyawan dari tabel berjenjang, dan NIK yang belum terdaftar. Lembar Data berisi dua tabel (karyawan A:D, tabel bonus F:G). Dibuat oleh `scripts/buat_soal_xlookup.py`.
+- Mesin rumus: `XLOOKUP` dengan `if_not_found`, `match_mode` 0/-1/1/2 (wildcard `*`, `?`, `~`), `search_mode` 1/-1, `return_array` beberapa kolom, dan `lookup_value` berupa array; penjelasan `#N/A`.
+- Penilai: penjelasan untuk `#N/A`.
+- Validator kartu: `harap_error` di langkah untuk error yang sengaja diperagakan.
+
+### Diubah
+- Tes web memakai "Table & structured references" sebagai contoh pelajaran yang belum tersedia. Total 66 tes.
+- Dokumen: `docs/specs/format-kartu.md`, `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-05 — Pelajaran Spill & operator #
 
