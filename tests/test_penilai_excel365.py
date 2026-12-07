@@ -53,3 +53,13 @@ def test_tidak_ada_nama_pengguna_di_file_rekaman():
         assert "absPath" not in z.read("xl/workbook.xml").decode("utf-8"), f.name
         for n in z.namelist():
             assert b"\\Users\\" not in z.read(n), (f.name, n)
+
+
+def test_aplikasi_pembuat_file():
+    from grader.penilai import aplikasi_pembuat
+    assert aplikasi_pembuat((DATA / "benar-01-table.xlsx").read_bytes()) == "Microsoft Excel 16.0300"
+    _, hasil = _nilai("benar-01-table")
+    assert hasil["aplikasi"] == "Microsoft Excel 16.0300"
+    soal = (AKAR / "content" / "modul-fondasi-365" / "01-table" / "soal.xlsx").read_bytes()
+    assert "Openpyxl" in aplikasi_pembuat(soal)
+    assert aplikasi_pembuat(b"bukan zip") == "tidak diketahui"

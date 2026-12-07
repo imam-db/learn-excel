@@ -257,6 +257,23 @@ def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal
     return HasilSoal(lembar, True, "lulus", "Benar! " + pesan.get("lulus", ""))
 
 
+def aplikasi_pembuat(data: bytes) -> str:
+    """Aplikasi yang terakhir menyimpan file, dari docProps/app.xml (mis. "Microsoft Excel 16.0300").
+
+    Hanya Application dan AppVersion yang dibaca; isian lain (Company, Manager) bisa berisi data pribadi.
+    Dipakai analitik untuk melihat dari aplikasi apa unggahan datang (desktop, web, LibreOffice, ...).
+    """
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            teks = z.read("docProps/app.xml").decode("utf-8", "replace")
+    except Exception:
+        return "tidak diketahui"
+    bagian = [m.group(1).strip() for tag in ("Application", "AppVersion")
+              if (m := re.search(rf"<(?:\w+:)?{tag}>([^<]*)</(?:\w+:)?{tag}>", teks))]
+    hasil = " ".join(b for b in bagian if b)
+    return hasil[:80] if hasil else "tidak diketahui"
+
+
 def nilai(data: bytes, kunci: dict) -> dict:
     """Nilai satu file jawaban. Mengangkat FileDitolak bila file tidak bisa dinilai."""
     periksa_file(data)
@@ -271,5 +288,6 @@ def nilai(data: bytes, kunci: dict) -> dict:
         "id": kunci["id"],
         "skor": f"{lulus}/{len(hasil)}",
         "lulus_semua": lulus == len(hasil),
+        "aplikasi": aplikasi_pembuat(data),
         "soal": [asdict(h) for h in hasil],
     }

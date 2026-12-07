@@ -191,7 +191,8 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
 
     if hasil:
         with db() as c:
-            catat(c, "latihan_dikirim", uid, pelajaran=p["id"], skor=hasil["skor"])
+            catat(c, "latihan_dikirim", uid, pelajaran=p["id"], skor=hasil["skor"],
+                  lulus_semua=hasil["lulus_semua"], aplikasi=hasil["aplikasi"])
             if uid is not None:
                 now = int(time.time())
                 c.execute(
@@ -388,11 +389,21 @@ def metrik(request: Request):
         raise HTTPException(404)
     with db() as c:
         per = c.execute("select nama, count(*) n, count(distinct pengguna_id) orang from peristiwa group by nama order by nama").fetchall()
+        # Unggahan per aplikasi pembuat file: bila satu aplikasi (mis. Excel for the web) jauh lebih sering
+        # gagal, kemungkinan penilai belum mengenali cara aplikasi itu menyimpan file.
+        aplikasi = c.execute("""
+            with u as (select json_extract(data, '$.aplikasi') a, json_extract(data, '$.skor') s,
+                              json_extract(data, '$.lulus_semua') l
+                       from peristiwa where nama = 'latihan_dikirim' and json_extract(data, '$.aplikasi') is not null)
+            select a aplikasi, count(*) n, sum(l) lulus,
+                   round(100.0 * avg(cast(substr(s, 1, instr(s, '/') - 1) as real)
+                                     / cast(substr(s, instr(s, '/') + 1) as real))) persen_soal
+            from u group by a order by n desc""").fetchall()
         tot = {
             "pengguna": c.execute("select count(*) from pengguna").fetchone()[0],
             "daftar_tunggu": c.execute("select count(*) from daftar_tunggu").fetchone()[0],
         }
-    return render(request, "metrik.html", per=per, tot=tot)
+    return render(request, "metrik.html", per=per, tot=tot, aplikasi=aplikasi)
 
 
 @app.get("/healthz")

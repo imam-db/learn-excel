@@ -11,6 +11,9 @@ tests/data/excel365/ dan dinilai oleh tests/test_penilai_excel365.py.
 Data pribadi dibersihkan sebelum disimpan: nama pengguna Office (docProps/core.xml, lastModifiedBy) dan
 folder tempat file disimpan (xl/workbook.xml, x15ac:absPath, berisi nama pengguna Windows).
 Rekam ulang bila soal atau kunci sebuah pelajaran berubah.
+
+File dari Excel for the web (lihat scripts/siapkan_uji_excel_web.py) dimasukkan dengan:
+    python scripts/rekam_excel365.py --dari-web uji-excel-web/hasil
 """
 import io
 import json
@@ -77,7 +80,48 @@ def bersihkan_metadata(path: Path) -> None:
     path.write_bytes(buf.getvalue())
 
 
+def rencana_benar() -> list[tuple[str, str, dict]]:
+    """(nama file, pelajaran, {lembar: {sel: rumus}}) berisi rumus acuan semua soal proyek."""
+    out = []
+    for rel, rumus_soal in RUMUS_PROYEK.items():
+        kunci = muat_kunci(AKAR / "content" / rel / "kunci.yaml")
+        isi = {}
+        for s in kunci["soal"]:
+            lembar, r = s["lembar"], rumus_soal[s["lembar"]]
+            sel = {}
+            if isinstance(r, tuple):  # (rumus dasar, rumus): dasar di sel_bantu, F2# → sel_bantu#
+                dasar, r = r
+                sel[s["sel_bantu"]] = ke_excel(dasar)
+                r = re.sub(r"[A-Z]+2#", s["sel_bantu"] + "#", r)
+            sel[s.get("sel", "A5")] = re.sub(r"Data!(\$?[A-Z]+\$?\d+)#", r"\1#", ke_excel(r))
+            isi[lembar] = sel
+        out.append(("benar-" + rel.split("/")[-1], rel, isi))
+    return out
+
+
+def dari_web(folder: Path) -> None:
+    """Salin file hasil Excel for the web ke tests/data/excel-web/ (metadata dibersihkan) + harapan.json."""
+    tujuan = AKAR / "tests" / "data" / "excel-web"
+    rencana = json.loads((AKAR / "uji-excel-web" / "rencana.json").read_text(encoding="utf-8"))
+    tujuan.mkdir(parents=True, exist_ok=True)
+    harapan = {}
+    for nama, r in rencana.items():
+        f = folder / f"{nama}.xlsx"
+        if not f.exists():
+            print("tidak ada:", f.name)
+            continue
+        shutil.copy(f, tujuan / f.name)
+        bersihkan_metadata(tujuan / f.name)
+        harapan[nama] = {k: v for k, v in r.items() if k != "isi"}
+        print("disalin:", f.name)
+    info = {"excel": "Excel for the web", "file": harapan}
+    (tujuan / "harapan.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "--dari-web":
+        dari_web(Path(sys.argv[2]))
+        return
     import win32com.client
 
     if TUJUAN.exists():
@@ -90,19 +134,7 @@ def main() -> None:
     excel.DisplayAlerts = False
     try:
         tugas = []
-        for rel, rumus_soal in RUMUS_PROYEK.items():
-            kunci = muat_kunci(AKAR / "content" / rel / "kunci.yaml")
-            isi = {}
-            for s in kunci["soal"]:
-                lembar, r = s["lembar"], rumus_soal[s["lembar"]]
-                sel = {}
-                if isinstance(r, tuple):  # (rumus dasar, rumus): dasar di sel_bantu, F2# → sel_bantu#
-                    dasar, r = r
-                    sel[s["sel_bantu"]] = ke_excel(dasar)
-                    r = re.sub(r"[A-Z]+2#", s["sel_bantu"] + "#", r)
-                sel[s.get("sel", "A5")] = re.sub(r"Data!(\$?[A-Z]+\$?\d+)#", r"\1#", ke_excel(r))
-                isi[lembar] = sel
-            nama = "benar-" + rel.split("/")[-1]
+        for nama, rel, isi in rencana_benar():
             tugas.append((nama, rel, isi, "f2"))
             harapan[nama] = {"pelajaran": rel, "semua_lulus": True}
         for nama, rel, lembar, sel, cara, kode in KASUS_SALAH:

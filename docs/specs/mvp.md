@@ -89,7 +89,12 @@ Aturan:
 
 - **Penilai:** tiap soal punya minimal 3 file jawaban benar (cara berbeda) dan 3 file salah di `tests/fixtures/`; semuanya harus dinilai sesuai harapan.
 - **File dari Excel desktop 365**: `scripts/rekam_excel365.py` mengisi rumus acuan semua pelajaran (dan beberapa jawaban salah) ke `soal.xlsx` lewat Excel asli, lalu menyimpan hasilnya di `tests/data/excel365/` (nama pengguna dan folder simpan dibersihkan). `tests/test_penilai_excel365.py` menilai file itu. Rekam ulang bila soal/kunci berubah.
-- **File dari Excel for the web** belum diuji (struktur XML bisa berbeda).
+- **File dari Excel for the web** belum diuji (struktur XML bisa berbeda). Diputuskan 2026-12-07: tidak diuji sebelum deploy. Gantinya, setiap unggahan mencatat aplikasi pembuat file (`Application` + `AppVersion` dari `docProps/app.xml`, lewat `aplikasi_pembuat()` di penilai), dan `/admin/metrik` menampilkan jumlah unggahan, jumlah lulus semua, dan rata-rata soal lulus per aplikasi. Bila aplikasi selain Excel desktop jauh lebih sering gagal, jalankan uji web yang sudah disiapkan:
+  1. `python scripts/siapkan_uji_excel_web.py` menyiapkan salinan soal dan daftar rumus di `uji-excel-web/`;
+  2. unggah ke OneDrive, isi rumus di Excel for the web, lalu unduh hasilnya ke `uji-excel-web/hasil/`;
+  3. `python scripts/rekam_excel365.py --dari-web uji-excel-web/hasil` membersihkan metadata dan menyalinnya ke `tests/data/excel-web/`.
+
+  Cukup mulai dari 3–4 file: FILTER, spill terhalang, Table, IFS.
 - **Keamanan unggahan:** tolak file bukan xlsx, file terlalu besar, file zip bomb; tidak ada makro yang dijalankan.
 - **Konten:** tiap pelajaran dibaca ulang oleh satu orang selain penulis.
 

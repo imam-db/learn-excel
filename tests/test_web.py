@@ -217,6 +217,8 @@ def test_admin_metrik(client):
         assert f"<td>{nama}</td>" in r.text, nama
     # modul Dynamic arrays punya beberapa pelajaran tersedia; baru FILTER yang selesai
     assert "<td>modul_selesai</td>" not in r.text
+    # unggahan dikelompokkan per aplikasi pembuat file (openpyxl untuk file buatan tes)
+    assert re.search(r"<td>Microsoft Excel Compatible / Openpyxl [^<]*</td><td>1</td><td>1</td><td>100%</td>", r.text)
 
 
 # ---------- progres kartu ----------

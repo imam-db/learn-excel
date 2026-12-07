@@ -8,5 +8,13 @@
     <tr><th>Peristiwa</th><th>Jumlah</th><th>Pengguna unik (login)</th></tr>
     {% for r in per %}<tr><td>{{ r.nama }}</td><td>{{ r.n }}</td><td>{{ r.orang }}</td></tr>{% endfor %}
   </table>
+
+  <h2>Unggahan per aplikasi pembuat file</h2>
+  <p>Diambil dari <code>docProps/app.xml</code> file yang diunggah (file sendiri tidak disimpan). "Openpyxl" berarti file soal diunggah tanpa disimpan ulang di Excel. Bila satu aplikasi jauh lebih sering gagal, cek apakah penilai mengenali cara aplikasi itu menyimpan file.</p>
+  <table class="tabel">
+    <tr><th>Aplikasi</th><th>Unggahan</th><th>Lulus semua</th><th>Rata-rata soal lulus</th></tr>
+    {% for r in aplikasi %}<tr><td>{{ r.aplikasi }}</td><td>{{ r.n }}</td><td>{{ r.lulus }}</td><td>{{ r.persen_soal|int }}%</td></tr>
+    {% else %}<tr><td colspan="4">Belum ada unggahan.</td></tr>{% endfor %}
+  </table>
 </div>
 {% endblock %}

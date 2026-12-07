@@ -8,3 +8,4 @@ __pycache__/
 .env.*
 !.env.contoh
 /cadangan/
+/uji-excel-web/

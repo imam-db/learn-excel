@@ -27,7 +27,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Rencana produk & riset awal pesaing | — | [rencana-produk.md](rencana-produk.md) | Draf selesai |
 | Prototipe halaman pelajaran (FILTER) | 1 | [../prototype/pelajaran-filter.html](../prototype/pelajaran-filter.html) | Selesai, siap diuji ke calon pengguna |
 | Soal .xlsx + kunci pelajaran FILTER | 1 | [specs/mvp.md](specs/mvp.md) | Selesai |
-| Penilai otomatis (`grader/`) | 1 | [specs/mvp.md](specs/mvp.md) | Selesai, diuji dengan file Excel desktop 365 asli (48 soal benar + 9 kasus salah); Excel for the web belum |
+| Penilai otomatis (`grader/`) | 1 | [specs/mvp.md](specs/mvp.md) | Selesai, diuji dengan file Excel desktop 365 asli (48 soal benar + 9 kasus salah); Excel for the web belum diuji, dipantau lewat aplikasi pembuat file di `/admin/metrik` |
 | Web MVP (akun, unggah, progres, analitik) | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai, belum deploy |
 | Format pelajaran kartu interaktif beranimasi | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (FILTER dikonversi) |
 | Pelajaran SORT & SORTBY | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai |

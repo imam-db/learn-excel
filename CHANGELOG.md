@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Uji Excel for the web ditunda; unggahan dipantau per aplikasi pembuat file di `/admin/metrik`; skrip uji web disiapkan untuk nanti | [mvp](docs/specs/mvp.md), [web-mvp](docs/specs/web-mvp.md) |
 | 2026-12-07 | — | Persiapan deploy: Dockerfile + Compose/Caddy, penjaga konfigurasi produksi, header keamanan, batas laju, `/healthz`, SQLite WAL, skrip cadangan | [deploy](docs/specs/deploy.md), [0006](docs/adr/0006-hosting-satu-kontainer-dengan-disk.md) |
 | 2026-12-07 | — | Uji penilai dengan file yang disimpan Excel desktop 365 asli; #SPILL!/#CALC! dikenali; `spasi_penting`; error di sebagian hasil | [mvp](docs/specs/mvp.md) |
 | 2026-12-07 | — | Pelajaran SUMIFS + UNIQUE vs PivotTable (12 kartu + proyek 4 soal); semua 12 pelajaran MVP tersedia; keluarga SUMIFS dan TRANSPOSE di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
@@ -22,6 +23,20 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pemantauan unggahan per aplikasi pembuat file
+
+Uji dengan Excel for the web diputuskan tidak dikerjakan sebelum deploy. Gantinya, setiap unggahan dipantau supaya masalah dari aplikasi tertentu cepat terlihat.
+
+### Ditambah
+- `aplikasi_pembuat()` di penilai: membaca `Application` + `AppVersion` dari `docProps/app.xml` (hanya dua isian itu). Hasil penilaian membawa `aplikasi`.
+- Peristiwa `latihan_dikirim` mencatat `lulus_semua` dan `aplikasi`.
+- `/admin/metrik`: tabel unggahan per aplikasi (jumlah, lulus semua, rata-rata soal lulus).
+- `scripts/siapkan_uji_excel_web.py` dan `python scripts/rekam_excel365.py --dari-web <folder>`: siap dipakai bila nanti uji Excel for the web dibutuhkan. Folder kerjanya, `uji-excel-web/`, diabaikan git.
+- Tes: aplikasi pembuat file dari file Excel 365 asli dan dari soal buatan openpyxl; tabel per aplikasi di `/admin/metrik`.
+
+### Diubah
+- `scripts/rekam_excel365.py`: penyusunan rumus acuan dipindah ke `rencana_benar()` supaya bisa dipakai ulang.
 
 ## 2026-12-07 — Persiapan deploy
 
