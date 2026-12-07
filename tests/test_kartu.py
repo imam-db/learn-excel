@@ -21,6 +21,12 @@ NODE = shutil.which("node")
 # Pasangan (dasar, rumus): rumus dasar dipasang di sel setelah data (F2 untuk 4 kolom) dan
 # dirujuk dengan F2#, meniru sel_bantu A5 + A5# di file soal.
 RUMUS_PROYEK = {
+    "modul-fondasi-365/01-table": {
+        "Soal1": "=SUM(Penjualan[Qty])",
+        "Soal2": "=Penjualan[Qty]*Penjualan[Harga]",
+        "Soal3": '=FILTER(Penjualan;Penjualan[Kota]="Jakarta")',
+        "Soal4": "=SORT(UNIQUE(Penjualan[Kota]))",
+    },
     "modul-fondasi-365/02-xlookup": {
         "Soal1": '=XLOOKUP("K-108";A2:A11;B2:D11)',
         "Soal2": '=XLOOKUP("Intan";B2:B11;A2:A11)',
@@ -71,7 +77,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/02-xlookup"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
@@ -87,13 +93,13 @@ def test_kartu_dan_mesin_lewat_node():
     for folder in folder_pelajaran():
         rel = folder.relative_to(KONTEN).as_posix()
         k = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
-        pelajaran.append({"id": rel, "data": k["data"], "kartu": k["kartu"]})
+        pelajaran.append({"id": rel, "data": k["data"], "tabel": k.get("tabel"), "kartu": k["kartu"]})
         kunci = yaml.safe_load((folder / "kunci.yaml").read_text(encoding="utf-8"))
         for s in kunci["soal"]:
             rumus = RUMUS_PROYEK.get(rel, {}).get(s["lembar"])
             assert rumus, f"rumus acuan proyek {rel} {s['lembar']} belum didaftarkan di test_kartu.py"
             dasar, rumus = rumus if isinstance(rumus, tuple) else (None, rumus)
-            kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar,
+            kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar, "tabel": k.get("tabel"),
                           "harap": s["hasil_diharapkan"]})
     out = subprocess.run([NODE, str(AKAR / "tests" / "cek_kartu.cjs")], input=json.dumps({"pelajaran": pelajaran, "kasus_mesin": kasus}),
                          capture_output=True, text=True, encoding="utf-8", timeout=60)

@@ -249,3 +249,22 @@ def test_kunci_spill_menilai_sel_lain_dan_sel_bantu_kuning():
         for alamat in filter(None, (s, bantu)):
             assert wb[lembar][alamat].fill.fgColor.rgb.endswith("FFFF00"), (lembar, alamat)
         assert wb[lembar][s].comment is not None
+
+
+# ---------- rujukan berstruktur Excel Table (pelajaran Table) ----------
+
+@pytest.mark.parametrize("rumus, kurang", [
+    ("SUM(Penjualan[Qty])", []),
+    ("Penjualan[[#This Row],[Qty]]*2", []),
+    ("[@Qty]*[@Harga]", []),
+    ("SUM(Data!D2:D11)", ["[]"]),
+    ('COUNTIF(Data!B2:B11,"Penjualan[Kota]")', ["[]"]),
+])
+def test_wajib_rujukan_tabel(rumus, kurang):
+    from grader.penilai import _wajib_kurang
+    assert _wajib_kurang(rumus, ["[]"]) == kurang
+
+
+def test_soal_table_berisi_excel_table_asli():
+    wb = load_workbook(AKAR / "content" / "modul-fondasi-365" / "01-table" / "soal.xlsx")
+    assert dict(wb["Data"].tables.items()) == {"Penjualan": "A1:E11"}

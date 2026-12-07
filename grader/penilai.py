@@ -100,7 +100,10 @@ def _wajib_kurang(rumus: str, wajib: list[str]) -> list[str]:
     tanpa_teks = re.sub(r'"[^"]*"', '""', rumus)
     kurang = []
     for f in wajib:
-        if f == "#":
+        if f == "[]":  # rujukan berstruktur Excel Table, mis. Penjualan[Qty] atau [@Qty]
+            if not re.search(r"(^|[^A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_.]*)?\[", tanpa_teks):
+                kurang.append(f)
+        elif f == "#":
             if "ANCHORARRAY" not in dipakai and not re.search(r"[A-Za-z]+\d+#", tanpa_teks):
                 kurang.append(f)
         elif f.upper() not in dipakai:
@@ -200,6 +203,8 @@ def periksa_soal(wb_f, wb_v, soal: dict) -> HasilSoal:
         return gagal("isi_beda", "Jumlah baris dan kolomnya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan.")
 
     kurang = _wajib_kurang(rumus, soal.get("wajib_fungsi", []))
+    if "[]" in kurang:
+        return gagal("fungsi_wajib", "Hasilnya benar, tetapi soal ini harus memakai rujukan tabel (mis. NamaTabel[Kolom]), bukan alamat sel.", False)
     if "#" in kurang:
         return gagal("fungsi_wajib", f"Hasilnya benar, tetapi soal ini harus merujuk hasil spill dengan operator # (mis. {soal.get('sel_bantu', 'A5')}#).", False)
     if kurang:

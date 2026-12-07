@@ -12,6 +12,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.utils import get_column_letter
 
 KONTEN = Path(__file__).resolve().parent.parent / "content"
@@ -49,8 +50,10 @@ def _baris_judul(ws, header, row):
 
 
 def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], data: list[list],
-              kolom_angka: list[int], lebar_kolom: list[int], soal: list[dict], contoh: str) -> None:
-    """kolom_angka: nomor kolom (1-based) yang diberi format ribuan."""
+              kolom_angka: list[int], lebar_kolom: list[int], soal: list[dict], contoh: str,
+              tabel: str | None = None) -> None:
+    """kolom_angka: nomor kolom (1-based) yang diberi format ribuan.
+    tabel: bila diisi, data di lembar Data dijadikan Excel Table dengan nama ini."""
     akhir = f"{get_column_letter(len(header))}{len(data) + 1}"
     wb = Workbook()
 
@@ -65,7 +68,8 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
         ("", None),
         ("Cara mengerjakan", f_bold),
         ("1. Buka file ini di Excel 365 atau Excel for the web (gratis dengan akun Microsoft).", f_body),
-        (f"2. Data ada di lembar \"Data\" (A1:{akhir}). Jangan ubah lembar itu.", f_body),
+        ((f"2. Data ada di lembar \"Data\" sebagai Excel Table bernama {tabel} (A1:{akhir}). Rujuk kolomnya dengan {tabel}[NamaKolom]. Jangan ubah lembar itu."
+          if tabel else f"2. Data ada di lembar \"Data\" (A1:{akhir}). Jangan ubah lembar itu."), f_body),
         (("3. Di setiap lembar soal, tulis rumus di sel kuning (A5, dan di beberapa soal satu sel kuning lagi). Hasilnya akan tumpah (spill) ke bawah dan ke kanan."
           if any(s.get("sel_bantu") for s in soal) else
           "3. Di setiap lembar soal, tulis SATU rumus di sel kuning A5. Hasilnya akan tumpah (spill) ke bawah dan ke kanan."), f_body),
@@ -101,6 +105,10 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
             if j in kolom_angka:
                 c.number_format = NUM
     ws.freeze_panes = "A2"
+    if tabel:
+        t = Table(displayName=tabel, ref=f"A1:{akhir}")
+        t.tableStyleInfo = TableStyleInfo(name="TableStyleMedium2", showRowStripes=True)
+        ws.add_table(t)
     cat = ws.cell(row=1, column=len(header) + 2, value="Sumber: data contoh fiktif untuk latihan.")
     cat.font = f_sub
 

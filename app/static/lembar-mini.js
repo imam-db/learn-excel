@@ -24,10 +24,10 @@ function buat(host, opts){
   // Rumus dasar (opsional): spill yang bisa dirujuk dengan operator #, diletakkan di baris 2 setelah data.
   const selDasar = {r:1, c:nc+1};
   const lebarDasar = Math.max(0, ...(opts.dasarSemua || [opts.dasar]).filter(Boolean).map(f=>{
-    const h = M.hitung(f, M.gridDari(data, NROWS, nc + 1)); return h.res ? h.res.c : 1; }));
+    const h = M.hitung(f, M.gridPelajaran(data, NROWS, nc + 1, opts.tabel)); return h.res ? h.res.c : 1; }));
   const target = {r:1, c: lebarDasar ? nc + 2 + lebarDasar : nc + 1};
   const NCOLS = target.c + NOUT;
-  let dasar = opts.dasar || "", areaDasar = null;
+  let dasar = opts.dasar || "", areaDasar = null, tambah = null;  // tambah: baris baru di bawah data (Table memanjang)
   const lebar = [...Array(nc)].map((_,c)=>lebarKolom(data,c));
   const COLW = [...lebar, 28, ...(lebarDasar ? [...Array(lebarDasar)].map(()=>90).concat([28]) : []), ...[...Array(NOUT)].map((_,j)=>j<nc?lebar[j]:64)];
   let grid = M.gridDari(data, NROWS, NCOLS);
@@ -62,6 +62,14 @@ function buat(host, opts){
       const td=cells[r][c], v=grid[r][c];
       td.className=(r===0&&v!==null&&c<nc?"hdr ":"")+(typeof v==="number"?"num":"");
       td.textContent=fmt(v); td.removeAttribute("style"); td.title="";
+    }
+    const T = opts.tabel && grid.tabel && grid.tabel[opts.tabel.toLowerCase()];
+    if(T){
+      for(let r=T.hdr;r<=T.r2;r++) for(let c=T.c1;c<=T.c2;c++){
+        const td=cells[r][c]; td.classList.add(r===T.hdr?"tbl-hdr":"tbl"); if(r>T.hdr&&(r-T.r1)%2===1) td.classList.add("tbl-b");
+        if(r===T.hdr) td.title=`Table ${T.nama}, kolom ${T.kolom[c-T.c1]}: rujuk dengan ${T.nama}[${T.kolom[c-T.c1]}]`;
+      }
+      if(tambah) for(let r=T.r2-tambah.length+1;r<=T.r2;r++) for(let c=T.c1;c<=T.c2;c++) cells[r][c].classList.add("tbl-baru");
     }
     if(areaDasar){
       const {r1,c1,r2,c2}=areaDasar;
@@ -116,7 +124,8 @@ function buat(host, opts){
     return out;
   }
   function setIsiTambahan(extra){
-    grid = M.gridDari(data, NROWS, NCOLS);
+    grid = M.gridPelajaran(data, NROWS, NCOLS, opts.tabel, tambah);
+    grid.barisRumus = target.r;  // untuk [@Kolom]: "baris ini" = baris sel rumus
     for(const k in (extra||{})){ const p=M.parseRef(k); grid[p.r1][p.c1]=extra[k]; }
     areaDasar = null;
     if(dasar){ const h = M.pasangSpill(grid, dasar, addr(selDasar.r, selDasar.c)); if(h.res) areaDasar = grid.spill[addr(selDasar.r, selDasar.c)]; }
@@ -125,6 +134,7 @@ function buat(host, opts){
   /** Terapkan satu langkah animasi: {sorot, uji:{rumus,di}, pilih_baris:{rentang,syarat}, rumus}. */
   function terapkanLangkah(L){
     dasar = L.dasar !== undefined ? L.dasar : (opts.dasar || "");
+    tambah = L.tambah_baris || null;
     setIsiTambahan(null);
     bersihkan();
     input.value = L.rumus || "";

@@ -6,7 +6,7 @@ modul:
     folder: modul-fondasi-365
     ringkas: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
     pelajaran:
-      - {slug: table, judul: "Table & structured references"}
+      - {slug: table, judul: "Table & structured references", folder: 01-table}
       - {slug: xlookup, judul: XLOOKUP, folder: 02-xlookup}
       - {slug: ifs-switch, judul: "IFS & SWITCH"}
       - {slug: textjoin, judul: "TEXTJOIN & CONCAT"}

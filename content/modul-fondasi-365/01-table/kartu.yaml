@@ -1,0 +1,189 @@
+judul: "Table & structured references: rumus yang ikut memanjang"
+modul_label: "Modul 1 · Fondasi 365 · Pelajaran 1 dari 4"
+ringkas: "Belajar Excel Table dan rujukan berstruktur di Excel 365 lewat kartu interaktif: Penjualan[Qty] alih-alih D2:D11, Table yang memanjang sendiri, kolom terhitung [@Kolom], dan menggabungkan Table dengan FILTER, UNIQUE, dan SORT. Ditutup proyek di Excel asli."
+durasi: "± 12 menit"
+tabel: Penjualan
+data:
+  - [Faktur, Kota, Produk, Qty, Harga]
+  - [F-001, Bandung, Kopi Arabika, 12, 85000]
+  - [F-002, Jakarta, Teh Hijau, 30, 25000]
+  - [F-003, Surabaya, Kopi Robusta, 18, 70000]
+  - [F-004, Bandung, Gula Aren, 25, 30000]
+  - [F-005, Jakarta, Kopi Arabika, 8, 85000]
+  - [F-006, Medan, Kopi Robusta, 15, 70000]
+  - [F-007, Surabaya, Teh Hijau, 40, 25000]
+  - [F-008, Bandung, Kopi Robusta, 10, 70000]
+  - [F-009, Medan, Gula Aren, 20, 30000]
+  - [F-010, Jakarta, Gula Aren, 22, 30000]
+
+kartu:
+  - jenis: teks
+    judul: Rumus yang lupa baris baru
+    isi: |
+      Setiap minggu, admin gudang menambah faktur baru ke daftar penjualan. Laporan totalnya memakai `=SUM(D2:D11)`.
+
+      Masalahnya: baris baru di bawah baris 11 **tidak ikut terhitung**, dan tidak ada yang sadar sampai angkanya salah. Solusinya: jadikan data sebuah **Excel Table**, lalu rujuk kolomnya dengan nama.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Faktur baru **F-011** ditambahkan di baris 12. Apa yang terjadi pada `=SUM(D2:D11)`?"
+    lembar: {}
+    pilihan:
+      - teks: "Ikut menghitung baris 12"
+        alasan: "Sayangnya tidak. Rentang D2:D11 berhenti di baris 11, apa pun yang ada di bawahnya."
+      - teks: "Tidak berubah; baris 12 terlewat"
+        benar: true
+        alasan: "Tepat. Rentang biasa tidak tahu ada data baru. Table dan rujukan berstruktur memperbaikinya."
+      - teks: "Menghasilkan error"
+        alasan: "Tidak error, dan justru itu bahayanya: hasilnya terlihat wajar padahal kurang."
+
+  - jenis: teks
+    judul: Apa itu Excel Table?
+    isi: |
+      **Table** adalah rentang data yang diberi nama dan dikenali Excel sebagai satu kesatuan. Cara membuatnya: klik salah satu sel data, tekan **Ctrl+T**, lalu beri nama di tab *Table Design* → *Table Name*.
+
+      Data di lembar ini sudah menjadi Table bernama **Penjualan** (judul berwarna, baris berpita). Keuntungannya:
+
+      - Baris baru yang diketik tepat di bawahnya otomatis **masuk Table**.
+      - Kolom bisa dirujuk dengan **nama**, bukan alamat: `Penjualan[Qty]`.
+      - Format, filter, dan rumus kolom ikut terbawa ke baris baru.
+
+      Table sudah ada sejak lama, tetapi baru benar-benar bertenaga di Excel 365 karena bisa digabung dengan dynamic array (FILTER, UNIQUE, SORT).
+
+  - jenis: langkah
+    judul: Rujukan berstruktur
+    isi: Nama tabel, lalu nama kolom di dalam kurung siku. Ikuti langkahnya.
+    langkah:
+      - teks: "`Penjualan[Qty]` berarti seluruh isi kolom Qty di Table Penjualan, tanpa judulnya."
+        sorot: D2:D11
+        rumus: '=Penjualan[Qty]'
+      - teks: "Dipakai di dalam fungsi seperti rentang biasa: `=SUM(Penjualan[Qty])` = **200**."
+        sorot: D2:D11
+        rumus: '=SUM(Penjualan[Qty])'
+      - teks: "Beberapa kolom berdampingan: `Penjualan[[Kota]:[Produk]]`."
+        sorot: B2:C11
+        rumus: '=Penjualan[[Kota]:[Produk]]'
+      - teks: "Nama tabel saja (`Penjualan`) berarti seluruh isi, dan `Penjualan[#Headers]` berarti baris judulnya."
+        sorot: A1:E1
+        rumus: '=Penjualan[#Headers]'
+
+  - jenis: langkah
+    judul: Table ikut memanjang
+    isi: "G2 berisi `=SUM(D2:D11)`, I2 berisi `=SUM(Penjualan[Qty])`. Perhatikan apa yang terjadi saat ada faktur baru."
+    dasar: '=SUM(D2:D11)'
+    langkah:
+      - teks: "Sekarang keduanya sama: **200**."
+        rumus: '=SUM(Penjualan[Qty])'
+      - teks: "Faktur **F-011** (Qty 14) diketik di baris 12. Table langsung memanjang, jadi I2 menjadi **214**. G2 tetap 200 karena `D2:D11` tidak ikut."
+        tambah_baris:
+          - [F-011, Medan, Kopi Arabika, 14, 85000]
+        sorot: A12:E12
+        rumus: '=SUM(Penjualan[Qty])'
+      - teks: "Satu faktur lagi, **F-012** (Qty 6). I2: **220**. G2 masih 200, dan tidak ada yang memperingatkan."
+        tambah_baris:
+          - [F-011, Medan, Kopi Arabika, 14, 85000]
+          - [F-012, Bandung, Teh Hijau, 6, 25000]
+        sorot: A12:E13
+        rumus: '=SUM(Penjualan[Qty])'
+
+  - jenis: teks
+    judul: Cara menulis rujukan berstruktur
+    isi: |
+      | Rujukan | Artinya |
+      | --- | --- |
+      | `Penjualan` | Seluruh isi Table, tanpa judul |
+      | `Penjualan[Qty]` | Satu kolom |
+      | `Penjualan[[Kota]:[Produk]]` | Beberapa kolom berdampingan |
+      | `Penjualan[#Headers]` | Baris judul |
+      | `Penjualan[#All]` | Judul + isi |
+      | `[@Qty]` | Qty **di baris yang sama**, dipakai di dalam Table |
+
+      Saat menulis rumus di Excel, cukup klik kolomnya; rujukan berstruktur ditulis otomatis. Nama kolom yang berspasi tetap ditulis di dalam kurung siku, mis. `Penjualan[Harga Satuan]`.
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: Susun rumus untuk menghitung **total nilai penjualan** (jumlah dari Qty × Harga semua baris). Ada potongan pengecoh.
+    potongan: ['=SUM(', 'Penjualan[Qty]', '*', 'Penjualan[Harga]', ')', 'D2:D11', 'Penjualan[Kota]']
+    jawaban: '=SUM(Penjualan[Qty]*Penjualan[Harga])'
+    wajib_fungsi: ['[]']
+    penjelasan: "Kolom dikalikan kolom, lalu dijumlahkan: Rp8.470.000. `D2:D11` memberi hasil yang sama hari ini, tetapi tidak ikut memanjang."
+
+  - jenis: ketik
+    judul: Table + FILTER
+    tanya: Tulis rumus di G2 untuk menampilkan semua transaksi kota **Bandung** (semua kolom), memakai rujukan tabel.
+    jawaban: '=FILTER(Penjualan;Penjualan[Kota]="Bandung")'
+    wajib_fungsi: ['[]', FILTER]
+    petunjuk:
+      - "Array-nya seluruh Table: cukup tulis `Penjualan`."
+      - "Syaratnya: `Penjualan[Kota]=\"Bandung\"`."
+    penjelasan: "Bandingkan dengan `=FILTER(A2:E11;B2:B11=\"Bandung\")`: versi Table lebih mudah dibaca dan tetap benar saat data bertambah."
+
+  - jenis: pilihan
+    judul: "Kolom terhitung: [@Kolom]"
+    tanya: "Di **dalam** Table, kamu menambah kolom baru **Nilai** dan mengetik `=[@Qty]*[@Harga]` di baris pertamanya. Apa yang terjadi?"
+    pilihan:
+      - teks: "Rumus otomatis terisi ke seluruh kolom, termasuk baris baru nanti"
+        benar: true
+        alasan: "Betul. Ini disebut **kolom terhitung**. `[@Qty]` berarti Qty di baris yang sama, jadi setiap baris menghitung dirinya sendiri."
+      - teks: "Hanya baris pertama yang terisi; sisanya harus ditarik"
+        alasan: "Di rentang biasa memang begitu. Di Table, rumus kolom terisi sendiri."
+      - teks: "Muncul #SPILL! karena hasilnya banyak"
+        alasan: "`[@Qty]*[@Harga]` hanya menghasilkan satu nilai per baris, jadi tidak tumpah. Yang tumpah adalah `Penjualan[Qty]*Penjualan[Harga]` di luar Table."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: Rumus di G2 menghasilkan `#REF!`. Temukan kesalahannya, perbaiki, lalu tekan **Periksa**.
+    awal: '=SUM(Penjualan[Jumlah])'
+    jawaban: '=SUM(Penjualan[Qty])'
+    wajib_fungsi: ['[]']
+    petunjuk:
+      - "Lihat lagi judul kolom di Table Penjualan."
+      - "Tidak ada kolom bernama Jumlah. Yang dimaksud kolom `Qty`."
+    penjelasan: "Nama kolom harus sama persis dengan judulnya (huruf besar/kecil boleh beda). Kalau judul kolom diganti di Table, Excel memperbarui semua rumus yang merujuknya secara otomatis."
+
+  - jenis: ketik
+    judul: Berapa transaksi di Jakarta?
+    tanya: Tulis rumus yang menghasilkan **satu angka**, yaitu banyaknya transaksi kota **Jakarta**, memakai rujukan tabel.
+    jawaban: '=COUNTIF(Penjualan[Kota];"Jakarta")'
+    wajib_fungsi: ['[]']
+    petunjuk:
+      - "Pakai `COUNTIF(rentang; kriteria)`."
+      - "Rentangnya kolom Kota: `Penjualan[Kota]`."
+    penjelasan: "Ada 3 transaksi. Rujukan berstruktur bisa dipakai di fungsi apa saja yang menerima rentang."
+
+  - jenis: langkah
+    judul: Daftar kota yang selalu mutakhir
+    isi: Table + UNIQUE + SORT. Lihat apa yang terjadi saat kota baru muncul.
+    langkah:
+      - teks: "`=SORT(UNIQUE(Penjualan[Kota]))`: empat kota, urut A ke Z."
+        rumus: '=SORT(UNIQUE(Penjualan[Kota]))'
+      - teks: "Faktur baru dari **Makassar** ditambahkan. Table memanjang, dan Makassar langsung masuk daftar, tanpa menyentuh rumusnya."
+        tambah_baris:
+          - [F-011, Makassar, Teh Hijau, 16, 25000]
+        sorot: A12:E12
+        rumus: '=SORT(UNIQUE(Penjualan[Kota]))'
+
+  - jenis: teks
+    judul: "Lab bebas: Table + dynamic array"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri. Di lembar ini, `[@Qty]` di G2 berarti Qty baris 2.
+    lembar:
+      rumus: '=SORTBY(Penjualan;Penjualan[Qty]*Penjualan[Harga];-1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Urut dari nilai terbesar", rumus: '=SORTBY(Penjualan;Penjualan[Qty]*Penjualan[Harga];-1)'}
+        - {label: "Nilai tiap transaksi", rumus: '=Penjualan[Qty]*Penjualan[Harga]'}
+        - {label: "Judul + isi", rumus: '=Penjualan[#All]'}
+        - {label: "Kota dari faktur F-007", rumus: '=XLOOKUP("F-007";Penjualan[Faktur];Penjualan[Kota])'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - **Ctrl+T** menjadikan data sebuah Table; beri nama di *Table Design*.
+      - `Penjualan[Qty]` merujuk kolom dengan nama, dan ikut memanjang saat baris bertambah.
+      - `Penjualan` = seluruh isi, `[#Headers]` = judul, `[[Kota]:[Produk]]` = beberapa kolom.
+      - `[@Qty]` = baris yang sama, untuk kolom terhitung di dalam Table.
+      - Table + FILTER/UNIQUE/SORT = laporan yang tidak perlu diubah saat data bertambah.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal. File proyek sudah berisi Table bernama Penjualan.

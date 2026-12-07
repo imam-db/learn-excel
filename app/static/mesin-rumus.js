@@ -28,13 +28,17 @@ function tokenize(src){
       toks.push({t:"str",v}); i=j+1; continue;
     }
     if(ch==="“"||ch==="”") throw new XErr("#ERR","Pakai tanda kutip biasa (\") bukan tanda kutip miring (“ ”).");
-    if((m=/^\$?([A-Za-z]{1,3})\$?(\d+)(?::\$?([A-Za-z]{1,3})\$?(\d+))?(?![A-Za-z0-9_(.])/.exec(rest))){
+    if((m=/^\$?([A-Za-z]{1,3})\$?(\d+)(?::\$?([A-Za-z]{1,3})\$?(\d+))?(?![A-Za-z0-9_(.\[])/.exec(rest))){
       const c1=colIndex(m[1]), r1=+m[2]-1, c2=m[3]?colIndex(m[3]):c1, r2=m[4]?+m[4]-1:r1;
       if(!m[3] && s[i+m[0].length]==="#"){ toks.push({t:"spill",r:r1,c:c1,txt:m[0]+"#"}); i+=m[0].length+1; continue; }
       toks.push({t:"ref",c1:Math.min(c1,c2),r1:Math.min(r1,r2),c2:Math.max(c1,c2),r2:Math.max(r1,r2),txt:m[0]}); i+=m[0].length; continue;
     }
     if((m=/^\d+(\.\d+)?%?/.exec(rest))){ toks.push({t:"num",v:m[0].endsWith("%")?parseFloat(m[0])/100:parseFloat(m[0])}); i+=m[0].length; continue; }
-    if((m=/^[A-Za-z_][A-Za-z0-9_.]*/.exec(rest))){ toks.push({t:"name",v:m[0].toUpperCase()}); i+=m[0].length; continue; }
+    if(ch==="["){ const j=akhirKurung(s,i); toks.push({t:"tabel",nama:null,isi:s.slice(i+1,j)}); i=j+1; continue; }
+    if((m=/^[A-Za-z_][A-Za-z0-9_.]*/.exec(rest))){
+      if(s[i+m[0].length]==="["){ const j=akhirKurung(s,i+m[0].length); toks.push({t:"tabel",nama:m[0],isi:s.slice(i+m[0].length+1,j)}); i=j+1; continue; }
+      toks.push({t:"name",v:m[0].toUpperCase(),asli:m[0]}); i+=m[0].length; continue;
+    }
     if((m=/^(<>|<=|>=|[=<>+\-*\/&])/.exec(rest))){ toks.push({t:"op",v:m[0]}); i+=m[0].length; continue; }
     if(ch==="("||ch===")"){ toks.push({t:ch}); i++; continue; }
     if(ch===","||ch===";"){ toks.push({t:","}); i++; continue; }
@@ -255,6 +259,7 @@ function evaluate(src, grid){
       if(!sp) throw new XErr("#REF!",`${addr(t.r,t.c)} bukan sel rumus yang hasilnya tumpah, jadi ${t.txt} tidak merujuk apa-apa.`);
       t={t:"ref",r1:sp.r1,c1:sp.c1,r2:sp.r2,c2:sp.c2};
     }
+    if(t.t==="tabel") t=rujukTabel(grid,t);
     if(t.t==="ref"){ const d=[]; for(let r=t.r1;r<=t.r2;r++){ const row=[]; for(let c=t.c1;c<=t.c2;c++) row.push(grid[r]&&grid[r][c]!==undefined?grid[r][c]:null); d.push(row);} return {r:t.r2-t.r1+1,c:t.c2-t.c1+1,d}; }
     if(t.t==="("){ const v=expr(); expect(")"); return v; }
     if(t.t==="name"){
@@ -269,6 +274,7 @@ function evaluate(src, grid){
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",`Ada argumen ${t.v} yang kosong atau tidak lengkap.`); }
       }
       if(t.v==="TRUE") return S(true); if(t.v==="FALSE") return S(false);
+      if(grid.tabel&&grid.tabel[t.v.toLowerCase()]){ const T=grid.tabel[t.v.toLowerCase()]; const d=[]; for(let r=T.r1;r<=T.r2;r++){ d.push(grid[r].slice(T.c1,T.c2+1)); } return {r:d.length,c:d[0].length,d}; }
       throw new XErr("#NAME?",`"${t.v}" tidak dikenal. Teks harus diapit tanda kutip, mis. "Bali".`);
     }
     throw new XErr("#ERR",`Ada "${t.v||t.t}" di posisi yang tidak terduga.`);
@@ -292,6 +298,71 @@ const explain = e => (EXPLAIN[e.code] ? EXPLAIN[e.code] : EXPLAIN_TAMBAHAN[e.cod
  *  Dipakai juga oleh tests/cek_kartu.cjs untuk memastikan hasil setiap kartu muat. */
 function ukuranLembar(data){
   return {baris: Math.max(data.length + 3, 14), kolomHasil: Math.max(data[0].length, 5)};
+}
+
+/* ---------- Excel Table & rujukan berstruktur ---------- */
+/** Posisi "]" penutup untuk "[" di s[i], memperhitungkan kurung bertingkat. */
+function akhirKurung(s,i){
+  let d=0;
+  for(let j=i;j<s.length;j++){ if(s[j]==="[") d++; else if(s[j]==="]"){ d--; if(d===0) return j; } }
+  throw new XErr("#ERR","Kurung siku ] belum ditutup pada rujukan tabel.");
+}
+/** Daftarkan Table: baris judul `hdr`, isi sampai baris r2, kolom c1..c2 (indeks 0). */
+function pasangTabel(grid, nama, hdr, c1, r2, c2){
+  const kolom=[]; for(let c=c1;c<=c2;c++) kolom.push(txt(grid[hdr][c]));
+  grid.tabel=grid.tabel||{};
+  grid.tabel[nama.toLowerCase()]={nama, hdr, r1:hdr+1, r2, c1, c2, kolom};
+}
+/** Grid pelajaran: data di A1, baris tambahan tepat di bawahnya, dan Table (bila ada) yang mencakup semuanya. */
+function gridPelajaran(data, nrows, ncols, tabel, tambah){
+  const semua=data.concat(tambah||[]);
+  const g=gridDari(semua, nrows, ncols);
+  if(tabel) pasangTabel(g, tabel, 0, 0, semua.length-1, data[0].length-1);
+  return g;
+}
+/** Ubah rujukan berstruktur menjadi rentang {r1,c1,r2,c2}. */
+function rujukTabel(grid, t){
+  const daftar=grid.tabel||{};
+  let T;
+  if(t.nama){ T=daftar[t.nama.toLowerCase()]; if(!T) throw new XErr("#NAME?",`Table "${t.nama}" tidak ada.`); }
+  else { T=Object.values(daftar)[0]; if(!T) throw new XErr("#NAME?","Rujukan [@…] hanya berlaku di dalam Table."); }
+  const isi=t.isi.trim();
+  let butir=[];
+  if(isi.startsWith("[")){
+    let j=0;
+    while(j<isi.length){
+      if(isi[j]==="["){ const k=akhirKurung(isi,j); butir.push(isi.slice(j+1,k).trim()); j=k+1; }
+      else if(isi[j]===":"){ butir.push(":"); j++; }
+      else j++;  // pemisah , atau ; dan spasi
+    }
+  } else if(isi) butir=[isi];
+  let ini=false, baris=null, kolom=[];
+  for(let x of butir){
+    if(x.startsWith("@")){ ini=true; x=x.slice(1).trim(); if(x.startsWith("[")) x=x.slice(1,-1).trim(); if(!x) continue; }
+    const kh=x.toLowerCase();
+    if(kh==="#headers") baris=baris==="data"?"all":"hdr";
+    else if(kh==="#data") baris=baris==="hdr"?"all":"data";
+    else if(kh==="#all") baris="all";
+    else if(kh==="#this row") ini=true;
+    else if(kh==="#totals") throw new XErr("#REF!",`Table ${T.nama} tidak punya baris total.`);
+    else if(x===":") kolom.push(":");
+    else {
+      const c=T.kolom.findIndex(k=>k.toLowerCase()===kh);
+      if(c<0) throw new XErr("#REF!",`Kolom "${x}" tidak ada di Table ${T.nama}. Kolomnya: ${T.kolom.join(", ")}.`);
+      kolom.push(T.c1+c);
+    }
+  }
+  let c1=T.c1, c2=T.c2;
+  const ck=kolom.filter(k=>k!==":");
+  if(ck.length){ c1=Math.min(...ck); c2=Math.max(...ck); if(ck.length===2&&!kolom.includes(":")) throw new XErr("#ERR","Untuk beberapa kolom, tulis [[Kolom1]:[Kolom2]]."); }
+  let r1=T.r1, r2=T.r2;
+  if(ini){
+    const b=grid.barisRumus;
+    if(b===undefined||b<T.r1||b>T.r2) throw new XErr("#VALUE!","[@Kolom] berarti \"baris ini\": rumusnya harus berada di baris yang sama dengan salah satu baris Table.");
+    r1=r2=b;
+  } else if(baris==="hdr"){ r1=r2=T.hdr; }
+  else if(baris==="all"){ r1=T.hdr; }
+  return {t:"ref",r1,c1,r2,c2};
 }
 
 /* ---------- utilitas pembanding & pemeriksa ---------- */
@@ -340,7 +411,10 @@ function pasangSpill(grid, rumus, sel){
 /** Fungsi/operator wajib yang belum dipakai rumus. "#" = operator spill (F2#, di file Excel: ANCHORARRAY). */
 function wajibKurang(rumus, wajib){
   const dipakai=fungsiDipakai(rumus), tanpaTeks=String(rumus).replace(/"[^"]*"/g,'""');
-  return (wajib||[]).filter(f=> f==="#" ? !(/[A-Za-z]+\d+#/.test(tanpaTeks)||dipakai.has("ANCHORARRAY")) : !dipakai.has(String(f).toUpperCase()));
+  return (wajib||[]).filter(f=>
+    f==="#" ? !(/[A-Za-z]+\d+#/.test(tanpaTeks)||dipakai.has("ANCHORARRAY")) :
+    f==="[]" ? !/(^|[^A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_.]*)?\[/.test(tanpaTeks) :
+    !dipakai.has(String(f).toUpperCase()));
 }
 function parseRef(ref){
   const m=/^\$?([A-Za-z]+)\$?(\d+)(?::\$?([A-Za-z]+)\$?(\d+))?$/.exec(String(ref).trim());
@@ -349,7 +423,7 @@ function parseRef(ref){
   return {r1:Math.min(r1,r2), c1:Math.min(c1,c2), r2:Math.max(r1,r2), c2:Math.max(c1,c2)};
 }
 
-const api = {XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar, pasangSpill, wajibKurang};
+const api = {XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar, pasangSpill, wajibKurang, pasangTabel, gridPelajaran};
 root.MesinRumus = api;
 if(typeof module!=="undefined" && module.exports) module.exports = api;
 })(typeof window!=="undefined" ? window : globalThis);

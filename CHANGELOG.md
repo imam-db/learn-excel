@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Pelajaran Table & structured references (14 kartu + proyek 4 soal); rujukan berstruktur dan Table yang memanjang di mesin rumus dan lembar mini | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Fondasi 365; XLOOKUP di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran Spill & operator # (14 kartu + proyek 4 soal); operator `#` dan rumus dasar di kartu; proyek dengan dua sel rumus; modul Dynamic arrays lengkap | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran SEQUENCE (13 kartu + proyek 4 soal); lembar mini lebih lebar; perbaikan tombol Jalankan; penanda versi file statis | [format-kartu](docs/specs/format-kartu.md) |
@@ -14,6 +15,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pelajaran Table & structured references
+
+### Ditambah
+- Pelajaran **Table & structured references** (14 kartu), pelajaran 1 modul Fondasi 365: apa itu Excel Table, `SUM(Penjualan[Qty])`, peragaan Table yang memanjang sendiri (baris F-011/F-012 ditambahkan, `D2:D11` tertinggal), perkalian dua kolom, `FILTER` seluruh Table, kartu perbaiki nama kolom salah (`#REF!`), `SORT(UNIQUE(Penjualan[Kota]))` yang ikut kota baru, dan lab (`#Headers`, `[[Kota]:[Produk]]`, `ROWS`).
+- Proyek 4 soal: total qty, nilai tiap transaksi, transaksi Jakarta, daftar kota A–Z. Lembar Data berisi Excel Table sungguhan "Penjualan". Dibuat oleh `scripts/buat_soal_table.py`.
+- Mesin rumus: rujukan berstruktur (`Tabel`, `Tabel[Kolom]`, `#Headers`, `#Data`, `#All`, `#This Row`, `[@Kolom]`, rentang kolom), `#REF!` untuk kolom tak dikenal dan `#NAME?` untuk tabel tak dikenal; `pasangTabel()` dan `gridPelajaran()`.
+- Kartu: `tabel` di tingkat pelajaran, `tambah_baris` di langkah. Lembar mini menampilkan Table dengan judul berwarna, baris berpita, dan sorotan baris baru.
+- `wajib_fungsi: ["[]"]` mewajibkan rujukan berstruktur, di kartu maupun di proyek.
+- `scripts/soal_umum.py`: `tabel=` membuat Excel Table (openpyxl) di lembar Data.
+- Tes: wajib `[]` di penilai, file dengan Table sungguhan, rumus acuan proyek Table. Total 74 tes.
+
+### Diubah
+- Tes web memakai "IFS & SWITCH" sebagai contoh pelajaran yang belum tersedia.
+- Dokumen: `docs/specs/format-kartu.md`, `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-07 — Pelajaran XLOOKUP
 

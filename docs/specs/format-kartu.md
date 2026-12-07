@@ -71,6 +71,21 @@ Operator `#` merujuk seluruh hasil spill sebuah sel, mis. `=SUM(F2#)`. Supaya ad
 
 Proyek boleh meminta dua rumus di satu lembar soal: `sel` (sel yang dinilai, bawaan `A5`) dan `sel_bantu` (sel kuning tambahan, mis. `A5` untuk daftar yang dirujuk dengan `A5#` dari `C5`). Hanya `sel` yang dinilai, karena progres disimpan per lembar.
 
+### Excel Table dan rujukan berstruktur (pelajaran Table)
+
+Pelajaran boleh menyatakan bahwa datanya adalah **Excel Table** bernama tertentu:
+
+```yaml
+tabel: Penjualan            # tingkat pelajaran: seluruh `data` (judul + isi) adalah Table "Penjualan"
+```
+
+- Mesin mengenal rujukan berstruktur: `Penjualan` (seluruh isi tanpa judul), `Penjualan[Qty]`, `Penjualan[#Headers]`, `Penjualan[#Data]`, `Penjualan[#All]`, `Penjualan[[Kota]:[Produk]]`, `Penjualan[[#Headers],[Kota]]`, dan `[@Qty]` / `Penjualan[@Qty]` (baris yang sama dengan sel rumus). Nama tabel dan kolom tidak membedakan huruf besar/kecil; pemisah di dalam kurung boleh `,` atau `;`. Kolom yang tidak ada menghasilkan `#REF!`; tabel yang tidak ada menghasilkan `#NAME?`.
+- Grid membawa daftar tabel (`grid.tabel`). `gridPelajaran(data, baris, kolom, tabel, tambahBaris)` membuat grid, menulis baris tambahan tepat di bawah data, dan mendaftarkan Table yang ikut memanjang. Dipakai lembar mini, penilaian di browser, dan validator.
+- Lembar mini menampilkan Table dengan judul berwarna dan baris berpita.
+- Di kartu `langkah`, setiap langkah boleh punya `tambah_baris: [[…], …]`: baris yang ditambahkan ke Table pada langkah itu. Dipakai untuk memperagakan Table yang memanjang sendiri, sementara rujukan biasa seperti `D2:D11` tidak.
+- `wajib_fungsi` boleh berisi `"[]"`: rumus harus memakai rujukan berstruktur (`Nama[Kolom]`), di kartu maupun di proyek.
+- Proyek: `buat_pelajaran(..., tabel="Penjualan")` membuat Excel Table sungguhan di lembar Data (openpyxl `Table`), sehingga rumus pengguna seperti `=SUM(Penjualan[Qty])` berjalan di Excel. Rujukan berstruktur tersimpan apa adanya di file, jadi penilai cukup mencari pola `Nama[` di teks rumus.
+
 ### Animasi antarmuka
 
 - Perpindahan kartu: geser dan memudar (maju dari kanan, mundur dari kiri), sekitar 300 ms.
@@ -91,7 +106,7 @@ Proyek boleh meminta dua rumus di satu lembar soal: `sel` (sel yang dinilai, baw
 ## Mesin rumus
 
 - `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
-- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, XLOOKUP (semua match_mode termasuk wildcard, search_mode 1/-1, lookup_value berupa array), SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`, persen; argumen kosong (`;;`); rujukan spill `F2#`.
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, XLOOKUP (semua match_mode termasuk wildcard, search_mode 1/-1, lookup_value berupa array), rujukan berstruktur Excel Table, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`, persen; argumen kosong (`;;`); rujukan spill `F2#`.
 - `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
 
 ## Tes

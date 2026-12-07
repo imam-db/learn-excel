@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_table.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-01-table
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [200]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["[]", "SUM"]   # dicek di teks rumus
+    pesan:
+      lulus: "Rumus ini tetap benar walau Table bertambah ratusan baris."
+      petunjuk: "Nama tabel, lalu nama kolom dalam kurung siku: SUM(Penjualan[Qty])."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1020000]
+      - [750000]
+      - [1260000]
+      - [750000]
+      - [680000]
+      - [1050000]
+      - [1000000]
+      - [700000]
+      - [600000]
+      - [660000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["[]"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tambah baris di Table, hasil ini ikut memanjang."
+      petunjuk: "Kalikan dua kolom tabel: Penjualan[Qty]*Penjualan[Harga]. Hasilnya tumpah sebanyak baris Table."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["F-002", "Jakarta", "Teh Hijau", 30, 25000]
+      - ["F-005", "Jakarta", "Kopi Arabika", 8, 85000]
+      - ["F-010", "Jakarta", "Gula Aren", 22, 30000]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["[]", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Rumus yang mudah dibaca: siapa pun langsung paham maksudnya."
+      petunjuk: "FILTER seluruh Table: FILTER(Penjualan; Penjualan[Kota]=\"Jakarta\"). Nama tabel saja berarti seluruh isinya."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung"]
+      - ["Jakarta"]
+      - ["Medan"]
+      - ["Surabaya"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["[]", "UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Kota baru di Table langsung masuk daftar ini."
+      petunjuk: "SORT(UNIQUE(Penjualan[Kota]))."
