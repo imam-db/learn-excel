@@ -20,6 +20,7 @@ Menjalankan web MVP di internet dengan HTTPS, email tautan masuk sungguhan, dan 
 | [.env.contoh](../../.env.contoh) | Semua variabel lingkungan beserta penjelasannya. Disalin ke `.env`, yang diabaikan git dan Docker |
 | [requirements.txt](../../requirements.txt) / [requirements-dev.txt](../../requirements-dev.txt) | Dependensi jalan (versi dikunci) dipisah dari dependensi tes (pytest, httpx) |
 | [scripts/cadangkan_db.py](../../scripts/cadangkan_db.py) | Cadangan SQLite yang aman saat aplikasi berjalan, ditambah `integrity_check` |
+| [scripts/uji_asap.py](../../scripts/uji_asap.py) | Uji asap situs yang sudah dideploy (langkah 6) |
 
 ## Pengaman produksi di aplikasi
 
@@ -63,14 +64,26 @@ Langkah 1–3 dikerjakan pemilik produk, karena membuat akun, membayar, dan meng
    - semua variabel `SMTP_*`;
    - `ADMIN_EMAILS`.
 
-   Lindungi berkasnya dengan `chmod 600 .env`. Bila `.env` disunting di Windows, simpan dengan akhir baris LF, karena CRLF menambahkan `` ke setiap nilai.
+   Lindungi berkasnya dengan `chmod 600 .env`. Bila `.env` disunting di Windows, simpan dengan akhir baris LF, karena CRLF menambahkan karakter `\r` ke setiap nilai.
 5. Jalankan `docker compose up -d --build`. Caddy akan mengambil sertifikat HTTPS sendiri.
-6. **Uji asap:**
-   - `https://<domain>/healthz` membalas `{"ok":true}`;
-   - halaman beranda dan satu pelajaran terbuka;
-   - jawaban contoh dari `tests/data/excel365/` lulus saat diunggah;
-   - email tautan masuk sampai ke kotak masuk (bukan spam) dan bisa dipakai masuk;
+6. **Uji asap.** Jalankan dari laptop pengembang (bukan dari server, karena butuh `tests/data/excel365/`):
+
+   ```sh
+   python scripts/uji_asap.py https://<domain>
+   ```
+
+   [scripts/uji_asap.py](../../scripts/uji_asap.py) hanya memakai pustaka standar Python. Skrip ini memeriksa:
+   - `/healthz`, halaman utama, satu pelajaran, referensi, `robots.txt`, berkas statis, dan 404;
+   - `sitemap.xml` memakai `APP_BASE_URL` yang benar;
+   - HSTS, cookie `Secure`, dan `http://` yang dialihkan ke `https://`;
+   - header keamanan;
+   - satu jawaban Excel 365 asli yang diunggah lalu dinilai lulus.
+
+   Kode keluar 0 berarti semua lolos. Yang masih manual:
+   - minta tautan masuk, pastikan email sampai ke kotak masuk (bukan spam) dan bisa dipakai masuk;
    - `/admin/metrik` terbuka untuk email admin.
+
+   Bagian ini sekaligus menjadi uji pertama untuk hal yang belum bisa diuji di laptop: `docker build`, Caddy dan HTTPS, serta SMTP sungguhan.
 7. **Cadangan harian.** Jalankan lewat cron di server:
 
    ```sh
@@ -114,7 +127,7 @@ Langkah 1–3 dikerjakan pemilik produk, karena membuat akun, membayar, dan meng
   - Caddy dan HTTPS;
   - pengiriman email lewat SMTP sungguhan.
 
-  Semuanya dikerjakan pada langkah 5–6 di server.
+  Semuanya dikerjakan pada langkah 5–6 di server. `scripts/uji_asap.py` sudah dicoba ke server lokal mode produksi lewat http: 11 dari 12 cek lolos. Satu-satunya yang gagal adalah cek sitemap, dan itu memang diharapkan karena lokal dipanggil lewat http sedangkan `APP_BASE_URL` https.
 
 ## Kriteria selesai
 

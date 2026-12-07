@@ -33,6 +33,7 @@ Aplikasi siap dijalankan di internet sebagai satu kontainer dengan disk persiste
 - `GET /healthz`; header keamanan (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS di luar mode dev).
 - Batas laju di memori (`app/batas.py`): masuk 5/email dan 10/IP per 15 menit, unggah 30/IP per 5 menit; balasan 429.
 - `scripts/cadangkan_db.py`: cadangan SQLite yang aman saat aplikasi berjalan + `integrity_check`.
+- `scripts/uji_asap.py`: uji asap situs yang sudah dideploy (halaman, HTTPS/HSTS, header keamanan, unggah jawaban Excel 365 asli).
 - SMTP port 465 (TLS langsung) selain 587 (STARTTLS).
 - `.gitattributes`: Dockerfile, Compose, Caddyfile, dan `.env.contoh` selalu berakhir baris LF, juga saat di-checkout di Windows.
 - 5 tes web baru (healthz/header, penjaga produksi, HSTS + cookie Secure, batas laju, SMTP gagal).
