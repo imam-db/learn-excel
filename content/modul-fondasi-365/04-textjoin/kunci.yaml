@@ -1,0 +1,54 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_textjoin.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-04-textjoin
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Andi Pratama"]
+      - ["Bunga Lestari"]
+      - ["Citra"]
+      - ["Dedi Kurniawan"]
+      - ["Eka Saputra"]
+      - ["Fajar"]
+      - ["Gita Permata"]
+      - ["Hadi Santoso"]
+      - ["Intan"]
+      - ["Joko Purnomo"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: []   # dicek di teks rumus
+    pesan:
+      lulus: "Citra, Fajar, dan Intan tidak punya spasi tersembunyi di belakang namanya."
+      petunjuk: "Gabungkan per baris dengan &, lalu rapikan dengan TRIM: TRIM(Data!A2:A11&\" \"&Data!B2:B11)."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Andi, Dedi, Gita"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTJOIN"]   # dicek di teks rumus
+    pesan:
+      lulus: "Siap ditempel ke undangan rapat."
+      petunjuk: "TEXTJOIN(\", \";TRUE;FILTER(Data!A2:A11;Data!C2:C11=\"Bandung\"))."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung, Jakarta, Medan, Surabaya"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTJOIN", "UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Kota baru di data langsung ikut masuk kalimat ini."
+      petunjuk: "Ambil kota unik yang sudah diurutkan, lalu gabungkan: TEXTJOIN(\", \";TRUE;SORT(UNIQUE(Data!C2:C11)))."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Tim Keuangan: Andi, Eka, Hadi, Joko"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTJOIN", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Laporan yang ikut berubah saat data karyawan berubah."
+      petunjuk: "Gabungkan teks tetap dengan hasil TEXTJOIN memakai &: \"Tim Keuangan: \"&TEXTJOIN(\", \";TRUE;FILTER(...))."

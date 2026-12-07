@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Pelajaran TEXTJOIN & CONCAT (16 kartu + proyek 4 soal); modul Fondasi 365 lengkap; fungsi teks di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran IFS & SWITCH (15 kartu + proyek 4 soal); IF, IFS, SWITCH di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran Table & structured references (14 kartu + proyek 4 soal); rujukan berstruktur dan Table yang memanjang di mesin rumus dan lembar mini | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Fondasi 365; XLOOKUP di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
@@ -16,6 +17,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pelajaran TEXTJOIN & CONCAT
+
+### Ditambah
+- Pelajaran **TEXTJOIN & CONCAT** (16 kartu), pelajaran 4 modul Fondasi 365 (modul ini kini lengkap):
+  - operator `&` per baris dan spasi tersembunyi untuk karyawan yang hanya punya satu nama (`LEN`, `TRIM`);
+  - TEXTJOIN dengan pemisah dan `ignore_empty`, daftar dalam satu sel dengan TEXTJOIN + FILTER;
+  - kartu perbaiki "koma dobel", kota unik dalam satu sel;
+  - kapan memakai `&`, CONCAT, atau TEXTJOIN, kalimat ringkasan, dan lab.
+- Proyek 4 soal: nama lengkap tanpa spasi berlebih, karyawan Bandung dalam satu sel, kota unik urut dalam satu sel, dan kalimat ringkasan divisi. Dibuat oleh `scripts/buat_soal_textjoin.py`.
+- Mesin rumus: `TEXTJOIN` (pemisah boleh array), `CONCAT`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `LEFT`, `RIGHT`, `LEN`. Total 81 tes.
+
+### Diubah
+- Tes web memakai "VLOOKUP → XLOOKUP" sebagai contoh pelajaran yang belum tersedia.
+- Dokumen: `docs/specs/format-kartu.md`, `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-07 — Pelajaran IFS & SWITCH
 

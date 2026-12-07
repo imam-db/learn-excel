@@ -106,7 +106,7 @@ tabel: Penjualan            # tingkat pelajaran: seluruh `data` (judul + isi) ad
 ## Mesin rumus
 
 - `app/static/mesin-rumus.js`: murni tanpa DOM, bisa dipakai di browser (`window.MesinRumus`) dan Node (`module.exports`).
-- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, XLOOKUP (semua match_mode termasuk wildcard, search_mode 1/-1, lookup_value berupa array), IF, IFS, SWITCH (per sel pada rentang; tidak cocok → `#N/A` di sel itu), rujukan berstruktur Excel Table, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`, persen; argumen kosong (`;;`); rujukan spill `F2#`.
+- Fungsi: FILTER, SORT, SORTBY (banyak kunci), UNIQUE (dengan `by_col` dan `exactly_once`), TAKE, DROP, CHOOSECOLS, HSTACK, VSTACK, COUNTIF (kriteria boleh array), SEQUENCE, XLOOKUP (semua match_mode termasuk wildcard, search_mode 1/-1, lookup_value berupa array), TEXTJOIN, CONCAT, TRIM, UPPER, LOWER, PROPER, LEFT, RIGHT, LEN, IF, IFS, SWITCH (per sel pada rentang; tidak cocok → `#N/A` di sel itu), rujukan berstruktur Excel Table, SUM, COUNT, COUNTA, ROWS, COLUMNS; operator perbandingan, aritmetika, `&`, persen; argumen kosong (`;;`); rujukan spill `F2#`.
 - `app/static/lembar-mini.js`: tampilan lembar (data per pelajaran, spill, sorot, lencana, baris terpilih).
 
 ## Tes

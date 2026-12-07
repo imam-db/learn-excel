@@ -1,0 +1,213 @@
+judul: "TEXTJOIN & CONCAT: menggabungkan teks dari banyak sel"
+modul_label: "Modul 1 · Fondasi 365 · Pelajaran 4 dari 4"
+ringkas: "Belajar menggabungkan teks di Excel 365 lewat kartu interaktif: operator & per baris, TRIM untuk spasi berlebih, TEXTJOIN dengan pemisah dan ignore_empty, daftar nama dalam satu sel dengan TEXTJOIN + FILTER, dan CONCAT. Ditutup proyek di Excel asli."
+durasi: "± 13 menit"
+data:
+  - [Nama depan, Nama belakang, Kota, Divisi]
+  - [Andi, Pratama, Bandung, Keuangan]
+  - [Bunga, Lestari, Jakarta, Pemasaran]
+  - [Citra, null, Surabaya, Produksi]
+  - [Dedi, Kurniawan, Bandung, Produksi]
+  - [Eka, Saputra, Jakarta, Keuangan]
+  - [Fajar, null, Medan, Pemasaran]
+  - [Gita, Permata, Bandung, Pemasaran]
+  - [Hadi, Santoso, Surabaya, Keuangan]
+  - [Intan, null, Jakarta, Produksi]
+  - [Joko, Purnomo, Medan, Keuangan]
+
+kartu:
+  - jenis: teks
+    judul: Dari banyak sel menjadi satu kalimat
+    isi: |
+      Bagian umum sering butuh teks gabungan: **nama lengkap** dari nama depan dan belakang, atau **daftar peserta** dalam satu sel untuk undangan rapat, mis. *"Peserta Bandung: Andi, Dedi, Gita"*.
+
+      Perhatikan: Citra, Fajar, dan Intan hanya punya satu nama, jadi kolom Nama belakang mereka kosong. Sel kosong seperti ini sering membuat hasil gabungan berantakan.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Siapa saja karyawan di kota **Bandung**?"
+    lembar: {}
+    pilihan:
+      - teks: Andi, Dedi, Gita
+        benar: true
+        alasan: "Tepat: baris 2, 5, dan 8. Di akhir pelajaran, satu rumus akan menuliskan daftar ini untukmu."
+      - teks: Andi, Dedi
+        alasan: "Masih ada satu lagi di baris 8."
+      - teks: Bunga, Eka, Intan
+        alasan: "Itu karyawan Jakarta."
+
+  - jenis: teks
+    judul: "Operator &: gabung per baris"
+    isi: |
+      Operator `&` menyambung teks. Kalau yang disambung adalah **rentang**, hasilnya dihitung per baris dan tumpah:
+
+      ```
+      =A2:A11&" "&B2:B11
+      ```
+
+      Teks tetap (spasi, tanda kurung, kata) ditulis di antara tanda kutip. Coba contoh di bawah.
+    lembar:
+      rumus: '=A2:A11&" "&B2:B11'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama depan + belakang", rumus: '=A2:A11&" "&B2:B11'}
+        - {label: "Nama - Divisi", rumus: '=A2:A11&" - "&D2:D11'}
+
+  - jenis: langkah
+    judul: Spasi yang tidak kelihatan
+    isi: Nama lengkap dengan `&` terlihat benar. Benarkah?
+    langkah:
+      - teks: "Kita gabungkan **Nama depan**, spasi, dan **Nama belakang**."
+        sorot: A2:B11
+      - teks: "Hasilnya tampak rapi. Tetapi untuk Citra, Fajar, dan Intan, rumus tetap menambahkan spasi, lalu tidak ada apa-apa sesudahnya."
+        rumus: '=A2:A11&" "&B2:B11'
+      - teks: "`LEN` menghitung jumlah karakter. *Citra* 5 huruf, tetapi hasilnya **6**: ada spasi tersembunyi di belakangnya. Spasi ini bisa membuat pencarian dan perbandingan gagal."
+        rumus: '=LEN(A2:A11&" "&B2:B11)'
+      - teks: "`TRIM` membuang spasi di awal dan akhir (serta spasi dobel di tengah). Sekarang semua nama lengkap bersih."
+        rumus: '=TRIM(A2:A11&" "&B2:B11)'
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di F2 yang menampilkan label untuk **semua** karyawan dengan bentuk `Andi (Bandung)`: nama depan, spasi, lalu kota dalam kurung."
+    jawaban: '=A2:A11&" ("&C2:C11&")"'
+    petunjuk:
+      - "Teks tetapnya `\" (\"` sebelum kota dan `\")\"` sesudahnya."
+      - "`A2:A11&\" (\"&C2:C11&\")\"`"
+    penjelasan: "Setiap bagian disambung `&`. Karena memakai rentang, hasilnya tumpah sepuluh baris."
+
+  - jenis: teks
+    judul: "TEXTJOIN: banyak nilai menjadi satu sel"
+    isi: |
+      `&` bekerja per baris. Untuk menggabungkan **seluruh isi rentang** menjadi **satu** teks, pakai TEXTJOIN:
+
+      ```
+      =TEXTJOIN(pemisah; abaikan_kosong; teks1; [teks2]; …)
+      ```
+
+      | Argumen | Arti |
+      | --- | --- |
+      | `pemisah` | Teks di antara setiap nilai, mis. `", "` |
+      | `abaikan_kosong` | `TRUE`: sel kosong dilewati. `FALSE`: sel kosong tetap diberi pemisah |
+      | `teks1; …` | Rentang, array (mis. hasil FILTER), atau teks |
+
+      TEXTJOIN tersedia di Excel 365, Excel 2019 ke atas, dan Excel for the web.
+    lembar:
+      rumus: '=TEXTJOIN(", ";TRUE;A2:A11)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Daftar karyawan Bandung dalam satu sel
+    isi: "Gabungan TEXTJOIN dan FILTER: `=TEXTJOIN(\", \";TRUE;FILTER(A2:A11;C2:C11=\"Bandung\"))`."
+    langkah:
+      - teks: "Syaratnya kolom **Kota** sama dengan Bandung."
+        uji: {rumus: 'C2:C11="Bandung"', di: C2:C11}
+      - teks: "FILTER mengambil nama depan yang memenuhi syarat. Hasilnya tiga baris."
+        pilih_baris: {rentang: A2:D11, syarat: 'C2:C11="Bandung"'}
+        rumus: '=FILTER(A2:A11;C2:C11="Bandung")'
+      - teks: "TEXTJOIN merangkai ketiganya menjadi **satu sel**, dipisah koma dan spasi. Tambah karyawan Bandung baru, daftar ini ikut bertambah."
+        rumus: '=TEXTJOIN(", ";TRUE;FILTER(A2:A11;C2:C11="Bandung"))'
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan nama depan karyawan **Jakarta** dalam satu sel, dipisah koma dan spasi. Ada potongan pengecoh."
+    potongan: ['=TEXTJOIN(', '", "', ';', 'TRUE', ';', 'FILTER(', 'A2:A11', ';', 'C2:C11="Jakarta"', ')', ')', 'CONCAT(', 'D2:D11']
+    jawaban: '=TEXTJOIN(", ";TRUE;FILTER(A2:A11;C2:C11="Jakarta"))'
+    penjelasan: "Hasilnya *Bunga, Eka, Intan*. CONCAT tidak punya pemisah, jadi namanya akan menempel: *BungaEkaIntan*."
+
+  - jenis: pilihan
+    judul: Kalau ada sel kosong
+    tanya: "B2:B4 berisi *Pratama*, *Lestari*, dan sel **kosong** (Citra). Apa hasil `=TEXTJOIN(\", \";FALSE;B2:B4)`?"
+    pilihan:
+      - teks: '`Pratama, Lestari, `'
+        benar: true
+        alasan: "Benar. Dengan FALSE, sel kosong tetap dihitung, jadi ada pemisah tambahan di akhir. Dengan TRUE, hasilnya *Pratama, Lestari*."
+      - teks: '`Pratama, Lestari`'
+        alasan: "Itu hasil kalau argumen kedua TRUE (abaikan sel kosong)."
+      - teks: "`#VALUE!`"
+        alasan: "Sel kosong tidak membuat TEXTJOIN error; ia dianggap teks kosong."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di F2 seharusnya menampilkan semua **nama belakang** yang ada, dipisah koma dan spasi. Hasilnya ada koma dobel. Perbaiki, lalu tekan **Periksa**."
+    awal: '=TEXTJOIN(", ";FALSE;B2:B11)'
+    jawaban: '=TEXTJOIN(", ";TRUE;B2:B11)'
+    wajib_fungsi: [TEXTJOIN]
+    petunjuk:
+      - "Koma dobel muncul di tempat sel yang kosong."
+      - "Ubah argumen kedua menjadi `TRUE`."
+    penjelasan: "Hampir selalu pakai `TRUE` sebagai argumen kedua. Pakai `FALSE` hanya bila posisi kosong memang penting, mis. untuk data CSV."
+
+  - jenis: ketik
+    judul: Kota tanpa dobel
+    tanya: "Tulis rumus di F2 yang menampilkan semua kota **tanpa dobel, urut A ke Z**, dalam satu sel, dipisah koma dan spasi."
+    jawaban: '=TEXTJOIN(", ";TRUE;SORT(UNIQUE(C2:C11)))'
+    wajib_fungsi: [TEXTJOIN, UNIQUE]
+    petunjuk:
+      - "Dulu kamu sudah belajar `SORT(UNIQUE(C2:C11))`."
+      - "Masukkan hasil itu ke TEXTJOIN sebagai argumen ketiga."
+    penjelasan: "Hasilnya *Bandung, Jakarta, Medan, Surabaya*. TEXTJOIN menerima array apa pun, termasuk hasil dynamic array lain."
+
+  - jenis: teks
+    judul: "&, CONCAT, atau TEXTJOIN?"
+    isi: |
+      | Alat | Hasil | Pemisah | Cocok untuk |
+      | --- | --- | --- | --- |
+      | `&` | Per baris (tumpah) | Ditulis sendiri | Nama lengkap, label per baris |
+      | `CONCAT(…)` | Satu sel | Tidak ada | Menempelkan potongan tanpa jeda, mis. inisial |
+      | `TEXTJOIN(…)` | Satu sel | Ada, satu kali tulis | Daftar dalam satu sel |
+
+      `CONCAT` adalah pengganti `CONCATENATE` lama dan, tidak seperti pendahulunya, menerima rentang. Ingat: CONCAT dan TEXTJOIN pada rentang selalu menghasilkan **satu** sel, bukan satu per baris.
+    lembar:
+      rumus: '=CONCAT(LEFT(A2:A11;1))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Inisial semua karyawan", rumus: '=CONCAT(LEFT(A2:A11;1))'}
+        - {label: "CONCAT tanpa pemisah", rumus: '=CONCAT(A2:A4)'}
+        - {label: "TEXTJOIN dengan pemisah", rumus: '=TEXTJOIN(" | ";TRUE;A2:A4)'}
+
+  - jenis: pilihan
+    judul: Per baris atau satu sel?
+    tanya: "Kamu butuh **nama lengkap untuk setiap karyawan** (10 hasil, satu per baris). Rumus mana yang tepat?"
+    pilihan:
+      - teks: '`=TRIM(A2:A11&" "&B2:B11)`'
+        benar: true
+        alasan: "Benar. `&` bekerja per baris, dan TRIM merapikan spasi untuk yang tidak punya nama belakang."
+      - teks: '`=TEXTJOIN(" ";TRUE;A2:A11;B2:B11)`'
+        alasan: "TEXTJOIN menghasilkan satu sel: semua nama depan dulu, lalu semua nama belakang, menjadi satu kalimat panjang."
+      - teks: '`=CONCAT(A2:A11;B2:B11)`'
+        alasan: "CONCAT juga menghasilkan satu sel, tanpa spasi sama sekali."
+
+  - jenis: ketik
+    judul: Kalimat ringkasan
+    tanya: "Tulis rumus di F2 yang menghasilkan kalimat `Tim Pemasaran: ` diikuti nama depan semua karyawan divisi **Pemasaran**, dipisah koma dan spasi."
+    jawaban: '="Tim Pemasaran: "&TEXTJOIN(", ";TRUE;FILTER(A2:A11;D2:D11="Pemasaran"))'
+    wajib_fungsi: [TEXTJOIN, FILTER]
+    petunjuk:
+      - "Daftarnya: `TEXTJOIN(\", \";TRUE;FILTER(A2:A11;D2:D11=\"Pemasaran\"))`."
+      - "Sambungkan teks tetap di depannya dengan `&`: `\"Tim Pemasaran: \"&…`. Perhatikan spasi setelah titik dua."
+    penjelasan: "Hasilnya *Tim Pemasaran: Bunga, Fajar, Gita*. Kalimat laporan seperti ini ikut berubah ketika data berubah."
+
+  - jenis: teks
+    judul: "Lab bebas: olah teks lainnya"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri. Fungsi teks lain yang bisa dipakai: `UPPER`, `LOWER`, `PROPER`, `LEFT`, `RIGHT`, `LEN`, `TRIM`.
+    lembar:
+      rumus: '=TEXTJOIN(" | ";TRUE;A2:A11&" ("&D2:D11&")")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama (divisi) dalam satu sel", rumus: '=TEXTJOIN(" | ";TRUE;A2:A11&" ("&D2:D11&")")'}
+        - {label: "Inisial nama lengkap", rumus: '=LEFT(A2:A11;1)&LEFT(B2:B11;1)'}
+        - {label: "Kota huruf besar", rumus: '=UPPER(C2:C11)'}
+        - {label: "Nama + jumlah huruf", rumus: '=HSTACK(TRIM(A2:A11&" "&B2:B11);LEN(TRIM(A2:A11&" "&B2:B11)))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `&` menyambung teks per baris; pada rentang hasilnya tumpah.
+      - `TRIM` membuang spasi berlebih, mis. saat nama belakang kosong.
+      - `TEXTJOIN(pemisah; TRUE; rentang)` menggabungkan seluruh isi rentang menjadi satu sel, melewati sel kosong.
+      - TEXTJOIN + FILTER (atau SORT/UNIQUE) membuat daftar dalam satu sel yang ikut berubah.
+      - `CONCAT` menempelkan tanpa pemisah; CONCAT dan TEXTJOIN selalu menghasilkan satu sel.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

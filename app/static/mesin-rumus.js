@@ -260,6 +260,25 @@ const FN = {
       return adaBawaan ? v[v.length-1] : undefined;
     },"Nilai ekspresi tidak cocok dengan pilihan mana pun. Tambahkan argumen terakhir sebagai hasil bawaan (default).");
   },
+  TEXTJOIN(args){
+    if(args.length<3) throw new XErr("#ERR",`TEXTJOIN butuh minimal 3 argumen (pemisah; abaikan_kosong; teks), kamu memberi ${args.length}.`);
+    if(args[1]===null) throw new XErr("#ERR","Argumen kedua TEXTJOIN (abaikan_kosong) tidak boleh kosong: isi TRUE atau FALSE.");
+    const pemisah = args[0].d.flat().map(txt), abaikan = truthyIf(scalar(args[1],"abaikan_kosong"),"TEXTJOIN");
+    const nilai = args.slice(2).flatMap(a=>a===null?[null]:a.d.flat()).filter(v=>!(abaikan&&(v===null||v==="")));
+    let s=""; nilai.forEach((v,i)=>{ if(i) s+=pemisah[(i-1)%pemisah.length]; s+=txt(v); });
+    return S(s);
+  },
+  CONCAT(args){
+    if(!args.length) throw new XErr("#ERR","CONCAT butuh minimal 1 argumen.");
+    return S(args.flatMap(a=>a===null?[]:a.d.flat()).map(txt).join(""));
+  },
+  TRIM(args){ nargs("TRIM",args,1,1); return mapA(args[0],v=>txt(v).replace(/ +/g," ").trim()); },
+  UPPER(args){ nargs("UPPER",args,1,1); return mapA(args[0],v=>txt(v).toUpperCase()); },
+  LOWER(args){ nargs("LOWER",args,1,1); return mapA(args[0],v=>txt(v).toLowerCase()); },
+  PROPER(args){ nargs("PROPER",args,1,1); return mapA(args[0],v=>txt(v).toLowerCase().replace(/(^|[^a-z])([a-z])/g,(m,a,b)=>a+b.toUpperCase())); },
+  LEN(args){ nargs("LEN",args,1,1); return mapA(args[0],v=>txt(v).length); },
+  LEFT(args){ nargs("LEFT",args,1,2); return perSel("LEFT",[args[0],args[1]||S(1)],([t,n])=>{ n=num(n); if(n<0) throw new XErr("#VALUE!","Jumlah karakter LEFT tidak boleh negatif."); return txt(t).slice(0,Math.trunc(n)); }); },
+  RIGHT(args){ nargs("RIGHT",args,1,2); return perSel("RIGHT",[args[0],args[1]||S(1)],([t,n])=>{ n=Math.trunc(num(n)); if(n<0) throw new XErr("#VALUE!","Jumlah karakter RIGHT tidak boleh negatif."); return n?txt(t).slice(-n):""; }); },
   SEQUENCE(args){
     nargs("SEQUENCE",args,1,4);
     const r=num(scalar(args[0],"rows")), c=args[1]?num(scalar(args[1],"columns")):1;
