@@ -1,0 +1,179 @@
+judul: "VLOOKUP → XLOOKUP: memperbarui rumus pencarian lama"
+modul_label: "Modul 3 · Migrasi ke 365 · Pelajaran 1 dari 3"
+ringkas: "Pindah dari VLOOKUP ke XLOOKUP lewat kartu interaktif: membaca rumus VLOOKUP warisan, bahaya argumen keempat yang dikosongkan, nomor kolom yang rusak saat kolom disisipkan, INDEX/MATCH untuk mencari ke kiri, IFERROR yang menyembunyikan kesalahan, dan tabel diskon berjenjang. Ditutup proyek di Excel asli."
+durasi: "± 14 menit"
+data:
+  - [Kode, Barang, Kategori, Harga, null, Min belanja, Diskon %]
+  - [B-104, Beras 5 kg, Sembako, 72000, null, 0, 0]
+  - [B-101, Minyak goreng 2 L, Sembako, 38000, null, 100000, 5]
+  - [M-203, Kopi bubuk, Minuman, 25000, null, 250000, 10]
+  - [B-102, Gula pasir 1 kg, Sembako, 17000, null, 500000, 15]
+  - [M-201, Teh celup, Minuman, 9000, null, null, null]
+  - [K-301, Sabun mandi, Kebersihan, 5000, null, null, null]
+  - [M-202, Susu UHT, Minuman, 6500, null, null, null]
+  - [K-302, Deterjen 1 kg, Kebersihan, 22000, null, null, null]
+  - [B-103, Tepung terigu, Sembako, 13000, null, null, null]
+  - [K-303, Pasta gigi, Kebersihan, 12000, null, null, null]
+
+kartu:
+  - jenis: teks
+    judul: File warisan penuh VLOOKUP
+    isi: |
+      Kamu mewarisi file harga toko dari rekan kerja. Isinya rumus `VLOOKUP`, `INDEX/MATCH`, dan `IFERROR` di mana-mana. Rumus-rumus itu jalan, tetapi rapuh: ada yang diam-diam memberi harga yang salah.
+
+      Di pelajaran ini kamu belajar **membaca** rumus lama itu, **menemukan** jebakannya, dan **menulis ulang** dengan XLOOKUP. Kiri: daftar barang (kode tidak urut). Kanan (F:G): tabel diskon belanja.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Baca rumus lama
+    tanya: "Apa hasil `=VLOOKUP(\"K-302\";A2:D11;3;FALSE)`?"
+    lembar: {}
+    pilihan:
+      - teks: Kebersihan
+        benar: true
+        alasan: "Benar. Angka `3` berarti kolom ke-3 dari tabel `A2:D11`, dihitung dari kolom A: Kode (1), Barang (2), Kategori (3)."
+      - teks: Deterjen 1 kg
+        alasan: "Itu kolom ke-2 (Barang). Hitung dari kolom pertama tabel: A=1, B=2, C=3."
+      - teks: "22.000"
+        alasan: "Itu kolom ke-4 (Harga)."
+
+  - jenis: langkah
+    judul: VLOOKUP dan padanannya di XLOOKUP
+    langkah:
+      - teks: "VLOOKUP menerima **seluruh tabel** `A2:D11` dan selalu mencari di kolom **pertamanya**."
+        sorot: A2:D11
+      - teks: "Ia mencari `\"K-302\"` di kolom Kode."
+        uji: {rumus: 'A2:A11="K-302"', di: A2:A11}
+      - teks: "Lalu menghitung **3 kolom** ke kanan dari A: kolom Kategori."
+        sorot: C2:C11
+        pilih_baris: {rentang: A2:D11, syarat: 'A2:A11="K-302"'}
+      - teks: "Hasilnya **Kebersihan**."
+        rumus: '=VLOOKUP("K-302";A2:D11;3;FALSE)'
+      - teks: "XLOOKUP menunjuk kolom cari dan kolom ambil **langsung**, tanpa menghitung: `=XLOOKUP(\"K-302\";A2:A11;C2:C11)`. Hasilnya sama."
+        rumus: '=XLOOKUP("K-302";A2:A11;C2:C11)'
+
+  - jenis: teks
+    judul: Kamus terjemahan
+    isi: |
+      | Rumus lama | Rumus 365 |
+      | --- | --- |
+      | `VLOOKUP(x;A2:D11;4;FALSE)` | `XLOOKUP(x;A2:A11;D2:D11)` |
+      | `IFERROR(VLOOKUP(…);"Tidak ada")` | `XLOOKUP(x;…;…;"Tidak ada")` |
+      | `VLOOKUP(x;F2:G5;2;TRUE)` | `XLOOKUP(x;F2:F5;G2:G5;;-1)` |
+      | `INDEX(A2:A11;MATCH(x;B2:B11;0))` | `XLOOKUP(x;B2:B11;A2:A11)` |
+      | `HLOOKUP(x;A1:K4;3;FALSE)` | `XLOOKUP(x;A1:K1;A3:K3)` |
+
+      Langkahnya: kolom pertama tabel menjadi **lookup_array**, kolom ke-n menjadi **return_array**.
+
+      **Prasyarat:** XLOOKUP ada di Excel 365, Excel 2021 ke atas, dan Excel for the web. Bila file masih harus dibuka di Excel 2019 atau lebih lama, rumus XLOOKUP muncul sebagai `#NAME?` di sana; tunda migrasi file itu.
+
+  - jenis: langkah
+    judul: "Jebakan: argumen keempat dikosongkan"
+    isi: Banyak rumus warisan menulis VLOOKUP tanpa `FALSE` di akhir. Lihat akibatnya untuk gula pasir (**B-102**, harga 17.000).
+    langkah:
+      - teks: "Dengan `FALSE` (cocok persis), hasilnya benar: **17.000**."
+        rumus: '=VLOOKUP("B-102";A2:D11;4;FALSE)'
+      - teks: "Argumen keempat dikosongkan. Bawaannya **TRUE**: pencocokan perkiraan yang menganggap kolom Kode **sudah urut**. Padahal tidak."
+        sorot: A2:A11
+      - teks: "Hasilnya **38.000**, harga minyak goreng, tanpa error apa pun. Kesalahan seperti ini mudah lolos ke laporan."
+        rumus: '=VLOOKUP("B-102";A2:D11;4)'
+      - teks: "XLOOKUP bawaannya **cocok persis**. Tanpa argumen tambahan, hasilnya benar: **17.000**."
+        rumus: '=XLOOKUP("B-102";A2:A11;D2:D11)'
+
+  - jenis: ketik
+    judul: Perbaiki rumus warisan
+    tanya: "Rumus di I2 menampilkan harga **sabun mandi (K-301)** sebesar 38.000, padahal 5.000. Ganti dengan XLOOKUP, lalu tekan **Periksa**."
+    awal: '=VLOOKUP("K-301";A2:D11;4)'
+    jawaban: '=XLOOKUP("K-301";A2:A11;D2:D11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Penyebabnya argumen keempat VLOOKUP yang kosong (pencocokan perkiraan pada data tidak urut)."
+      - "Kolom cari: Kode `A2:A11`. Kolom ambil: Harga (kolom ke-4) `D2:D11`."
+    penjelasan: "Menambahkan `FALSE` juga memperbaiki VLOOKUP-nya. Tetapi XLOOKUP sekaligus membuang nomor kolom yang rapuh."
+
+  - jenis: pilihan
+    judul: Kolom baru disisipkan
+    tanya: "Seseorang menyisipkan kolom **Satuan** di antara Barang dan Kategori. Tabel menjadi A:E dan rumus berubah menjadi `=VLOOKUP(\"B-101\";A2:E11;4;FALSE)`. Apa yang diambil sekarang?"
+    pilihan:
+      - teks: Kategori, bukan Harga
+        benar: true
+        alasan: "Benar. Nomor `4` tidak ikut bergeser, padahal Harga kini di kolom ke-5. Rumusnya tidak error, hanya salah. XLOOKUP menunjuk `D2:D11` dan rujukan itu ikut bergeser menjadi `E2:E11`."
+      - teks: Harga, karena Excel ikut menyesuaikan
+        alasan: "Excel menyesuaikan rentang `A2:D11` menjadi `A2:E11`, tetapi angka `4` tetap. Kolom ke-4 sekarang Kategori."
+      - teks: "#REF!"
+        alasan: "Tidak error, dan justru itu bahayanya: hasilnya teks dari kolom yang salah."
+
+  - jenis: ketik
+    judul: Terjemahkan rumus ini
+    tanya: "Tulis ulang `=VLOOKUP(\"M-203\";A2:D11;2;FALSE)` dengan XLOOKUP di I2."
+    jawaban: '=XLOOKUP("M-203";A2:A11;B2:B11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Kolom pertama tabel (`A2:A11`) menjadi lookup_array."
+      - "Kolom ke-2 (`B2:B11`) menjadi return_array. `FALSE` tidak perlu, karena XLOOKUP bawaannya cocok persis."
+    penjelasan: "Hasilnya *Kopi bubuk*. Inilah pola terjemahan yang paling sering kamu pakai."
+
+  - jenis: ketik
+    judul: "Selamat tinggal INDEX/MATCH"
+    tanya: "VLOOKUP tidak bisa mengambil kolom di **kiri** kolom cari, jadi dulu dipakai `=INDEX(A2:A11;MATCH(\"Teh celup\";B2:B11;0))`. Tulis ulang dengan XLOOKUP di I2: tampilkan **kode** barang Teh celup."
+    jawaban: '=XLOOKUP("Teh celup";B2:B11;A2:A11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Cari di kolom Barang `B2:B11`."
+      - "Ambil dari kolom Kode `A2:A11`, yang ada di kirinya."
+    penjelasan: "Hasilnya *M-201*. Argumen MATCH (`\"Teh celup\";B2:B11`) menjadi dua argumen pertama XLOOKUP, dan rentang INDEX menjadi return_array."
+
+  - jenis: langkah
+    judul: "IFERROR menyembunyikan terlalu banyak"
+    isi: "`IFERROR(VLOOKUP(…);\"Tidak ada\")` dulu dipakai supaya `#N/A` tidak tampil. Masalahnya, IFERROR menelan **semua** error."
+    langkah:
+      - teks: "Kode **M-299** belum ada. IFERROR menampilkan *Tidak ada*. Sejauh ini baik."
+        rumus: '=IFERROR(VLOOKUP("M-299";A2:D11;2;FALSE);"Tidak ada")'
+      - teks: "Sekarang kode **B-101** yang jelas ada, tetapi nomor kolomnya salah ketik (`5`, padahal tabel hanya 4 kolom). Seharusnya `#REF!`, tetapi IFERROR tetap menampilkan *Tidak ada*. Kesalahan rumus tersamar menjadi \"datanya tidak ada\"."
+        rumus: '=IFERROR(VLOOKUP("B-101";A2:D11;5;FALSE);"Tidak ada")'
+      - teks: "XLOOKUP punya argumen **if_not_found**: hanya kasus \"tidak ketemu\" yang diganti. Kesalahan lain tetap terlihat."
+        rumus: '=XLOOKUP("M-299";A2:A11;B2:B11;"Tidak ada")'
+
+  - jenis: susun
+    judul: Tabel diskon berjenjang
+    tanya: "Rumus lama `=VLOOKUP(300000;F2:G5;2;TRUE)` mencari diskon untuk belanja 300.000. Susun padanannya dengan XLOOKUP. Ada potongan pengecoh."
+    potongan: ['=XLOOKUP(', '300000', ';', 'F2:F5', ';', 'G2:G5', ';', ';', '-1', ')', 'TRUE', '2']
+    jawaban: '=XLOOKUP(300000;F2:F5;G2:G5;;-1)'
+    penjelasan: "`TRUE` di VLOOKUP sama dengan match_mode **-1** di XLOOKUP: persis atau lebih kecil terdekat. Hasilnya 10%. Bedanya, XLOOKUP tidak menuntut tabel diurutkan."
+
+  - jenis: ketik
+    judul: Tiga VLOOKUP menjadi satu
+    tanya: "Rumus warisan memakai tiga sel: `VLOOKUP(\"K-302\";A2:D11;2;FALSE)`, lalu `…;3;…`, lalu `…;4;…`. Ganti dengan **satu** XLOOKUP di I2 yang menampilkan Barang, Kategori, dan Harga sekaligus."
+    jawaban: '=XLOOKUP("K-302";A2:A11;B2:D11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "return_array boleh beberapa kolom."
+      - "Ambil kolom B sampai D: `B2:D11`."
+    penjelasan: "Satu rumus, hasilnya tumpah ke tiga kolom. Lebih sedikit rumus berarti lebih sedikit tempat untuk salah."
+
+  - jenis: teks
+    judul: "Lab: lama vs baru"
+    isi: |
+      Bandingkan rumus lama dan padanannya. Coba juga ubah rumusnya sendiri.
+
+      **Kapan VLOOKUP boleh dibiarkan?** Bila file harus tetap bisa dibuka di Excel versi lama, atau bila rumusnya sudah memakai `FALSE` dan tabelnya tidak akan berubah. Untuk file yang masih aktif dipakai di 365, migrasi mengurangi risiko.
+    lembar:
+      rumus: '=VLOOKUP("B-103";A2:D11;4)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Lama: VLOOKUP tanpa FALSE (B-103)", rumus: '=VLOOKUP("B-103";A2:D11;4)'}
+        - {label: "Baru: XLOOKUP (B-103)", rumus: '=XLOOKUP("B-103";A2:A11;D2:D11)'}
+        - {label: "Lama: harga semua kode, satu per satu", rumus: '=VLOOKUP(A2:A11;A2:D11;4;FALSE)'}
+        - {label: "Baru: diskon untuk beberapa nilai belanja", rumus: '=XLOOKUP(D2:D11*10;F2:F5;G2:G5;;-1)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - VLOOKUP menghitung kolom dari kolom pertama tabel; XLOOKUP menunjuk kolom langsung.
+      - VLOOKUP tanpa argumen keempat memakai pencocokan **perkiraan**: pada data tidak urut, hasilnya bisa salah tanpa error.
+      - Nomor kolom VLOOKUP tidak ikut bergeser saat kolom disisipkan.
+      - `INDEX/MATCH` untuk mencari ke kiri → satu XLOOKUP.
+      - `IFERROR(VLOOKUP(…))` → argumen if_not_found, yang tidak menyembunyikan kesalahan lain.
+      - `VLOOKUP(…;TRUE)` → `XLOOKUP(…;;-1)`.
+
+      Berikutnya: migrasikan empat rumus warisan di Excel sungguhan lewat proyek.

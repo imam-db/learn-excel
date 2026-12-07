@@ -1,0 +1,45 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_vlookup_xlookup.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: migrasi-365-01-vlookup-ke-xlookup
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [17000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tanpa nomor kolom: sisipkan kolom baru di Data, rumus ini tetap benar."
+      petunjuk: "Ganti nomor kolom 4 dengan kolomnya langsung: XLOOKUP(\"B-102\";Data!A2:A11;Data!D2:D11)."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["M-202"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu fungsi menggantikan pasangan INDEX/MATCH."
+      petunjuk: "Cari di kolom Barang, ambil dari kolom Kode: XLOOKUP(\"Susu UHT\";Data!B2:B11;Data!A2:A11)."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Tidak ada"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "if_not_found hanya menangkap \"tidak ketemu\", bukan semua error seperti IFERROR."
+      petunjuk: "Pakai argumen keempat XLOOKUP (if_not_found): XLOOKUP(\"M-299\";Data!A2:A11;Data!B2:B11;\"Tidak ada\")."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [10]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Dengan match_mode -1, tabel diskon tidak wajib diurutkan."
+      petunjuk: "TRUE di VLOOKUP berarti pencocokan perkiraan. Di XLOOKUP: match_mode -1 (persis atau lebih kecil): XLOOKUP(300000;Data!F2:F5;Data!G2:G5;;-1)."

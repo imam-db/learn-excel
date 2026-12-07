@@ -82,6 +82,7 @@ function truthy(x){
 function nargs(name,args,min,max){
   if(args.length<min||args.length>max) throw new XErr("#ERR",`${name} butuh ${min===max?min:min+"–"+max} argumen, kamu memberi ${args.length}.`);
 }
+const KODE_GALAT = new Set(["#N/A","#VALUE!","#REF!","#DIV/0!","#NAME?","#NUM!","#CALC!","#SPILL!","#NULL!"]);
 function truthyIf(x,nama){
   if(typeof x==="boolean") return x; if(typeof x==="number") return x!==0; if(x===null) return false;
   throw new XErr("#VALUE!",`Syarat ${nama} harus menghasilkan TRUE/FALSE, bukan teks "${x}". Apakah kamu lupa tanda perbandingan, mis. C2:C11>=90?`);
@@ -260,6 +261,34 @@ const FN = {
       return adaBawaan ? v[v.length-1] : undefined;
     },"Nilai ekspresi tidak cocok dengan pilihan mana pun. Tambahkan argumen terakhir sebagai hasil bawaan (default).");
   },
+  VLOOKUP(args){
+    nargs("VLOOKUP",args,3,4);
+    const [nilai, tabel] = args;
+    const kol = Math.trunc(num(scalar(args[2],"col_index_num")));
+    const perkiraan = args[3] ? truthyIf(scalar(args[3],"range_lookup"),"VLOOKUP") : true;  // bawaan Excel: TRUE
+    if(kol<1) throw new XErr("#VALUE!","Nomor kolom VLOOKUP minimal 1.");
+    if(kol>tabel.c) throw new XErr("#REF!",`Nomor kolom ${kol} melebihi lebar tabel (${tabel.c} kolom). VLOOKUP menghitung kolom dari kolom pertama tabel.`);
+    const pertama = tabel.d.map(r=>r[0]);
+    function posisi(v){
+      if(!perkiraan) { const i=pertama.findIndex(x=>x!==null && rank(x)===rank(v) && compare(x,v)===0); return i<0?undefined:i; }
+      // range_lookup TRUE: pencarian biner yang menganggap kolom pertama sudah urut naik
+      let lo=0, hi=pertama.length-1;
+      while(lo<=hi){ const m=Math.floor((lo+hi)/2), x=pertama[m]; if(x!==null && rank(x)===rank(v) && compare(x,v)<=0) lo=m+1; else hi=m-1; }
+      return hi<0?undefined:hi;
+    }
+    if(nilai.r===1 && nilai.c===1){
+      const i=posisi(nilai.d[0][0]);
+      if(i===undefined) throw new XErr("#N/A",`"${fmt(nilai.d[0][0])}" tidak ditemukan di kolom pertama tabel VLOOKUP.`);
+      return S(tabel.d[i][kol-1]);
+    }
+    return mapA(nilai, v=>{ const i=posisi(v); return i===undefined ? "#N/A" : tabel.d[i][kol-1]; });
+  },
+  IFERROR(args){
+    nargs("IFERROR",args,2,2);
+    const [nilai, ganti] = [args[0], args[1] || S(0)];
+    if(nilai.galat) return ganti;
+    return perSel("IFERROR",[nilai,ganti],([v,g])=>KODE_GALAT.has(v)?g:v);
+  },
   TEXTJOIN(args){
     if(args.length<3) throw new XErr("#ERR",`TEXTJOIN butuh minimal 3 argumen (pemisah; abaikan_kosong; teks), kamu memberi ${args.length}.`);
     if(args[1]===null) throw new XErr("#ERR","Argumen kedua TEXTJOIN (abaikan_kosong) tidak boleh kosong: isi TRUE atau FALSE.");
@@ -325,7 +354,15 @@ function evaluate(src, grid){
       if(peek()&&peek().t==="("){
         next(); const args=[];
         const kosong=()=>peek()&&(peek().t===","||peek().t===")");
-        if(!(peek()&&peek().t===")")){ args.push(kosong()?null:expr()); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:expr()); } }
+        // IFERROR: error di argumen pertama ditangkap (kecuali salah tulis rumus), lalu lanjut membaca setelah argumen itu
+        const argumen = i => {
+          if(t.v!=="IFERROR"||i!==0) return expr();
+          let akhir=toks.length;
+          for(let k=p,d=0;k<toks.length;k++){ const u=toks[k]; if(u.t==="(") d++; else if(u.t===")"){ if(d===0){ akhir=k; break; } d--; } else if(u.t===","&&d===0){ akhir=k; break; } }
+          try { return expr(); }
+          catch(e){ if(!(e instanceof XErr)||e.code==="#ERR") throw e; p=akhir; return {r:1,c:1,d:[[e.code]],galat:e}; }
+        };
+        if(!(peek()&&peek().t===")")){ args.push(kosong()?null:argumen(0)); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:argumen(args.length)); } }
         expect(")");
         if(!FN[t.v]) throw new XErr("#NAME?",`Fungsi "${t.v}" tidak dikenal${["XMATCH","LET","LAMBDA","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v)?" di prototipe ini (di Excel 365 fungsi ini ada)":". Cek ejaannya"}.`);
         if(args[0]===null) throw new XErr("#ERR",`Argumen pertama ${t.v} tidak boleh kosong.`);
