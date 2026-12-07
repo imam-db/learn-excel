@@ -95,6 +95,15 @@ RUMUS_PROYEK = {
     },
 }
 
+# VLOOKUP tanpa argumen keempat (pencocokan perkiraan) pada kode yang TIDAK urut, data pelajaran
+# VLOOKUP → XLOOKUP. Hasil dicatat dari Excel desktop 365 (build 20729), 2026-12-07; mesin harus sama
+# karena kartu memperagakan harga yang salah ini.
+VLOOKUP_PERKIRAAN_EXCEL = {
+    "B-104": 38000, "B-101": 38000, "M-203": 12000, "B-102": 38000, "M-201": 9000, "K-301": 38000,
+    "M-202": 12000, "K-302": 38000, "B-103": 38000, "K-303": 38000, "A-000": "#N/A", "B-100": "#N/A",
+    "C-500": 38000, "L-999": 38000, "Z-999": 12000,
+}
+
 
 def folder_pelajaran():
     return sorted(p.parent for p in KONTEN.glob("*/*/kartu.yaml"))
@@ -131,6 +140,10 @@ def test_kartu_dan_mesin_lewat_node():
             dasar, rumus = rumus if isinstance(rumus, tuple) else (None, rumus)
             kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar, "tabel": k.get("tabel"),
                           "harap": s["hasil_diharapkan"]})
+    data_vlookup = next(p["data"] for p in pelajaran if p["id"].endswith("01-vlookup-ke-xlookup"))
+    for kode, harap in VLOOKUP_PERKIRAAN_EXCEL.items():
+        kasus.append({"nama": f"VLOOKUP perkiraan {kode} (Excel 365)", "data": data_vlookup,
+                      "rumus": f'=IFERROR(VLOOKUP("{kode}";A2:D11;4);"#N/A")', "dasar": None, "tabel": None, "harap": [[harap]]})
     out = subprocess.run([NODE, str(AKAR / "tests" / "cek_kartu.cjs")], input=json.dumps({"pelajaran": pelajaran, "kasus_mesin": kasus}),
                          capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert out.returncode == 0, out.stderr

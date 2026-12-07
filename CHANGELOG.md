@@ -28,13 +28,14 @@ Rumus acuan ke-48 soal proyek (12 pelajaran) diisi ke `soal.xlsx` lewat Excel de
 
 ### Ditambah
 - `scripts/rekam_excel365.py`: merekam file jawaban dari Excel asli (butuh Windows + Excel + pywin32) ke `tests/data/excel365/`, dengan nama pengguna Office dan folder simpan dibersihkan dari file.
-- `tests/test_penilai_excel365.py`: 12 file jawaban benar harus lulus semua, 9 kasus (8 salah + 1 jawaban Ctrl+Shift+Enter) harus dinilai dengan kode yang tepat, dan file rekaman tidak boleh berisi data pribadi. Total 110 tes.
+- `tests/test_penilai_excel365.py`: 12 file jawaban benar harus lulus semua, 9 kasus (8 salah + 1 jawaban Ctrl+Shift+Enter) harus dinilai dengan kode yang tepat, dan file rekaman tidak boleh berisi data pribadi. Total 110 tes, ditambah 15 cek mesin VLOOKUP terhadap hasil Excel.
 - Kunci soal boleh punya `spasi_penting: true`: spasi di awal/akhir teks ikut dinilai. Dipakai Soal 1 TEXTJOIN (nama lengkap harus di-TRIM).
 
 ### Diperbaiki
 - `#SPILL!` dan `#CALC!` dari Excel 365 tersimpan sebagai `#VALUE!` + rich value, sehingga penilai salah menjelaskan "ukuran rentang tidak sama". Kini penilai membaca `errorType` di `xl/richData/` (8 = `#SPILL!`, 13 = `#CALC!`).
 - Soal 1 TEXTJOIN lulus walau nama tanpa nama belakang berakhir spasi (penilai memotong spasi). Kini ditolak dengan petunjuk TRIM (`spasi_beda`).
 - Hasil yang sebagian selnya error (mis. `#N/A` dari IFS tanpa `TRUE`) kini dilaporkan sebagai `error_sebagian` dengan penjelasan error itu, bukan "isinya belum cocok".
+- Mesin rumus: VLOOKUP pencocokan perkiraan kini berhenti bila titik tengah pencarian biner cocok persis, seperti Excel 365. Sebelumnya `VLOOKUP("M-201";A2:D11;4)` memberi 12.000, padahal Excel memberi 9.000. Contoh di kartu (B-102, K-301, B-103 → 38.000) sudah sama dengan Excel. 15 hasil Excel dicatat sebagai tes di `tests/test_kartu.py`.
 
 ### Diubah
 - `.gitignore`: `data/` menjadi `/data/` (hanya folder database di akar), supaya `tests/data/` ikut tersimpan.

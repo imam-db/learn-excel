@@ -315,7 +315,12 @@ const FN = {
       if(!perkiraan) { const i=pertama.findIndex(x=>x!==null && rank(x)===rank(v) && compare(x,v)===0); return i<0?undefined:i; }
       // range_lookup TRUE: pencarian biner yang menganggap kolom pertama sudah urut naik
       let lo=0, hi=pertama.length-1;
-      while(lo<=hi){ const m=Math.floor((lo+hi)/2), x=pertama[m]; if(x!==null && rank(x)===rank(v) && compare(x,v)<=0) lo=m+1; else hi=m-1; }
+      // (cocok persis di titik tengah: berhenti di situ, lalu maju selama nilainya masih sama; dicocokkan dengan Excel 365)
+      while(lo<=hi){
+        const m=Math.floor((lo+hi)/2), x=pertama[m], sejenis=x!==null && rank(x)===rank(v);
+        if(sejenis && compare(x,v)===0){ let i=m; while(i+1<pertama.length && pertama[i+1]!==null && compare(pertama[i+1],v)===0) i++; return i; }
+        if(sejenis && compare(x,v)<0) lo=m+1; else hi=m-1;
+      }
       return hi<0?undefined:hi;
     }
     if(nilai.r===1 && nilai.c===1){
