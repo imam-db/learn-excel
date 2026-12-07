@@ -43,6 +43,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Pelajaran SUMIFS + UNIQUE vs PivotTable | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (semua 12 pelajaran MVP tersedia) |
 | Tombol "Laporkan nilai salah" + halaman admin laporan | 1 | [specs/laporan-nilai.md](specs/laporan-nilai.md) | Selesai |
 | Persiapan deploy (Docker, Caddy, pengaman produksi, cadangan) | 1 | [specs/deploy.md](specs/deploy.md) | Selesai; image belum dibangun dengan Docker sungguhan |
+| Produksi di Cloudflare (Containers + D1 + R2 + Email Service) | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Spesifikasi draf, menunggu persetujuan |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/deploy.md](specs/deploy.md) | Menunggu keputusan penyedia server, domain, dan SMTP |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |

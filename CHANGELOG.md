@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Rancangan produksi di Cloudflare (Containers + D1 + R2 + Email Service): spesifikasi draf dan ADR 0009 diusulkan | [cloudflare](docs/specs/cloudflare.md), [0009](docs/adr/0009-produksi-di-cloudflare-containers-d1.md) |
 | 2026-12-07 | — | Sistem desain baru "Peta Jalur Komuter": modul = jalur berwarna, pelajaran = stasiun; font Overpass di-host sendiri; semua halaman ditata ulang | [DESIGN](DESIGN.md), [0008](docs/adr/0008-identitas-visual-peta-jalur-komuter.md) |
 | 2026-12-07 | — | Tombol "Laporkan nilai salah" di halaman hasil (opsional melampirkan file), halaman admin laporan | [laporan-nilai](docs/specs/laporan-nilai.md), [0007](docs/adr/0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md) |
 | 2026-12-07 | — | Uji Excel for the web ditunda; unggahan dipantau per aplikasi pembuat file di `/admin/metrik`; skrip uji web disiapkan untuk nanti | [mvp](docs/specs/mvp.md), [web-mvp](docs/specs/web-mvp.md) |
