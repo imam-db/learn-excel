@@ -82,6 +82,23 @@ function truthy(x){
 function nargs(name,args,min,max){
   if(args.length<min||args.length>max) throw new XErr("#ERR",`${name} butuh ${min===max?min:min+"–"+max} argumen, kamu memberi ${args.length}.`);
 }
+function truthyIf(x,nama){
+  if(typeof x==="boolean") return x; if(typeof x==="number") return x!==0; if(x===null) return false;
+  throw new XErr("#VALUE!",`Syarat ${nama} harus menghasilkan TRUE/FALSE, bukan teks "${x}". Apakah kamu lupa tanda perbandingan, mis. C2:C11>=90?`);
+}
+/* Fungsi per sel (IF/IFS/SWITCH): semua argumen disamakan ukurannya seperti operator,
+ * lalu fn dipanggil untuk tiap posisi. fn mengembalikan undefined bila tidak ada yang cocok:
+ * untuk satu nilai menjadi error #N/A, untuk array sel itu berisi #N/A. */
+function perSel(nama,args,fn,pesanNA){
+  let r=1,c=1; for(const a of args){ r=dimPick(r,a.r,"baris"); c=dimPick(c,a.c,"kolom"); }
+  const d=[];
+  for(let i=0;i<r;i++){ const row=[]; for(let j=0;j<c;j++){
+    const v=fn(args.map(a=>a.d[a.r===1?0:i][a.c===1?0:j]));
+    if(v===undefined && r===1 && c===1){ const e=new XErr("#N/A",pesanNA); e.tanpaTambahan=true; throw e; }
+    row.push(v===undefined?"#N/A":v);
+  } d.push(row); }
+  return {r,c,d};
+}
 const transpose = a => ({r:a.c,c:a.r,d:Array.from({length:a.c},(_,j)=>a.d.map(row=>row[j]))});
 const FN = {
   FILTER(args){
@@ -220,6 +237,29 @@ const FN = {
     if((tegak ? ambil.c : ambil.r)!==1) throw new XErr("#VALUE!","Kalau yang dicari banyak nilai sekaligus, return_array harus satu kolom (atau satu baris).");
     return mapA(nilai, v=>{ const i=posisi(v); if(i===undefined) return gagal ? gagal.d[0][0] : "#N/A"; return tegak ? ambil.d[i][0] : ambil.d[0][i]; });
   },
+  IF(args){
+    nargs("IF",args,2,3);
+    const [syarat, ya] = args, tidak = args[2] || S(false);
+    return perSel("IF",[syarat,ya,tidak],([s,y,t])=>truthyIf(s,"IF")?y:t);
+  },
+  IFS(args){
+    if(args.length<2||args.length%2) throw new XErr("#ERR",`IFS butuh pasangan syarat;hasil (jumlah argumen genap), kamu memberi ${args.length}.`);
+    if(args.some(a=>a===null)) throw new XErr("#ERR","Ada argumen IFS yang kosong. Setiap syarat harus punya hasil.");
+    return perSel("IFS",args,v=>{
+      for(let i=0;i<v.length;i+=2) if(truthyIf(v[i],"IFS")) return v[i+1];
+      return undefined;
+    },"Tidak ada syarat IFS yang terpenuhi. Tambahkan pasangan terakhir TRUE;\"…\" sebagai \"selain itu\".");
+  },
+  SWITCH(args){
+    if(args.length<3) throw new XErr("#ERR",`SWITCH butuh minimal 3 argumen (ekspresi; nilai; hasil), kamu memberi ${args.length}.`);
+    if(args.some(a=>a===null)) throw new XErr("#ERR","Ada argumen SWITCH yang kosong.");
+    const adaBawaan = (args.length-1)%2===1;
+    return perSel("SWITCH",args,([x,...v])=>{
+      const n = adaBawaan ? v.length-1 : v.length;
+      for(let i=0;i<n;i+=2) if(compare(x,v[i])===0 && rank(x===null?"":x)===rank(v[i]===null?"":v[i])) return v[i+1];
+      return adaBawaan ? v[v.length-1] : undefined;
+    },"Nilai ekspresi tidak cocok dengan pilihan mana pun. Tambahkan argumen terakhir sebagai hasil bawaan (default).");
+  },
   SEQUENCE(args){
     nargs("SEQUENCE",args,1,4);
     const r=num(scalar(args[0],"rows")), c=args[1]?num(scalar(args[1],"columns")):1;
@@ -291,7 +331,7 @@ const EXPLAIN = {
 const EXPLAIN_TAMBAHAN = {
   "#N/A": "Untuk XLOOKUP, isi argumen keempat (if_not_found), mis. ;\"Tidak ditemukan\".",
 };
-const explain = e => (EXPLAIN[e.code] ? EXPLAIN[e.code] : EXPLAIN_TAMBAHAN[e.code] ? e.message+" "+EXPLAIN_TAMBAHAN[e.code] : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
+const explain = e => (EXPLAIN[e.code] ? EXPLAIN[e.code] : EXPLAIN_TAMBAHAN[e.code] && !e.tanpaTambahan ? e.message+" "+EXPLAIN_TAMBAHAN[e.code] : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
 
 
 /** Ukuran lembar mini (lembar-mini.js); hasil rumus mulai di baris 2 kolom setelah data + 1 kolom jeda.

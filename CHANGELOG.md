@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Pelajaran IFS & SWITCH (15 kartu + proyek 4 soal); IF, IFS, SWITCH di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran Table & structured references (14 kartu + proyek 4 soal); rujukan berstruktur dan Table yang memanjang di mesin rumus dan lembar mini | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Fondasi 365; XLOOKUP di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-05 | — | Pelajaran Spill & operator # (14 kartu + proyek 4 soal); operator `#` dan rumus dasar di kartu; proyek dengan dua sel rumus; modul Dynamic arrays lengkap | [format-kartu](docs/specs/format-kartu.md) |
@@ -15,6 +16,20 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pelajaran IFS & SWITCH
+
+### Ditambah
+- Pelajaran **IFS & SWITCH** (15 kartu), pelajaran 3 modul Fondasi 365: dari IF bersarang ke IFS, cara kerja IFS langkah demi langkah (berhenti di syarat pertama yang TRUE, `#N/A` tanpa "selain itu"), urutan syarat, kartu perbaiki "lupa TRUE", SWITCH untuk kode cabang dengan hasil bawaan, memilih IFS atau SWITCH, syarat gabungan per baris dengan `*`/`+` (dan kenapa `AND` tidak bekerja per baris), serta lab.
+- Proyek 4 soal: predikat kinerja, nama cabang dari kode, rekomendasi promosi dengan dua syarat, dan tunjangan masa kerja. Dibuat oleh `scripts/buat_soal_ifs_switch.py`.
+- Mesin rumus: `IF`, `IFS`, `SWITCH`, dihitung per sel pada rentang (hasil tumpah); posisi tanpa syarat yang cocok berisi `#N/A`, dan untuk satu nilai menjadi error `#N/A` dengan saran.
+- Lembar mini: nilai `#N/A` di dalam hasil spill tampil merah.
+- Tes: penilai menerima `_xlfn.IFS`/`_xlfn.SWITCH` dan membedakan IF dari IFS. Total 79 tes.
+
+### Diubah
+- Penjelasan `#N/A` di penilai kini juga menyebut IFS dan SWITCH.
+- Tes web memakai "TEXTJOIN & CONCAT" sebagai contoh pelajaran yang belum tersedia.
+- Dokumen: `docs/specs/format-kartu.md`, `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-07 — Pelajaran Table & structured references
 

@@ -8,7 +8,7 @@ modul:
     pelajaran:
       - {slug: table, judul: "Table & structured references", folder: 01-table}
       - {slug: xlookup, judul: XLOOKUP, folder: 02-xlookup}
-      - {slug: ifs-switch, judul: "IFS & SWITCH"}
+      - {slug: ifs-switch, judul: "IFS & SWITCH", folder: 03-ifs-switch}
       - {slug: textjoin, judul: "TEXTJOIN & CONCAT"}
 
   - slug: dynamic-arrays

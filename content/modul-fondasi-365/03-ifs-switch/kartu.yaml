@@ -1,0 +1,219 @@
+judul: "IFS & SWITCH: banyak syarat tanpa IF bersarang"
+modul_label: "Modul 1 · Fondasi 365 · Pelajaran 3 dari 4"
+ringkas: "Belajar IFS dan SWITCH di Excel 365 lewat kartu interaktif: predikat kinerja berjenjang, urutan syarat, TRUE sebagai \"selain itu\", kode cabang menjadi nama kota, syarat gabungan per baris, dan hasil yang tumpah untuk semua pegawai. Ditutup proyek di Excel asli."
+durasi: "± 13 menit"
+data:
+  - [Nama, Cabang, Skor, Masa kerja]
+  - [Andi, JKT, 92, 6]
+  - [Bunga, BDG, 78, 2]
+  - [Citra, SBY, 85, 4]
+  - [Dedi, JKT, 66, 1]
+  - [Eka, MDN, 88, 8]
+  - [Fajar, BDG, 95, 3]
+  - [Gita, SBY, 71, 10]
+  - [Hadi, JKT, 59, 5]
+  - [Intan, BDG, 81, 7]
+  - [Joko, SBY, 74, 2]
+
+kartu:
+  - jenis: teks
+    judul: Penilaian kinerja akhir tahun
+    isi: |
+      Bagian HR menilai pegawai dari **Skor** KPI: 90 ke atas *Sangat baik*, 80 ke atas *Baik*, 70 ke atas *Cukup*, selain itu *Perlu pembinaan*. Kolom **Cabang** masih berupa kode (JKT, BDG, SBY, MDN).
+
+      Dulu aturan seperti ini ditulis dengan `IF` di dalam `IF` di dalam `IF`. Excel 365 punya dua fungsi yang jauh lebih mudah dibaca: **IFS** untuk syarat berjenjang dan **SWITCH** untuk mencocokkan kode.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Pakai aturan tadi: **Citra** (skor 85) mendapat predikat apa?"
+    lembar: {}
+    pilihan:
+      - teks: Baik
+        benar: true
+        alasan: "Tepat. 85 tidak mencapai 90, tetapi mencapai 80. Syarat pertama yang terpenuhi menentukan hasilnya."
+      - teks: Sangat baik
+        alasan: "Sangat baik butuh skor minimal 90. Skor Citra 85."
+      - teks: Cukup
+        alasan: "85 memang ≥ 70, tetapi syarat yang lebih tinggi (≥ 80) sudah terpenuhi lebih dulu."
+
+  - jenis: teks
+    judul: Dari IF bersarang ke IFS
+    isi: |
+      Aturan empat tingkat dengan `IF` bersarang:
+
+      ```
+      =IF(C2>=90;"Sangat baik";IF(C2>=80;"Baik";IF(C2>=70;"Cukup";"Perlu pembinaan")))
+      ```
+
+      Dengan **IFS**, setiap syarat langsung diikuti hasilnya, tanpa kurung bertumpuk:
+
+      ```
+      =IFS(C2>=90;"Sangat baik"; C2>=80;"Baik"; C2>=70;"Cukup"; TRUE;"Perlu pembinaan")
+      ```
+
+      | Bagian | Arti |
+      | --- | --- |
+      | `syarat1; hasil1` | Bila syarat1 TRUE, hasilnya hasil1 |
+      | `syarat2; hasil2` … | Diperiksa hanya bila syarat sebelumnya FALSE (sampai 127 pasangan) |
+      | `TRUE; hasil` | Pasangan terakhir: "selain itu". TRUE selalu terpenuhi |
+
+      IFS dan SWITCH tersedia di Excel 365, Excel 2019 ke atas, dan Excel for the web.
+
+  - jenis: langkah
+    judul: Begini IFS bekerja
+    isi: "Rumusnya memakai seluruh kolom Skor `C2:C11`, jadi hasilnya tumpah untuk semua pegawai. Ikuti langkahnya."
+    langkah:
+      - teks: "IFS memeriksa kolom **Skor**, baris demi baris."
+        sorot: C2:C11
+      - teks: "Syarat pertama `C2:C11>=90`. Yang TRUE (Andi, Fajar) langsung mendapat **Sangat baik** dan tidak diperiksa lagi."
+        uji: {rumus: 'C2:C11>=90', di: C2:C11}
+      - teks: "Sisanya diuji dengan `C2:C11>=80`. Andi dan Fajar juga TRUE di sini, tetapi mereka sudah dapat hasil dari syarat pertama: IFS berhenti di syarat **pertama** yang TRUE."
+        uji: {rumus: 'C2:C11>=80', di: C2:C11}
+      - teks: "Tanpa pasangan \"selain itu\", Dedi (66) dan Hadi (59) tidak memenuhi syarat mana pun, jadi hasilnya `#N/A`."
+        rumus: '=IFS(C2:C11>=90;"Sangat baik";C2:C11>=80;"Baik";C2:C11>=70;"Cukup")'
+      - teks: "Tambahkan `TRUE;\"Perlu pembinaan\"` di akhir. Sekarang setiap pegawai mendapat predikat."
+        rumus: '=IFS(C2:C11>=90;"Sangat baik";C2:C11>=80;"Baik";C2:C11>=70;"Cukup";TRUE;"Perlu pembinaan")'
+
+  - jenis: pilihan
+    judul: Urutan syarat itu penting
+    tanya: "Rumus ini syaratnya terbalik: `=IFS(C2>=70;\"Cukup\";C2>=80;\"Baik\";C2>=90;\"Sangat baik\";TRUE;\"Perlu pembinaan\")`. Untuk **Andi** (skor 92), hasilnya apa?"
+    pilihan:
+      - teks: Cukup
+        benar: true
+        alasan: "Benar, dan itu salah secara aturan. 92 ≥ 70 sudah TRUE di syarat pertama, jadi IFS berhenti di sana. Untuk batas \"minimal\", urutkan dari yang **paling tinggi**."
+      - teks: Sangat baik
+        alasan: "Itu yang diinginkan, tetapi IFS berhenti di syarat pertama yang TRUE. 92 ≥ 70 sudah TRUE."
+      - teks: "#N/A"
+        alasan: "Tidak, setidaknya satu syarat terpenuhi (bahkan ada TRUE di akhir). Masalahnya ada di urutan."
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di F2 untuk **semua** pegawai: skor **75 ke atas** hasilnya `Lulus`, selain itu `Remedial`."
+    jawaban: '=IFS(C2:C11>=75;"Lulus";TRUE;"Remedial")'
+    wajib_fungsi: [IFS]
+    petunjuk:
+      - "Pakai seluruh kolom Skor `C2:C11` supaya hasilnya tumpah."
+      - "Pasangan kedua adalah \"selain itu\": `TRUE;\"Remedial\"`."
+    penjelasan: "Untuk dua kemungkinan saja, `IF(C2:C11>=75;\"Lulus\";\"Remedial\")` juga benar. IFS unggul begitu tingkatnya tiga atau lebih."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus predikat di F2 menghasilkan `#N/A` untuk dua pegawai. Perbaiki supaya mereka mendapat **Perlu pembinaan**, lalu tekan **Periksa**."
+    awal: '=IFS(C2:C11>=90;"Sangat baik";C2:C11>=80;"Baik";C2:C11>=70;"Cukup")'
+    jawaban: '=IFS(C2:C11>=90;"Sangat baik";C2:C11>=80;"Baik";C2:C11>=70;"Cukup";TRUE;"Perlu pembinaan")'
+    wajib_fungsi: [IFS]
+    petunjuk:
+      - "Skor Dedi dan Hadi di bawah 70, jadi tidak ada syarat yang TRUE."
+      - "Tambahkan pasangan terakhir yang selalu terpenuhi: `;TRUE;\"Perlu pembinaan\"`."
+    penjelasan: "IFS tidak punya \"selain itu\" bawaan. Biasakan menutup IFS dengan `TRUE;…`, supaya tidak ada `#N/A` yang terlewat."
+
+  - jenis: teks
+    judul: "SWITCH: cocokkan satu nilai dengan daftar"
+    isi: |
+      Untuk mengubah **kode** menjadi teks, IFS terlalu panjang (`B2="JKT"` diulang terus). **SWITCH** cukup menyebut nilainya sekali:
+
+      ```
+      =SWITCH(ekspresi; nilai1;hasil1; nilai2;hasil2; …; [bawaan])
+      ```
+
+      | Bagian | Arti |
+      | --- | --- |
+      | `ekspresi` | Yang dicocokkan, mis. kolom kode `B2:B11` |
+      | `nilai; hasil` | Bila ekspresi **sama dengan** nilai, hasilnya hasil |
+      | `[bawaan]` | Opsional, argumen terakhir tanpa pasangan: hasil bila tidak ada yang cocok |
+
+      SWITCH hanya mencocokkan yang **persis sama** (huruf besar/kecil tidak dibedakan). Untuk batas angka seperti "80 ke atas", tetap pakai IFS.
+    lembar:
+      rumus: '=SWITCH(B2:B11;"JKT";"Jakarta";"BDG";"Bandung";"SBY";"Surabaya";"Lainnya")'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Kode cabang menjadi nama kota
+    langkah:
+      - teks: "Ekspresinya kolom **Cabang** `B2:B11`."
+        sorot: B2:B11
+      - teks: "Setiap kode dibandingkan dengan nilai di daftar, mis. `\"JKT\"`. Yang cocok mendapat hasil pasangannya, `\"Jakarta\"`."
+        uji: {rumus: 'B2:B11="JKT"', di: B2:B11}
+      - teks: "Kode **MDN** tidak ada di daftar dan rumus ini tidak punya hasil bawaan, jadi hasilnya `#N/A`."
+        rumus: '=SWITCH(B2:B11;"JKT";"Jakarta";"BDG";"Bandung";"SBY";"Surabaya")'
+      - teks: "Tambahkan argumen terakhir tanpa pasangan, `\"Lainnya\"`, sebagai hasil bawaan. Cabang baru tidak akan membuat `#N/A`."
+        rumus: '=SWITCH(B2:B11;"JKT";"Jakarta";"BDG";"Bandung";"SBY";"Surabaya";"Lainnya")'
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus untuk semua pegawai: cabang **JKT** adalah `Pusat`, cabang lain `Daerah`. Ada potongan pengecoh."
+    potongan: ['=SWITCH(', 'B2:B11', ';', '"JKT"', ';', '"Pusat"', ';', '"Daerah"', ')', 'C2:C11', 'TRUE']
+    jawaban: '=SWITCH(B2:B11;"JKT";"Pusat";"Daerah")'
+    penjelasan: "Hanya satu pasangan (`\"JKT\";\"Pusat\"`), lalu `\"Daerah\"` sebagai hasil bawaan. `TRUE` dipakai di IFS, bukan di SWITCH."
+
+  - jenis: pilihan
+    judul: IFS atau SWITCH?
+    tanya: "Tunjangan ditentukan **masa kerja**: 8 tahun ke atas 1.000.000, 5 tahun ke atas 750.000, 3 tahun ke atas 500.000, selain itu 0. Fungsi mana yang tepat?"
+    pilihan:
+      - teks: IFS
+        benar: true
+        alasan: "Benar. Aturannya berupa batas (\"ke atas\"), jadi butuh perbandingan `>=`. IFS memeriksa syarat seperti itu."
+      - teks: SWITCH
+        alasan: "SWITCH hanya mencocokkan nilai yang persis sama. Masa kerja 6 atau 7 tahun tidak ada di daftar, jadi semua angka harus ditulis satu per satu."
+      - teks: Keduanya sama saja
+        alasan: "Untuk kode yang persis (JKT, BDG) keduanya bisa, tetapi untuk batas angka hanya IFS yang praktis."
+
+  - jenis: teks
+    judul: Dua syarat sekaligus per baris
+    isi: |
+      Promosi diberikan bila skor **minimal 80 DAN** masa kerja **minimal 3 tahun**. Untuk satu sel, `AND(C2>=80;D2>=3)` sudah cukup. Tetapi `AND` pada rentang **tidak bekerja per baris**: `AND(C2:C11>=80;D2:D11>=3)` merangkum semuanya menjadi satu TRUE/FALSE saja.
+
+      Untuk rentang, gabungkan syarat dengan operator:
+
+      | Maksud | Tulis | Hasil per baris |
+      | --- | --- | --- |
+      | DAN | `(C2:C11>=80)*(D2:D11>=3)` | 1 bila keduanya TRUE, selain itu 0 |
+      | ATAU | `(C2:C11>=80)+(D2:D11>=3)` | 0 bila keduanya FALSE |
+
+      IFS menganggap angka bukan nol sebagai TRUE, jadi hasil perkalian ini bisa langsung menjadi syaratnya.
+    lembar:
+      rumus: '=(C2:C11>=80)*(D2:D11>=3)'
+      bisa_ubah: true
+      contoh:
+        - {label: "DAN: skor ≥ 80 dan masa kerja ≥ 3", rumus: '=(C2:C11>=80)*(D2:D11>=3)'}
+        - {label: "ATAU: skor ≥ 90 atau masa kerja ≥ 8", rumus: '=(C2:C11>=90)+(D2:D11>=8)'}
+
+  - jenis: ketik
+    judul: Calon promosi
+    tanya: "Tulis rumus di F2 untuk semua pegawai: `Promosi` bila skor **minimal 80** dan masa kerja **minimal 3** tahun, selain itu `Belum`."
+    jawaban: '=IFS((C2:C11>=80)*(D2:D11>=3);"Promosi";TRUE;"Belum")'
+    wajib_fungsi: [IFS]
+    petunjuk:
+      - "Syarat gabungannya: `(C2:C11>=80)*(D2:D11>=3)`."
+      - "Lalu tutup dengan `TRUE;\"Belum\"`."
+    penjelasan: "Lima pegawai memenuhi keduanya: Andi, Citra, Eka, Fajar, dan Intan. Gita sudah 10 tahun bekerja, tetapi skornya 71. Syarat gabungan seperti ini bisa dipakai di pasangan IFS mana pun."
+
+  - jenis: teks
+    judul: "Lab bebas: IFS & SWITCH lainnya"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - Hasil IFS boleh **angka**, misalnya tunjangan.
+      - Gabungkan dengan `HSTACK` untuk menampilkan nama di sebelah hasilnya.
+      - Untuk dua kemungkinan saja, `IF` biasa sudah cukup.
+    lembar:
+      rumus: '=IFS(D2:D11>=8;1000000;D2:D11>=5;750000;D2:D11>=3;500000;TRUE;0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tunjangan masa kerja", rumus: '=IFS(D2:D11>=8;1000000;D2:D11>=5;750000;D2:D11>=3;500000;TRUE;0)'}
+        - {label: "Nama + predikat", rumus: '=HSTACK(A2:A11;IFS(C2:C11>=90;"Sangat baik";C2:C11>=80;"Baik";C2:C11>=70;"Cukup";TRUE;"Perlu pembinaan"))'}
+        - {label: "Nama + kota cabang", rumus: '=HSTACK(A2:A11;SWITCH(B2:B11;"JKT";"Jakarta";"BDG";"Bandung";"SBY";"Surabaya";"Lainnya"))'}
+        - {label: "Dua kemungkinan: IF", rumus: '=IF(C2:C11>=70;"Lulus";"Remedial")'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `IFS(syarat1;hasil1; syarat2;hasil2; …)`: syarat diperiksa berurutan, yang pertama TRUE menang.
+      - Untuk batas "minimal", urutkan syarat dari yang **paling tinggi**.
+      - Tutup IFS dengan `TRUE;…` sebagai "selain itu", supaya tidak ada `#N/A`.
+      - `SWITCH(ekspresi; nilai;hasil; …; bawaan)`: mencocokkan nilai yang persis sama, cocok untuk kode.
+      - Syarat gabungan pada rentang: `*` untuk DAN, `+` untuk ATAU (bukan `AND`/`OR`).
+      - Pakai seluruh kolom sebagai syarat, hasilnya tumpah untuk semua baris.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

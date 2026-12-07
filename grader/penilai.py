@@ -32,7 +32,7 @@ JELASKAN_ERROR = {
     "#SPILL!": "Rumusmu menghasilkan #SPILL!: area tumpahan terhalang sel yang berisi sesuatu. Kosongkan area di kanan-bawah sel rumus.",
     "#NAME?": "Rumusmu menghasilkan #NAME?: ada nama fungsi yang salah eja, teks tanpa tanda kutip, atau Excel-mu belum mendukung fungsi ini (butuh Excel 365 / Excel for the web).",
     "#VALUE!": "Rumusmu menghasilkan #VALUE!: biasanya ukuran rentang tidak sama, mis. A2:D11 dengan B2:B10.",
-    "#N/A": "Rumusmu menghasilkan #N/A: nilai yang dicari tidak ditemukan. Untuk XLOOKUP, isi argumen keempat (if_not_found).",
+    "#N/A": "Rumusmu menghasilkan #N/A: nilai yang dicari tidak ditemukan atau tidak ada syarat yang cocok. Untuk XLOOKUP, isi argumen keempat (if_not_found); untuk IFS, tambahkan pasangan terakhir TRUE;\"...\"; untuk SWITCH, beri hasil bawaan di argumen terakhir.",
     "#REF!": "Rumusmu menghasilkan #REF!: ada rujukan ke sel atau lembar yang tidak ada.",
 }
 

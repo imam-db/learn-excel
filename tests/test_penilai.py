@@ -268,3 +268,13 @@ def test_wajib_rujukan_tabel(rumus, kurang):
 def test_soal_table_berisi_excel_table_asli():
     wb = load_workbook(AKAR / "content" / "modul-fondasi-365" / "01-table" / "soal.xlsx")
     assert dict(wb["Data"].tables.items()) == {"Penjualan": "A1:E11"}
+
+
+@pytest.mark.parametrize("rumus,wajib,kurang", [
+    ('=_xlfn.IFS(C2:C11>=90,"A",TRUE,"B")', ["IFS"], []),
+    ('=_xlfn.SWITCH(B2:B11,"JKT","Jakarta","Lainnya")', ["SWITCH"], []),
+    ('=IF(C2:C11>=90,"A","B")', ["IFS"], ["IFS"]),  # IF bukan IFS
+])
+def test_wajib_ifs_switch(rumus, wajib, kurang):
+    from grader.penilai import _wajib_kurang
+    assert _wajib_kurang(rumus, wajib) == kurang

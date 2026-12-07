@@ -1,0 +1,81 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_ifs_switch.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-03-ifs-switch
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Sangat baik"]
+      - ["Cukup"]
+      - ["Baik"]
+      - ["Perlu pembinaan"]
+      - ["Baik"]
+      - ["Sangat baik"]
+      - ["Cukup"]
+      - ["Perlu pembinaan"]
+      - ["Baik"]
+      - ["Cukup"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["IFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Empat tingkat tanpa IF bersarang."
+      petunjuk: "Urutkan syarat dari yang paling tinggi, dan tutup dengan TRUE: IFS(Data!C2:C11>=90;\"Sangat baik\";...;TRUE;\"Perlu pembinaan\")."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Jakarta"]
+      - ["Bandung"]
+      - ["Surabaya"]
+      - ["Jakarta"]
+      - ["Lainnya"]
+      - ["Bandung"]
+      - ["Surabaya"]
+      - ["Jakarta"]
+      - ["Bandung"]
+      - ["Surabaya"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SWITCH"]   # dicek di teks rumus
+    pesan:
+      lulus: "Kode MDN tetap tertangani berkat hasil bawaan."
+      petunjuk: "SWITCH(Data!B2:B11;\"JKT\";\"Jakarta\";\"BDG\";\"Bandung\";\"SBY\";\"Surabaya\";\"Lainnya\"). Argumen terakhir tanpa pasangan adalah hasil bawaan."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Promosi"]
+      - ["Bina"]
+      - ["Promosi"]
+      - ["Bina"]
+      - ["Promosi"]
+      - ["Promosi"]
+      - ["Bina"]
+      - ["Bina"]
+      - ["Promosi"]
+      - ["Bina"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["IFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Syarat gabungan per baris, satu rumus untuk semua pegawai."
+      petunjuk: "Dua syarat sekaligus pada rentang: kalikan (Data!C2:C11>=80)*(Data!D2:D11>=3). Fungsi AND tidak bekerja per baris."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [750000]
+      - [0]
+      - [500000]
+      - [0]
+      - [1000000]
+      - [500000]
+      - [1000000]
+      - [750000]
+      - [750000]
+      - [0]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["IFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tabel tunjangan sudah siap untuk penggajian."
+      petunjuk: "Hasil IFS boleh angka: IFS(Data!D2:D11>=8;1000000;...;TRUE;0)."

@@ -83,7 +83,7 @@ function buat(host, opts){
     let i=0;
     for(let a=0;a<res.r;a++) for(let b=0;b<res.c;b++){
       const td=sel(target.r+a,target.c+b); if(!td) continue; const v=res.d[a][b];
-      td.className="spilled pop"+(typeof v==="number"?" num":""); tunda(td,i++); td.textContent=fmt(v);
+      td.className="spilled pop"+(typeof v==="number"?" num":"")+(v==="#N/A"?" nilai-error":""); tunda(td,i++); td.textContent=fmt(v);
     }
     if(res.r*res.c>1) garis(target.r,target.c,res.r,res.c,"2px solid var(--spill)");
     sel(target.r,target.c).classList.add("anchor");

@@ -33,6 +33,12 @@ RUMUS_PROYEK = {
         "Soal3": "=XLOOKUP(D2:D11;F2:F5;G2:G5;;-1)",
         "Soal4": '=XLOOKUP("K-120";A2:A11;C2:C11;"Belum terdaftar")',
     },
+    "modul-fondasi-365/03-ifs-switch": {
+        "Soal1": '=IFS(C2:C11>=90;"Sangat baik";C2:C11>=80;"Baik";C2:C11>=70;"Cukup";TRUE;"Perlu pembinaan")',
+        "Soal2": '=SWITCH(B2:B11;"JKT";"Jakarta";"BDG";"Bandung";"SBY";"Surabaya";"Lainnya")',
+        "Soal3": '=IFS((C2:C11>=80)*(D2:D11>=3);"Promosi";C2:C11>=80;"Pertahankan";TRUE;"Bina")',
+        "Soal4": "=IFS(D2:D11>=8;1000000;D2:D11>=5;750000;D2:D11>=3;500000;TRUE;0)",
+    },
     "modul-dynamic-arrays/01-spill": {
         "Soal1": "=C2:C11*(1+11%)",
         "Soal2": "=C2:C11*D2:D11",
@@ -77,7 +83,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
