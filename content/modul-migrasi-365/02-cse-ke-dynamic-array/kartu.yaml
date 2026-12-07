@@ -1,0 +1,183 @@
+judul: "Rumus CSE → dynamic array: tinggalkan Ctrl+Shift+Enter"
+modul_label: "Modul 3 · Migrasi ke 365 · Pelajaran 2 dari 3"
+ringkas: "Pindah dari rumus array lama (Ctrl+Shift+Enter, kurung kurawal { }) ke dynamic array Excel 365 lewat kartu interaktif: SUM per baris, MAX(IF) menjadi MAX(FILTER), SUM(1/COUNTIF) menjadi ROWS(UNIQUE), INDEX/SMALL/IF/ROW menjadi FILTER, dan arti operator @ di file lama. Ditutup proyek di Excel asli."
+durasi: "± 14 menit"
+data:
+  - [Sales, Wilayah, Qty, Harga]
+  - [Rina, Jawa Barat, 12, 150000]
+  - [Budi, Jawa Timur, 8, 200000]
+  - [Sari, Jawa Barat, 15, 120000]
+  - [Tono, Bali, 5, 300000]
+  - [Rina, Bali, 10, 150000]
+  - [Budi, Jawa Barat, 7, 200000]
+  - [Sari, Jawa Timur, 20, 120000]
+  - [Tono, Jawa Timur, 9, 300000]
+  - [Rina, Jawa Timur, 6, 150000]
+  - [Sari, Bali, 11, 120000]
+
+kartu:
+  - jenis: teks
+    judul: "Rumus dengan kurung kurawal"
+    isi: |
+      Laporan penjualan warisan berisi rumus seperti `{=SUM(C2:C11*D2:D11)}`. Kurung kurawal itu tanda **rumus array lama**: di Excel 2019 dan sebelumnya, rumus yang menghitung banyak nilai sekaligus harus diakhiri **Ctrl+Shift+Enter** (CSE). Lupa sekali saja, hasilnya salah atau `#VALUE!`.
+
+      Di Excel 365, **setiap** rumus bisa menghitung array. Pelajaran ini mengajarkan cara membaca rumus CSE dan menggantinya dengan dynamic array yang lebih pendek.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Kurung kurawalnya diketik?
+    tanya: "Di file lama terlihat `{=SUM(C2:C11*D2:D11)}`. Bagaimana kurung kurawal `{ }` itu dibuat?"
+    pilihan:
+      - teks: "Ditambahkan Excel saat rumus diakhiri Ctrl+Shift+Enter"
+        benar: true
+        alasan: "Benar. Kurung kurawal itu tanda, bukan bagian yang diketik. Kalau diketik sendiri, Excel menganggapnya teks biasa."
+      - teks: Diketik manual sebelum tanda =
+        alasan: "Kalau diketik manual, isi sel menjadi teks, bukan rumus."
+      - teks: Tanda bahwa rumusnya error
+        alasan: "Bukan. Rumusnya berjalan; kurung kurawal hanya menandai rumus array lama."
+
+  - jenis: langkah
+    judul: "SUM per baris: dulu wajib CSE"
+    isi: "Total penjualan = jumlah dari Qty × Harga setiap baris."
+    langkah:
+      - teks: "Rumus mengalikan kolom **Qty** dengan kolom **Harga**."
+        sorot: C2:D11
+      - teks: "Hasil antaranya sepuluh nilai, satu per baris. Di Excel 365 hasil antara ini bisa kamu lihat sendiri karena tumpah. Dulu ia tersembunyi di dalam rumus CSE."
+        rumus: '=C2:C11*D2:D11'
+      - teks: "SUM menjumlahkan kesepuluh nilai itu: **16.920.000**. Di Excel 365 cukup ketik lalu **Enter**, tanpa Ctrl+Shift+Enter dan tanpa `{ }`."
+        rumus: '=SUM(C2:C11*D2:D11)'
+      - teks: "Dulu ada juga jalan pintas `SUMPRODUCT` supaya tidak perlu CSE. Hasilnya sama; di 365 `SUM` biasa sudah cukup dan lebih mudah dibaca."
+        rumus: '=SUMPRODUCT(C2:C11;D2:D11)'
+
+  - jenis: teks
+    judul: Kamus pola lama → 365
+    isi: |
+      | Rumus lama (CSE) | Rumus 365 (cukup Enter) |
+      | --- | --- |
+      | `{=SUM(C2:C11*D2:D11)}` | `=SUM(C2:C11*D2:D11)` |
+      | `{=MAX(IF(B2:B11="Bali";C2:C11))}` | `=MAX(FILTER(C2:C11;B2:B11="Bali"))` |
+      | `{=SUM(1/COUNTIF(A2:A11;A2:A11))}` | `=ROWS(UNIQUE(A2:A11))` |
+      | `INDEX/SMALL/IF/ROW` disalin ke bawah | `=FILTER(A2:D11;B2:B11="Bali")` |
+      | `{=C2:C11*D2:D11}` di rentang yang dipilih dulu | `=C2:C11*D2:D11` di satu sel, tumpah sendiri |
+
+      **Prasyarat:** dynamic array ada di Excel 365, Excel 2021 ke atas, dan Excel for the web. File 365 yang dibuka di Excel 2019 menampilkan rumus tumpah sebagai rumus CSE lama berukuran tetap, dan FILTER/UNIQUE tidak berjalan di sana.
+
+  - jenis: ketik
+    judul: Total satu wilayah
+    tanya: "Rumus lama: `{=SUM(IF(B2:B11=\"Jawa Barat\";C2:C11*D2:D11))}`. Tulis ulang cara 365 di F2: total penjualan (Qty × Harga) wilayah **Jawa Barat**."
+    jawaban: '=SUM(FILTER(C2:C11*D2:D11;B2:B11="Jawa Barat"))'
+    petunjuk:
+      - "Ganti `IF(syarat;nilai)` dengan `FILTER(nilai;syarat)`. Perhatikan urutannya terbalik."
+      - "`=SUM(FILTER(C2:C11*D2:D11;B2:B11=\"Jawa Barat\"))`"
+    penjelasan: "Hasilnya 5.000.000. Cara lain yang juga benar: `=SUM((B2:B11=\"Jawa Barat\")*C2:C11*D2:D11)`. Keduanya cukup diakhiri Enter."
+
+  - jenis: langkah
+    judul: "MAX(IF) menjadi MAX(FILTER)"
+    isi: "Transaksi terbesar di **Jawa Timur**. Rumus lamanya `{=MAX(IF(B2:B11=\"Jawa Timur\";C2:C11*D2:D11))}`."
+    langkah:
+      - teks: "Syaratnya wilayah Jawa Timur."
+        uji: {rumus: 'B2:B11="Jawa Timur"', di: B2:B11}
+      - teks: "FILTER mengambil nilai transaksi (Qty × Harga) yang memenuhi syarat: empat nilai."
+        pilih_baris: {rentang: A2:D11, syarat: 'B2:B11="Jawa Timur"'}
+        rumus: '=FILTER(C2:C11*D2:D11;B2:B11="Jawa Timur")'
+      - teks: "MAX mengambil yang terbesar: **2.700.000** (Tono). Satu rumus, langsung Enter."
+        rumus: '=MAX(FILTER(C2:C11*D2:D11;B2:B11="Jawa Timur"))'
+
+  - jenis: ketik
+    judul: Giliranmu
+    tanya: "Rumus lama: `{=MIN(IF(B2:B11=\"Bali\";C2:C11*D2:D11))}`. Tulis ulang di F2: nilai transaksi **terkecil** di **Bali**."
+    jawaban: '=MIN(FILTER(C2:C11*D2:D11;B2:B11="Bali"))'
+    wajib_fungsi: [MIN, FILTER]
+    petunjuk:
+      - "Polanya sama dengan kartu sebelumnya, hanya MAX menjadi MIN."
+      - "`=MIN(FILTER(C2:C11*D2:D11;B2:B11=\"Bali\"))`"
+    penjelasan: "Hasilnya 1.320.000 (Sari). Di Excel 365 ada juga `MINIFS`/`MAXIFS`, tetapi keduanya tidak bisa menghitung Qty × Harga di dalam rumus; FILTER bisa."
+
+  - jenis: langkah
+    judul: "Membongkar SUM(1/COUNTIF)"
+    isi: "Rumus lama `{=SUM(1/COUNTIF(A2:A11;A2:A11))}` menghitung jumlah sales yang **berbeda**. Kenapa bisa?"
+    langkah:
+      - teks: "`COUNTIF(A2:A11;A2:A11)`: tiap baris menghitung berapa kali nama sales itu muncul. Rina 3 kali, Budi 2 kali."
+        rumus: '=COUNTIF(A2:A11;A2:A11)'
+      - teks: "`1/…`: Rina mendapat 1/3 di tiap barisnya (tiga baris), Budi 1/2 (dua baris). Setiap orang totalnya tepat **1**."
+        rumus: '=1/COUNTIF(A2:A11;A2:A11)'
+      - teks: "SUM menjumlahkan semuanya: **4** sales. Cerdik, tetapi sulit dibaca."
+        rumus: '=SUM(1/COUNTIF(A2:A11;A2:A11))'
+      - teks: "Cara 365: ambil daftar unik, lalu hitung barisnya. Maksudnya langsung terbaca."
+        rumus: '=ROWS(UNIQUE(A2:A11))'
+
+  - jenis: pilihan
+    judul: Hitung wilayah
+    tanya: "Kamu ingin tahu ada berapa **wilayah** yang berbeda. Rumus mana yang paling tepat di Excel 365?"
+    pilihan:
+      - teks: '`=ROWS(UNIQUE(B2:B11))`'
+        benar: true
+        alasan: "Benar: 3 wilayah. Mudah dibaca dan cukup diakhiri Enter."
+      - teks: '`=SUM(1/COUNTIF(B2:B11;B2:B11))`'
+        alasan: "Hasilnya juga 3, tetapi itu trik lama yang sulit dipahami pembaca berikutnya. Saat migrasi, ganti dengan UNIQUE."
+      - teks: '`=COUNTA(B2:B11)`'
+        alasan: "COUNTA menghitung semua sel berisi: 10, termasuk yang dobel."
+
+  - jenis: teks
+    judul: "Rumus raksasa INDEX/SMALL/IF/ROW"
+    isi: |
+      Untuk menampilkan daftar transaksi yang memenuhi syarat, file lama biasanya memakai rumus seperti ini, dimasukkan dengan CSE lalu **disalin** ke kanan dan ke bawah sebanyak baris yang *mungkin* dibutuhkan:
+
+      ```
+      {=IFERROR(INDEX(A$2:A$11;SMALL(IF($B$2:$B$11="Bali";ROW($B$2:$B$11)-1);ROW(1:1)));"")}
+      ```
+
+      Kalau data bertambah dan salinannya kurang, sebagian hasil hilang tanpa peringatan. Di Excel 365, semuanya diganti **satu** rumus yang tumpah sesuai jumlah hasil:
+
+      ```
+      =FILTER(A2:D11;B2:B11="Bali")
+      ```
+    lembar:
+      rumus: '=FILTER(A2:D11;B2:B11="Bali")'
+      bisa_ubah: true
+
+  - jenis: susun
+    judul: Susun penggantinya
+    tanya: "Susun **satu** rumus yang menggantikan rumus INDEX/SMALL/IF/ROW untuk transaksi **Jawa Timur**, diurutkan dari Qty terbesar. Ada potongan pengecoh."
+    potongan: ['=SORT(', 'FILTER(', 'A2:D11', ';', 'B2:B11="Jawa Timur"', ')', ';', '3', ';', '-1', ')', 'SMALL(', 'ROW(1:1)']
+    jawaban: '=SORT(FILTER(A2:D11;B2:B11="Jawa Timur");3;-1)'
+    penjelasan: "FILTER menyaring, SORT mengurutkan kolom ke-3 (Qty) dari besar ke kecil. SMALL dan ROW(1:1) hanya dibutuhkan cara lama."
+
+  - jenis: teks
+    judul: "Tanda @ di file lama"
+    isi: |
+      Membuka file lama di Excel 365, kamu mungkin melihat rumus seperti `=@C2:C11`. Excel lama diam-diam mengambil **satu** sel dari rentang, yaitu sel di **baris yang sama** dengan rumusnya (*irisan implisit*). Excel 365 menuliskan perilaku itu sebagai operator `@`, supaya hasilnya tetap sama seperti dulu.
+
+      - `=@C2:C11` di baris 2 → hanya C2.
+      - `=C2:C11` (tanpa @) → kesepuluh nilai, tumpah.
+
+      Jangan menghapus `@` sembarangan: rumus bisa berubah menjadi spill dan menabrak data di bawahnya (`#SPILL!`). Hapus hanya bila memang ingin hasil semua baris. Sel rumus di lembar ini ada di baris 2.
+    lembar:
+      rumus: '=@C2:C11'
+      bisa_ubah: true
+      contoh:
+        - {label: "Dengan @: satu nilai", rumus: '=@C2:C11'}
+        - {label: "Tanpa @: tumpah", rumus: '=C2:C11'}
+        - {label: "Dengan @: Qty × Harga baris 2", rumus: '=@C2:C11*@D2:D11'}
+
+  - jenis: ketik
+    judul: Perbaiki rumus hasil konversi
+    tanya: "Rumus di F2 berasal dari file lama dan hanya menampilkan satu nilai. Yang diinginkan: nilai transaksi (Qty × Harga) **semua** baris. Perbaiki, lalu tekan **Periksa**."
+    awal: '=@C2:C11*@D2:D11'
+    jawaban: '=C2:C11*D2:D11'
+    petunjuk:
+      - "Operator `@` mengambil satu sel dari baris yang sama."
+      - "Hapus kedua tanda `@`."
+    penjelasan: "Tanpa `@`, rumus mengalikan seluruh kolom dan hasilnya tumpah sepuluh baris. Pastikan area di bawahnya kosong."
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - Kurung kurawal `{ }` menandai rumus CSE lama; di Excel 365 tidak diketik, cukup **Enter**.
+      - `{=SUM(C*D)}` → `=SUM(C*D)`; `SUMPRODUCT` tidak wajib lagi.
+      - `MAX(IF(…))`, `MIN(IF(…))`, `SUM(IF(…))` → fungsi yang sama dengan `FILTER(nilai;syarat)` di dalamnya.
+      - `SUM(1/COUNTIF(…))` → `ROWS(UNIQUE(…))`.
+      - INDEX/SMALL/IF/ROW yang disalin → satu `FILTER` (plus `SORT` bila perlu).
+      - `@` di file lama berarti "satu sel dari baris yang sama"; hapus hanya bila ingin hasil yang tumpah.
+
+      Berikutnya: migrasikan empat rumus CSE di Excel sungguhan lewat proyek.

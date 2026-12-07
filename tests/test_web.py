@@ -50,11 +50,11 @@ def test_halaman_publik(client, path):
 
 
 def test_pelajaran_belum_tersedia_404(client):
-    assert client.get("/belajar/migrasi-365/cse-ke-dynamic-array").status_code == 404
+    assert client.get("/belajar/migrasi-365/sumifs-unique-pivot").status_code == 404
     assert client.get("/belajar/tidak-ada/apa").status_code == 404
 
 
-@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort", "/belajar/dynamic-arrays/unique", "/belajar/dynamic-arrays/sequence", "/belajar/dynamic-arrays/spill", "/belajar/fondasi-365/xlookup", "/belajar/fondasi-365/table", "/belajar/fondasi-365/ifs-switch", "/belajar/fondasi-365/textjoin", "/belajar/migrasi-365/vlookup-ke-xlookup"])
+@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort", "/belajar/dynamic-arrays/unique", "/belajar/dynamic-arrays/sequence", "/belajar/dynamic-arrays/spill", "/belajar/fondasi-365/xlookup", "/belajar/fondasi-365/table", "/belajar/fondasi-365/ifs-switch", "/belajar/fondasi-365/textjoin", "/belajar/migrasi-365/vlookup-ke-xlookup", "/belajar/migrasi-365/cse-ke-dynamic-array"])
 def test_kartu_dirender_server(client, path):
     from app import konten
     r = client.get(path)
@@ -102,7 +102,7 @@ def test_sitemap_dan_robots(client):
     assert PEL in r.text and "/belajar/dynamic-arrays/sort" in r.text and "/referensi/FILTER" in r.text
     assert "/belajar/dynamic-arrays/unique" in r.text and "/belajar/dynamic-arrays/sequence" in r.text
     assert "/belajar/dynamic-arrays/spill" in r.text and "/belajar/fondasi-365/xlookup" in r.text
-    assert "/belajar/fondasi-365/table" in r.text and "/belajar/fondasi-365/ifs-switch" in r.text and "/belajar/fondasi-365/textjoin" in r.text and "/belajar/migrasi-365/vlookup-ke-xlookup" in r.text and "/belajar/migrasi-365/cse-ke-dynamic-array" not in r.text
+    assert "/belajar/fondasi-365/table" in r.text and "/belajar/fondasi-365/ifs-switch" in r.text and "/belajar/fondasi-365/textjoin" in r.text and "/belajar/migrasi-365/vlookup-ke-xlookup" in r.text and "/belajar/migrasi-365/cse-ke-dynamic-array" in r.text and "/belajar/migrasi-365/sumifs-unique-pivot" not in r.text
     assert "Disallow: /admin/" in client.get("/robots.txt").text
 
 

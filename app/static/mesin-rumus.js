@@ -14,6 +14,7 @@ const S = v => ({r:1,c:1,d:[[v]]});
 
 function tokenize(src){
   let s = src.trim();
+  if(s.startsWith("{=")) throw new XErr("#ERR","Kurung kurawal { } bukan bagian yang diketik: dulu Excel menambahkannya saat Ctrl+Shift+Enter. Di Excel 365, ketik rumusnya tanpa { } lalu tekan Enter.");
   if(!s.startsWith("=")) throw new XErr("#ERR","Rumus di Excel selalu diawali tanda sama dengan (=).");
   s = s.slice(1);
   if(/\d\.\d{3}\.\d{3}/.test(s.replace(/"[^"]*"/g,""))) throw new XErr("#ERR","Tulis angka tanpa pemisah ribuan, mis. 5000000 (bukan 5.000.000).");
@@ -39,7 +40,7 @@ function tokenize(src){
       if(s[i+m[0].length]==="["){ const j=akhirKurung(s,i+m[0].length); toks.push({t:"tabel",nama:m[0],isi:s.slice(i+m[0].length+1,j)}); i=j+1; continue; }
       toks.push({t:"name",v:m[0].toUpperCase(),asli:m[0]}); i+=m[0].length; continue;
     }
-    if((m=/^(<>|<=|>=|[=<>+\-*\/&])/.exec(rest))){ toks.push({t:"op",v:m[0]}); i+=m[0].length; continue; }
+    if((m=/^(<>|<=|>=|[=<>+\-*\/&@])/.exec(rest))){ toks.push({t:"op",v:m[0]}); i+=m[0].length; continue; }
     if(ch==="("||ch===")"){ toks.push({t:ch}); i++; continue; }
     if(ch===","||ch===";"){ toks.push({t:","}); i++; continue; }
     throw new XErr("#ERR",`Karakter "${ch}" tidak dikenali.`);
@@ -81,6 +82,16 @@ function truthy(x){
 }
 function nargs(name,args,min,max){
   if(args.length<min||args.length>max) throw new XErr("#ERR",`${name} butuh ${min===max?min:min+"–"+max} argumen, kamu memberi ${args.length}.`);
+}
+/** Angka dari argumen fungsi agregat: di rentang hanya angka yang dihitung, nilai tunggal diubah ke angka. */
+function angkaDari(args){
+  const out=[];
+  for(const a of args){ if(a===null) continue;
+    for(const row of a.d) for(const v of row){
+      if(typeof v==="string"&&KODE_GALAT.has(v)) throw new XErr(v,`Ada ${v} di dalam data yang dihitung.`);
+      if(typeof v==="number") out.push(v); else if(a.r===1&&a.c===1&&v!==null) out.push(num(v));
+    } }
+  return out;
 }
 const KODE_GALAT = new Set(["#N/A","#VALUE!","#REF!","#DIV/0!","#NAME?","#NUM!","#CALC!","#SPILL!","#NULL!"]);
 function truthyIf(x,nama){
@@ -289,6 +300,16 @@ const FN = {
     if(nilai.galat) return ganti;
     return perSel("IFERROR",[nilai,ganti],([v,g])=>KODE_GALAT.has(v)?g:v);
   },
+  SUMPRODUCT(args){
+    if(!args.length||args.some(a=>a===null)) throw new XErr("#ERR","SUMPRODUCT butuh minimal 1 rentang.");
+    const r=args[0].r, c=args[0].c;
+    if(args.some(a=>a.r!==r||a.c!==c)) throw new XErr("#VALUE!","Semua rentang SUMPRODUCT harus berukuran sama.");
+    let s=0; for(let i=0;i<r;i++) for(let j=0;j<c;j++){ let p=1; for(const a of args){ const v=a.d[i][j]; p*= typeof v==="number"?v: typeof v==="boolean"?0: 0; } s+=p; }
+    return S(s);
+  },
+  MAX(args){ const v=angkaDari(args); return S(v.length?Math.max(...v):0); },
+  MIN(args){ const v=angkaDari(args); return S(v.length?Math.min(...v):0); },
+  AVERAGE(args){ const v=angkaDari(args); if(!v.length) throw new XErr("#DIV/0!","AVERAGE tidak menemukan angka untuk dirata-rata."); return S(v.reduce((a,b)=>a+b,0)/v.length); },
   TEXTJOIN(args){
     if(args.length<3) throw new XErr("#ERR",`TEXTJOIN butuh minimal 3 argumen (pemisah; abaikan_kosong; teks), kamu memberi ${args.length}.`);
     if(args[1]===null) throw new XErr("#ERR","Argumen kedua TEXTJOIN (abaikan_kosong) tidak boleh kosong: isi TRUE atau FALSE.");
@@ -337,7 +358,19 @@ function evaluate(src, grid){
   function concat(){ let a=add(); while(isOp("&")){ next(); const b=add(); a=bc(a,b,(x,y)=>txt(x)+txt(y)); } return a; }
   function add(){ let a=mul(); while(isOp("+")||isOp("-")){ const op=next().v, b=mul(); a=bc(a,b,(x,y)=>op==="+"?num(x)+num(y):num(x)-num(y)); } return a; }
   function mul(){ let a=unary(); while(isOp("*")||isOp("/")){ const op=next().v, b=unary(); a=bc(a,b,(x,y)=>{ if(op==="/"){ if(num(y)===0) throw new XErr("#DIV/0!","Pembagian dengan nol."); return num(x)/num(y);} return num(x)*num(y); }); } return a; }
-  function unary(){ if(isOp("-")){ next(); return mapA(unary(),x=>-num(x)); } if(isOp("+")){ next(); return unary(); } return primary(); }
+  // @ = irisan implisit: dari rentang satu kolom, ambil sel di baris yang sama dengan sel rumus (grid.barisRumus)
+  function irisan(){
+    next();
+    const t=peek();
+    if(t&&t.t==="ref"){
+      next(); const b=grid.barisRumus;
+      if(t.r1===t.r2&&t.c1===t.c2) return S(grid[t.r1]&&grid[t.r1][t.c1]!==undefined?grid[t.r1][t.c1]:null);
+      if(t.c1!==t.c2||b===undefined||b<t.r1||b>t.r2) throw new XErr("#VALUE!",`@${t.txt} tidak beririsan dengan baris sel rumus. Operator @ mengambil satu sel dari baris yang sama.`);
+      return S(grid[b]&&grid[b][t.c1]!==undefined?grid[b][t.c1]:null);
+    }
+    const v=unary(); return S(v.d[0][0]);
+  }
+  function unary(){ if(isOp("@")) return irisan(); if(isOp("-")){ next(); return mapA(unary(),x=>-num(x)); } if(isOp("+")){ next(); return unary(); } return primary(); }
   function primary(){
     let t=next();
     if(!t) throw new XErr("#ERR","Rumus belum lengkap.");

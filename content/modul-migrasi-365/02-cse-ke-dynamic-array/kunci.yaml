@@ -1,0 +1,47 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_cse.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: migrasi-365-02-cse-ke-dynamic-array
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [16920000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SUM"]   # dicek di teks rumus
+    pesan:
+      lulus: "Di Excel 365, semua rumus bisa menghitung array tanpa Ctrl+Shift+Enter."
+      petunjuk: "Kurung kurawal tidak diketik. Cukup =SUM(Data!C2:C11*Data!D2:D11) lalu Enter."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [2700000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MAX", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "MAX(IF(...)) tanpa Ctrl+Shift+Enter dan lebih mudah dibaca."
+      petunjuk: "Saring dulu nilainya, lalu ambil maksimumnya: MAX(FILTER(Data!C2:C11*Data!D2:D11;Data!B2:B11=\"Jawa Timur\"))."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [4]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Siapa pun yang membaca rumus ini langsung paham maksudnya."
+      petunjuk: "Ambil daftar unik, lalu hitung barisnya: ROWS(UNIQUE(Data!A2:A11))."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Tono", "Bali", 5, 300000]
+      - ["Rina", "Bali", 10, 150000]
+      - ["Sari", "Bali", 11, 120000]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu rumus pendek menggantikan puluhan salinan rumus panjang."
+      petunjuk: "FILTER(Data!A2:D11;Data!B2:B11=\"Bali\"). Hasilnya tumpah sendiri, tanpa menyalin rumus."

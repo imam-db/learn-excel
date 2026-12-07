@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Pelajaran Rumus CSE → dynamic array (14 kartu + proyek 4 soal); SUMPRODUCT, MAX, MIN, AVERAGE, operator @ di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran VLOOKUP → XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Migrasi ke 365; VLOOKUP dan IFERROR di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran TEXTJOIN & CONCAT (16 kartu + proyek 4 soal); modul Fondasi 365 lengkap; fungsi teks di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran IFS & SWITCH (15 kartu + proyek 4 soal); IF, IFS, SWITCH di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
@@ -18,6 +19,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pelajaran Rumus CSE → dynamic array
+
+### Ditambah
+- Pelajaran **Rumus CSE → dynamic array** (14 kartu), pelajaran 2 modul Migrasi ke 365:
+  - arti kurung kurawal `{ }` dan Ctrl+Shift+Enter, SUM per baris (dan SUMPRODUCT) yang kini cukup Enter, kamus pola lama → 365 beserta prasyarat versi;
+  - `SUM(IF)`/`MAX(IF)`/`MIN(IF)` menjadi fungsi yang sama dengan FILTER, membongkar `SUM(1/COUNTIF)` menjadi `ROWS(UNIQUE)`;
+  - rumus INDEX/SMALL/IF/ROW yang disalin menjadi satu FILTER (+ SORT);
+  - operator `@` (irisan implisit) di file lama, dengan kartu perbaiki yang menghapus `@`.
+- Proyek 4 soal: setiap soal memberi rumus CSE lama yang harus ditulis ulang (total penjualan, transaksi terbesar Jawa Timur, jumlah sales berbeda, transaksi Bali). Dibuat oleh `scripts/buat_soal_cse.py`.
+- Mesin rumus: `SUMPRODUCT`, `MAX`, `MIN`, `AVERAGE`, operator `@`, dan pesan khusus bila rumus diketik dengan `{=`. Total 85 tes.
+
+### Diubah
+- Tes web memakai "SUMIFS + UNIQUE vs PivotTable" sebagai contoh pelajaran yang belum tersedia.
+- Dokumen: `docs/specs/format-kartu.md`, `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-07 — Pelajaran VLOOKUP → XLOOKUP
 
