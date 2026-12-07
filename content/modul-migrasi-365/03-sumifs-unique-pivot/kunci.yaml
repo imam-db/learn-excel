@@ -1,0 +1,53 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_sumifs_unique.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: migrasi-365-03-sumifs-unique-pivot
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Jawa Barat", 13800000]
+      - ["Jawa Timur", 10300000]
+      - ["Bali", 9500000]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "SUMIFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Ubah satu angka di Data: laporan ini langsung ikut berubah, tanpa Refresh."
+      petunjuk: "HSTACK(UNIQUE(Data!A2:A13);SUMIFS(Data!D2:D13;Data!A2:A13;UNIQUE(Data!A2:A13)))."
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Kopi", 20300000]
+      - ["Teh", 8300000]
+      - ["Gula", 5000000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SUMIFS", "SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "Peringkat produk yang selalu mutakhir."
+      petunjuk: "Bungkus tabel dua kolom dengan SORT, urutkan kolom ke-2 menurun: SORT(HSTACK(UNIQUE(...);SUMIFS(...));2;-1)."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Jawa Barat", 7500000]
+      - ["Jawa Timur", 4300000]
+      - ["Bali", 4800000]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "SUMIFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Dua syarat sekaligus, tetap satu rumus."
+      petunjuk: "Tambahkan pasangan kriteria kedua: SUMIFS(Data!D2:D13;Data!A2:A13;UNIQUE(Data!A2:A13);Data!C2:C13;\"Feb\")."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [6300000, 7500000]
+      - [6000000, 4300000]
+      - [4700000, 4800000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SUMIFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tabel silang dari satu rumus: inilah PivotTable versi rumus."
+      petunjuk: "Kriteria wilayah tegak (UNIQUE), kriteria bulan mendatar (TRANSPOSE(UNIQUE(...))): SUMIFS(Data!D2:D13;Data!A2:A13;UNIQUE(Data!A2:A13);Data!C2:C13;TRANSPOSE(UNIQUE(Data!C2:C13)))."

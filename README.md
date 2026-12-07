@@ -2,7 +2,7 @@
 
 Platform belajar Excel 365 berbahasa Indonesia: pelajaran singkat, kasus kerja Indonesia, dan latihan yang dinilai otomatis.
 
-Status: **web MVP berjalan lokal** (belum deploy). Pelajaran tersedia (format kartu interaktif): modul Dynamic arrays lengkap (Spill & operator #, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE), dan modul Fondasi 365 lengkap (Table & structured references, XLOOKUP, IFS & SWITCH, TEXTJOIN & CONCAT), serta Migrasi ke 365: VLOOKUP → XLOOKUP dan Rumus CSE → dynamic array.
+Status: **web MVP berjalan lokal** (belum deploy). Semua 12 pelajaran MVP tersedia dalam format kartu interaktif: modul Fondasi 365 (Table & structured references, XLOOKUP, IFS & SWITCH, TEXTJOIN & CONCAT), Dynamic arrays (Spill & operator #, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE), dan Migrasi ke 365 (VLOOKUP → XLOOKUP, Rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable).
 
 ## Menjalankan
 

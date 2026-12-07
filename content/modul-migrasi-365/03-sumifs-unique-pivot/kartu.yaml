@@ -1,0 +1,170 @@
+judul: "SUMIFS + UNIQUE vs PivotTable: laporan ringkas yang memperbarui diri"
+modul_label: "Modul 3 · Migrasi ke 365 · Pelajaran 3 dari 3"
+ringkas: "Membuat laporan ringkas dengan rumus di Excel 365 lewat kartu interaktif: daftar dengan UNIQUE, SUMIFS dengan kriteria berupa array yang tumpah, dua syarat, COUNTIFS, tabel silang wilayah × bulan dengan TRANSPOSE, dan kapan PivotTable tetap pilihan yang tepat. Ditutup proyek di Excel asli."
+durasi: "± 14 menit"
+data:
+  - [Wilayah, Produk, Bulan, Nilai]
+  - [Jawa Barat, Kopi, Jan, 4500000]
+  - [Jawa Timur, Teh, Jan, 2100000]
+  - [Bali, Kopi, Jan, 3200000]
+  - [Jawa Barat, Gula, Jan, 1800000]
+  - [Jawa Timur, Kopi, Jan, 3900000]
+  - [Bali, Teh, Jan, 1500000]
+  - [Jawa Barat, Teh, Feb, 2400000]
+  - [Jawa Timur, Gula, Feb, 2000000]
+  - [Bali, Kopi, Feb, 3600000]
+  - [Jawa Barat, Kopi, Feb, 5100000]
+  - [Jawa Timur, Teh, Feb, 2300000]
+  - [Bali, Gula, Feb, 1200000]
+
+kartu:
+  - jenis: teks
+    judul: Laporan bulanan yang selalu ketinggalan
+    isi: |
+      Setiap awal bulan, admin penjualan membuat ringkasan **total per wilayah**. Dulu caranya dua:
+
+      1. **PivotTable**: cepat dibuat, tetapi harus di-*Refresh* setiap data berubah. Lupa sekali, angka di laporan sudah basi.
+      2. **SUMIF** dengan daftar wilayah yang **diketik manual**: wilayah baru tidak akan pernah muncul sampai seseorang menambahkannya.
+
+      Di Excel 365, ringkasan bisa dibuat dengan **satu rumus** yang daftar dan angkanya selalu mengikuti data.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Tebak dulu
+    tanya: "Hitung manual: berapa total Nilai wilayah **Bali**?"
+    lembar: {}
+    pilihan:
+      - teks: "9.500.000"
+        benar: true
+        alasan: "Tepat: 3.200.000 + 1.500.000 + 3.600.000 + 1.200.000. Menghitung seperti ini untuk setiap wilayah dan setiap bulan cepat melelahkan; biar rumus yang bekerja."
+      - teks: "6.800.000"
+        alasan: "Itu baru baris Kopi saja. Bali punya empat baris."
+      - teks: "4.700.000"
+        alasan: "Itu total Bali bulan Jan saja."
+
+  - jenis: langkah
+    judul: Membangun ringkasan dengan rumus
+    langkah:
+      - teks: "**Langkah 1:** daftar wilayah tanpa dobel. `UNIQUE` menggantikan kolom baris PivotTable."
+        rumus: '=UNIQUE(A2:A13)'
+      - teks: "**Langkah 2:** total satu wilayah. `SUMIFS(rentang_nilai; rentang_kriteria; kriteria)`."
+        pilih_baris: {rentang: A2:D13, syarat: 'A2:A13="Jawa Barat"'}
+        rumus: '=SUMIFS(D2:D13;A2:A13;"Jawa Barat")'
+      - teks: "**Langkah 3:** kriterianya diganti seluruh daftar `UNIQUE(A2:A13)`. SUMIFS menghitung satu total **per wilayah**, dan hasilnya tumpah."
+        rumus: '=SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13))'
+      - teks: "**Langkah 4:** satukan daftar dan totalnya dengan `HSTACK`. Inilah laporan PivotTable sederhana, dalam satu rumus."
+        rumus: '=HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13)))'
+
+  - jenis: teks
+    judul: Cara menulis SUMIFS
+    isi: |
+      ```
+      =SUMIFS(rentang_nilai; rentang_kriteria1; kriteria1; [rentang_kriteria2; kriteria2]; …)
+      ```
+
+      | Argumen | Arti |
+      | --- | --- |
+      | `rentang_nilai` | Yang dijumlahkan, mis. kolom Nilai `D2:D13`. **Selalu di depan** |
+      | `rentang_kriteria; kriteria` | Pasangan syarat, mis. `A2:A13;"Bali"`. Boleh sampai 127 pasangan |
+
+      - Kriteria boleh memakai operator dalam tanda kutip: `">3000000"`, `"<>Teh"`.
+      - Kriteria boleh berupa **array** (mis. `UNIQUE(…)`): hasilnya satu total per nilai, tumpah.
+      - Keluarganya sama: `COUNTIFS` (menghitung baris) dan `AVERAGEIFS` (rata-rata).
+
+      **Prasyarat:** kriteria berupa array yang tumpah butuh dynamic array: Excel 365, Excel 2021 ke atas, atau Excel for the web.
+
+  - jenis: ketik
+    judul: Total per produk
+    tanya: "Tulis rumus di F2 yang menampilkan **daftar produk** (tanpa dobel) dan **total Nilai** tiap produk, dalam dua kolom."
+    jawaban: '=HSTACK(UNIQUE(B2:B13);SUMIFS(D2:D13;B2:B13;UNIQUE(B2:B13)))'
+    wajib_fungsi: [SUMIFS, UNIQUE]
+    petunjuk:
+      - "Polanya sama dengan wilayah, hanya kolomnya B (Produk)."
+      - "`=HSTACK(UNIQUE(B2:B13);SUMIFS(D2:D13;B2:B13;UNIQUE(B2:B13)))`"
+    penjelasan: "Kopi 20,3 juta, Teh 8,3 juta, Gula 5 juta. Produk baru di data langsung muncul sebagai baris baru."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di F2 seharusnya menampilkan total Nilai per wilayah, tetapi hasilnya nol semua. Perbaiki, lalu tekan **Periksa**."
+    awal: '=SUMIFS(A2:A13;D2:D13;UNIQUE(A2:A13))'
+    jawaban: '=SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13))'
+    wajib_fungsi: [SUMIFS]
+    petunjuk:
+      - "Kebiasaan dari SUMIF: di sana rentang yang dijumlahkan ada di **belakang**. Di SUMIFS?"
+      - "Tukar dua argumen pertama: rentang nilai `D2:D13` di depan, rentang kriteria `A2:A13` sesudahnya."
+    penjelasan: "SUMIF: `SUMIF(rentang; kriteria; rentang_jumlah)`. SUMIFS: `SUMIFS(rentang_jumlah; rentang; kriteria; …)`. Saat migrasi, pakai SUMIFS saja untuk satu syarat maupun banyak, supaya urutannya selalu sama."
+
+  - jenis: pilihan
+    judul: Data berubah
+    tanya: "Nilai baris pertama (Jawa Barat, Kopi, Jan) dikoreksi dari 4.500.000 menjadi 5.000.000. Laporan mana yang **langsung** ikut berubah?"
+    pilihan:
+      - teks: "Laporan rumus SUMIFS + UNIQUE"
+        benar: true
+        alasan: "Benar. Rumus dihitung ulang otomatis. PivotTable baru berubah setelah di-Refresh (Data → Refresh All)."
+      - teks: PivotTable
+        alasan: "PivotTable menyimpan salinan data (cache) dan baru diperbarui saat di-Refresh."
+      - teks: Keduanya sama-sama langsung
+        alasan: "Tidak untuk PivotTable, kecuali di-Refresh. Inilah sumber laporan yang angkanya basi."
+
+  - jenis: susun
+    judul: Dua syarat
+    tanya: "Susun rumus untuk total Nilai **bulan Feb** tiap wilayah (urutan seperti `UNIQUE(A2:A13)`). Ada potongan pengecoh."
+    potongan: ['=SUMIFS(', 'D2:D13', ';', 'A2:A13', ';', 'UNIQUE(A2:A13)', ';', 'C2:C13', ';', '"Feb"', ')', 'SUMIF(', 'B2:B13']
+    jawaban: '=SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13);C2:C13;"Feb")'
+    penjelasan: "Pasangan kedua `C2:C13;\"Feb\"` menambahkan syarat bulan. Hasilnya Jawa Barat 7,5 juta, Jawa Timur 4,3 juta, Bali 4,8 juta."
+
+  - jenis: langkah
+    judul: Tabel silang tanpa PivotTable
+    isi: Kekuatan utama PivotTable adalah tabel silang, mis. wilayah × bulan. Dengan rumus pun bisa.
+    langkah:
+      - teks: "Daftar bulan dari `UNIQUE` tersusun **tegak**."
+        rumus: '=UNIQUE(C2:C13)'
+      - teks: "`TRANSPOSE` membuatnya **mendatar**: Jan, Feb menjadi judul kolom."
+        rumus: '=TRANSPOSE(UNIQUE(C2:C13))'
+      - teks: "SUMIFS dengan kriteria wilayah **tegak** dan kriteria bulan **mendatar** menghitung setiap pasangan: hasilnya 3 baris × 2 kolom."
+        rumus: '=SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13);C2:C13;TRANSPOSE(UNIQUE(C2:C13)))'
+
+  - jenis: ketik
+    judul: Hitung transaksi besar
+    tanya: "Tulis rumus di F2 yang menampilkan daftar wilayah dan **jumlah transaksi** bernilai **di atas 3.000.000** di tiap wilayah."
+    jawaban: '=HSTACK(UNIQUE(A2:A13);COUNTIFS(A2:A13;UNIQUE(A2:A13);D2:D13;">3000000"))'
+    wajib_fungsi: [COUNTIFS, UNIQUE]
+    petunjuk:
+      - "COUNTIFS tidak punya rentang nilai; langsung pasangan syarat."
+      - "Syarat kedua: `D2:D13;\">3000000\"`. Operatornya ditulis di dalam tanda kutip."
+    penjelasan: "Jawa Barat 2, Jawa Timur 1, Bali 2. Dengan PivotTable, ini butuh filter nilai tambahan; dengan rumus cukup satu pasangan syarat."
+
+  - jenis: teks
+    judul: "Kapan tetap memakai PivotTable?"
+    isi: |
+      Rumus bukan pengganti PivotTable untuk segala hal.
+
+      | Pakai rumus (SUMIFS + UNIQUE) | Pakai PivotTable |
+      | --- | --- |
+      | Laporan rutin dengan bentuk tetap | Eksplorasi cepat: geser-geser dimensi |
+      | Harus selalu mutakhir tanpa Refresh | Data sangat besar atau dari Power Pivot/Data Model |
+      | Hasil dipakai rumus lain | Pengguna laporan tidak membaca rumus |
+
+      Di Excel 365 versi terbaru juga ada **GROUPBY** dan **PIVOTBY**, yang membuat ringkasan seperti ini dengan satu fungsi. Keduanya belum tersedia di semua kanal pembaruan; dibahas di modul Ringkas data.
+
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+    lembar:
+      rumus: '=SORT(HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13)));2;-1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Wilayah, urut total terbesar", rumus: '=SORT(HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13)));2;-1)'}
+        - {label: "Rata-rata nilai per produk", rumus: '=HSTACK(UNIQUE(B2:B13);AVERAGEIFS(D2:D13;B2:B13;UNIQUE(B2:B13)))'}
+        - {label: "Dengan baris Total", rumus: '=VSTACK(HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13)));HSTACK("Total";SUM(D2:D13)))'}
+        - {label: "Produk × bulan", rumus: '=SUMIFS(D2:D13;B2:B13;UNIQUE(B2:B13);C2:C13;TRANSPOSE(UNIQUE(C2:C13)))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `UNIQUE` membuat daftar (pengganti baris PivotTable atau daftar yang diketik manual).
+      - `SUMIFS(nilai; rentang; UNIQUE(rentang))` menghitung satu total per item, tumpah.
+      - `HSTACK` menyatukan daftar dan totalnya; `SORT` mengurutkannya.
+      - Tambah pasangan syarat untuk filter (`C2:C13;"Feb"`); `COUNTIFS` dan `AVERAGEIFS` bekerja sama.
+      - Kriteria tegak × kriteria mendatar (`TRANSPOSE`) menghasilkan tabel silang.
+      - Laporan rumus selalu mutakhir; PivotTable tetap unggul untuk eksplorasi dan data besar.
+
+      Berikutnya: buat ulang empat laporan PivotTable dengan rumus di Excel sungguhan lewat proyek.

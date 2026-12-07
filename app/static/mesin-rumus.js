@@ -93,6 +93,30 @@ function angkaDari(args){
     } }
   return out;
 }
+/** Kriteria gaya COUNTIF: "Bali", ">3000000", "<>Teh", atau angka. Hasilnya fungsi pencocok satu nilai. */
+function kriteria(k){
+  let op="=", v=k;
+  if(typeof k==="string"){ const m=/^(<>|<=|>=|=|<|>)(.*)$/.exec(k); if(m){ op=m[1]; v=m[2]; if(v.trim()!==""&&!isNaN(Number(v))) v=Number(v); } }
+  return x=>x!==null&&cmp(op,x,v);
+}
+/** SUMIFS/COUNTIFS/AVERAGEIFS: pasangan (rentang; kriteria). Kriteria boleh array: hasilnya satu nilai per
+ *  posisi kriteria (disamakan ukurannya seperti operator), jadi UNIQUE(...) sebagai kriteria ikut tumpah. */
+function agregatIfs(nama,args,pakaiRentangNilai,ringkas){
+  if(args.some(a=>a===null)) throw new XErr("#ERR",`Ada argumen ${nama} yang kosong.`);
+  const awal=pakaiRentangNilai?1:0, pasangan=args.slice(awal);
+  if(!pasangan.length||pasangan.length%2) throw new XErr("#ERR",`${nama} butuh ${pakaiRentangNilai?"rentang nilai, lalu ":""}pasangan rentang_kriteria;kriteria.`);
+  const rentang=[], krit=[];
+  for(let i=0;i<pasangan.length;i+=2){ rentang.push(pasangan[i].d.flat()); krit.push(pasangan[i+1]); }
+  const acuan=pakaiRentangNilai?args[0]:pasangan[0], n=acuan.r*acuan.c;
+  if([acuan,...pasangan.filter((_,i)=>i%2===0)].some(a=>a.r!==acuan.r||a.c!==acuan.c))
+    throw new XErr("#VALUE!",`Semua rentang ${nama} harus sama ukurannya, mis. sama-sama baris 2 sampai 13.`);
+  const nilai=pakaiRentangNilai?args[0].d.flat():null;
+  return perSel(nama,krit,ks=>{
+    const cocok=ks.map(kriteria), ambil=[];
+    for(let i=0;i<n;i++) if(cocok.every((f,j)=>f(rentang[j][i]))){ if(!nilai) ambil.push(1); else if(typeof nilai[i]==="number") ambil.push(nilai[i]); }
+    return ringkas(ambil);
+  });
+}
 const KODE_GALAT = new Set(["#N/A","#VALUE!","#REF!","#DIV/0!","#NAME?","#NUM!","#CALC!","#SPILL!","#NULL!"]);
 function truthyIf(x,nama){
   if(typeof x==="boolean") return x; if(typeof x==="number") return x!==0; if(x===null) return false;
@@ -185,12 +209,19 @@ const FN = {
   COUNTIF(args){
     nargs("COUNTIF",args,2,2);
     const [rng,krit]=args, nilai=rng.d.flat();
-    return mapA(krit,k=>{
-      let op="=", v=k;
-      if(typeof k==="string"){ const m=/^(<>|<=|>=|=|<|>)(.*)$/.exec(k); if(m){ op=m[1]; v=m[2]; if(v.trim()!==""&&!isNaN(Number(v))) v=Number(v); } }
-      return nilai.filter(x=>x!==null&&cmp(op,x,v)).length;
-    });
+    return mapA(krit,k=>{ const cocok=kriteria(k); return nilai.filter(cocok).length; });
   },
+  SUMIF(args){
+    nargs("SUMIF",args,2,3);
+    const [rng,krit]=args, jumlah=args[2]||rng;
+    if(jumlah.r!==rng.r||jumlah.c!==rng.c) throw new XErr("#VALUE!","Di latihan ini, sum_range SUMIF harus sama ukurannya dengan range.");
+    const nilai=rng.d.flat(), angka=jumlah.d.flat();
+    return mapA(krit,k=>{ const cocok=kriteria(k); let s=0; nilai.forEach((x,i)=>{ if(cocok(x)&&typeof angka[i]==="number") s+=angka[i]; }); return s; });
+  },
+  SUMIFS(args){ return agregatIfs("SUMIFS",args,true,v=>v.reduce((a,b)=>a+b,0)); },
+  AVERAGEIFS(args){ return agregatIfs("AVERAGEIFS",args,true,v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:"#DIV/0!"); },
+  COUNTIFS(args){ return agregatIfs("COUNTIFS",args,false,v=>v.length); },
+  TRANSPOSE(args){ nargs("TRANSPOSE",args,1,1); return transpose(args[0]); },
   HSTACK(args){
     if(!args.length) throw new XErr("#ERR","HSTACK butuh minimal 1 argumen.");
     const r=Math.max(...args.map(a=>a.r)), d=[];

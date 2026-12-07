@@ -29,4 +29,4 @@ modul:
     pelajaran:
       - {slug: vlookup-ke-xlookup, judul: "VLOOKUP → XLOOKUP", folder: 01-vlookup-ke-xlookup}
       - {slug: cse-ke-dynamic-array, judul: "Rumus CSE → dynamic array", folder: 02-cse-ke-dynamic-array}
-      - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable"}
+      - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable", folder: 03-sumifs-unique-pivot}

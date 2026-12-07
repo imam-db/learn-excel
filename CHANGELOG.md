@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Pelajaran SUMIFS + UNIQUE vs PivotTable (12 kartu + proyek 4 soal); semua 12 pelajaran MVP tersedia; keluarga SUMIFS dan TRANSPOSE di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran Rumus CSE → dynamic array (14 kartu + proyek 4 soal); SUMPRODUCT, MAX, MIN, AVERAGE, operator @ di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran VLOOKUP → XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Migrasi ke 365; VLOOKUP dan IFERROR di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran TEXTJOIN & CONCAT (16 kartu + proyek 4 soal); modul Fondasi 365 lengkap; fungsi teks di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
@@ -19,6 +20,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Pelajaran SUMIFS + UNIQUE vs PivotTable
+
+### Ditambah
+- Pelajaran **SUMIFS + UNIQUE vs PivotTable** (12 kartu), pelajaran 3 modul Migrasi ke 365. Dengan ini **semua 12 pelajaran MVP tersedia**.
+  - Ringkasan per wilayah dibangun langkah demi langkah: UNIQUE, SUMIFS satu kriteria, kriteria berupa array, lalu HSTACK.
+  - Cara menulis SUMIFS beserta prasyarat versi, total per produk, dan kartu perbaiki urutan argumen (kebiasaan dari SUMIF).
+  - Rumus yang langsung berubah vs PivotTable yang perlu Refresh, dua syarat (bulan Feb), dan tabel silang wilayah × bulan dengan TRANSPOSE.
+  - COUNTIFS dengan kriteria operator, kapan PivotTable tetap pilihan yang tepat (beserta GROUPBY/PIVOTBY), lab, dan ringkasan.
+- Proyek 4 soal: total per wilayah, produk terlaris, Februari per wilayah, dan matriks wilayah × bulan. Dibuat oleh `scripts/buat_soal_sumifs_unique.py`.
+- Mesin rumus: `SUMIF`, `SUMIFS`, `COUNTIFS`, `AVERAGEIFS` (kriteria boleh array; kriteria tegak dan mendatar menghasilkan tabel silang) dan `TRANSPOSE`.
+
+### Diubah
+- Tes web: karena semua pelajaran sudah tersedia, jalur "pelajaran belum tersedia → 404" diuji dengan menandai satu pelajaran sebagai belum tersedia lewat `monkeypatch`. Total 87 tes.
+- Dokumen: `docs/specs/format-kartu.md`, `docs/roadmap.md`, `README.md`.
 
 ## 2026-12-07 — Pelajaran Rumus CSE → dynamic array
 

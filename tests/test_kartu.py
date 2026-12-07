@@ -57,6 +57,12 @@ RUMUS_PROYEK = {
         "Soal3": "=ROWS(UNIQUE(A2:A11))",
         "Soal4": '=FILTER(A2:D11;B2:B11="Bali")',
     },
+    "modul-migrasi-365/03-sumifs-unique-pivot": {
+        "Soal1": "=HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13)))",
+        "Soal2": "=SORT(HSTACK(UNIQUE(B2:B13);SUMIFS(D2:D13;B2:B13;UNIQUE(B2:B13)));2;-1)",
+        "Soal3": '=HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13);C2:C13;"Feb"))',
+        "Soal4": "=SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13);C2:C13;TRANSPOSE(UNIQUE(C2:C13)))",
+    },
     "modul-dynamic-arrays/01-spill": {
         "Soal1": "=C2:C11*(1+11%)",
         "Soal2": "=C2:C11*D2:D11",
@@ -101,7 +107,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
