@@ -64,9 +64,10 @@ def db_path() -> Path:
 
 @contextmanager
 def db():
-    conn = sqlite3.connect(db_path())
+    conn = sqlite3.connect(db_path(), timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("pragma foreign_keys = on")
+    conn.execute("pragma busy_timeout = 10000")
     try:
         yield conn
         conn.commit()
@@ -77,6 +78,7 @@ def db():
 def init() -> None:
     db_path().parent.mkdir(parents=True, exist_ok=True)
     with db() as c:
+        c.execute("pragma journal_mode = wal")  # pembaca tidak menunggu penulis
         c.executescript(SKEMA)
 
 

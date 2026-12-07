@@ -9,3 +9,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0003](0003-penilai-python-openpyxl.md) | Penilai ditulis dengan Python + openpyxl | Diterima | 2026-12-05 |
 | [0004](0004-web-fastapi-jinja-sqlite.md) | Web MVP memakai FastAPI + Jinja2 + SQLite dalam satu layanan Python | Diterima | 2026-12-05 |
 | [0005](0005-pelajaran-format-kartu-interaktif.md) | Pelajaran memakai format kartu interaktif beranimasi | Diterima | 2026-12-05 |
+| [0006](0006-hosting-satu-kontainer-dengan-disk.md) | Produksi berjalan sebagai satu kontainer dengan disk persisten, bukan serverless | Diterima | 2026-12-07 |

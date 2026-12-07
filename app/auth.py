@@ -21,6 +21,24 @@ def mode_dev() -> bool:
     return not os.environ.get("APP_SECRET")
 
 
+def produksi() -> bool:
+    return os.environ.get("APP_ENV", "").strip().lower() == "produksi"
+
+
+def masalah_konfigurasi() -> list[str]:
+    """Konfigurasi yang wajib ada di produksi (APP_ENV=produksi). Daftar kosong berarti siap."""
+    masalah = []
+    if len(os.environ.get("APP_SECRET", "")) < 32:
+        masalah.append("APP_SECRET wajib diisi, minimal 32 karakter acak")
+    if not os.environ.get("APP_BASE_URL", "").startswith("https://"):
+        masalah.append("APP_BASE_URL wajib diisi dan memakai https://")
+    if not os.environ.get("SMTP_HOST"):
+        masalah.append("SMTP_HOST wajib diisi (tautan masuk dikirim lewat email)")
+    if "@" not in os.environ.get("SMTP_FROM", "") or os.environ.get("SMTP_FROM", "").endswith("@localhost"):
+        masalah.append("SMTP_FROM wajib berisi alamat pengirim di domain sendiri")
+    return masalah
+
+
 def _rahasia() -> str:
     return os.environ.get("APP_SECRET") or "dev-rahasia-jangan-dipakai-di-produksi"
 
@@ -83,8 +101,14 @@ def kirim_tautan(email: str, tautan: str) -> bool:
         "Halo!\n\nKlik tautan berikut untuk masuk (berlaku 15 menit, sekali pakai):\n\n"
         f"{tautan}\n\nAbaikan email ini bila kamu tidak meminta masuk."
     )
-    with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT", "587")), timeout=15) as s:
-        s.starttls()
+    port = int(os.environ.get("SMTP_PORT", "587"))
+    if port == 465:  # TLS langsung (SMTPS)
+        koneksi = smtplib.SMTP_SSL(host, port, timeout=15)
+    else:  # STARTTLS
+        koneksi = smtplib.SMTP(host, port, timeout=15)
+    with koneksi as s:
+        if port != 465:
+            s.starttls()
         if os.environ.get("SMTP_USER"):
             s.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
         s.send_message(msg)

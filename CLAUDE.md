@@ -13,7 +13,8 @@ Platform belajar **Excel 365** berbahasa Indonesia, berbasis latihan yang dinila
 ## Menjalankan
 
 - Web: `python -m uvicorn app.main:app --reload` (konfigurasi `.claude/launch.json` bernama `web`).
-- Tes: `python -m pytest`.
+- Tes: `python -m pytest` (pasang dulu `requirements-dev.txt`; `requirements.txt` hanya dependensi jalan untuk image produksi).
+- Deploy: lihat `docs/specs/deploy.md` dan ADR 0006. Jangan deploy, membuat akun hosting/SMTP, atau mengubah DNS tanpa persetujuan pemilik.
 - Pelajaran baru: buat skrip di `scripts/` (pakai `soal_umum.py`) yang menghasilkan `soal.xlsx` dan `kunci.yaml` sekaligus, tulis `kartu.yaml` (format di `docs/specs/format-kartu.md`, data harus sama dengan lembar Data), daftarkan di `content/kurikulum.yaml`, dan tambahkan rumus acuan proyek ke `RUMUS_PROYEK` di `tests/test_kartu.py`. Fungsi yang belum ada di `app/static/mesin-rumus.js` harus ditambahkan dulu.
 
 ## Prinsip konten

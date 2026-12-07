@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Persiapan deploy: Dockerfile + Compose/Caddy, penjaga konfigurasi produksi, header keamanan, batas laju, `/healthz`, SQLite WAL, skrip cadangan | [deploy](docs/specs/deploy.md), [0006](docs/adr/0006-hosting-satu-kontainer-dengan-disk.md) |
 | 2026-12-07 | — | Uji penilai dengan file yang disimpan Excel desktop 365 asli; #SPILL!/#CALC! dikenali; `spasi_penting`; error di sebagian hasil | [mvp](docs/specs/mvp.md) |
 | 2026-12-07 | — | Pelajaran SUMIFS + UNIQUE vs PivotTable (12 kartu + proyek 4 soal); semua 12 pelajaran MVP tersedia; keluarga SUMIFS dan TRANSPOSE di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran Rumus CSE → dynamic array (14 kartu + proyek 4 soal); SUMPRODUCT, MAX, MIN, AVERAGE, operator @ di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
@@ -21,6 +22,28 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Persiapan deploy
+
+Aplikasi siap dijalankan di internet sebagai satu kontainer dengan disk persisten (ADR 0006). **Belum dideploy**: penyedia server, domain, dan SMTP masih menunggu keputusan pemilik produk.
+
+### Ditambah
+- `Dockerfile` (python 3.12-slim, pengguna non-root, volume `/data`, `HEALTHCHECK`, uvicorn 1 worker + `--proxy-headers`), `.dockerignore`, `docker-compose.yml` + `deploy/Caddyfile` (HTTPS otomatis), `.env.contoh` berisi semua variabel lingkungan.
+- `APP_ENV=produksi`: aplikasi menolak start bila `APP_SECRET` (≥ 32 karakter), `APP_BASE_URL` (https), `SMTP_HOST`, atau `SMTP_FROM` belum benar.
+- `GET /healthz`; header keamanan (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS di luar mode dev).
+- Batas laju di memori (`app/batas.py`): masuk 5/email dan 10/IP per 15 menit, unggah 30/IP per 5 menit; balasan 429.
+- `scripts/cadangkan_db.py`: cadangan SQLite yang aman saat aplikasi berjalan + `integrity_check`.
+- SMTP port 465 (TLS langsung) selain 587 (STARTTLS).
+- 5 tes web baru (healthz/header, penjaga produksi, HSTS + cookie Secure, batas laju, SMTP gagal).
+- Spesifikasi `docs/specs/deploy.md`, ADR 0006.
+
+### Diubah
+- `requirements.txt` hanya dependensi jalan dengan versi dikunci; pytest dan httpx pindah ke `requirements-dev.txt`.
+- SQLite memakai mode WAL dan `busy_timeout`; `jti` tautan masuk yang kedaluwarsa dibersihkan.
+- Hosting di `mvp.md`: dari "serverless" menjadi satu kontainer dengan disk (ADR 0006).
+
+### Diperbaiki
+- SMTP yang gagal tidak lagi menghasilkan galat 500; pengguna mendapat pesan 503 "gagal dikirim, coba lagi".
 
 ## 2026-12-07 — Uji penilai dengan Excel 365 asli
 

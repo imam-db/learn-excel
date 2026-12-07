@@ -83,7 +83,7 @@ Aturan:
 - Web: ~~Next.js~~ → **FastAPI + Jinja2 + SQLite** dalam satu layanan Python ([ADR 0004](../adr/0004-web-fastapi-jinja-sqlite.md)). Rincian: [web-mvp.md](web-mvp.md).
 - Penilai: **Python + `openpyxl`** (diputuskan di [ADR 0003](../adr/0003-penilai-python-openpyxl.md)), sudah dibuat di `grader/`. Jalankan: `python -m grader <kunci.yaml> <jawaban.xlsx>`.
 - Data: SQLite untuk MVP (pindah ke Postgres bila perlu, lewat ADR baru).
-- Hosting: platform serverless murah; unggahan diproses langsung tanpa disimpan permanen.
+- Hosting: ~~platform serverless murah~~ → **satu kontainer Docker dengan disk persisten** (VPS kecil + Caddy), karena SQLite ([ADR 0006](../adr/0006-hosting-satu-kontainer-dengan-disk.md)). Rincian: [deploy.md](deploy.md). Unggahan tetap diproses langsung tanpa disimpan permanen.
 
 ## Tes
 

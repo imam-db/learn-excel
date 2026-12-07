@@ -5,6 +5,7 @@ Jalankan (dev):  uvicorn app.main:app --reload
 from __future__ import annotations
 
 import json
+import logging
 import os
 import secrets
 import time
@@ -22,7 +23,10 @@ from grader import FileDitolak, nilai
 from grader.penilai import MAKS_UKURAN
 
 from . import auth, konten
+from .batas import Pembatas
 from .db import catat, db, init
+
+log = logging.getLogger("belajar-excel")
 
 DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=DIR / "templates")
@@ -41,13 +45,36 @@ templates.env.globals["aset"] = aset
 
 
 @asynccontextmanager
-async def lifespan(_app):
+async def lifespan(app_):
+    if auth.produksi():
+        masalah = auth.masalah_konfigurasi()
+        if masalah:
+            raise RuntimeError("Konfigurasi produksi belum lengkap: " + "; ".join(masalah))
     init()
+    app_.state.pembatas = Pembatas()
     yield
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
+
+# Skrip sebaris masih dipakai di beberapa template, jadi 'unsafe-inline' untuk script; semua sumber lain hanya situs sendiri.
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+
+
+@app.middleware("http")
+async def header_keamanan(request: Request, call_next):
+    resp = await call_next(request)
+    h = resp.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("X-Frame-Options", "DENY")
+    h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+    h.setdefault("Content-Security-Policy", CSP)
+    if not auth.mode_dev():
+        h.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return resp
 
 
 # ---------------- helper ----------------
@@ -69,6 +96,16 @@ def render(request: Request, nama: str, status: int = 200, **ctx) -> HTMLRespons
     if request.cookies.get("csrf") != token:
         resp.set_cookie("csrf", token, httponly=True, samesite="lax", secure=not auth.mode_dev())
     return resp
+
+
+def ip_klien(request: Request) -> str:
+    # Di balik reverse proxy, uvicorn --proxy-headers sudah mengisi client.host dari X-Forwarded-For.
+    return request.client.host if request.client else "?"
+
+
+def batasi(request: Request, kunci: str, batas: int, jendela: float) -> None:
+    if not request.app.state.pembatas.boleh(kunci, batas, jendela):
+        raise HTTPException(429, "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.")
 
 
 def periksa_csrf(request: Request, token: str) -> None:
@@ -142,6 +179,7 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
                         jawaban: UploadFile = File(...), csrf: str = Form("")):
     periksa_csrf(request, csrf)
     p = ambil_pelajaran(modul, slug)
+    batasi(request, f"nilai:{ip_klien(request)}", 30, 300)
     u = pengguna_saat_ini(request)
     uid = u["id"] if u else None
     data = await jawaban.read(MAKS_UKURAN + 1)
@@ -236,8 +274,15 @@ def masuk_kirim(request: Request, email: str = Form(""), next: str = Form("/prog
     alamat = auth.normalisasi_email(email)
     if not alamat:
         return render(request, "masuk.html", status=400, next=auth.path_aman(next), galat="Alamat email belum benar.", email=email)
+    batasi(request, f"masuk-ip:{ip_klien(request)}", 10, 900)
+    batasi(request, f"masuk-email:{alamat}", 5, 900)
     tautan = f"{auth.base_url()}/masuk/verifikasi?token={auth.buat_token_masuk(alamat, next)}"
-    terkirim = auth.kirim_tautan(alamat, tautan)
+    try:
+        terkirim = auth.kirim_tautan(alamat, tautan)
+    except Exception:  # SMTP mati/menolak: jangan tampilkan galat 500
+        log.exception("Gagal mengirim email tautan masuk")
+        return render(request, "masuk.html", status=503, next=auth.path_aman(next), email=email,
+                      galat="Email tautan masuk gagal dikirim. Coba lagi beberapa saat lagi.")
     return render(request, "cek_email.html", email=alamat, tautan_dev=None if terkirim else (tautan if auth.mode_dev() else None))
 
 
@@ -250,6 +295,8 @@ def verifikasi(request: Request, token: str = ""):
         if c.execute("select 1 from token_terpakai where jti=?", (data["j"],)).fetchone():
             return render(request, "masuk.html", status=400, next="/progres", galat="Tautan ini sudah dipakai. Minta tautan baru.")
         c.execute("insert into token_terpakai values (?,?)", (data["j"], int(time.time())))
+        # jti yang tokennya sudah kedaluwarsa tidak perlu disimpan lagi
+        c.execute("delete from token_terpakai where waktu < ?", (int(time.time()) - auth.UMUR_TOKEN - 60,))
         row = c.execute("select id from pengguna where email=?", (data["e"],)).fetchone()
         if row:
             uid = row["id"]
@@ -346,6 +393,14 @@ def metrik(request: Request):
             "daftar_tunggu": c.execute("select count(*) from daftar_tunggu").fetchone()[0],
         }
     return render(request, "metrik.html", per=per, tot=tot)
+
+
+@app.get("/healthz")
+def healthz():
+    """Dipakai pemeriksa kesehatan host/kontainer: aplikasi hidup dan database bisa dibaca."""
+    with db() as c:
+        c.execute("select 1").fetchone()
+    return {"ok": True}
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)

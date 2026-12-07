@@ -261,3 +261,63 @@ def test_modul_selesai_setelah_semua_proyek(client):
     unggah(client, buat_jawaban(semua_benar()))
     with db() as c:
         assert c.execute("select count(*) from peristiwa where nama='modul_selesai'").fetchone()[0] == 1
+
+
+# ---------------- kesiapan produksi (docs/specs/deploy.md) ----------------
+
+PRODUKSI_LENGKAP = {
+    "APP_ENV": "produksi",
+    "APP_SECRET": "x" * 40,
+    "APP_BASE_URL": "https://contoh.id",
+    "SMTP_HOST": "smtp.contoh.id",
+    "SMTP_FROM": "Belajar Excel <masuk@contoh.id>",
+}
+
+
+def test_healthz_dan_header_keamanan(client):
+    r = client.get("/healthz")
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    h = client.get("/").headers
+    assert h["x-content-type-options"] == "nosniff"
+    assert h["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'none'" in h["content-security-policy"]
+    assert "strict-transport-security" not in h  # HSTS hanya bila bukan mode dev
+
+
+def test_produksi_menolak_jalan_tanpa_konfigurasi(tmp_path, monkeypatch):
+    monkeypatch.setenv("APP_DB", str(tmp_path / "tes.db"))
+    for k in PRODUKSI_LENGKAP:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("APP_ENV", "produksi")
+    from app.main import app
+    with pytest.raises(RuntimeError, match="APP_SECRET"):
+        with TestClient(app):
+            pass
+
+
+def test_produksi_lengkap_jalan_dengan_hsts_dan_cookie_secure(tmp_path, monkeypatch):
+    monkeypatch.setenv("APP_DB", str(tmp_path / "tes.db"))
+    for k, v in PRODUKSI_LENGKAP.items():
+        monkeypatch.setenv(k, v)
+    from app.main import app
+    with TestClient(app, base_url="https://testserver") as c:
+        r = c.get("/")
+        assert r.headers["strict-transport-security"].startswith("max-age=")
+        assert "secure" in r.headers["set-cookie"].lower()
+
+
+def test_masuk_dibatasi_per_email(client):
+    token = csrf(client, "/masuk")
+    kode = [client.post("/masuk", data={"email": "budi@contoh.com", "csrf": token}).status_code for _ in range(6)]
+    assert kode[:5] == [200] * 5 and kode[5] == 429
+
+
+def test_smtp_gagal_tidak_jadi_galat_500(client, monkeypatch):
+    from app import auth
+
+    def gagal(*_a, **_k):
+        raise OSError("SMTP mati")
+
+    monkeypatch.setattr(auth, "kirim_tautan", gagal)
+    r = client.post("/masuk", data={"email": "budi@contoh.com", "csrf": csrf(client, "/masuk")})
+    assert r.status_code == 503 and "gagal dikirim" in r.text

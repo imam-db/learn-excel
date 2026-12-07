@@ -1,0 +1,33 @@
+# Menjalankan di satu VPS: aplikasi + Caddy (HTTPS otomatis). Lihat docs/specs/deploy.md.
+#   1. Salin .env.contoh ke .env lalu isi.
+#   2. Isi DOMAIN di .env (nama domain yang DNS-nya sudah mengarah ke VPS).
+#   3. docker compose up -d --build
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      FORWARDED_ALLOW_IPS: "*"  # hanya Caddy yang bisa mencapai app (port tidak dibuka ke luar)
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?isi DOMAIN di .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:

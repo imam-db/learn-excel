@@ -1,6 +1,6 @@
 # Spesifikasi: Web MVP
 
-> Status: selesai (belum deploy) — 2026-12-05. Induk: [mvp.md](mvp.md). Keputusan stack: [ADR 0004](../adr/0004-web-fastapi-jinja-sqlite.md).
+> Status: selesai (belum deploy; persiapan deploy di [deploy.md](deploy.md)) — 2026-12-05. Induk: [mvp.md](mvp.md). Keputusan stack: [ADR 0004](../adr/0004-web-fastapi-jinja-sqlite.md).
 
 ## Tujuan
 

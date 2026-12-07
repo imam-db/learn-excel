@@ -2,3 +2,9 @@ __pycache__/
 .pytest_cache/
 *.pyc
 /data/
+
+# rahasia lingkungan (contoh ada di .env.contoh)
+.env
+.env.*
+!.env.contoh
+/cadangan/
