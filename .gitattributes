@@ -1,0 +1,6 @@
+# Berkas yang dibaca di server Linux/kontainer harus berakhir baris LF (CRLF menyisipkan \r ke nilai .env dan skrip).
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+deploy/* text eol=lf
+.env.contoh text eol=lf
+*.sh text eol=lf

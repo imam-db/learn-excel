@@ -63,7 +63,7 @@ Langkah 1–3 dikerjakan pemilik produk, karena membuat akun, membayar, dan meng
    - semua variabel `SMTP_*`;
    - `ADMIN_EMAILS`.
 
-   Lindungi berkasnya dengan `chmod 600 .env`.
+   Lindungi berkasnya dengan `chmod 600 .env`. Bila `.env` disunting di Windows, simpan dengan akhir baris LF, karena CRLF menambahkan `` ke setiap nilai.
 5. Jalankan `docker compose up -d --build`. Caddy akan mengambil sertifikat HTTPS sendiri.
 6. **Uji asap:**
    - `https://<domain>/healthz` membalas `{"ok":true}`;

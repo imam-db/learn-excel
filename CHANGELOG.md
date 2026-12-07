@@ -34,6 +34,7 @@ Aplikasi siap dijalankan di internet sebagai satu kontainer dengan disk persiste
 - Batas laju di memori (`app/batas.py`): masuk 5/email dan 10/IP per 15 menit, unggah 30/IP per 5 menit; balasan 429.
 - `scripts/cadangkan_db.py`: cadangan SQLite yang aman saat aplikasi berjalan + `integrity_check`.
 - SMTP port 465 (TLS langsung) selain 587 (STARTTLS).
+- `.gitattributes`: Dockerfile, Compose, Caddyfile, dan `.env.contoh` selalu berakhir baris LF, juga saat di-checkout di Windows.
 - 5 tes web baru (healthz/header, penjaga produksi, HSTS + cookie Secure, batas laju, SMTP gagal).
 - Spesifikasi `docs/specs/deploy.md`, ADR 0006.
 
