@@ -149,6 +149,7 @@ def buat_kunci(path: Path, *, id_pelajaran: str, skrip: str, soal: list[dict]) -
             "    hasil_diharapkan:",
             *[f"      - {json.dumps(r, ensure_ascii=False)}" for r in s["hasil"]],
             f"    urutan_penting: {'true' if s.get('urutan_penting') else 'false'}",
+            *(["    spasi_penting: true          # spasi di awal/akhir teks ikut dinilai"] if s.get("spasi_penting") else []),
             "    toleransi: 0.01",
             f"    wajib_fungsi: {json.dumps(s['wajib_fungsi'])}   # dicek di teks rumus",
             "    pesan:",

@@ -57,6 +57,8 @@ soal:
       - ["Kopi Arabika", "Jawa Barat", 7250000, "Jan"]
       - ["Gula Aren", "Jawa Barat", 4800000, "Jan"]
     urutan_penting: false    # true bila soal menuntut urutan (mis. SORT)
+    # spasi_penting: true    # opsional: spasi di awal/akhir teks ikut dinilai (mis. soal TRIM)
+    # sel_bantu: A5          # opsional: sel kuning lain yang dirujuk dengan A5# (tidak dinilai)
     toleransi: 0.01
     wajib_fungsi: [FILTER]   # dicek di teks rumus
     pesan:
@@ -67,6 +69,9 @@ soal:
 Aturan:
 - **Lulus ditentukan oleh hasil (nilai sel).** Pengecekan rumus hanya memberi petunjuk, kecuali soal memang tentang rumus tertentu (mis. "wajib dynamic array").
 - Dynamic array dicek lewat metadata spill/rumus array di XML file, ditambah nilai tersimpan di area spill.
+- Cara Excel 365 menyimpan rumus (dipastikan dengan file dari Excel desktop 365, build 20729): fungsi baru berawalan `_xlfn.`/`_xlfn._xlws.`, `A5#` menjadi `_xlfn.ANCHORARRAY(A5)`, seluruh Table menjadi `Penjualan[]`, dan hasil satu sel pun bisa tersimpan sebagai rumus array.
+- Error baru (`#SPILL!`, `#CALC!`) tersimpan sebagai `#VALUE!` ditambah *rich value* (`xl/metadata.xml`, `xl/richData/`); penilai membaca `errorType`-nya (8 = `#SPILL!`, 13 = `#CALC!`) supaya pesannya tepat.
+- Error di sebagian sel hasil (mis. `#N/A` dari IFS tanpa `TRUE`) dilaporkan sebagai `error_sebagian` dengan penjelasan error itu.
 
 ### Alur penilaian
 1. Pengguna unggah `.xlsx` (maks. 5 MB; tolak `.xlsm`).
@@ -83,13 +88,14 @@ Aturan:
 ## Tes
 
 - **Penilai:** tiap soal punya minimal 3 file jawaban benar (cara berbeda) dan 3 file salah di `tests/fixtures/`; semuanya harus dinilai sesuai harapan.
-- **File dari Excel for the web** dan Excel desktop 365 sama-sama diuji (struktur XML bisa berbeda).
+- **File dari Excel desktop 365**: `scripts/rekam_excel365.py` mengisi rumus acuan semua pelajaran (dan beberapa jawaban salah) ke `soal.xlsx` lewat Excel asli, lalu menyimpan hasilnya di `tests/data/excel365/` (nama pengguna dan folder simpan dibersihkan). `tests/test_penilai_excel365.py` menilai file itu. Rekam ulang bila soal/kunci berubah.
+- **File dari Excel for the web** belum diuji (struktur XML bisa berbeda).
 - **Keamanan unggahan:** tolak file bukan xlsx, file terlalu besar, file zip bomb; tidak ada makro yang dijalankan.
 - **Konten:** tiap pelajaran dibaca ulang oleh satu orang selain penulis.
 
 ## Kriteria selesai
 
-- [ ] 12 pelajaran + soal + kunci terbit, semuanya lolos tes penilai.
+- [x] 12 pelajaran + soal + kunci terbit, semuanya lolos tes penilai (termasuk file yang disimpan Excel desktop 365).
 - [ ] Referensi ±30 fungsi terbit dan terindeks mesin pencari.
 - [ ] Pengguna bisa daftar, mengerjakan, unggah, dan melihat progres.
 - [ ] Analitik mencatat: daftar, latihan pertama dikirim, latihan lulus, modul selesai, klik daftar tunggu Pro.

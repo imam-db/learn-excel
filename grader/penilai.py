@@ -17,6 +17,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import yaml
+from xml.sax.saxutils import escape
+
 from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 from openpyxl.worksheet.formula import ArrayFormula
@@ -35,6 +37,9 @@ JELASKAN_ERROR = {
     "#N/A": "Rumusmu menghasilkan #N/A: nilai yang dicari tidak ditemukan atau tidak ada syarat yang cocok. Untuk XLOOKUP, isi argumen keempat (if_not_found); untuk IFS, tambahkan pasangan terakhir TRUE;\"...\"; untuk SWITCH, beri hasil bawaan di argumen terakhir.",
     "#REF!": "Rumusmu menghasilkan #REF!: ada rujukan ke sel atau lembar yang tidak ada.",
 }
+# Error baru Excel 365 (#SPILL!, #CALC!) tersimpan di file sebagai #VALUE! ditambah "rich value"
+# berisi errorType. Kode ini dipastikan dengan file yang disimpan Excel 365 (build 20729).
+GALAT_KAYA = {8: "#SPILL!", 13: "#CALC!"}
 
 
 class FileDitolak(Exception):
@@ -125,9 +130,38 @@ def _area(ws_v, anchor, nilai_formula):
     return [[ws_v.cell(r, c).value for c in range(c1, c2 + 1)] for r in range(r1, r2 + 1)]
 
 
-def _norm(v):
+def _galat_kaya(data: bytes, lembar: str, sel: str) -> str | None:
+    """Kode error sebenarnya untuk sel yang tersimpan sebagai #VALUE! dengan atribut vm
+    (rich value), mis. #SPILL! atau #CALC!. None bila tidak bisa ditentukan."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            baca = lambda n: z.read(n).decode("utf-8", "replace")  # noqa: E731
+            wbx = baca("xl/workbook.xml")
+            tag = re.search(r'<sheet\b[^>]*\bname="%s"[^>]*>' % re.escape(escape(lembar, {'"': "&quot;"})), wbx).group(0)
+            rid = re.search(r'\br:id="([^"]+)"', tag).group(1)
+            rel = next(r for r in re.findall(r"<Relationship\b[^>]*>", baca("xl/_rels/workbook.xml.rels")) if f'Id="{rid}"' in r)
+            target = re.search(r'Target="([^"]+)"', rel).group(1)
+            sx = baca(target.lstrip("/") if target.startswith("/") else "xl/" + target)
+            c = re.search(r'<c\b[^>]*\br="%s"[^>]*>' % re.escape(sel), sx).group(0)
+            vm = int(re.search(r'\bvm="(\d+)"', c).group(1))
+            meta = baca("xl/metadata.xml")
+            nilai_meta = re.search(r"<valueMetadata\b.*?</valueMetadata>", meta, re.S).group(0)
+            rc = int(re.search(r'<rc\b[^>]*\bv="(\d+)"', re.findall(r"<bk>(.*?)</bk>", nilai_meta, re.S)[vm - 1]).group(1))
+            masa_depan = re.search(r'<futureMetadata\b[^>]*name="XLRICHVALUE".*?</futureMetadata>', meta, re.S).group(0)
+            i = int(re.search(r'<(?:\w+:)?rvb\b[^>]*\bi="(\d+)"', re.findall(r"<bk>(.*?)</bk>", masa_depan, re.S)[rc]).group(1))
+            s_idx, isi = re.findall(r'<rv\b[^>]*\bs="(\d+)"[^>]*>(.*?)</rv>', baca("xl/richData/rdrichvalue.xml"), re.S)[i]
+            struktur = re.findall(r"<s\b[^>]*>(.*?)</s>", baca("xl/richData/rdrichvaluestructure.xml"), re.S)[int(s_idx)]
+            kunci = re.findall(r'<k\b[^>]*\bn="([^"]+)"', struktur)
+            isi_v = re.findall(r"<v\b[^>]*>(.*?)</v>", isi, re.S)
+            jenis = dict(zip(kunci, isi_v)).get("errorType")
+            return GALAT_KAYA.get(int(jenis)) if jenis is not None else None
+    except Exception:  # struktur tidak dikenal: pakai kode yang tersimpan apa adanya
+        return None
+
+
+def _norm(v, spasi_penting: bool = False):
     if isinstance(v, str):
-        return ("s", v.strip().casefold())
+        return ("s", (v if spasi_penting else v.strip()).casefold())
     if isinstance(v, bool):
         return ("b", v)
     if isinstance(v, (int, float)):
@@ -135,30 +169,30 @@ def _norm(v):
     return ("x", "" if v is None else str(v))
 
 
-def _sama(a, b, tol: float) -> bool:
-    na, nb = _norm(a), _norm(b)
+def _sama(a, b, tol: float, spasi_penting: bool = False) -> bool:
+    na, nb = _norm(a, spasi_penting), _norm(b, spasi_penting)
     if na[0] == nb[0] == "n":
         return abs(na[1] - nb[1]) <= tol
     return na == nb
 
 
-def _baris_sama(x, y, tol):
-    return all(_sama(a, b, tol) for a, b in zip(x, y))
+def _baris_sama(x, y, tol, spasi_penting=False):
+    return all(_sama(a, b, tol, spasi_penting) for a, b in zip(x, y))
 
 
-def _area_sama(aktual, diharap, tol, urutan_penting):
+def _area_sama(aktual, diharap, tol, urutan_penting, spasi_penting=False):
     if urutan_penting:
-        return all(_baris_sama(x, y, tol) for x, y in zip(aktual, diharap))
+        return all(_baris_sama(x, y, tol, spasi_penting) for x, y in zip(aktual, diharap))
     sisa = list(diharap)
     for baris in aktual:
-        cocok = next((i for i, d in enumerate(sisa) if _baris_sama(baris, d, tol)), None)
+        cocok = next((i for i, d in enumerate(sisa) if _baris_sama(baris, d, tol, spasi_penting)), None)
         if cocok is None:
             return False
         sisa.pop(cocok)
     return True
 
 
-def periksa_soal(wb_f, wb_v, soal: dict) -> HasilSoal:
+def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal:
     lembar = soal["lembar"]
     pesan = soal.get("pesan", {})
     petunjuk = f" Petunjuk: {pesan['petunjuk']}" if pesan.get("petunjuk") else ""
@@ -179,6 +213,8 @@ def periksa_soal(wb_f, wb_v, soal: dict) -> HasilSoal:
     nilai = c_v.value
     if c_v.data_type == "e" or (isinstance(nilai, str) and nilai.strip() in KODE_ERROR):
         kode = str(nilai).strip()
+        if kode == "#VALUE!" and data is not None:
+            kode = _galat_kaya(data, lembar, sel) or kode
         return gagal("error", JELASKAN_ERROR.get(kode, f"Rumusmu menghasilkan {kode}."))
     if nilai is None:
         return gagal("belum_dihitung", "Rumus ditemukan tetapi hasilnya tidak tersimpan. Buka file di Excel 365 atau Excel for the web, pastikan hasilnya tampil, simpan, lalu unggah lagi.", False)
@@ -196,9 +232,17 @@ def periksa_soal(wb_f, wb_v, soal: dict) -> HasilSoal:
             teks = f"Hasilmu {ra} baris, seharusnya {rd} baris. Cek syaratnya lagi."
         return gagal("ukuran_beda", teks)
 
+    galat_di_area = next((str(v).strip() for baris in aktual for v in baris
+                          if isinstance(v, str) and v.strip() in KODE_ERROR), None)
+    if galat_di_area:
+        return gagal("error_sebagian", f"Sebagian sel hasilmu berisi {galat_di_area}. " + JELASKAN_ERROR.get(galat_di_area, "").replace(f"Rumusmu menghasilkan {galat_di_area}", "Penyebabnya").strip())
+
     urutan_penting = bool(soal.get("urutan_penting"))
-    if not _area_sama(aktual, diharap, tol, urutan_penting):
-        if urutan_penting and _area_sama(aktual, diharap, tol, False):
+    spasi = bool(soal.get("spasi_penting"))
+    if not _area_sama(aktual, diharap, tol, urutan_penting, spasi):
+        if spasi and _area_sama(aktual, diharap, tol, urutan_penting):
+            return gagal("spasi_beda", "Isinya hampir benar, tetapi ada spasi berlebih di awal atau akhir teks (tidak terlihat, tetapi ikut dihitung). Rapikan dengan TRIM.")
+        if urutan_penting and _area_sama(aktual, diharap, tol, False, spasi):
             return gagal("urutan_salah", "Isinya sudah benar, tetapi urutannya belum sesuai permintaan soal.")
         return gagal("isi_beda", "Jumlah baris dan kolomnya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan.")
 
@@ -221,7 +265,7 @@ def nilai(data: bytes, kunci: dict) -> dict:
         wb_v = load_workbook(io.BytesIO(data), data_only=True)
     except Exception as e:  # file rusak / bukan workbook
         raise FileDitolak("File tidak bisa dibuka sebagai workbook Excel.") from e
-    hasil = [periksa_soal(wb_f, wb_v, s) for s in kunci["soal"]]
+    hasil = [periksa_soal(wb_f, wb_v, s, data) for s in kunci["soal"]]
     lulus = sum(h.lulus for h in hasil)
     return {
         "id": kunci["id"],

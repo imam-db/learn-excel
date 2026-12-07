@@ -1,0 +1,98 @@
+{
+ "excel": "16.0 build 20729.0",
+ "file": {
+  "benar-01-table": {
+   "pelajaran": "modul-fondasi-365/01-table",
+   "semua_lulus": true
+  },
+  "benar-02-xlookup": {
+   "pelajaran": "modul-fondasi-365/02-xlookup",
+   "semua_lulus": true
+  },
+  "benar-03-ifs-switch": {
+   "pelajaran": "modul-fondasi-365/03-ifs-switch",
+   "semua_lulus": true
+  },
+  "benar-04-textjoin": {
+   "pelajaran": "modul-fondasi-365/04-textjoin",
+   "semua_lulus": true
+  },
+  "benar-01-vlookup-ke-xlookup": {
+   "pelajaran": "modul-migrasi-365/01-vlookup-ke-xlookup",
+   "semua_lulus": true
+  },
+  "benar-02-cse-ke-dynamic-array": {
+   "pelajaran": "modul-migrasi-365/02-cse-ke-dynamic-array",
+   "semua_lulus": true
+  },
+  "benar-03-sumifs-unique-pivot": {
+   "pelajaran": "modul-migrasi-365/03-sumifs-unique-pivot",
+   "semua_lulus": true
+  },
+  "benar-01-spill": {
+   "pelajaran": "modul-dynamic-arrays/01-spill",
+   "semua_lulus": true
+  },
+  "benar-02-filter": {
+   "pelajaran": "modul-dynamic-arrays/02-filter",
+   "semua_lulus": true
+  },
+  "benar-03-sort": {
+   "pelajaran": "modul-dynamic-arrays/03-sort",
+   "semua_lulus": true
+  },
+  "benar-04-unique": {
+   "pelajaran": "modul-dynamic-arrays/04-unique",
+   "semua_lulus": true
+  },
+  "benar-05-sequence": {
+   "pelajaran": "modul-dynamic-arrays/05-sequence",
+   "semua_lulus": true
+  },
+  "salah-table-tanpa-rujukan-tabel": {
+   "pelajaran": "modul-fondasi-365/01-table",
+   "lembar": "Soal1",
+   "kode": "fungsi_wajib"
+  },
+  "salah-spill-tanpa-operator-pagar": {
+   "pelajaran": "modul-dynamic-arrays/01-spill",
+   "lembar": "Soal3",
+   "kode": "fungsi_wajib"
+  },
+  "salah-filter-spill-terhalang": {
+   "pelajaran": "modul-dynamic-arrays/02-filter",
+   "lembar": "Soal1",
+   "kode": "error"
+  },
+  "salah-filter-calc": {
+   "pelajaran": "modul-dynamic-arrays/02-filter",
+   "lembar": "Soal1",
+   "kode": "error"
+  },
+  "salah-ifs-tanpa-true": {
+   "pelajaran": "modul-fondasi-365/03-ifs-switch",
+   "lembar": "Soal1",
+   "kode": "error_sebagian"
+  },
+  "salah-ifs-pakai-if-bersarang": {
+   "pelajaran": "modul-fondasi-365/03-ifs-switch",
+   "lembar": "Soal1",
+   "kode": "fungsi_wajib"
+  },
+  "salah-textjoin-tanpa-trim": {
+   "pelajaran": "modul-fondasi-365/04-textjoin",
+   "lembar": "Soal1",
+   "kode": "spasi_beda"
+  },
+  "salah-migrasi-masih-vlookup": {
+   "pelajaran": "modul-migrasi-365/01-vlookup-ke-xlookup",
+   "lembar": "Soal1",
+   "kode": "fungsi_wajib"
+  },
+  "benar-cse-ctrl-shift-enter": {
+   "pelajaran": "modul-migrasi-365/02-cse-ke-dynamic-array",
+   "lembar": "Soal1",
+   "kode": "lulus"
+  }
+ }
+}

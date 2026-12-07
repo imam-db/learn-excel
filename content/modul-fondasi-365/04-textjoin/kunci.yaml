@@ -17,6 +17,7 @@ soal:
       - ["Intan"]
       - ["Joko Purnomo"]
     urutan_penting: true
+    spasi_penting: true          # spasi di awal/akhir teks ikut dinilai
     toleransi: 0.01
     wajib_fungsi: []   # dicek di teks rumus
     pesan:

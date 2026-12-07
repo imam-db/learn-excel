@@ -45,6 +45,7 @@ SOAL = [
         "kolom_angka": [],
         "hasil": [[f"{r[0]} {r[1]}" if r[1] else r[0]] for r in DATA],
         "urutan_penting": True,
+        "spasi_penting": True,
         "wajib_fungsi": [],
         "pesan_lulus": "Citra, Fajar, dan Intan tidak punya spasi tersembunyi di belakang namanya.",
     },

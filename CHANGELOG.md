@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-07 | — | Uji penilai dengan file yang disimpan Excel desktop 365 asli; #SPILL!/#CALC! dikenali; `spasi_penting`; error di sebagian hasil | [mvp](docs/specs/mvp.md) |
 | 2026-12-07 | — | Pelajaran SUMIFS + UNIQUE vs PivotTable (12 kartu + proyek 4 soal); semua 12 pelajaran MVP tersedia; keluarga SUMIFS dan TRANSPOSE di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran Rumus CSE → dynamic array (14 kartu + proyek 4 soal); SUMPRODUCT, MAX, MIN, AVERAGE, operator @ di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
 | 2026-12-07 | — | Pelajaran VLOOKUP → XLOOKUP (14 kartu + proyek 4 soal), pelajaran pertama modul Migrasi ke 365; VLOOKUP dan IFERROR di mesin rumus | [format-kartu](docs/specs/format-kartu.md) |
@@ -20,6 +21,24 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-07 — Uji penilai dengan Excel 365 asli
+
+Rumus acuan ke-48 soal proyek (12 pelajaran) diisi ke `soal.xlsx` lewat Excel desktop 365 (build 20729), disimpan oleh Excel, lalu dinilai. **Semua 48 lulus.** Hal yang kini dipastikan dari file asli: awalan `_xlfn.`/`_xlfn._xlws.`, `A5#` tersimpan sebagai `_xlfn.ANCHORARRAY(A5)`, seluruh Table sebagai `Penjualan[]`, dan hasil satu sel pun bisa tersimpan sebagai rumus array.
+
+### Ditambah
+- `scripts/rekam_excel365.py`: merekam file jawaban dari Excel asli (butuh Windows + Excel + pywin32) ke `tests/data/excel365/`, dengan nama pengguna Office dan folder simpan dibersihkan dari file.
+- `tests/test_penilai_excel365.py`: 12 file jawaban benar harus lulus semua, 9 kasus (8 salah + 1 jawaban Ctrl+Shift+Enter) harus dinilai dengan kode yang tepat, dan file rekaman tidak boleh berisi data pribadi. Total 110 tes.
+- Kunci soal boleh punya `spasi_penting: true`: spasi di awal/akhir teks ikut dinilai. Dipakai Soal 1 TEXTJOIN (nama lengkap harus di-TRIM).
+
+### Diperbaiki
+- `#SPILL!` dan `#CALC!` dari Excel 365 tersimpan sebagai `#VALUE!` + rich value, sehingga penilai salah menjelaskan "ukuran rentang tidak sama". Kini penilai membaca `errorType` di `xl/richData/` (8 = `#SPILL!`, 13 = `#CALC!`).
+- Soal 1 TEXTJOIN lulus walau nama tanpa nama belakang berakhir spasi (penilai memotong spasi). Kini ditolak dengan petunjuk TRIM (`spasi_beda`).
+- Hasil yang sebagian selnya error (mis. `#N/A` dari IFS tanpa `TRUE`) kini dilaporkan sebagai `error_sebagian` dengan penjelasan error itu, bukan "isinya belum cocok".
+
+### Diubah
+- `.gitignore`: `data/` menjadi `/data/` (hanya folder database di akar), supaya `tests/data/` ikut tersimpan.
+- Dokumen: `docs/specs/mvp.md` (cara Excel menyimpan rumus dan error, `spasi_penting`, tes file Excel 365), `docs/roadmap.md`.
 
 ## 2026-12-07 — Pelajaran SUMIFS + UNIQUE vs PivotTable
 
