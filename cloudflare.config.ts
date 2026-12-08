@@ -3,8 +3,9 @@ import { bindings, defineConfig, defineContainer, exports } from "cf/config";
 import * as entrypoint from "./cloudflare/worker.ts" with { type: "cf-worker" };
 
 const NAMA_WORKER = "belajar-excel";
-// GANTI dengan domain produksi sebelum deploy (dipakai untuk sitemap.xml, robots.txt, dan tautan absolut).
-const APP_BASE_URL = "https://belajar-excel.example";
+// Domain produksi (dipakai untuk custom domain Worker, sitemap.xml, robots.txt, dan tautan absolut).
+const DOMAIN = "learnexcel.vvizh.com";
+const APP_BASE_URL = `https://${DOMAIN}`;
 
 const aplikasi = defineContainer({
   name: "belajar-excel-aplikasi",
@@ -19,6 +20,7 @@ export default defineConfig({
     name: NAMA_WORKER,
     entrypoint,
     compatibilityDate: "2026-12-07",
+    domains: [DOMAIN],
     env: {
       APLIKASI: bindings.durableObject({ worker: NAMA_WORKER, exportName: "Aplikasi" }),
       DB: bindings.d1({ name: "belajar-excel" }),

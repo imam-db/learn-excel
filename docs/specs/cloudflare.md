@@ -89,13 +89,22 @@ Pengunjung ──HTTPS──► Worker "belajar-excel" (TypeScript, kecil)
 
 ## Langkah deploy (dikerjakan/disetujui pemilik)
 
-1. Pasang **Docker Desktop** dan jalankan. `cf deploy` membangun image dari `Dockerfile` secara lokal.
-2. `npm install`, lalu `npx cf auth login` (akun Cloudflare dengan paket Workers Paid).
-3. Buat D1 dan terapkan skema: `npx cf d1 create` (nama `belajar-excel`, lokasi `apac`), lalu `npx cf d1 migrations apply <ID-DATABASE> --dir migrations`. Cek bentuk perintahnya dengan `--help` atau `--dry-run` dulu.
-4. Buat bucket R2 `belajar-excel-lampiran`.
-5. Ganti `APP_BASE_URL` di `cloudflare.config.ts`, lalu siapkan secret `APP_SECRET` (≥ 32 karakter) dan `ADMIN_TOKEN` (≥ 24 karakter): `npx wrangler secret put <NAMA> --name belajar-excel`, atau `--secrets-file` saat `cf deploy`.
-6. `npx cf deploy --dry-run`, lalu `npx cf deploy`.
-7. Pasang domain (DNS Cloudflare) ke Worker, lalu jalankan `python scripts/uji_asap.py https://<domain>`.
+Alamat produksi: **https://learnexcel.vvizh.com** (zona `vvizh.com` sudah di DNS Cloudflare; domain utama `vvizh.com` dipakai situs lain, jadi tidak disentuh).
+
+### Jalur utama: Workers Builds (tanpa Docker di laptop)
+
+Image dibangun di server Cloudflare dari repo GitHub privat, karena storage laptop terbatas untuk Docker Desktop.
+
+1. Kode di-push ke repo GitHub privat (branch `main`).
+2. Buat D1 `belajar-excel` (petunjuk lokasi `apac`) dan terapkan skema: `npx cf d1 migrations apply <ID-DATABASE> --dir migrations`. Buat juga bucket R2 `belajar-excel-lampiran`.
+3. Di dashboard Cloudflare: **Workers & Pages → Create → Import a repository**, pilih repo ini. Nama Worker `belajar-excel`, build command `npm ci`, deploy command `npx cf deploy`, root directory `/`. Izin GitHub App harus diberikan pemilik sendiri.
+4. Di Worker `belajar-excel` → **Settings → Variables and Secrets**: tambahkan secret `APP_SECRET` (≥ 32 karakter acak) dan `ADMIN_TOKEN` (≥ 24 karakter acak). Nilainya hanya diketahui pemilik.
+5. Setiap push ke `main` membangun dan men-deploy ulang. Custom domain `learnexcel.vvizh.com` dipasang otomatis dari `domains` di `cloudflare.config.ts`.
+6. Uji asap: `python scripts/uji_asap.py https://learnexcel.vvizh.com`.
+
+### Jalur cadangan: deploy dari laptop
+
+Butuh Docker Desktop (atau mesin kompatibel Docker) yang menyala. Langkahnya sama, hanya langkah 3 dan 5 diganti `npx cf deploy` dari laptop. Secret bisa diisi dengan `npx wrangler secret put <NAMA> --name belajar-excel`.
 
 ## Biaya perkiraan (harga 2026-12-07)
 

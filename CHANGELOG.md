@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | Domain produksi learnexcel.vvizh.com; deploy lewat Workers Builds (image dibangun di Cloudflare, tanpa Docker di laptop) | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Siap deploy ke Cloudflare: penggerak D1, lampiran ke R2, Worker + kontainer; login email ditunda, progres anonim per browser, admin dengan `ADMIN_TOKEN` | [cloudflare](docs/specs/cloudflare.md), [progres-anonim](docs/specs/progres-anonim.md), [0009](docs/adr/0009-produksi-di-cloudflare-containers-d1.md), [0010](docs/adr/0010-akun-email-ditunda-progres-anonim.md) |
 | 2026-12-07 | — | Rancangan produksi di Cloudflare (Containers + D1 + R2 + Email Service): spesifikasi draf dan ADR 0009 diusulkan | [cloudflare](docs/specs/cloudflare.md), [0009](docs/adr/0009-produksi-di-cloudflare-containers-d1.md) |
 | 2026-12-07 | — | Sistem desain baru "Peta Jalur Komuter": modul = jalur berwarna, pelajaran = stasiun; font Overpass di-host sendiri; semua halaman ditata ulang | [DESIGN](DESIGN.md), [0008](docs/adr/0008-identitas-visual-peta-jalur-komuter.md) |
@@ -27,6 +28,12 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — Domain dan jalur deploy
+
+### Diubah
+- `cloudflare.config.ts`: domain `learnexcel.vvizh.com` (custom domain Worker dan `APP_BASE_URL`).
+- `docs/specs/cloudflare.md`: jalur utama deploy lewat Workers Builds dari repo GitHub privat, karena storage laptop tidak cukup untuk Docker Desktop. Deploy dari laptop menjadi jalur cadangan.
 
 ## 2026-12-08 — Produksi di Cloudflare + progres anonim
 
