@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_unique.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-04-unique
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Boston"]
+      - ["Seattle"]
+      - ["Denver"]
+      - ["Portland"]
+      - ["Austin"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "One formula, a city list that's always up to date."
+      petunjuk: "UNIQUE(array). Cities are in column B: Data!B2:B13."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Arabica Coffee"]
+      - ["Jasmine Tea"]
+      - ["Palm Sugar"]
+      - ["Robusta Coffee"]
+      - ["Wild Honey"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "A tidy product list, ready to be a dropdown."
+      petunjuk: "Wrap UNIQUE in SORT: SORT(UNIQUE(Data!C2:C13))."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Harbor Mart"]
+      - ["Green Valley Co-op"]
+      - ["Summit Supply"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "That's the difference between \"no duplicates\" and \"exactly once\"."
+      petunjuk: "UNIQUE's third argument, exactly_once, set to TRUE: UNIQUE(Data!A2:A13,,TRUE)."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Boston", 5]
+      - ["Seattle", 2]
+      - ["Denver", 2]
+      - ["Portland", 2]
+      - ["Austin", 1]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "COUNTIF"]   # dicek di teks rumus
+    pesan:
+      lulus: "A small summary without a PivotTable, and it grows when a new city appears."
+      petunjuk: "Put two arrays side by side with HSTACK: the UNIQUE list of cities, and COUNTIF(Data!B2:B13, that list of cities)."

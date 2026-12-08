@@ -1,0 +1,67 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_spill.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-01-spill
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [6.6]
+      - [4.4]
+      - [3.3]
+      - [2.2]
+      - [3.3]
+      - [5.5]
+      - [4.4]
+      - [6.6]
+      - [7.7]
+      - [5.5]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: []   # dicek di teks rumus
+    pesan:
+      lulus: "One formula for ten rows. No more dragging formulas down."
+      petunjuk: "Multiply the whole price column at once: Data!C2:C11*(1+10%). The result spills by itself."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1440]
+      - [340]
+      - [480]
+      - [16]
+      - [360]
+      - [30]
+      - [180]
+      - [180]
+      - [28]
+      - [250]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: []   # dicek di teks rumus
+    pesan:
+      lulus: "Range times range: the result spills as tall as the data."
+      petunjuk: "Two ranges of the same height multiply row by row: Data!C2:C11*Data!D2:D11."
+  - lembar: Task3
+    sel: C5                 # sel rumus = sudut kiri atas area spill
+    sel_bantu: A5           # sel kuning lain yang dirujuk dengan #
+    hasil_diharapkan:
+      - [4]
+      - [3]
+      - [3]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["#"]   # dicek di teks rumus
+    pesan:
+      lulus: "Add a new category to the data, and both columns grow."
+      petunjuk: "A5: =UNIQUE(Data!B2:B11). C5: =COUNTIF(Data!B2:B11, A5#). A5# means the whole spill result of A5."
+  - lembar: Task4
+    sel: F5                 # sel rumus = sudut kiri atas area spill
+    sel_bantu: A5           # sel kuning lain yang dirujuk dengan #
+    hasil_diharapkan:
+      - [3]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["#"]   # dicek di teks rumus
+    pesan:
+      lulus: "This number changes every time the stock changes."
+      petunjuk: "A5: =FILTER(Data!A2:D11, Data!D2:D11<10). F5: =ROWS(A5#)."

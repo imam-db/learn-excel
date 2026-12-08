@@ -24,6 +24,7 @@ modul:
     judul: Dynamic arrays
     folder: modul-dynamic-arrays
     ringkas:
+      en: One formula, many results that spill automatically. The heart of how Excel 365 works.
       id: Satu rumus, banyak hasil yang tumpah otomatis. Inti cara kerja Excel 365.
     pelajaran:
       - {slug: spill, judul: "Spill & operator #", folder: 01-spill}

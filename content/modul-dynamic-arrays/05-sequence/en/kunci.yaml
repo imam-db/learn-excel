@@ -1,0 +1,83 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_sequence.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-05-sequence
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1]
+      - [2]
+      - [3]
+      - [4]
+      - [5]
+      - [6]
+      - [7]
+      - [8]
+      - [9]
+      - [10]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Row numbers you never have to retype."
+      petunjuk: "SEQUENCE(rows). Get the number of rows from ROWS(Data!A2:A11)."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [101]
+      - [103]
+      - [105]
+      - [107]
+      - [109]
+      - [111]
+      - [113]
+      - [115]
+      - [117]
+      - [119]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "start and step make any series in one formula."
+      petunjuk: "SEQUENCE(rows, [columns], [start], [step]): 10 rows, 1 column, start at 101, step 2."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1, "Sophie", "Finance", 95]
+      - [2, "Nadia", "Marketing", 90]
+      - [3, "Ruby", "Finance", 88]
+      - [4, "Tom", "Operations", 84]
+      - [5, "Daniel", "Marketing", 81]
+      - [6, "Yusuf", "Finance", 79]
+      - [7, "Laura", "Marketing", 76]
+      - [8, "Ben", "Operations", 72]
+      - [9, "Adam", "Finance", 69]
+      - [10, "Willow", "Operations", 67]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE", "SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "The ranks shift by themselves when scores change."
+      petunjuk: "Put them side by side with HSTACK: SEQUENCE(10) and SORT(Data!A2:C11, 3, -1)."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1, 250]
+      - [2, 500]
+      - [3, 750]
+      - [4, 1000]
+      - [5, 1250]
+      - [6, 1500]
+      - [7, 1750]
+      - [8, 2000]
+      - [9, 2250]
+      - [10, 2500]
+      - [11, 2750]
+      - [12, 3000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Change the deposit and the whole plan changes with it."
+      petunjuk: "Balance column: SEQUENCE(12, 1, 250, 250). Put it next to SEQUENCE(12) with HSTACK."

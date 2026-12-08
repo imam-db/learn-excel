@@ -121,6 +121,36 @@ RUMUS_EN = {
         "Task3": '=TEXTJOIN(", ",TRUE,SORT(UNIQUE(C2:C11)))',
         "Task4": '="Finance team: "&TEXTJOIN(", ",TRUE,FILTER(A2:A11,D2:D11="Finance"))',
     },
+    "modul-dynamic-arrays/01-spill": {
+        "Task1": "=C2:C11*(1+10%)",
+        "Task2": "=C2:C11*D2:D11",
+        "Task3": ("=UNIQUE(B2:B11)", "=COUNTIF(B2:B11,F2#)"),
+        "Task4": ("=FILTER(A2:D11,D2:D11<10)", "=ROWS(F2#)"),
+    },
+    "modul-dynamic-arrays/02-filter": {
+        "Task1": '=FILTER(A2:D11,B2:B11="Northeast")',
+        "Task2": '=FILTER(A2:D11,(B2:B11="Northeast")*(C2:C11>5000))',
+        "Task3": '=SORT(FILTER(A2:D11,B2:B11="Midwest"),3,-1)',
+        "Task4": '=FILTER(A2:D11,B2:B11="South","No data")',
+    },
+    "modul-dynamic-arrays/03-sort": {
+        "Task1": "=SORT(A2:D11,4,-1)",
+        "Task2": "=SORTBY(A2:D11,B2:B11,1,D2:D11,-1)",
+        "Task3": "=SORTBY(A2:D11,D2:D11/C2:C11,-1)",
+        "Task4": "=TAKE(SORT(A2:D11,4,-1),3)",
+    },
+    "modul-dynamic-arrays/04-unique": {
+        "Task1": "=UNIQUE(B2:B13)",
+        "Task2": "=SORT(UNIQUE(C2:C13))",
+        "Task3": "=UNIQUE(A2:A13,,TRUE)",
+        "Task4": "=HSTACK(UNIQUE(B2:B13),COUNTIF(B2:B13,UNIQUE(B2:B13)))",
+    },
+    "modul-dynamic-arrays/05-sequence": {
+        "Task1": "=SEQUENCE(ROWS(A2:A11))",
+        "Task2": "=SEQUENCE(10,1,101,2)",
+        "Task3": "=HSTACK(SEQUENCE(10),SORT(A2:C11,3,-1))",
+        "Task4": "=HSTACK(SEQUENCE(12),SEQUENCE(12,1,250,250))",
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 

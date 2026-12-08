@@ -1,0 +1,181 @@
+judul: "UNIQUE: a list without duplicates in one formula"
+modul_label: "Module 2 · Dynamic arrays · Lesson 4 of 5"
+ringkas: "Learn UNIQUE in Excel 365 with interactive cards: lists without duplicates, uniqueness across whole rows, the difference between \"no duplicates\" and \"exactly once\", counting distinct values, and a small summary with COUNTIF + HSTACK. Ends with a project in real Excel."
+durasi: "About 12 min"
+data:
+  - [Customer, City, Product, Value]
+  - [Maple Grocery, Boston, Arabica Coffee, 1250]
+  - [Rosa's Deli, Seattle, Jasmine Tea, 480]
+  - [Maple Grocery, Boston, Palm Sugar, 620]
+  - [Bright Star Foods, Denver, Robusta Coffee, 2100]
+  - [Dan's Coffee Bar, Portland, Arabica Coffee, 950]
+  - [Rosa's Deli, Seattle, Robusta Coffee, 540]
+  - [Harbor Mart, Boston, Wild Honey, 780]
+  - [Bright Star Foods, Denver, Jasmine Tea, 1600]
+  - [Maple Grocery, Boston, Arabica Coffee, 1100]
+  - [Green Valley Co-op, Austin, Palm Sugar, 1350]
+  - [Dan's Coffee Bar, Portland, Wild Honey, 400]
+  - [Summit Supply, Boston, Robusta Coffee, 860]
+
+kartu:
+  - jenis: teks
+    judul: "Which cities are our customers in?"
+    isi: |
+      Marketing wants a **list of customer cities**, with no duplicates, to plan sales visits. The order data is below.
+
+      The old way: copy the column, then *Remove Duplicates*, and redo it every time there's a new order. In Excel 365, **one formula** is enough, and it updates itself.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: Look at the **City** column. How many **different** cities are there?
+    lembar: {}
+    pilihan:
+      - teks: "4 cities"
+        alasan: "One short. Check row 11 again."
+      - teks: "5 cities"
+        benar: true
+        alasan: "Exactly: Boston, Seattle, Denver, Portland, and Austin. UNIQUE will pick up all five."
+      - teks: "12 cities"
+        alasan: "That's the number of order rows. Many cities repeat, Boston most of all."
+
+  - jenis: langkah
+    judul: How UNIQUE works
+    isi: Follow the steps, or press **Autoplay**.
+    langkah:
+      - teks: "**array**: the data to remove duplicates from, the City column `B2:B13`."
+        sorot: B2:B13
+      - teks: "UNIQUE reads from the top. Each city is taken the **first time** it appears: Boston (B2), Seattle (B3), Denver (B5), Portland (B6), Austin (B11)."
+        sorot: [B2, B3, B5, B6, B11]
+      - teks: "The other rows are just repeats, so they're **skipped**. Boston alone appears five times."
+        sorot: [B4, B7, B8, B9, B10, B12, B13]
+      - teks: "The result spills into F2: five cities, in order of first appearance. Add an order from a new city and this list grows."
+        rumus: '=UNIQUE(B2:B13)'
+
+  - jenis: teks
+    judul: How to write UNIQUE
+    isi: |
+      ```
+      =UNIQUE(array, [by_col], [exactly_once])
+      ```
+
+      | Argument | Meaning |
+      | --- | --- |
+      | `array` | The data to remove duplicates from, e.g. `B2:B13` |
+      | `[by_col]` | Optional. `TRUE` = compare by column. Almost always left out |
+      | `[exactly_once]` | Optional. `TRUE` = only return values that appear **exactly once** |
+
+      Upper and lower case count as the same: `Boston` and `boston` are one value. But `Boston ` (with a trailing space) counts as different.
+
+      Available in Excel 365, Excel 2021 and later, and Excel for the web.
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: Build a formula that shows the list of **products** that have been sold, with no duplicates. Some pieces are decoys.
+    potongan: ['=UNIQUE(', 'C2:C13', ')', 'B2:B13', 'C2:D13']
+    jawaban: '=UNIQUE(C2:C13)'
+    penjelasan: "Products are in column C. If column D (Value) is included, UNIQUE compares product + value pairs, so almost every row counts as different."
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: Write a formula in F2 that shows the list of **customers** with no duplicates.
+    jawaban: '=UNIQUE(A2:A13)'
+    wajib_fungsi: [UNIQUE]
+    petunjuk:
+      - "Customers are in column A."
+      - "The range is `A2:A13`, without the header."
+    penjelasan: "Seven different customers from twelve orders. The header is left out so it doesn't show up as one of the customers."
+
+  - jenis: pilihan
+    judul: "Unique across whole rows"
+    lembar: {}
+    tanya: "If the array is three columns at once, `=UNIQUE(A2:C13)`, how many rows does the result have?"
+    pilihan:
+      - teks: "7 rows, one per customer"
+        alasan: "UNIQUE doesn't just look at the first column. A row only counts as a duplicate when **all three** columns match."
+      - teks: "11 rows"
+        benar: true
+        alasan: "Right. Only rows 2 and 10 are exactly the same (Maple Grocery, Boston, Arabica Coffee), so one is dropped."
+      - teks: "12 rows, nothing is dropped"
+        alasan: "Close. Compare rows 2 and 10."
+
+  - jenis: langkah
+    judul: A duplicate means equal in every column
+    isi: See why the result is 11 rows.
+    langkah:
+      - teks: "A three-column array: Customer, City, Product."
+        sorot: A2:C13
+      - teks: "Only these two rows match in all three columns. Maple Grocery does appear three times, but row 4 has a different product."
+        sorot: [A2:C2, A10:C10]
+      - teks: "The result is 11 rows: customer, city, and product combinations without duplicates."
+        rumus: '=UNIQUE(A2:C13)'
+
+  - jenis: langkah
+    judul: '"No duplicates" vs "exactly once"'
+    isi: The third argument changes the question. Notice the difference.
+    langkah:
+      - teks: "First, count how many times each customer appears. Maple Grocery 3 times, Rosa's Deli twice, and so on."
+        uji: {rumus: 'COUNTIF(A2:A13,A2:A13)', di: A2:A13}
+      - teks: "With `exactly_once` = TRUE, UNIQUE only returns those that appear **once**."
+        pilih_baris: {rentang: A2:D13, syarat: 'COUNTIF(A2:A13,A2:A13)=1'}
+      - teks: "The result is the three customers who have ordered only once. The second argument is left empty with `,,`."
+        rumus: '=UNIQUE(A2:A13,,TRUE)'
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "The formula in F2 should show the cities with **only one order**, but it returns all 12 cities instead, duplicates included. Fix it, then press **Check**."
+    awal: '=UNIQUE(B2:B13,TRUE)'
+    jawaban: '=UNIQUE(B2:B13,,TRUE)'
+    wajib_fungsi: [UNIQUE]
+    petunjuk:
+      - "The TRUE is in the second argument's position. What is the second argument?"
+      - "The second argument is `by_col`. `exactly_once` is in third position: `,,TRUE`."
+    penjelasan: "An argument's position decides its meaning. `TRUE` in second position (`by_col`) makes UNIQUE compare columns instead of rows, so a single column comes back unchanged. The correct result: just Austin."
+
+  - jenis: ketik
+    judul: How many customers are there?
+    tanya: Write a formula that returns **one number**, the count of different customers.
+    jawaban: '=COUNTA(UNIQUE(A2:A13))'
+    wajib_fungsi: [UNIQUE]
+    petunjuk:
+      - "First build the customer list without duplicates using UNIQUE."
+      - "Count what's in that list with `COUNTA(...)`."
+    penjelasan: "`COUNTA(UNIQUE(...))` is the 365 way to count distinct values. `ROWS(UNIQUE(...))` works too."
+
+  - jenis: langkah
+    judul: "A small summary: UNIQUE + COUNTIF + HSTACK"
+    isi: How many times was each product sold? One formula, no PivotTable.
+    langkah:
+      - teks: "First column: the product list without duplicates."
+        sorot: C2:C13
+        rumus: '=UNIQUE(C2:C13)'
+      - teks: "`COUNTIF(C2:C13, UNIQUE(C2:C13))` counts every product in that list at once. The result spills too: 3, 2, 2, 3, 2."
+        rumus: '=COUNTIF(C2:C13,UNIQUE(C2:C13))'
+      - teks: "`HSTACK` puts the two side by side as a two-column table. An order for a new product? The table grows by itself."
+        rumus: '=HSTACK(UNIQUE(C2:C13),COUNTIF(C2:C13,UNIQUE(C2:C13)))'
+
+  - jenis: teks
+    judul: "Free lab: combine with other functions"
+    isi: |
+      UNIQUE is most useful in combination. Try the examples below, or type your own formula.
+
+      `HSTACK` needs Excel 365 or Excel for the web; it isn't in Excel 2021.
+    lembar:
+      rumus: '=SORT(UNIQUE(C2:C13))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Products from A to Z", rumus: '=SORT(UNIQUE(C2:C13))'}
+        - {label: "Customers in Boston", rumus: '=UNIQUE(FILTER(A2:A13,B2:B13="Boston"))'}
+        - {label: "Customer + city pairs", rumus: '=UNIQUE(A2:B13)'}
+        - {label: "Number of cities", rumus: '=COUNTA(UNIQUE(B2:B13))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `=UNIQUE(array)` removes duplicates and keeps the order of first appearance.
+      - Multi-column array: a row counts as a duplicate only when **every** column matches.
+      - `=UNIQUE(array,,TRUE)` returns only values that appear **exactly once**.
+      - `SORT(UNIQUE(...))` for an A-to-Z list, `COUNTA(UNIQUE(...))` to count distinct values.
+      - `HSTACK(UNIQUE(...), COUNTIF(..., UNIQUE(...)))` for a small summary without a PivotTable.
+
+      Next: prove it in real Excel with a 4-task project.

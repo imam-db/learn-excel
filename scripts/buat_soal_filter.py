@@ -70,6 +70,61 @@ SOAL = [
     },
 ]
 
+# ---------- versi Inggris (docs/specs/i18n.md): kasus global, USD ----------
+HEADER_EN = ["Product", "Region", "Sales", "Month"]
+DATA_EN = [
+    ["Arabica Coffee", "Northeast", 7250, "Jan"],
+    ["Jasmine Tea", "Midwest", 3100, "Jan"],
+    ["Palm Sugar", "Northeast", 4800, "Jan"],
+    ["Robusta Coffee", "West", 6400, "Feb"],
+    ["Arabica Coffee", "Midwest", 5900, "Feb"],
+    ["Jasmine Tea", "Northeast", 8150, "Feb"],
+    ["Wild Honey", "West", 2750, "Mar"],
+    ["Palm Sugar", "Midwest", 4200, "Mar"],
+    ["Robusta Coffee", "Northeast", 3600, "Mar"],
+    ["Wild Honey", "Northeast", 5300, "Mar"],
+]
+
+SOAL_EN = [
+    {
+        "lembar": "Task1",
+        "judul": "Task 1 — One condition",
+        "tugas": "Show every sales row for the Northeast region (columns Product to Month).",
+        "petunjuk": "Array: Data!A2:D11. Condition: the Region column equals \"Northeast\".",
+        "hasil": [r for r in DATA_EN if r[1] == "Northeast"],
+        "wajib_fungsi": ["FILTER"],
+        "pesan_lulus": "Nice and tidy.",
+    },
+    {
+        "lembar": "Task2",
+        "judul": "Task 2 — Two conditions (AND)",
+        "tugas": "Show Northeast sales with a value above 5000.",
+        "petunjuk": "Combine the two conditions with * and wrap each condition in parentheses. Write the number without a thousands separator: 5000.",
+        "hasil": [r for r in DATA_EN if r[1] == "Northeast" and r[2] > 5000],
+        "wajib_fungsi": ["FILTER"],
+        "pesan_lulus": "Two conditions, done.",
+    },
+    {
+        "lembar": "Task3",
+        "judul": "Task 3 — Filter, then sort",
+        "tugas": "Show every Midwest sale, sorted from the largest sale down.",
+        "petunjuk": "Wrap FILTER in SORT. Sales is the 3rd column of the result; -1 means descending order.",
+        "hasil": sorted([r for r in DATA_EN if r[1] == "Midwest"], key=lambda r: -r[2]),
+        "urutan_penting": True,
+        "wajib_fungsi": ["FILTER"],
+        "pesan_lulus": "Perfectly sorted.",
+    },
+    {
+        "lembar": "Task4",
+        "judul": "Task 4 — When there's no result",
+        "tugas": "Look for sales in the South region. There's no such data, so show the text: No data",
+        "petunjuk": "Without a third argument the result is #CALC!. Fill in the third argument (if_empty) with text in quotes.",
+        "hasil": [["No data"]],
+        "wajib_fungsi": ["FILTER"],
+        "pesan_lulus": "No more scary errors.",
+    },
+]
+
 if __name__ == "__main__":
     jalankan(
         "modul-dynamic-arrays/02-filter",
@@ -84,5 +139,15 @@ if __name__ == "__main__":
             lebar_kolom=[18, 16, 14, 10],
             soal=SOAL,
             contoh='Menampilkan penjualan wilayah Bali:   =FILTER(Data!A2:D11; Data!B2:B11="Bali")',
+        ),
+        en=dict(
+            judul="FILTER",
+            modul_label="Module 2 · Dynamic arrays · Lesson 2",
+            header=HEADER_EN,
+            data=DATA_EN,
+            kolom_angka=[3],
+            lebar_kolom=[18, 14, 12, 10],
+            soal=SOAL_EN,
+            contoh='Showing sales for the West region:   =FILTER(Data!A2:D11, Data!B2:B11="West")',
         ),
     )

@@ -1,0 +1,179 @@
+judul: "Spill & the # operator: one formula, many results"
+modul_label: "Module 2 · Dynamic arrays · Lesson 1 of 5"
+ringkas: "The basics of Excel 365 dynamic arrays with interactive cards: formulas that spill into many cells, calculating whole columns without dragging, #SPILL!, and the # operator for referring to a whole spill result. Ends with a project in real Excel."
+durasi: "About 12 min"
+data:
+  - [Product, Category, Price, Stock]
+  - [Coffee Pods, Drinks, 6, 240]
+  - [Iced Tea, Drinks, 4, 85]
+  - [Instant Noodles, Food, 3, 160]
+  - [Pens, Stationery, 2, 8]
+  - [Bottled Water, Drinks, 3, 120]
+  - [Sliced Bread, Food, 5, 6]
+  - [Notebook, Stationery, 4, 45]
+  - [Cookies, Food, 6, 30]
+  - [Markers, Stationery, 7, 4]
+  - [Oat Milk, Drinks, 5, 50]
+
+kartu:
+  - jenis: teks
+    judul: Ten rows, ten formulas?
+    isi: |
+      The store owner wants a **price including 10% sales tax** column for every product.
+
+      The old way: write a formula in the first row, drag it down, and hope no row gets missed when products are added. In Excel 365, **one formula** covers the whole column. The result *spills* into the cells below by itself.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "If you write `=C2:C11*(1+10%)` in F2, what happens?"
+    lembar: {}
+    pilihan:
+      - teks: "An error, because you can't multiply a range"
+        alasan: "Maybe in old Excel. In Excel 365, you can multiply ranges directly."
+      - teks: "Only the first row is calculated"
+        alasan: "That's how old Excel behaves. Excel 365 calculates every row at once."
+      - teks: "Ten results spill into F2:F11"
+        benar: true
+        alasan: "Exactly. One formula, ten results. The next card shows it in action."
+
+  - jenis: langkah
+    judul: How spilling works
+    isi: Follow the steps, or press **Autoplay**.
+    langkah:
+      - teks: "The range `C2:C11` holds **ten** prices."
+        sorot: C2:C11
+      - teks: "`=C2:C11*(1+10%)` calculates all ten at once. The result **spills** into F2:F11, framed by a blue border."
+        rumus: '=C2:C11*(1+10%)'
+      - teks: "Only **F2** holds the formula (the cell with the thick border). F3:F11 just display results; in Excel, you can't type into them separately."
+        rumus: '=C2:C11*(1+10%)'
+      - teks: "Two ranges of the same height multiply **row by row**: Price × Stock = the stock value of each product."
+        sorot: [C2:C11, D2:D11]
+        rumus: '=C2:C11*D2:D11'
+
+  - jenis: teks
+    judul: The rules of spilling
+    isi: |
+      - A formula that returns more than one value automatically **spills** into the cells to the right and below.
+      - Only the top-left cell (the **anchor cell**) holds the formula. Delete that cell and the whole result disappears.
+      - The size of the spill area **follows the result**: when the data grows, the result grows too.
+      - The spill area must be empty. If something is in the way, you get `#SPILL!`.
+
+      Available in Excel 365, Excel 2021 and later, and Excel for the web. In Excel 2019 and earlier, formulas like this need **Ctrl+Shift+Enter** (covered in the *Migrating to 365* module).
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: Write one formula in F2 that calculates the **stock value** (Price × Stock) of every product.
+    jawaban: '=C2:C11*D2:D11'
+    petunjuk:
+      - "Prices are in `C2:C11`, stock in `D2:D11`."
+      - "Multiply the two ranges directly with `*`."
+    penjelasan: "No dragging. Add a new product and extend the range, and the result grows with it."
+
+  - jenis: langkah
+    judul: The spill area changes size
+    isi: Same formula, different condition. Watch the size of the blue frame.
+    langkah:
+      - teks: "Products in the **Drinks** category: four rows."
+        rumus: '=FILTER(A2:D11,B2:B11="Drinks")'
+      - teks: "Switch to **Stationery**: three rows. The frame shrinks by itself."
+        rumus: '=FILTER(A2:D11,B2:B11="Stationery")'
+      - teks: "Only the Product and Stock columns for stock below 10: the spill area becomes 3 rows × 2 columns."
+        rumus: '=FILTER(CHOOSECOLS(A2:D11,1,4),D2:D11<10)'
+
+  - jenis: teks
+    judul: "Lab: meet #SPILL!"
+    isi: |
+      The spill area must be empty. Try the first example: there's a note in F5, so the result can't spill and you get `#SPILL!`. The dashed line shows the area that's needed.
+
+      In Excel, click the `#SPILL!` cell and choose *Select Obstructing Cells* to find what's in the way.
+    lembar:
+      rumus: '=C2:C11*(1+10%)'
+      bisa_ubah: true
+      contoh:
+        - {label: "A note in F5 → #SPILL!", rumus: '=C2:C11*(1+10%)', isi_tambahan: {F5: Note}}
+        - {label: "Empty area → it spills", rumus: '=C2:C11*(1+10%)'}
+        - {label: "Name + category", rumus: '=A2:A11&" ("&B2:B11&")"'}
+
+  - jenis: teks
+    judul: "The # operator: refer to a whole spill result"
+    isi: |
+      Other formulas can use a spill result. Write the address of its anchor cell, then a hash sign:
+
+      ```
+      =ROWS(F2#)
+      ```
+
+      `F2#` means the **whole** spill result that starts in F2, whatever its size right now. If the result in F2 grows from 3 rows to 5, `F2#` becomes 5 rows too. A plain reference like `F2:F4` can't do that.
+
+      In Excel, the `#` appears by itself when you select a spill area with the mouse while writing a formula.
+
+  - jenis: langkah
+    judul: Referring to a spill with #
+    isi: "F2 already contains `=UNIQUE(B2:B11)`. The formula in H2 refers to it with `F2#`."
+    dasar: '=UNIQUE(B2:B11)'
+    langkah:
+      - teks: "F2 contains `=UNIQUE(B2:B11)`: three categories spill into F2:F4. `F2#` refers to all three."
+        sorot: F2:F4
+      - teks: "`=ROWS(F2#)` counts what's in the spill area: **3** categories."
+        rumus: '=ROWS(F2#)'
+      - teks: "`=COUNTIF(B2:B11,F2#)` counts the products in each category. Because `F2#` holds three values, the result also spills three rows."
+        rumus: '=COUNTIF(B2:B11,F2#)'
+      - teks: "Now the formula in F2 is replaced: only categories that have a product with stock below 10. `F2#` adjusts at once to **2** categories, without changing the formula in H2."
+        dasar: '=UNIQUE(FILTER(B2:B11,D2:D11<10))'
+        rumus: '=COUNTIF(B2:B11,F2#)'
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "F2 contains `=UNIQUE(B2:B11)`. Build a formula in H2 that counts **how many categories there are**, and stays correct when categories are added."
+    dasar: '=UNIQUE(B2:B11)'
+    potongan: ['=ROWS(', 'F2#', ')', 'F2:F4', 'F2']
+    jawaban: '=ROWS(F2#)'
+    wajib_fungsi: ['#']
+    penjelasan: "`F2:F4` gives the same number today, but it won't grow when a fourth category shows up. `F2#` always follows the size of the spill."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "F2 contains `=UNIQUE(B2:B11)`. The formula in H2 should count the products for **each** category, but it returns only one number. Fix it, then press **Check**."
+    dasar: '=UNIQUE(B2:B11)'
+    awal: '=COUNTIF(B2:B11,F2)'
+    jawaban: '=COUNTIF(B2:B11,F2#)'
+    wajib_fungsi: ['#']
+    petunjuk:
+      - "`F2` is just one cell: the first category."
+      - "Add a `#` so the whole spill result is included: `F2#`."
+    penjelasan: "Without `#`, the formula only refers to the anchor cell. With `F2#`, the criteria hold all three categories, so the result spills three rows too."
+
+  - jenis: ketik
+    judul: "Calculate from a FILTER result"
+    tanya: "F2 holds the list of products with stock **below 10** (four columns, F2:I4). Write a formula in K2 that adds up the **stock** of every product in that list."
+    dasar: '=FILTER(A2:D11,D2:D11<10)'
+    jawaban: '=SUM(CHOOSECOLS(F2#,4))'
+    wajib_fungsi: ['#']
+    petunjuk:
+      - "Take the 4th column (Stock) of the spill result with `CHOOSECOLS(F2#,4)`."
+      - "Wrap it in `SUM(...)`."
+    penjelasan: "The total is 18. If another product's stock drops below 10, it joins F2# and the total changes with it."
+
+  - jenis: pilihan
+    judul: "When does # give #REF!?"
+    tanya: "The formula `=ROWS(B2#)` returns `#REF!`. Why?"
+    pilihan:
+      - teks: "B2 holds plain text, not a formula whose result spills"
+        benar: true
+        alasan: "Right. The `#` operator only works on the anchor cell of a spill. B2 just holds \"Drinks\", typed in directly."
+      - teks: "ROWS can't be used with #"
+        alasan: "It can. `=ROWS(F2#)` in an earlier card works fine."
+      - teks: "The # goes before the address: #B2"
+        alasan: "No. The hash sign goes after the address of the anchor cell, e.g. `F2#`."
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - A formula that returns many values **spills** into the cells to the right and below. Only the anchor cell holds the formula.
+      - Ranges can be calculated directly: `=C2:C11*D2:D11`, no dragging.
+      - The spill area must be empty; if something is in the way, you get `#SPILL!`.
+      - `F2#` refers to the **whole** spill result in F2 and changes size with it.
+      - `#` on a cell that isn't a spill anchor gives `#REF!`.
+
+      Next: prove it in real Excel with a 4-task project, then move on to FILTER.

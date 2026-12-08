@@ -1,0 +1,169 @@
+judul: "FILTER: get the data that meets a condition"
+modul_label: "Module 2 · Dynamic arrays · Lesson 2 of 5"
+ringkas: "Learn the FILTER function in Excel 365 with interactive cards: how it works step by step, several conditions at once, and handling #CALC! and #SPILL!. Ends with a project in real Excel."
+durasi: "About 12 min"
+data:
+  - [Product, Region, Sales, Month]
+  - [Arabica Coffee, Northeast, 7250, Jan]
+  - [Jasmine Tea, Midwest, 3100, Jan]
+  - [Palm Sugar, Northeast, 4800, Jan]
+  - [Robusta Coffee, West, 6400, Feb]
+  - [Arabica Coffee, Midwest, 5900, Feb]
+  - [Jasmine Tea, Northeast, 8150, Feb]
+  - [Wild Honey, West, 2750, Mar]
+  - [Palm Sugar, Midwest, 4200, Mar]
+  - [Robusta Coffee, Northeast, 3600, Mar]
+  - [Wild Honey, Northeast, 5300, Mar]
+
+kartu:
+  - jenis: teks
+    judul: Your manager needs the data, now
+    isi: |
+      "Could you send me all the **Northeast** sales?" The store's data is below.
+
+      The old way: AutoFilter, copy, paste into a new sheet, then repeat every time the data changes. In Excel 365, **one formula** is enough.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: Look at the **Region** column. How many Northeast sales rows are there?
+    lembar: {}
+    pilihan:
+      - teks: "3 rows"
+        alasan: "Count column B again. Northeast shows up more often than that."
+      - teks: "5 rows"
+        benar: true
+        alasan: "Exactly: rows 2, 4, 7, 10, and 11. FILTER will pick up all five rows at once."
+      - teks: "6 rows"
+        alasan: "Too many. Did a Midwest row sneak into your count?"
+
+  - jenis: langkah
+    judul: How FILTER works
+    isi: Follow the steps. Press **Next step** or **Autoplay**.
+    langkah:
+      - teks: "First, the **array**: the data you want back, which is the whole table without headers, `A2:D11`."
+        sorot: A2:D11
+      - teks: "Then the **condition**. We test the Region column, `B2:B11`."
+        sorot: B2:B11
+      - teks: "`B2:B11=\"Northeast\"` checks every row: **TRUE** if it matches, **FALSE** if not."
+        uji: {rumus: 'B2:B11="Northeast"', di: B2:B11}
+      - teks: "FILTER keeps only the **TRUE** rows."
+        pilih_baris: {rentang: A2:D11, syarat: 'B2:B11="Northeast"'}
+      - teks: "The result **spills** into F2 and the cells around it. Only F2 holds the formula; the blue border marks the spill area."
+        rumus: '=FILTER(A2:D11,B2:B11="Northeast")'
+
+  - jenis: teks
+    judul: How to write it
+    isi: |
+      ```
+      =FILTER(array, include, [if_empty])
+      ```
+
+      | Argument | Meaning |
+      | --- | --- |
+      | `array` | The data to return, e.g. `A2:D11` |
+      | `include` | A condition as tall as the array, e.g. `B2:B11="Northeast"` |
+      | `[if_empty]` | Optional. Shown when nothing matches |
+
+      Excel set to US or UK settings separates arguments with a **comma** (`,`); many other regions use a **semicolon** (`;`). Both are accepted here.
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: Build a formula that shows every sale in the **West** region. Careful, some pieces are decoys.
+    potongan: ['=FILTER(', 'A2:D11', ',', 'B2:B11="West"', ')', 'C2:C11="West"', 'B2:B11']
+    jawaban: '=FILTER(A2:D11,B2:B11="West")'
+    penjelasan: "The array first (`A2:D11`), then the condition on the Region column (`B2:B11=\"West\"`). Column C holds sales numbers, so it can never equal \"West\"."
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: Write a formula in F2 that shows every sale in **March** (column D contains `Mar`).
+    jawaban: '=FILTER(A2:D11,D2:D11="Mar")'
+    wajib_fungsi: [FILTER]
+    petunjuk:
+      - "The array is still `A2:D11`."
+      - "The condition is on the Month column: `D2:D11=\"Mar\"`."
+    penjelasan: "Text to compare always goes in quotes, and case doesn't matter: `\"mar\"` matches too."
+
+  - jenis: pilihan
+    judul: Number conditions
+    tanya: Which formula shows sales **above 6000**?
+    pilihan:
+      - teks: '`=FILTER(A2:D11,C2:C11>6000)`'
+        benar: true
+        alasan: "Right. Numbers are written plain, with no thousands separator and no quotes."
+      - teks: '`=FILTER(A2:D11,C2:C11>6,000)`'
+        alasan: "The comma is read as an argument separator, so Excel sees `C2:C11>6` and a third argument `000`. Write 6000 with no separator."
+      - teks: '`=FILTER(A2:D11,C2:C11>"6000")`'
+        alasan: "In quotes, 6000 becomes text. Comparing numbers with text doesn't give you what you want."
+
+  - jenis: langkah
+    judul: "Two conditions: * means AND"
+    isi: Sales in the **Northeast** that are **above 5000**. Watch how the two conditions are combined.
+    langkah:
+      - teks: "First condition: Region = Northeast."
+        uji: {rumus: 'B2:B11="Northeast"', di: B2:B11}
+      - teks: "Second condition: Sales > 5000."
+        uji: {rumus: 'C2:C11>5000', di: C2:C11}
+      - teks: "Multiplied: TRUE×TRUE = 1, anything else 0. Only rows that meet **both** get through."
+        uji: {rumus: '(B2:B11="Northeast")*(C2:C11>5000)', di: D2:D11}
+        pilih_baris: {rentang: A2:D11, syarat: '(B2:B11="Northeast")*(C2:C11>5000)'}
+      - teks: "The result is three rows. Wrap each condition in parentheses."
+        rumus: '=FILTER(A2:D11,(B2:B11="Northeast")*(C2:C11>5000))'
+
+  - jenis: ketik
+    judul: "+ means OR"
+    tanya: Show sales in the **West or Midwest** regions.
+    jawaban: '=FILTER(A2:D11,(B2:B11="West")+(B2:B11="Midwest"))'
+    wajib_fungsi: [FILTER]
+    petunjuk:
+      - "Write two conditions: `(B2:B11=\"West\")` and `(B2:B11=\"Midwest\")`."
+      - "Combine them with `+` so meeting either one is enough."
+    penjelasan: "`*` = AND (every condition), `+` = OR (any one condition)."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: The formula in F2 returns an error. Find the mistake, fix it, then press **Check**.
+    awal: '=FILTER(A2:D11,B2:B10="Northeast")'
+    jawaban: '=FILTER(A2:D11,B2:B11="Northeast")'
+    petunjuk:
+      - "Compare the height of the array range and the condition range."
+      - "The array runs to row 11, the condition only to row 10."
+    penjelasan: "The condition range must be **as tall as** the array. Being off by a single row gives `#VALUE!`."
+
+  - jenis: pilihan
+    judul: "What if nothing matches?"
+    tanya: The formula in F2 looks for the **South** region, but there's no such data. How do you get the text *No data* instead of `#CALC!`?
+    lembar: {rumus: '=FILTER(A2:D11,B2:B11="South")', harap_error: "#CALC!"}
+    pilihan:
+      - teks: 'Wrap it in `IFERROR(...)`'
+        alasan: "That works, but FILTER already has an argument for this, and IFERROR also hides other errors."
+      - teks: 'Add a third argument: `,"No data"`'
+        benar: true
+        alasan: "Exactly. `=FILTER(A2:D11,B2:B11=\"South\",\"No data\")`. The if_empty argument exists for this case."
+      - teks: "Remove the condition"
+        alasan: "Without a condition, the formula doesn't filter anything any more."
+
+  - jenis: teks
+    judul: "Free lab: meet #SPILL!"
+    isi: |
+      A spill result needs empty space. If a cell in its path holds something, you get `#SPILL!`. Try the examples below, or type your own formula.
+
+      You can refer to the whole spill result with the `#` operator, e.g. `=ROWS(F2#)`.
+    lembar:
+      rumus: '=FILTER(A2:D11,B2:B11="Northeast")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Something in G4 → #SPILL!", rumus: '=FILTER(A2:D11,B2:B11="Northeast")', isi_tambahan: {G4: Note}}
+        - {label: "Sales > 6000", rumus: '=FILTER(A2:D11,C2:C11>6000)'}
+        - {label: "Sort with SORT", rumus: '=SORT(FILTER(A2:D11,B2:B11="Midwest"),3,-1)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `=FILTER(array, include, [if_empty])` returns the rows whose condition is TRUE.
+      - The result spills automatically. Refer to all of it with `F2#`.
+      - `*` = AND, `+` = OR. Wrap each condition in parentheses.
+      - The condition range must be as tall as the array.
+      - Fill in `if_empty` so an empty result doesn't become `#CALC!`.
+
+      Next: prove it in real Excel with a 4-task project.

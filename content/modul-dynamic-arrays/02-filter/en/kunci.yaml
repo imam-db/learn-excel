@@ -1,0 +1,53 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_filter.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-02-filter
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Arabica Coffee", "Northeast", 7250, "Jan"]
+      - ["Palm Sugar", "Northeast", 4800, "Jan"]
+      - ["Jasmine Tea", "Northeast", 8150, "Feb"]
+      - ["Robusta Coffee", "Northeast", 3600, "Mar"]
+      - ["Wild Honey", "Northeast", 5300, "Mar"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Nice and tidy."
+      petunjuk: "Array: Data!A2:D11. Condition: the Region column equals \"Northeast\"."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Arabica Coffee", "Northeast", 7250, "Jan"]
+      - ["Jasmine Tea", "Northeast", 8150, "Feb"]
+      - ["Wild Honey", "Northeast", 5300, "Mar"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Two conditions, done."
+      petunjuk: "Combine the two conditions with * and wrap each condition in parentheses. Write the number without a thousands separator: 5000."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Arabica Coffee", "Midwest", 5900, "Feb"]
+      - ["Palm Sugar", "Midwest", 4200, "Mar"]
+      - ["Jasmine Tea", "Midwest", 3100, "Jan"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Perfectly sorted."
+      petunjuk: "Wrap FILTER in SORT. Sales is the 3rd column of the result; -1 means descending order."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["No data"]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "No more scary errors."
+      petunjuk: "Without a third argument the result is #CALC!. Fill in the third argument (if_empty) with text in quotes."

@@ -1,0 +1,74 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_sort.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-03-sort
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Emma", "Chicago", 160000, 168000]
+      - ["Grace", "Boston", 130000, 149500]
+      - ["Bella", "Chicago", 150000, 141000]
+      - ["Alex", "Boston", 120000, 132000]
+      - ["Isla", "Denver", 125000, 125000]
+      - ["Chloe", "Denver", 100000, 118000]
+      - ["Henry", "Chicago", 140000, 112000]
+      - ["Jack", "Boston", 95000, 102600]
+      - ["David", "Boston", 110000, 99000]
+      - ["Felix", "Denver", 90000, 86400]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "The top seller is right there at the top."
+      petunjuk: "SORT(array, sort_index, sort_order). Actual is the 4th column; -1 means descending order."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Grace", "Boston", 130000, 149500]
+      - ["Alex", "Boston", 120000, 132000]
+      - ["Jack", "Boston", 95000, 102600]
+      - ["David", "Boston", 110000, 99000]
+      - ["Emma", "Chicago", 160000, 168000]
+      - ["Bella", "Chicago", 150000, 141000]
+      - ["Henry", "Chicago", 140000, 112000]
+      - ["Isla", "Denver", 125000, 125000]
+      - ["Chloe", "Denver", 100000, 118000]
+      - ["Felix", "Denver", 90000, 86400]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SORTBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Grouped by branch, sorted within each."
+      petunjuk: "Use SORTBY with two pairs of keys: the Branch column with 1, then the Actual column with -1."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Chloe", "Denver", 100000, 118000]
+      - ["Grace", "Boston", 130000, 149500]
+      - ["Alex", "Boston", 120000, 132000]
+      - ["Jack", "Boston", 95000, 102600]
+      - ["Emma", "Chicago", 160000, 168000]
+      - ["Isla", "Denver", 125000, 125000]
+      - ["Felix", "Denver", 90000, 86400]
+      - ["Bella", "Chicago", 150000, 141000]
+      - ["David", "Boston", 110000, 99000]
+      - ["Henry", "Chicago", 140000, 112000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SORTBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "That's the power of SORTBY: sort by anything, no helper column."
+      petunjuk: "A SORTBY key can be a calculation: Data!D2:D11/Data!C2:C11."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Emma", "Chicago", 160000, 168000]
+      - ["Grace", "Boston", 130000, 149500]
+      - ["Bella", "Chicago", 150000, 141000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TAKE"]   # dicek di teks rumus
+    pesan:
+      lulus: "The leaderboard is ready to go up on the wall."
+      petunjuk: "Sort first with SORT, then take the top 3 rows with TAKE(…, 3)."

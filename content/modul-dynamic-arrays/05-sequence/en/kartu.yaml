@@ -1,0 +1,168 @@
+judul: "SEQUENCE: automatic number series in one formula"
+modul_label: "Module 2 · Dynamic arrays · Lesson 5 of 5"
+ringkas: "Learn SEQUENCE in Excel 365 with interactive cards: row numbers that don't break when data changes, series with start and step, counting down, a numbered leaderboard, and a savings plan. Ends with a project in real Excel."
+durasi: "About 12 min"
+data:
+  - [Name, Department, Score]
+  - [Ruby, Finance, 88]
+  - [Ben, Operations, 72]
+  - [Sophie, Finance, 95]
+  - [Daniel, Marketing, 81]
+  - [Willow, Operations, 67]
+  - [Yusuf, Finance, 79]
+  - [Nadia, Marketing, 90]
+  - [Tom, Operations, 84]
+  - [Laura, Marketing, 76]
+  - [Adam, Finance, 69]
+
+kartu:
+  - jenis: teks
+    judul: Row numbers that always get messed up
+    isi: |
+      HR is putting together a list of training scores, and every list needs **row numbers**.
+
+      Usually the numbers are typed as 1, 2, 3 and dragged down. As soon as the data is sorted, filtered, or extended, the numbers get scrambled and have to be redone. In Excel 365, row numbers take **one formula**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "What does `=SEQUENCE(5)` return?"
+    pilihan:
+      - teks: "The number 5 in one cell"
+        alasan: "SEQUENCE doesn't return a single number, but a series that spills into many cells."
+      - teks: "The numbers 1 to 5, spilling down"
+        benar: true
+        alasan: "Exactly. The first argument is the number of **rows**. With no other arguments, the series starts at 1 and goes up by 1."
+      - teks: "The numbers 1 to 5, spilling to the right"
+        alasan: "Close. To the right needs `=SEQUENCE(1,5)`: one row, five columns."
+
+  - jenis: langkah
+    judul: How SEQUENCE works
+    isi: Each step adds one argument. Watch the result in E2.
+    lembar: {}
+    langkah:
+      - teks: "`rows`: how many rows. `=SEQUENCE(5)` gives 1 to 5 going down."
+        rumus: '=SEQUENCE(5)'
+      - teks: "`columns`: how many columns. `=SEQUENCE(5,3)` fills to the right first, then down: 1, 2, 3, then 4, 5, 6, and so on."
+        rumus: '=SEQUENCE(5,3)'
+      - teks: "`start`: the first number. `=SEQUENCE(5,1,10)` starts at 10."
+        rumus: '=SEQUENCE(5,1,10)'
+      - teks: "`step`: how big each jump is. `=SEQUENCE(5,1,10,10)` gives 10, 20, 30, 40, 50."
+        rumus: '=SEQUENCE(5,1,10,10)'
+
+  - jenis: teks
+    judul: How to write SEQUENCE
+    isi: |
+      ```
+      =SEQUENCE(rows, [columns], [start], [step])
+      ```
+
+      | Argument | Meaning | Default |
+      | --- | --- | --- |
+      | `rows` | Number of rows | required |
+      | `[columns]` | Number of columns | 1 |
+      | `[start]` | The first number | 1 |
+      | `[step]` | The jump, can be negative | 1 |
+
+      Arguments in the middle can be left empty: `=SEQUENCE(10,,100)` means 10 rows, 1 column, starting at 100.
+
+      Available in Excel 365, Excel 2021 and later, and Excel for the web.
+
+  - jenis: susun
+    judul: As many numbers as participants
+    tanya: Build a row-number formula whose count **always matches the number of participants** in A2:A11. Some pieces are decoys.
+    potongan: ['=SEQUENCE(', 'ROWS(', 'A2:A11', ')', ')', 'COLUMNS(', '10']
+    jawaban: '=SEQUENCE(ROWS(A2:A11))'
+    penjelasan: "`ROWS(A2:A11)` counts the rows, which is 10. The difference from typing `10` directly: if the range gets bigger, the numbers grow too. `COLUMNS` counts columns, not rows."
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in E2 that creates multiples of 5: **5, 10, 15, … up to 50**, going down."
+    jawaban: '=SEQUENCE(10,1,5,5)'
+    wajib_fungsi: [SEQUENCE]
+    petunjuk:
+      - "How many numbers are there from 5 to 50 in steps of 5? That's the number of rows."
+      - "10 rows, 1 column, start at 5, step 5."
+    penjelasan: "`=SEQUENCE(10,,5,5)` is also correct, because the default number of columns is 1."
+
+  - jenis: pilihan
+    judul: Counting down
+    tanya: "Which formula returns **10, 9, 8, … 1**?"
+    pilihan:
+      - teks: '`=SEQUENCE(10,1,10,-1)`'
+        benar: true
+        alasan: "Right. Start at 10, step -1, for 10 rows, stopping exactly at 1."
+      - teks: '`=SEQUENCE(10,1,1,-1)`'
+        alasan: "This starts at 1 and goes down: 1, 0, -1, … -8."
+      - teks: '`=SEQUENCE(-10)`'
+        alasan: "The number of rows can't be negative. The result is #VALUE!."
+
+  - jenis: langkah
+    judul: Row numbers for a FILTER result
+    isi: Only the **Finance** participants, but still numbered 1, 2, 3, …
+    langkah:
+      - teks: "First, filter the Finance participants with FILTER. That's 4 people."
+        pilih_baris: {rentang: A2:C11, syarat: 'B2:B11="Finance"'}
+        rumus: '=FILTER(A2:C11,B2:B11="Finance")'
+      - teks: "`ROWS(FILTER(...))` counts its rows, then SEQUENCE creates that many numbers."
+        rumus: '=SEQUENCE(ROWS(FILTER(A2:C11,B2:B11="Finance")))'
+      - teks: "`HSTACK` puts the numbers next to the data. Change the department, and the count of numbers adjusts."
+        rumus: '=HSTACK(SEQUENCE(ROWS(FILTER(A2:C11,B2:B11="Finance"))),FILTER(A2:C11,B2:B11="Finance"))'
+
+  - jenis: ketik
+    judul: Numbered leaderboard
+    tanya: "Show ranks **1–10** in the first column, followed by all the participant data sorted from the **highest Score**."
+    jawaban: '=HSTACK(SEQUENCE(10),SORT(A2:C11,3,-1))'
+    wajib_fungsi: [SEQUENCE, SORT]
+    petunjuk:
+      - "Sort the data with `SORT(A2:C11,3,-1)`: column 3 (Score), descending."
+      - "Put `SEQUENCE(10)` to its left with `HSTACK(..., ...)`."
+    penjelasan: "To keep it working when participants are added, replace `10` with `ROWS(A2:A11)`. The rank numbers never get sorted along with the data, because they're created separately."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: The row numbers in E2 should match the number of participants, but there's always one too many. Find the mistake, fix it, then press **Check**.
+    awal: '=SEQUENCE(ROWS(A1:A11))'
+    jawaban: '=SEQUENCE(ROWS(A2:A11))'
+    wajib_fungsi: [SEQUENCE]
+    petunjuk:
+      - "What's in row 1?"
+      - "Row 1 is the header, so the range should start at A2."
+    penjelasan: "`A1:A11` counts the header too, so the result is 11. The data range starts at the first row below the header."
+
+  - jenis: langkah
+    judul: "A 12-month savings plan"
+    isi: You save **$200** every month. What's the balance at the end of each month?
+    lembar: {}
+    langkah:
+      - teks: "First column: months 1 to 12."
+        rumus: '=SEQUENCE(12)'
+      - teks: "The balance starts at 200 and grows by 200 each month: `start` and `step` are both 200."
+        rumus: '=SEQUENCE(12,1,200,200)'
+      - teks: "`HSTACK` puts the two side by side. Change the deposit, and the whole table changes with it."
+        rumus: '=HSTACK(SEQUENCE(12),SEQUENCE(12,1,200,200))'
+
+  - jenis: teks
+    judul: "Free lab: series everywhere"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      In real Excel, SEQUENCE can also build **date series**: `=SEQUENCE(7,1,TODAY())` gives 7 days starting today (format the cells as dates). This practice sheet doesn't show dates yet.
+    lembar:
+      rumus: '=SEQUENCE(5)*SEQUENCE(1,5)'
+      bisa_ubah: true
+      contoh:
+        - {label: "5×5 multiplication table", rumus: '=SEQUENCE(5)*SEQUENCE(1,5)'}
+        - {label: "Even numbers 2–20", rumus: '=SEQUENCE(10,1,2,2)'}
+        - {label: "Numbered Operations participants", rumus: '=HSTACK(SEQUENCE(ROWS(FILTER(A2:C11,B2:B11="Operations"))),FILTER(A2:C11,B2:B11="Operations"))'}
+        - {label: "Numbered top three", rumus: '=HSTACK(SEQUENCE(3),TAKE(SORT(A2:C11,3,-1),3))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `=SEQUENCE(rows, [columns], [start], [step])` creates a number series that spills automatically.
+      - It fills to the right first, then down. `step` can be negative for counting down.
+      - `SEQUENCE(ROWS(...))` makes row numbers that grow with the data.
+      - `HSTACK(SEQUENCE(...), data)` attaches row numbers to a FILTER or SORT result.
+
+      Next: prove it in real Excel with a 4-task project.

@@ -93,6 +93,79 @@ SOAL = [
 
 assert len(SOAL[2]["hasil"]) == 3 and len(kota) == 5
 
+# ---------- versi Inggris (docs/specs/i18n.md): kasus global, USD ----------
+HEADER_EN = ["Customer", "City", "Product", "Value"]
+DATA_EN = [
+    ["Maple Grocery", "Boston", "Arabica Coffee", 1250],
+    ["Rosa's Deli", "Seattle", "Jasmine Tea", 480],
+    ["Maple Grocery", "Boston", "Palm Sugar", 620],
+    ["Bright Star Foods", "Denver", "Robusta Coffee", 2100],
+    ["Dan's Coffee Bar", "Portland", "Arabica Coffee", 950],
+    ["Rosa's Deli", "Seattle", "Robusta Coffee", 540],
+    ["Harbor Mart", "Boston", "Wild Honey", 780],
+    ["Bright Star Foods", "Denver", "Jasmine Tea", 1600],
+    ["Maple Grocery", "Boston", "Arabica Coffee", 1100],
+    ["Green Valley Co-op", "Austin", "Palm Sugar", 1350],
+    ["Dan's Coffee Bar", "Portland", "Wild Honey", 400],
+    ["Summit Supply", "Boston", "Robusta Coffee", 860],
+]
+kota_en = unik(r[1] for r in DATA_EN)
+jumlah_pelanggan_en = Counter(r[0] for r in DATA_EN)
+jumlah_kota_en = Counter(r[1] for r in DATA_EN)
+
+SOAL_EN = [
+    {
+        "lembar": "Task1",
+        "judul": "Task 1 — List of cities",
+        "tugas": "Show the list of customer cities with no duplicates.",
+        "petunjuk": "UNIQUE(array). Cities are in column B: Data!B2:B13.",
+        "header": ["City"],
+        "kolom_angka": [],
+        "hasil": [[k] for k in kota_en],
+        "urutan_penting": False,
+        "wajib_fungsi": ["UNIQUE"],
+        "pesan_lulus": "One formula, a city list that's always up to date.",
+    },
+    {
+        "lembar": "Task2",
+        "judul": "Task 2 — Products from A to Z",
+        "tugas": "Show the list of products that have been sold, with no duplicates, sorted A to Z.",
+        "petunjuk": "Wrap UNIQUE in SORT: SORT(UNIQUE(Data!C2:C13)).",
+        "header": ["Product"],
+        "kolom_angka": [],
+        "hasil": [[p] for p in sorted(unik(r[2] for r in DATA_EN))],
+        "urutan_penting": True,
+        "wajib_fungsi": ["UNIQUE", "SORT"],
+        "pesan_lulus": "A tidy product list, ready to be a dropdown.",
+    },
+    {
+        "lembar": "Task3",
+        "judul": "Task 3 — One-time customers",
+        "tugas": "Show the customers who bought only once (good targets for a repeat-purchase offer).",
+        "petunjuk": "UNIQUE's third argument, exactly_once, set to TRUE: UNIQUE(Data!A2:A13,,TRUE).",
+        "header": ["Customer"],
+        "kolom_angka": [],
+        "hasil": [[p] for p in unik(r[0] for r in DATA_EN) if jumlah_pelanggan_en[p] == 1],
+        "urutan_penting": False,
+        "wajib_fungsi": ["UNIQUE"],
+        "pesan_lulus": "That's the difference between \"no duplicates\" and \"exactly once\".",
+    },
+    {
+        "lembar": "Task4",
+        "judul": "Task 4 — Orders per city",
+        "tugas": "Build a two-column table: city (no duplicates) and its number of orders, with one formula.",
+        "petunjuk": "Put two arrays side by side with HSTACK: the UNIQUE list of cities, and COUNTIF(Data!B2:B13, that list of cities).",
+        "header": ["City", "Orders"],
+        "kolom_angka": [],
+        "hasil": [[k, jumlah_kota_en[k]] for k in kota_en],
+        "urutan_penting": False,
+        "wajib_fungsi": ["UNIQUE", "COUNTIF"],
+        "pesan_lulus": "A small summary without a PivotTable, and it grows when a new city appears.",
+    },
+]
+
+assert len(SOAL_EN[2]["hasil"]) == 3 and len(kota_en) == 5
+
 if __name__ == "__main__":
     jalankan(
         "modul-dynamic-arrays/04-unique",
@@ -107,5 +180,15 @@ if __name__ == "__main__":
             lebar_kolom=[20, 14, 16, 14],
             soal=SOAL,
             contoh="Daftar pelanggan tanpa dobel:   =UNIQUE(Data!A2:A13)",
+        ),
+        en=dict(
+            judul="UNIQUE",
+            modul_label="Module 2 · Dynamic arrays · Lesson 4",
+            header=HEADER_EN,
+            data=DATA_EN,
+            kolom_angka=[4],
+            lebar_kolom=[20, 12, 16, 10],
+            soal=SOAL_EN,
+            contoh="List of customers with no duplicates:   =UNIQUE(Data!A2:A13)",
         ),
     )

@@ -95,6 +95,82 @@ SOAL = [
 
 assert [r[0] for r in menipis] == ["Pulpen", "Roti Tawar", "Spidol"] and len(kategori) == 3
 
+# ---------- versi Inggris (docs/specs/i18n.md): kasus global, USD ----------
+HEADER_EN = ["Product", "Category", "Price", "Stock"]
+DATA_EN = [
+    ["Coffee Pods", "Drinks", 6, 240],
+    ["Iced Tea", "Drinks", 4, 85],
+    ["Instant Noodles", "Food", 3, 160],
+    ["Pens", "Stationery", 2, 8],
+    ["Bottled Water", "Drinks", 3, 120],
+    ["Sliced Bread", "Food", 5, 6],
+    ["Notebook", "Stationery", 4, 45],
+    ["Cookies", "Food", 6, 30],
+    ["Markers", "Stationery", 7, 4],
+    ["Oat Milk", "Drinks", 5, 50],
+]
+PAJAK_EN = 0.10
+kategori_en = list(dict.fromkeys(r[1] for r in DATA_EN))
+jumlah_kategori_en = Counter(r[1] for r in DATA_EN)
+menipis_en = [r for r in DATA_EN if r[3] < BATAS_STOK]
+
+SOAL_EN = [
+    {
+        "lembar": "Task1",
+        "judul": "Task 1 — Price with sales tax",
+        "tugas": "Calculate the price including 10% sales tax for ALL products with one formula, without dragging it down.",
+        "petunjuk": "Multiply the whole price column at once: Data!C2:C11*(1+10%). The result spills by itself.",
+        "header": ["Price + tax"],
+        "kolom_angka": [],
+        "hasil": [[round(r[2] * (1 + PAJAK_EN), 2)] for r in DATA_EN],
+        "urutan_penting": True,
+        "wajib_fungsi": [],
+        "pesan_lulus": "One formula for ten rows. No more dragging formulas down.",
+    },
+    {
+        "lembar": "Task2",
+        "judul": "Task 2 — Stock value",
+        "tugas": "Calculate the stock value of each product (Price × Stock) with one formula.",
+        "petunjuk": "Two ranges of the same height multiply row by row: Data!C2:C11*Data!D2:D11.",
+        "header": ["Stock value"],
+        "kolom_angka": [1],
+        "hasil": [[r[2] * r[3]] for r in DATA_EN],
+        "urutan_penting": True,
+        "wajib_fungsi": [],
+        "pesan_lulus": "Range times range: the result spills as tall as the data.",
+    },
+    {
+        "lembar": "Task3",
+        "judul": "Task 3 — Products per category",
+        "tugas": "In A5, list the categories with no duplicates. In C5, count the products in each category by referring to the list in A5 with the # operator.",
+        "petunjuk": "A5: =UNIQUE(Data!B2:B11). C5: =COUNTIF(Data!B2:B11, A5#). A5# means the whole spill result of A5.",
+        "sel": "C5",
+        "sel_bantu": "A5",
+        "header": ["Category", None, "Products"],
+        "kolom_angka": [],
+        "hasil": [[jumlah_kategori_en[k]] for k in kategori_en],
+        "urutan_penting": False,
+        "wajib_fungsi": ["#"],
+        "pesan_lulus": "Add a new category to the data, and both columns grow.",
+    },
+    {
+        "lembar": "Task4",
+        "judul": "Task 4 — How many products are running low?",
+        "tugas": f"In A5, show every product with Stock below {BATAS_STOK} (all columns). In F5, count how many products are in that list by referring to A5#.",
+        "petunjuk": f"A5: =FILTER(Data!A2:D11, Data!D2:D11<{BATAS_STOK}). F5: =ROWS(A5#).",
+        "sel": "F5",
+        "sel_bantu": "A5",
+        "header": ["Product", "Category", "Price", "Stock", None, "Count"],
+        "kolom_angka": [3],
+        "hasil": [[len(menipis_en)]],
+        "urutan_penting": True,
+        "wajib_fungsi": ["#"],
+        "pesan_lulus": "This number changes every time the stock changes.",
+    },
+]
+
+assert [r[0] for r in menipis_en] == ["Pens", "Sliced Bread", "Markers"] and len(kategori_en) == 3
+
 if __name__ == "__main__":
     jalankan(
         "modul-dynamic-arrays/01-spill",
@@ -109,5 +185,15 @@ if __name__ == "__main__":
             lebar_kolom=[16, 14, 12, 10],
             soal=SOAL,
             contoh="Nama produk ditambah kategori:   =Data!A2:A11&\" (\"&Data!B2:B11&\")\"",
+        ),
+        en=dict(
+            judul="Spill & the # operator",
+            modul_label="Module 2 · Dynamic arrays · Lesson 1",
+            header=HEADER_EN,
+            data=DATA_EN,
+            kolom_angka=[3],
+            lebar_kolom=[16, 12, 10, 10],
+            soal=SOAL_EN,
+            contoh="Product name plus category:   =Data!A2:A11&\" (\"&Data!B2:B11&\")\"",
         ),
     )

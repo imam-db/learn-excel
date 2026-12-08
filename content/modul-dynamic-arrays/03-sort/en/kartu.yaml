@@ -1,0 +1,153 @@
+judul: "SORT & SORTBY: sort data with one formula"
+modul_label: "Module 2 · Dynamic arrays · Lesson 3 of 5"
+ringkas: "Learn SORT and SORTBY in Excel 365 with interactive cards: ascending and descending order, several keys, sorting by a calculation, and a top-N leaderboard with TAKE. Ends with a project in real Excel."
+durasi: "About 12 min"
+data:
+  - [Rep, Branch, Target, Actual]
+  - [Alex, Boston, 120000, 132000]
+  - [Bella, Chicago, 150000, 141000]
+  - [Chloe, Denver, 100000, 118000]
+  - [David, Boston, 110000, 99000]
+  - [Emma, Chicago, 160000, 168000]
+  - [Felix, Denver, 90000, 86400]
+  - [Grace, Boston, 130000, 149500]
+  - [Henry, Chicago, 140000, 112000]
+  - [Isla, Denver, 125000, 125000]
+  - [Jack, Boston, 95000, 102600]
+
+kartu:
+  - jenis: teks
+    judul: Monthly meeting in 10 minutes
+    isi: |
+      The sales manager wants a leaderboard of reps: **whose actual sales are highest?**
+
+      Sorting from the Sort menu changes the original data, and has to be redone every time a number changes. In Excel 365, a sorted result can be built with **one formula** that updates by itself.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: Look at the **Actual** column. Who has the largest actual sales?
+    lembar: {}
+    pilihan:
+      - teks: Grace
+        alasan: "Grace is high ($149,500), but someone is higher still."
+      - teks: Emma
+        benar: true
+        alasan: "Right, Emma with $168,000. With SORT, this name lands at the top automatically."
+      - teks: Bella
+        alasan: "Bella has $141,000. Look at Emma's row again."
+
+  - jenis: langkah
+    judul: How SORT works
+    isi: Follow the steps, or press **Autoplay**.
+    langkah:
+      - teks: "First, the **array**: the data to sort, `A2:D11`."
+        sorot: A2:D11
+      - teks: "**sort_index** picks the column to sort by. Actual is column **4** of the array."
+        sorot: D2:D11
+      - teks: "**sort_order**: `1` = ascending (smallest first), `-1` = descending (largest first)."
+        sorot: D2:D11
+        rumus: '=SORT(A2:D11,4,1)'
+      - teks: "With `-1`, the top seller is right at the top. The original data doesn't change at all."
+        rumus: '=SORT(A2:D11,4,-1)'
+
+  - jenis: teks
+    judul: How to write SORT
+    isi: |
+      ```
+      =SORT(array, [sort_index], [sort_order], [by_col])
+      ```
+
+      | Argument | Meaning |
+      | --- | --- |
+      | `array` | The data to sort |
+      | `[sort_index]` | The number of the column to sort by, within the array. Default 1 |
+      | `[sort_order]` | `1` ascending (default), `-1` descending |
+      | `[by_col]` | `TRUE` to sort by column. Rarely used |
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: Build a formula that sorts the data by **rep name from A to Z**.
+    potongan: ['=SORT(', 'A2:D11', ',', '1', ',', '1', ')', '4', '-1']
+    jawaban: '=SORT(A2:D11,1,1)'
+    penjelasan: "The Rep column is column 1, and A to Z means ascending (`1`). Since both are defaults, `=SORT(A2:D11)` gives the same result."
+
+  - jenis: ketik
+    judul: Your turn
+    tanya: Sort the data from the **smallest Target** to the largest.
+    jawaban: '=SORT(A2:D11,3,1)'
+    wajib_fungsi: [SORT]
+    petunjuk:
+      - "Target is column 3."
+      - "Smallest first means ascending: `1` (or leave it out)."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: The formula in F2 is meant to sort Actual from largest, but it returns an error. Fix it.
+    awal: '=SORT(A2:D11,4,"descending")'
+    jawaban: '=SORT(A2:D11,4,-1)'
+    petunjuk:
+      - "sort_order must be a number, not a word."
+    penjelasan: "SORT only understands `1` and `-1` for the sort direction. Text like \"descending\" gives `#VALUE!`."
+
+  - jenis: langkah
+    judul: "SORTBY: sort by several keys"
+    isi: The manager wants to see things **by branch**, with the best rep at the top of each branch. SORT has only one key, so we use **SORTBY**.
+    langkah:
+      - teks: "First key: **Branch** from A to Z."
+        sorot: B2:B11
+      - teks: "Second key: **Actual** from largest. Used when the first key is tied."
+        sorot: [B2:B11, D2:D11]
+      - teks: "`=SORTBY(A2:D11, B2:B11, 1, D2:D11, -1)` is pairs of a key range and a direction, written in order."
+        rumus: '=SORTBY(A2:D11,B2:B11,1,D2:D11,-1)'
+
+  - jenis: pilihan
+    judul: SORT or SORTBY?
+    tanya: What is the main advantage of **SORTBY** over SORT?
+    pilihan:
+      - teks: "SORTBY calculates faster"
+        alasan: "The speed is about the same. The difference is in how you say what to sort by."
+      - teks: "Its keys can be any range or calculation, and there can be several"
+        benar: true
+        alasan: "Exactly. SORTBY doesn't use column numbers but key ranges, including calculations like `D2:D11-C2:C11`."
+      - teks: "SORTBY can sort text and SORT can't"
+        alasan: "SORT can sort text too, e.g. names from A to Z."
+
+  - jenis: ketik
+    judul: Sort by a calculation
+    tanya: Sort the data by the **largest difference** between Actual and Target (Actual − Target), without a helper column.
+    jawaban: '=SORTBY(A2:D11,D2:D11-C2:C11,-1)'
+    wajib_fungsi: [SORTBY]
+    petunjuk:
+      - "A SORTBY key can be a calculation: `D2:D11-C2:C11`."
+      - "Largest first means `-1`."
+    penjelasan: "Grace (+$19,500) is at the top, Henry (−$28,000) at the bottom. No extra difference column needed in the table."
+
+  - jenis: langkah
+    judul: "Bonus: the top three with TAKE"
+    isi: A leaderboard usually shows only the top few names.
+    langkah:
+      - teks: "Sort from the largest Actual first."
+        rumus: '=SORT(A2:D11,4,-1)'
+      - teks: "`TAKE(…, 3)` takes the first 3 rows of that result."
+        rumus: '=TAKE(SORT(A2:D11,4,-1),3)'
+
+  - jenis: ketik
+    judul: Bottom two
+    tanya: Show the **2 reps with the smallest Actual** (all columns).
+    jawaban: '=TAKE(SORT(A2:D11,4,1),2)'
+    urutan_bebas: true
+    wajib_fungsi: [TAKE]
+    petunjuk:
+      - "Sort ascending with SORT, then take the first 2 rows with TAKE."
+      - "Another way: sort descending, then `TAKE(…, -2)` for the last 2 rows."
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `=SORT(array, column, 1/-1)` sorts by one column of the array.
+      - `=SORTBY(array, key1, order1, key2, order2, …)` allows several keys and keys that are calculations.
+      - The sort direction is always a number: `1` ascending, `-1` descending.
+      - `TAKE(result, n)` takes the top n rows; a negative `n` takes them from the bottom.
+
+      Next: a 4-task project in real Excel.

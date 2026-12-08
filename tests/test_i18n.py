@@ -67,7 +67,8 @@ def test_antarmuka_mengikuti_bahasa(web):
     assert 'hreflang="x-default" href="http://localhost:8000/id/learn"' in idn
 
 
-def test_konten_indonesia_di_halaman_inggris_diberi_tahu(web):
+def test_konten_indonesia_di_halaman_inggris_diberi_tahu(konten_sementara, web):
+    shutil.rmtree(konten_sementara / "modul-dynamic-arrays" / "02-filter" / "en")  # hanya ada versi Indonesia
     r = web.get("/en/learn/dynamic-arrays/filter")
     assert r.status_code == 200 and "only available in Indonesian" in r.text
     assert '<article class="lesson-body" lang="id">' in r.text  # pembaca layar memakai lafal Indonesia
@@ -103,6 +104,7 @@ def test_teks_kurikulum_per_bahasa():
 
 def test_tiap_bahasa_memakai_kontennya_sendiri(konten_sementara, web):
     folder = konten_sementara / "modul-dynamic-arrays" / "02-filter"
+    shutil.rmtree(folder / "en")
     shutil.copytree(folder / "id", folder / "en")
     meta = yaml.safe_load((folder / "en" / "kartu.yaml").read_text(encoding="utf-8"))
     meta["judul"] = "Penanda versi Inggris"
@@ -115,7 +117,7 @@ def test_tiap_bahasa_memakai_kontennya_sendiri(konten_sementara, web):
 
 def test_pelajaran_belum_diterjemahkan_memakai_versi_inggris(konten_sementara, web):
     folder = konten_sementara / "modul-dynamic-arrays" / "02-filter"
-    (folder / "id").rename(folder / "en")  # hanya ada versi Inggris (arah cadangan mulai fase 3)
+    shutil.rmtree(folder / "id")  # hanya ada versi Inggris (arah cadangan mulai fase 3)
     idn = web.get("/id/learn/dynamic-arrays/filter")
     assert idn.status_code == 200
     assert "belum diterjemahkan ke bahasa Indonesia" in idn.text and '<article class="lesson-body" lang="en">' in idn.text
@@ -186,8 +188,8 @@ def test_pesan_penilai_mengikuti_bahasa(web):
 
 
 def test_progres_sama_di_semua_bahasa(web):
-    r = _unggah(web, "/en/learn/dynamic-arrays/filter", buat_jawaban(semua_benar()))
-    assert "4/4" in r.text and "All tasks correct" in r.text
+    r = _unggah(web, "/id/learn/dynamic-arrays/filter", buat_jawaban(semua_benar()))
+    assert "4/4" in r.text
     assert "Proyek selesai" in web.get("/id/progress").text
     assert "Project done" in web.get("/en/progress").text
 

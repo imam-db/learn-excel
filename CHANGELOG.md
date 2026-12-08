@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 3, modul 2:** konten bahasa Inggris untuk kelima pelajaran Dynamic arrays (Spill, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE) | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 1:** konten bahasa Inggris untuk keempat pelajaran Fondasi 365 (kartu, file latihan, kunci); kasus global dengan USD | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 2:** konten pelajaran dan referensi per bahasa (`id/`, nanti `en/`) dengan cadangan dua arah, judul kurikulum per bahasa, `--bahasa` di skrip pembuat soal, progres soal menurut urutan | [i18n](docs/specs/i18n.md), [0012](docs/adr/0012-kunci-progres-soal-menurut-urutan.md) |
 | 2026-12-08 | — | Worker mengganti kontainer yang masih memakai image lama setelah deploy (sebelumnya image baru baru terpakai setelah kontainer tidur) | [cloudflare](docs/specs/cloudflare.md) |
@@ -36,6 +37,18 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 3, modul 2: Dynamic arrays dalam bahasa Inggris
+
+`/en/learn/dynamic-arrays/...` kini menampilkan pelajaran, file latihan, dan kunci dalam bahasa Inggris. Tinggal modul Migrasi ke 365 dan referensi fungsi yang masih memakai konten Indonesia.
+
+### Ditambah
+- `en/` untuk Spill & operator #, FILTER, SORT & SORTBY, UNIQUE, dan SEQUENCE: `kartu.yaml` ditulis ulang dalam bahasa Inggris, `soal.xlsx` dan `kunci.yaml` dibuat dengan `--bahasa en`. Data dipetakan satu-satu dari versi Indonesia (wilayah Northeast/Midwest/West, cabang Boston/Chicago/Denver, nilai uang dalam USD), pajak penjualan 10%, setoran tabungan $250 per bulan.
+- Ringkasan bahasa Inggris modul "Dynamic arrays" di `content/kurikulum.yaml`.
+- `RUMUS_PROYEK["en"]` untuk kelima pelajaran.
+
+### Diubah
+- Tes cadangan bahasa di `tests/test_i18n.py` tidak lagi bergantung pada modul yang belum diterjemahkan: tiap tes menyiapkan sendiri keadaan foldernya di salinan `content/`.
 
 ## 2026-12-08 — i18n fase 3, modul 1: Fondasi 365 dalam bahasa Inggris
 

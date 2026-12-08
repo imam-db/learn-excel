@@ -83,6 +83,73 @@ SOAL = [
     },
 ]
 
+# ---------- versi Inggris (docs/specs/i18n.md): kasus global, USD ----------
+HEADER_EN = ["Name", "Department", "Score"]
+DATA_EN = [
+    ["Ruby", "Finance", 88],
+    ["Ben", "Operations", 72],
+    ["Sophie", "Finance", 95],
+    ["Daniel", "Marketing", 81],
+    ["Willow", "Operations", 67],
+    ["Yusuf", "Finance", 79],
+    ["Nadia", "Marketing", 90],
+    ["Tom", "Operations", 84],
+    ["Laura", "Marketing", 76],
+    ["Adam", "Finance", 69],
+]
+SETORAN_EN = 250
+
+SOAL_EN = [
+    {
+        "lembar": "Task1",
+        "judul": "Task 1 — Participant numbers",
+        "tugas": "Create the numbers 1, 2, 3, … for as many participants as there are on the Data sheet, growing when participants are added.",
+        "petunjuk": "SEQUENCE(rows). Get the number of rows from ROWS(Data!A2:A11).",
+        "header": ["No."],
+        "kolom_angka": [],
+        "hasil": [[i] for i in range(1, len(DATA_EN) + 1)],
+        "urutan_penting": True,
+        "wajib_fungsi": ["SEQUENCE"],
+        "pesan_lulus": "Row numbers you never have to retype.",
+    },
+    {
+        "lembar": "Task2",
+        "judul": "Task 2 — Exam seat numbers",
+        "tugas": "The exam room uses odd-numbered seats starting at 101. Create 10 seat numbers: 101, 103, 105, …",
+        "petunjuk": "SEQUENCE(rows, [columns], [start], [step]): 10 rows, 1 column, start at 101, step 2.",
+        "header": ["Seat"],
+        "kolom_angka": [],
+        "hasil": [[101 + 2 * i] for i in range(10)],
+        "urutan_penting": True,
+        "wajib_fungsi": ["SEQUENCE"],
+        "pesan_lulus": "start and step make any series in one formula.",
+    },
+    {
+        "lembar": "Task3",
+        "judul": "Task 3 — Numbered leaderboard",
+        "tugas": "Show ranks 1–10 in the first column, followed by the participant data (Name, Department, Score) sorted from the highest Score.",
+        "petunjuk": "Put them side by side with HSTACK: SEQUENCE(10) and SORT(Data!A2:C11, 3, -1).",
+        "header": ["Rank", "Name", "Department", "Score"],
+        "kolom_angka": [],
+        "hasil": [[i + 1, *r] for i, r in enumerate(sorted(DATA_EN, key=lambda r: -r[2]))],
+        "urutan_penting": True,
+        "wajib_fungsi": ["SEQUENCE", "SORT"],
+        "pesan_lulus": "The ranks shift by themselves when scores change.",
+    },
+    {
+        "lembar": "Task4",
+        "judul": "Task 4 — 12-month savings plan",
+        "tugas": "You save $250 a month. Build a two-column table for 12 months: Month (1–12) and Balance at month end (250, 500, …).",
+        "petunjuk": "Balance column: SEQUENCE(12, 1, 250, 250). Put it next to SEQUENCE(12) with HSTACK.",
+        "header": ["Month", "Balance"],
+        "kolom_angka": [2],
+        "hasil": [[i, SETORAN_EN * i] for i in range(1, 13)],
+        "urutan_penting": True,
+        "wajib_fungsi": ["SEQUENCE"],
+        "pesan_lulus": "Change the deposit and the whole plan changes with it.",
+    },
+]
+
 if __name__ == "__main__":
     jalankan(
         "modul-dynamic-arrays/05-sequence",
@@ -97,5 +164,15 @@ if __name__ == "__main__":
             lebar_kolom=[14, 14, 12],
             soal=SOAL,
             contoh="Angka 1 sampai 5 menurun ke bawah:   =SEQUENCE(5)",
+        ),
+        en=dict(
+            judul="SEQUENCE",
+            modul_label="Module 2 · Dynamic arrays · Lesson 5",
+            header=HEADER_EN,
+            data=DATA_EN,
+            kolom_angka=[],
+            lebar_kolom=[14, 14, 12],
+            soal=SOAL_EN,
+            contoh="The numbers 1 to 5 going down:   =SEQUENCE(5)",
         ),
     )
