@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 09:53+0700\n"
+"POT-Creation-Date: 2026-12-08 13:19+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: id\n"
@@ -41,65 +41,65 @@ msgstr ""
 "\n"
 "Abaikan email ini bila kamu tidak meminta masuk."
 
-#: app/main.py:145
+#: app/main.py:150
 msgid "Too many requests. Wait a few minutes and try again."
 msgstr "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi."
 
-#: app/main.py:151
+#: app/main.py:156
 msgid "This form has expired. Reload the page and try again."
 msgstr "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi."
 
-#: app/main.py:216 app/templates/pelajaran.html:92
+#: app/main.py:227 app/templates/pelajaran.html:92
 #, python-format
 msgid "%(slug)s-practice.xlsx"
 msgstr "%(slug)s-latihan.xlsx"
 
-#: app/main.py:290
+#: app/main.py:302
 msgid "That email address doesn't look right. Leave it empty if you don't want a reply."
 msgstr "Alamat email belum benar. Kosongkan saja bila tidak ingin dikabari."
 
-#: app/main.py:292
+#: app/main.py:304
 msgid "Tell us what is wrong, or attach your answer file."
 msgstr "Tulis apa yang salah, atau lampirkan file jawabanmu."
 
-#: app/main.py:301
+#: app/main.py:313
 #, python-format
 msgid "The file can't be attached. %(alasan)s"
 msgstr "File tidak bisa dilampirkan. %(alasan)s"
 
-#: app/main.py:303
+#: app/main.py:315
 msgid "The file can't be attached. The .xlsx file is damaged or incomplete."
 msgstr "File tidak bisa dilampirkan. File .xlsx rusak atau tidak lengkap."
 
-#: app/main.py:406 app/main.py:519
+#: app/main.py:418 app/main.py:531
 msgid "That email address doesn't look right."
 msgstr "Alamat email belum benar."
 
-#: app/main.py:415
+#: app/main.py:427
 msgid "We couldn't send the sign-in email. Try again in a moment."
 msgstr "Email tautan masuk gagal dikirim. Coba lagi beberapa saat lagi."
 
-#: app/main.py:425
+#: app/main.py:437
 msgid "This sign-in link is invalid or has expired. Request a new one."
 msgstr "Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru."
 
-#: app/main.py:433
+#: app/main.py:445
 msgid "This link has already been used. Request a new one."
 msgstr "Tautan ini sudah dipakai. Minta tautan baru."
 
-#: app/main.py:551
+#: app/main.py:563
 msgid "Enter the admin password."
 msgstr "Masukkan sandi admin."
 
-#: app/main.py:636
+#: app/main.py:648
 msgid "Page not found"
 msgstr "Halaman tidak ditemukan"
 
-#: app/main.py:637
+#: app/main.py:649
 msgid "The page you are looking for doesn't exist or isn't available yet."
 msgstr "Halaman yang kamu cari tidak ada atau belum tersedia."
 
-#: app/main.py:638
+#: app/main.py:650
 msgid "Something went wrong"
 msgstr "Ada masalah"
 
@@ -1239,9 +1239,13 @@ msgstr "Penjelasan fungsi baru tersedia dalam bahasa Indonesia. Versi bahasa Ing
 msgid "The function descriptions have not been translated into Indonesian yet, so they are shown in English."
 msgstr "Deskripsi fungsi belum diterjemahkan ke bahasa Indonesia, jadi ditampilkan dalam bahasa Inggris."
 
-#: app/templates/referensi.html:10
+#: app/templates/referensi.html:11
 msgid "<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>."
 msgstr "<b>Pemisah argumen.</b> Contoh di sini memakai titik koma (<code>;</code>) seperti Excel berpengaturan wilayah Indonesia. Bila Excel-mu memakai koma, ganti <code>;</code> dengan <code>,</code>."
+
+#: app/templates/referensi.html:11
+msgid "<b>Argument separator.</b> The examples here use a comma (<code>,</code>). If your Excel uses semicolons, as with the Indonesian regional settings, replace <code>,</code> with <code>;</code>."
+msgstr "<b>Pemisah argumen.</b> Contoh di sini memakai koma (<code>,</code>). Bila Excel-mu memakai titik koma, seperti pada pengaturan wilayah Indonesia, ganti <code>,</code> dengan <code>;</code>."
 
 #: grader/penilai.py:50
 msgid "For FILTER, this means no rows matched and the third argument (if_empty) is empty."

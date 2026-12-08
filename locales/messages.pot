@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 09:53+0700\n"
+"POT-Creation-Date: 2026-12-08 13:19+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,65 +33,65 @@ msgid ""
 "Ignore this email if you didn't ask to sign in."
 msgstr ""
 
-#: app/main.py:145
+#: app/main.py:150
 msgid "Too many requests. Wait a few minutes and try again."
 msgstr ""
 
-#: app/main.py:151
+#: app/main.py:156
 msgid "This form has expired. Reload the page and try again."
 msgstr ""
 
-#: app/main.py:216 app/templates/pelajaran.html:92
+#: app/main.py:227 app/templates/pelajaran.html:92
 #, python-format
 msgid "%(slug)s-practice.xlsx"
 msgstr ""
 
-#: app/main.py:290
+#: app/main.py:302
 msgid "That email address doesn't look right. Leave it empty if you don't want a reply."
 msgstr ""
 
-#: app/main.py:292
+#: app/main.py:304
 msgid "Tell us what is wrong, or attach your answer file."
 msgstr ""
 
-#: app/main.py:301
+#: app/main.py:313
 #, python-format
 msgid "The file can't be attached. %(alasan)s"
 msgstr ""
 
-#: app/main.py:303
+#: app/main.py:315
 msgid "The file can't be attached. The .xlsx file is damaged or incomplete."
 msgstr ""
 
-#: app/main.py:406 app/main.py:519
+#: app/main.py:418 app/main.py:531
 msgid "That email address doesn't look right."
 msgstr ""
 
-#: app/main.py:415
+#: app/main.py:427
 msgid "We couldn't send the sign-in email. Try again in a moment."
 msgstr ""
 
-#: app/main.py:425
+#: app/main.py:437
 msgid "This sign-in link is invalid or has expired. Request a new one."
 msgstr ""
 
-#: app/main.py:433
+#: app/main.py:445
 msgid "This link has already been used. Request a new one."
 msgstr ""
 
-#: app/main.py:551
+#: app/main.py:563
 msgid "Enter the admin password."
 msgstr ""
 
-#: app/main.py:636
+#: app/main.py:648
 msgid "Page not found"
 msgstr ""
 
-#: app/main.py:637
+#: app/main.py:649
 msgid "The page you are looking for doesn't exist or isn't available yet."
 msgstr ""
 
-#: app/main.py:638
+#: app/main.py:650
 msgid "Something went wrong"
 msgstr ""
 
@@ -1235,8 +1235,12 @@ msgstr ""
 msgid "The function descriptions have not been translated into Indonesian yet, so they are shown in English."
 msgstr ""
 
-#: app/templates/referensi.html:10
+#: app/templates/referensi.html:11
 msgid "<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>."
+msgstr ""
+
+#: app/templates/referensi.html:11
+msgid "<b>Argument separator.</b> The examples here use a comma (<code>,</code>). If your Excel uses semicolons, as with the Indonesian regional settings, replace <code>,</code> with <code>;</code>."
 msgstr ""
 
 #: grader/penilai.py:50

@@ -135,6 +135,14 @@ def test_referensi_belum_diterjemahkan_memakai_versi_inggris(konten_sementara, w
     assert "not been translated" not in web.get("/en/reference").text
 
 
+def test_catatan_pemisah_mengikuti_bahasa_referensi(konten_sementara, web):
+    """Contoh en memakai koma, contoh id titik koma; catatan di halaman indeks harus sesuai isi yang tampil."""
+    assert "use a comma (<code>,</code>)" in web.get("/en/reference").text
+    assert "memakai titik koma (<code>;</code>)" in web.get("/id/reference").text
+    shutil.rmtree(konten_sementara / "referensi" / "id")  # halaman id memakai isi en: catatannya koma
+    assert "memakai koma (<code>,</code>)" in web.get("/id/reference").text
+
+
 def test_referensi_sama_antarbahasa():
     """Versi Inggris dan Indonesia memuat fungsi yang sama, urutan dan kategori yang sepadan, dan tautan yang sama."""
     def muat(b):

@@ -7,7 +7,8 @@
   <p class="lead">{{ _("Modern functions that only exist in Excel 365 or Excel for the web, explained briefly.") }}</p>
   {% set bk = bahasa_referensi() %}
   {% if bk != bahasa() %}<div class="note"><span>{% if bk == "id" %}{{ _("The function descriptions are only available in Indonesian for now. The English version is on its way.") }}{% else %}{{ _("The function descriptions have not been translated into Indonesian yet, so they are shown in English.") }}{% endif %}</span></div>{% endif %}
-  <div class="note"><span>{{ _("<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>.") }}</span></div>
+  {# Pemisah mengikuti bahasa isi referensi (en: koma, id: titik koma), bukan bahasa halaman #}
+  <div class="note"><span>{% if bk == "id" %}{{ _("<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>.") }}{% else %}{{ _("<b>Argument separator.</b> The examples here use a comma (<code>,</code>). If your Excel uses semicolons, as with the Indonesian regional settings, replace <code>,</code> with <code>;</code>.") }}{% endif %}</span></div>
   {% for kat, daftar in kategori %}
   <section class="ref-kat">
     <h2>{{ kat }}</h2>
