@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER (16 kartu + proyek 4 soal, en dan id), pelajaran ke-5 Fondasi 365; ketiga fungsi di mesin rumus; lembar mini bergeser ke sel hasil | [pelajaran-textsplit](docs/specs/pelajaran-textsplit.md) |
 | 2026-12-09 | — | Permintaan HEAD dijawab seperti GET tanpa badan (sebelumnya 405 di semua halaman), kecuali tautan masuk sekali pakai | [deploy](docs/specs/deploy.md) |
 | 2026-12-09 | — | Pelajaran LET & LAMBDA (16 kartu + proyek 4 soal, en dan id) di modul baru Rumus lanjutan; LET, LAMBDA, MAP, AND, OR di mesin rumus; penilai menerima LAMBDA dari Name Manager | [pelajaran-let-lambda](docs/specs/pelajaran-let-lambda.md) |
 | 2026-12-08 | — | Catatan pemisah argumen di halaman referensi mengikuti bahasa isi referensi (koma untuk versi Inggris) | [i18n](docs/specs/i18n.md) |
@@ -45,6 +46,18 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER
+
+### Ditambah
+- Pelajaran **TEXTSPLIT, TEXTBEFORE & TEXTAFTER** (`/learn/foundations-365/textsplit`), pelajaran ke-5 modul Fondasi 365, 16 kartu dalam bahasa Inggris dan Indonesia. Kasus: direktori karyawan (nama lengkap, email, keahlian dipisah koma, kode kartu `KOTA-TAHUN-NOMOR`). Isinya: memotong di pemisah, `instance_num` ke-n dan negatif, `#N/A` dan `if_not_found`, hasil berupa teks (nol di depan tetap), TEXTSPLIT ke kolom atau baris, dan pola TEXTJOIN → TEXTSPLIT → UNIQUE untuk satu kolom daftar.
+- Proyek 4 soal (`scripts/buat_soal_textsplit.py`): nama depan, nomor kartu, keahlian satu karyawan dipecah ke kolom, dan daftar keahlian unik yang urut.
+- Mesin rumus: TEXTBEFORE dan TEXTAFTER (per sel pada rentang; `instance_num` negatif, `match_mode`, `match_end`, `if_not_found`) dan TEXTSPLIT (pemisah kolom dan baris, `ignore_empty`, `match_mode`, `pad_with`; rentang sebagai teks menghasilkan bagian pertama tiap sel). Pemisah berupa array konstanta belum didukung.
+- Tes: rumus acuan proyek kedua bahasa dan 22 kasus mesin fungsi teks.
+
+### Diubah
+- Label pelajaran Fondasi 365 menjadi "dari 5" / "of 5".
+- Lembar mini menggeser tampilannya ke sel hasil bila data yang lebar (mis. kolom email) mendorong sel itu keluar layar. Berlaku di semua pelajaran.
 
 ## 2026-12-09 — HEAD dijawab seperti GET
 

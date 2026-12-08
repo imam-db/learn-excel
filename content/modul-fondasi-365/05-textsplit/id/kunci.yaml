@@ -1,0 +1,66 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_textsplit.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-05-textsplit
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Andi"]
+      - ["Bunga"]
+      - ["Citra"]
+      - ["Dedi"]
+      - ["Eka"]
+      - ["Fajar"]
+      - ["Gita"]
+      - ["Hadi"]
+      - ["Intan"]
+      - ["Joko"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTBEFORE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu rumus untuk seluruh kolom, dan ikut berubah bila nama berubah."
+      petunjuk: "TEXTBEFORE(Data!A2:A11; \" \")"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["0042"]
+      - ["0153"]
+      - ["0087"]
+      - ["0210"]
+      - ["0019"]
+      - ["0301"]
+      - ["0166"]
+      - ["0095"]
+      - ["0058"]
+      - ["0244"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTAFTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Hasilnya teks, jadi 0042 tetap dengan nolnya."
+      petunjuk: "TEXTAFTER(Data!D2:D11; \"-\"; -1). Angka -1 berarti dihitung dari belakang."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Excel", "Power BI", "SQL"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTSPLIT"]   # dicek di teks rumus
+    pesan:
+      lulus: "Pemisahnya koma + spasi, jadi tidak ada sel yang diawali spasi."
+      petunjuk: "TEXTSPLIT(XLOOKUP(\"Citra Wulandari\"; Data!A2:A11; Data!C2:C11); \", \")"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Excel"]
+      - ["Power BI"]
+      - ["Python"]
+      - ["SQL"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTSPLIT", "TEXTJOIN"]   # dicek di teks rumus
+    pesan:
+      lulus: "Gabung, pecah, buang duplikat, urutkan: empat fungsi 365 dalam satu rumus."
+      petunjuk: "Join all the cells first, then split them into rows: SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(\", \"; TRUE; Data!C2:C11); ; \", \")))"

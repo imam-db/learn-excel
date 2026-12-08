@@ -390,6 +390,23 @@ const FN = {
   COUNT(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") n++; return S(n); },
   ROWS(args){ nargs("ROWS",args,1,1); return S(args[0].r); },
   COLUMNS(args){ nargs("COLUMNS",args,1,1); return S(args[0].c); },
+  TEXTBEFORE(args){ return potongTeks("TEXTBEFORE",args,true); },
+  TEXTAFTER(args){ return potongTeks("TEXTAFTER",args,false); },
+  TEXTSPLIT(args){
+    nargs("TEXTSPLIT",args,2,6);
+    const [teks, pk, pb] = args;
+    const pisahKolom = pk===null ? null : pemisahTunggal("TEXTSPLIT",pk), pisahBaris = pb ? pemisahTunggal("TEXTSPLIT",pb) : null;
+    if(pisahKolom===null&&pisahBaris===null) throw new XErr("#VALUE!",tr("TEXTSPLIT needs a column delimiter or a row delimiter."));
+    const abaikan = args[3] ? truthyIf(scalar(args[3],"ignore_empty"),"TEXTSPLIT") : false;
+    const mode = args[4] ? num(scalar(args[4],"match_mode")) : 0;
+    const isi = args[5] ? scalar(args[5],"pad_with") : "#N/A";
+    const pecah = (s,d) => { if(d===null||d==="") return [s]; const out=txt(s).split(new RegExp(escRe(d), mode===1?"i":"")); return abaikan?out.filter(x=>x!==""):out; };
+    const tabel = t => { const baris=pecah(txt(t),pisahBaris).map(b=>pecah(b,pisahKolom)).filter(b=>b.length); return baris.length?baris:[[""]]; };
+    if(teks.r!==1||teks.c!==1)  // Excel tidak bisa mengembalikan array bertingkat: per sel hanya bagian pertama
+      return mapA(teks, v=>tabel(v)[0][0]);
+    const d=tabel(teks.d[0][0]), c=Math.max(...d.map(b=>b.length));
+    return {r:d.length, c, d:d.map(b=>{ const x=b.slice(); while(x.length < c) x.push(isi); return x; })};
+  },
   // AND/OR menggabungkan SEMUA nilai menjadi satu TRUE/FALSE, juga pada rentang (seperti Excel).
   // Per baris: pakai * / + (pelajaran IFS) atau MAP + LAMBDA (pelajaran LET & LAMBDA).
   AND(args){ return S(nilaiLogika("AND",args).every(Boolean)); },
@@ -407,6 +424,37 @@ const FN = {
     });
   },
 };
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Pemisah teks: satu nilai teks. Array konstanta {",",";"} belum didukung tokenizer. */
+function pemisahTunggal(nama,a){
+  if(a.r!==1||a.c!==1) throw new XErr("#VALUE!",tr("In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \".", {nama}));
+  return txt(a.d[0][0]);
+}
+/** TEXTBEFORE/TEXTAFTER per sel: (text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found]). */
+function potongTeks(nama,args,sebelum){
+  nargs(nama,args,2,6);
+  if(args[1]===null) throw new XErr("#ERR",tr("The %(nama)s delimiter can't be empty. Use quotes, e.g. \" \" for a space.", {nama}));
+  const pemisah=pemisahTunggal(nama,args[1]);
+  const ke=args[2]?Math.trunc(num(scalar(args[2],"instance_num"))):1;
+  const mode=args[3]?num(scalar(args[3],"match_mode")):0, ujung=args[4]?num(scalar(args[4],"match_end")):0;
+  const gagal=args[5]||null;
+  if(ke===0) throw new XErr("#VALUE!",tr("%(nama)s instance_num can't be 0: use 1 for the first match, or -1 to count from the end.", {nama}));
+  return perSel(nama,[args[0]],([v])=>{
+    const t=txt(v);
+    if(Math.abs(ke)>t.length && t.length) return "#VALUE!";
+    const cari = mode===1 ? t.toLowerCase() : t, d = mode===1 ? pemisah.toLowerCase() : pemisah;
+    let mulai=-1, akhir=-1;
+    if(d===""){ mulai=akhir=ke>0?0:t.length; }
+    else {
+      const pos=[]; for(let i=cari.indexOf(d); i>=0; i=cari.indexOf(d,i+d.length)) pos.push(i);
+      const n=Math.abs(ke);
+      if(ke>0){ if(n<=pos.length){ mulai=pos[n-1]; akhir=mulai+d.length; } else if(ujung===1&&n===pos.length+1){ mulai=akhir=t.length; } }
+      else { if(n<=pos.length){ mulai=pos[pos.length-n]; akhir=mulai+d.length; } else if(ujung===1&&n===pos.length+1){ mulai=akhir=0; } }
+    }
+    if(mulai<0) return gagal ? gagal.d[0][0] : "#N/A";
+    return sebelum ? t.slice(0,mulai) : t.slice(akhir);
+  });
+}
 /** Nilai TRUE/FALSE untuk AND/OR: di rentang, teks dan sel kosong diabaikan; nilai tunggal berupa teks ditolak. */
 function nilaiLogika(nama,args){
   if(!args.length||args.some(a=>a===null)) throw new XErr("#ERR",tr("One of the %(nama)s arguments is empty.", {nama}));
@@ -478,7 +526,7 @@ function evaluate(src, grid){
         };
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:argumen(0)); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:argumen(args.length)); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","GROUPBY","TEXTSPLIT","BYROW","BYCOL","REDUCE","SCAN","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
+        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","GROUPBY","BYROW","BYCOL","REDUCE","SCAN","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
         if(args[0]===null) throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
         try { return FN[t.v](args); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",tr("One of the %(x)s arguments is empty or incomplete.", {x: t.v})); }

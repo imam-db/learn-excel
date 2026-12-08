@@ -1,5 +1,5 @@
 judul: "TEXTJOIN & CONCAT: joining text from many cells"
-modul_label: "Module 1 · Foundations 365 · Lesson 4 of 4"
+modul_label: "Module 1 · Foundations 365 · Lesson 4 of 5"
 ringkas: "Learn to join text in Excel 365 with interactive cards: the & operator row by row, TRIM for extra spaces, TEXTJOIN with a delimiter and ignore_empty, a list of names in one cell with TEXTJOIN + FILTER, and CONCAT. Ends with a project in real Excel."
 durasi: "About 13 min"
 data:

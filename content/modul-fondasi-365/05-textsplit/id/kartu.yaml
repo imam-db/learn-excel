@@ -1,0 +1,227 @@
+judul: "TEXTSPLIT, TEXTBEFORE & TEXTAFTER: memecah teks"
+modul_label: "Modul 1 · Fondasi 365 · Pelajaran 5 dari 5"
+ringkas: "Belajar TEXTBEFORE, TEXTAFTER, dan TEXTSPLIT di Excel 365 dengan kartu interaktif: nama depan dan belakang, domain email, kode yang dipotong di tanda hubung ke-n, daftar berkoma yang dipecah ke kolom atau baris, dan semua nilai unik dari satu kolom daftar. Ditutup proyek di Excel asli."
+durasi: "± 14 menit"
+data:
+  - [Karyawan, Email, Keahlian, Kartu]
+  - [Andi Pratama, andi.pratama@cahayaniaga.example, "Excel, SQL", JKT-2019-0042]
+  - [Bunga Lestari, bunga.lestari@cahayaniaga.example, "Python, Excel, Power BI", BDG-2021-0153]
+  - [Citra Wulandari, citra.w@sinarmaju.example, "Excel, Power BI, SQL", SBY-2020-0087]
+  - [Dedi Saputra, dedi.saputra@cahayaniaga.example, SQL, JKT-2022-0210]
+  - [Eka Putri, eka.putri@sinarmaju.example, "Excel, Python", MDN-2018-0019]
+  - [Fajar Nugroho, fajar.n@cahayaniaga.example, Power BI, BDG-2023-0301]
+  - [Gita Maharani, gita.maharani@sinarmaju.example, "Excel, SQL, Python", SBY-2021-0166]
+  - [Hadi Santoso, hadi.santoso@cahayaniaga.example, Excel, JKT-2020-0095]
+  - [Intan Permata, intan.permata@sinarmaju.example, "SQL, Power BI", BDG-2019-0058]
+  - [Joko Ari Susanto, joko.susanto@cahayaniaga.example, "Python, SQL", SBY-2022-0244]
+
+kartu:
+  - jenis: teks
+    judul: Direktori karyawan
+    isi: |
+      Bagian HR mengekspor direktori karyawan. Semua yang kamu butuhkan ada di sana, tetapi menumpuk: nama lengkap dalam satu sel, alamat email, keahlian yang dipisah koma, dan kode kartu seperti `JKT-2019-0042` (kota, tahun masuk, nomor).
+
+      Cara lama memecah teks adalah `LEFT`, `MID`, dan `FIND` yang bersarang, atau **Text to Columns** yang tidak ikut berubah saat data berubah. Excel 365 punya tiga fungsi khusus untuk ini: **TEXTBEFORE**, **TEXTAFTER**, dan **TEXTSPLIT**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "Apa hasil `=TEXTAFTER(B2;\"@\")` untuk email Andi, `andi.pratama@cahayaniaga.example`?"
+    pilihan:
+      - teks: cahayaniaga.example
+        benar: true
+        alasan: "Betul. TEXTAFTER mengambil semua teks setelah pemisah, di sini `@`."
+      - teks: andi.pratama
+        alasan: "Itu bagian **sebelum** `@`, hasil TEXTBEFORE."
+      - teks: "@cahayaniaga.example"
+        alasan: "Pemisahnya sendiri tidak ikut dalam hasil."
+
+  - jenis: teks
+    judul: TEXTBEFORE dan TEXTAFTER
+    isi: |
+      ```
+      =TEXTBEFORE(teks; pemisah; [instance_num]; [match_mode]; [match_end]; [if_not_found])
+      =TEXTAFTER(teks; pemisah; [instance_num]; [match_mode]; [match_end]; [if_not_found])
+      ```
+
+      | Bagian | Arti |
+      | --- | --- |
+      | `teks` | Teksnya, atau satu kolom seperti `A2:A11` (hasilnya tumpah) |
+      | `pemisah` | Tempat memotong, mis. `" "` (spasi), `"@"`, `"-"` |
+      | `[instance_num]` | Kemunculan ke berapa: 1 = pertama (bawaan), 2 = kedua, **-1 = terakhir** |
+      | `[match_mode]` | 0 = huruf besar/kecil dibedakan (bawaan), 1 = tidak dibedakan |
+      | `[if_not_found]` | Yang ditampilkan sebagai ganti `#N/A` bila pemisah tidak ada |
+
+      Fungsi ini tersedia di Excel 365, Excel 2024, dan Excel for the web (tidak ada di Excel 2021).
+    lembar:
+      rumus: '=TEXTBEFORE(A2:A11;" ")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama depan", rumus: '=TEXTBEFORE(A2:A11;" ")'}
+        - {label: "Nama pengguna email", rumus: '=TEXTBEFORE(B2:B11;"@")'}
+        - {label: "Domain email", rumus: '=TEXTAFTER(B2:B11;"@")'}
+
+  - jenis: langkah
+    judul: Memotong di spasi
+    langkah:
+      - teks: "Kolom **Karyawan** berisi nama lengkap."
+        sorot: A2:A11
+      - teks: "`TEXTBEFORE(A2:A11;\" \")` memotong di spasi **pertama** dan mengambil bagian sebelumnya: nama depan."
+        rumus: '=TEXTBEFORE(A2:A11;" ")'
+      - teks: "`TEXTAFTER(A2:A11;\" \")` mengambil bagian setelah spasi pertama. Lihat Joko: namanya tiga kata, jadi hasilnya **Ari Susanto**."
+        rumus: '=TEXTAFTER(A2:A11;" ")'
+      - teks: "Dengan `-1`, potongannya di spasi **terakhir**. Sekarang semua mendapat nama belakangnya saja."
+        rumus: '=TEXTAFTER(A2:A11;" ";-1)'
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di F2 yang menampilkan **nama belakang** semua karyawan, termasuk Joko Ari Susanto."
+    jawaban: '=TEXTAFTER(A2:A11;" ";-1)'
+    wajib_fungsi: [TEXTAFTER]
+    petunjuk:
+      - "Pakai TEXTAFTER pada seluruh kolom `A2:A11`, dengan spasi sebagai pemisah."
+      - "Hitung dari belakang dengan `-1`: `TEXTAFTER(A2:A11;\" \";-1)`."
+    penjelasan: "`instance_num` negatif dihitung dari belakang, jadi tetap benar untuk nama dua kata maupun tiga kata."
+
+  - jenis: ketik
+    judul: Domain email
+    tanya: "Tulis rumus di F2 yang menampilkan **domain** setiap alamat email (bagian setelah `@`)."
+    jawaban: '=TEXTAFTER(B2:B11;"@")'
+    wajib_fungsi: [TEXTAFTER]
+    petunjuk:
+      - "Pemisahnya `\"@\"`."
+    penjelasan: "Gabungkan dengan UNIQUE untuk melihat perusahaan apa saja yang ada di direktori: `=UNIQUE(TEXTAFTER(B2:B11;\"@\"))`."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di F2 ini seharusnya menampilkan **kode kota** di awal setiap kartu, tetapi hasilnya `#N/A`. Perbaiki, lalu tekan **Periksa**."
+    awal: '=TEXTBEFORE(D2:D11;"_")'
+    jawaban: '=TEXTBEFORE(D2:D11;"-")'
+    wajib_fungsi: [TEXTBEFORE]
+    petunjuk:
+      - "Lihat salah satu kode kartu: karakter apa yang memisahkan bagian-bagiannya?"
+      - "Tanda hubung, `\"-\"`, bukan garis bawah."
+    penjelasan: "`#N/A` dari TEXTBEFORE atau TEXTAFTER berarti pemisahnya tidak ditemukan. Isi argumen terakhir, `if_not_found`, untuk menampilkan teks lain."
+
+  - jenis: langkah
+    judul: Pemisah ke-n
+    isi: "Kode kartu punya dua tanda hubung: `JKT-2019-0042`. `instance_num` memilih tempat memotong."
+    langkah:
+      - teks: "`TEXTAFTER(D2:D11;\"-\")` memotong di tanda hubung **pertama**: tahun dan nomor."
+        rumus: '=TEXTAFTER(D2:D11;"-")'
+      - teks: "Dengan `2`, potongannya di tanda hubung **kedua**: tinggal nomornya."
+        rumus: '=TEXTAFTER(D2:D11;"-";2)'
+      - teks: "Untuk mengambil tahun di tengah, susun keduanya: ambil bagian setelah tanda hubung pertama, lalu bagian sebelum tanda hubung berikutnya."
+        rumus: '=TEXTBEFORE(TEXTAFTER(D2:D11;"-");"-")'
+
+  - jenis: pilihan
+    judul: Bagaimana dengan nolnya?
+    tanya: "`=TEXTAFTER(D2;\"-\";-1)` menghasilkan `0042` untuk kartu Andi. Nilai apa itu?"
+    pilihan:
+      - teks: "Teks, jadi nolnya tetap"
+        benar: true
+        alasan: "Betul. TEXTBEFORE, TEXTAFTER, dan TEXTSPLIT selalu menghasilkan teks. Itu yang diinginkan untuk kode. Bila perlu angka untuk dihitung, bungkus dengan `VALUE(…)` atau tambahkan `+0`."
+      - teks: "Angka 42"
+        alasan: "Excel baru mengubahnya menjadi 42 bila kamu mengonversinya, mis. dengan `VALUE`. Hasil TEXTAFTER berupa teks."
+      - teks: "Error, karena kode tidak boleh diawali 0"
+        alasan: "Tidak error. Sebagai teks, 0042 sah-sah saja."
+
+  - jenis: teks
+    judul: "TEXTSPLIT: satu sel menjadi banyak"
+    isi: |
+      TEXTBEFORE dan TEXTAFTER menghasilkan satu potongan. **TEXTSPLIT** menghasilkan **semua** potongan sekaligus:
+
+      ```
+      =TEXTSPLIT(teks; pemisah_kolom; [pemisah_baris]; [ignore_empty]; [match_mode]; [pad_with])
+      ```
+
+      | Bagian | Arti |
+      | --- | --- |
+      | `pemisah_kolom` | Memecah ke **kolom** (berdampingan) |
+      | `[pemisah_baris]` | Memecah ke **baris** (bertumpuk). Kosongkan `pemisah_kolom` untuk memecah ke baris saja: `TEXTSPLIT(C3;;", ")` |
+      | `[ignore_empty]` | TRUE melewati potongan kosong, mis. dari `,,` |
+      | `[pad_with]` | Pengisi celah bila panjang baris berbeda (bawaan `#N/A`) |
+
+      TEXTSPLIT tersedia di Excel 365, Excel 2024, dan Excel for the web.
+    lembar:
+      rumus: '=TEXTSPLIT(C3;", ")'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Memecah keahlian Bunga
+    langkah:
+      - teks: "Keahlian Bunga ada di **C3**."
+        sorot: C3
+      - teks: "`TEXTSPLIT(C3;\", \")`: satu keahlian per kolom. Pemisahnya koma **dan** spasi."
+        rumus: '=TEXTSPLIT(C3;", ")'
+      - teks: "Dengan koma saja, `\",\"`, spasi tertinggal di awal keahlian kedua dan ketiga: ` Excel`, ` Power BI`. Tampak benar, tetapi tidak akan cocok dengan `\"Excel\"` saat dicari."
+        rumus: '=TEXTSPLIT(C3;",")'
+      - teks: "Lewati `pemisah_kolom` dan isi `pemisah_baris`: keahliannya tersusun ke bawah."
+        rumus: '=TEXTSPLIT(C3;;", ")'
+      - teks: "Bila diberi seluruh kolom `C2:C11`, TEXTSPLIT tidak bisa mengembalikan satu baris hasil untuk setiap sel, jadi yang muncul hanya keahlian **pertama** tiap orang. TEXTSPLIT dibuat untuk satu teks sekaligus."
+        rumus: '=TEXTSPLIT(C2:C11;", ")'
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang memecah keahlian **Citra** (C4) ke kolom terpisah. Ada potongan pengecoh."
+    potongan: ['=TEXTSPLIT(', 'C4', ';', '", "', ')', 'C2:C11', '" "', 'TEXTAFTER(']
+    jawaban: '=TEXTSPLIT(C4;", ")'
+    penjelasan: "`\", \"` (koma + spasi) menghasilkan potongan yang bersih. Dengan `\" \"`, \"Power BI\" akan terpotong dua."
+
+  - jenis: teks
+    judul: Semua keahlian di direktori
+    isi: |
+      Lalu bagaimana memecah **satu kolom** daftar? Gabungkan dulu menjadi satu teks panjang dengan **TEXTJOIN**, lalu pecah teks itu:
+
+      ```
+      =TEXTSPLIT(TEXTJOIN(", "; TRUE; C2:C11); ; ", ")
+      ```
+
+      Hasilnya satu keahlian per baris, total 20 baris (terlalu panjang untuk lembar mini ini). Tambahkan **UNIQUE** untuk membuang duplikat dan **SORT** untuk mengurutkannya, seperti di bawah.
+    lembar:
+      rumus: '=SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ";TRUE;C2:C11);;", ")))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Jumlah semua keahlian", rumus: '=COUNTA(TEXTSPLIT(TEXTJOIN(", ";TRUE;C2:C11);;", "))'}
+        - {label: "Unik dan urut", rumus: '=SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ";TRUE;C2:C11);;", ")))'}
+
+  - jenis: ketik
+    judul: Daftar keahlian
+    tanya: "Tulis rumus di F2 yang menampilkan setiap keahlian di direktori **sekali saja**, satu per baris."
+    jawaban: '=UNIQUE(TEXTSPLIT(TEXTJOIN(", ";TRUE;C2:C11);;", "))'
+    wajib_fungsi: [TEXTSPLIT, TEXTJOIN]
+    urutan_bebas: true
+    petunjuk:
+      - "Mulai dengan menggabung kolomnya: `TEXTJOIN(\", \";TRUE;C2:C11)`."
+      - "Pecah ke baris dengan `TEXTSPLIT(…;;\", \")`, lalu bungkus semuanya dengan `UNIQUE`."
+    penjelasan: "Ada empat keahlian: Excel, SQL, Python, dan Power BI. Tambahkan SORT bila ingin urut A sampai Z."
+
+  - jenis: teks
+    judul: "Lab bebas: memecah teks"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - `HSTACK` menyusun potongan-potongan berdampingan menjadi tabel yang rapi.
+      - `if_not_found` mengganti `#N/A` dengan teksmu sendiri.
+      - `TEXTBEFORE` dengan `-1` mengambil semua kecuali bagian terakhir.
+    lembar:
+      rumus: '=HSTACK(TEXTBEFORE(A2:A11;" ");TEXTAFTER(A2:A11;" ";-1);TEXTBEFORE(D2:D11;"-"))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama depan, belakang, kota", rumus: '=HSTACK(TEXTBEFORE(A2:A11;" ");TEXTAFTER(A2:A11;" ";-1);TEXTBEFORE(D2:D11;"-"))'}
+        - {label: "Perusahaan di direktori", rumus: '=UNIQUE(TEXTAFTER(B2:B11;"@"))'}
+        - {label: "Tahun masuk", rumus: '=TEXTBEFORE(TEXTAFTER(D2:D11;"-");"-")'}
+        - {label: "Kartu tanpa nomor", rumus: '=TEXTBEFORE(D2:D11;"-";-1)'}
+        - {label: "Pemisah tidak ditemukan", rumus: '=TEXTAFTER(A2:A11;",";1;0;0;"(tidak ada)")'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `TEXTBEFORE(teks; pemisah)` dan `TEXTAFTER(teks; pemisah)`: satu potongan sebelum atau sesudah pemisah, dan tumpah untuk satu kolom sekaligus.
+      - `instance_num`: 2 = kemunculan kedua, **-1 = terakhir**.
+      - `#N/A` berarti pemisah tidak ditemukan; pakai `if_not_found` untuk menampilkan teks lain.
+      - `TEXTSPLIT(teks; pemisah_kolom; pemisah_baris)`: semua potongan dari satu teks, ke kolom atau ke baris.
+      - Untuk satu kolom daftar: `TEXTSPLIT(TEXTJOIN(…); ; …)`, lalu UNIQUE dan SORT.
+      - Hasilnya teks, jadi kode tetap dengan nol di depannya.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

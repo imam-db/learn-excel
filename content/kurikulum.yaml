@@ -19,6 +19,7 @@ modul:
       - {slug: xlookup, judul: XLOOKUP, folder: 02-xlookup}
       - {slug: ifs-switch, judul: "IFS & SWITCH", folder: 03-ifs-switch}
       - {slug: textjoin, judul: "TEXTJOIN & CONCAT", folder: 04-textjoin}
+      - {slug: textsplit, judul: "TEXTSPLIT, TEXTBEFORE & TEXTAFTER", folder: 05-textsplit}
 
   - id: dynamic-arrays
     slug: dynamic-arrays

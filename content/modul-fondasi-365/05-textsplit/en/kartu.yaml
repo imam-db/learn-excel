@@ -1,0 +1,227 @@
+judul: "TEXTSPLIT, TEXTBEFORE & TEXTAFTER: take text apart"
+modul_label: "Module 1 · Foundations 365 · Lesson 5 of 5"
+ringkas: "Learn TEXTBEFORE, TEXTAFTER, and TEXTSPLIT in Excel 365 with interactive cards: first and last names, email domains, codes split at the nth hyphen, comma lists turned into columns or rows, and every unique value from a whole column of lists. Ends with a project in real Excel."
+durasi: "About 14 min"
+data:
+  - [Employee, Email, Skills, Badge]
+  - [Alex Morgan, alex.morgan@brightlane.example, "Excel, SQL", NYC-2019-0042]
+  - [Bella Chen, bella.chen@brightlane.example, "Python, Excel, Power BI", BOS-2021-0153]
+  - [Chloe Park, chloe.park@harborview.example, "Excel, Power BI, SQL", CHI-2020-0087]
+  - [David Ruiz, d.ruiz@brightlane.example, SQL, NYC-2022-0210]
+  - [Emma Walsh, emma.walsh@harborview.example, "Excel, Python", SEA-2018-0019]
+  - [Felix Grant, felix.grant@brightlane.example, Power BI, BOS-2023-0301]
+  - [Grace Lee, grace.lee@harborview.example, "Excel, SQL, Python", CHI-2021-0166]
+  - [Henry Adams, h.adams@brightlane.example, Excel, NYC-2020-0095]
+  - [Isla Mae Novak, isla.novak@harborview.example, "SQL, Power BI", BOS-2019-0058]
+  - [Jack Turner, jack.turner@brightlane.example, "Python, SQL", CHI-2022-0244]
+
+kartu:
+  - jenis: teks
+    judul: An employee directory
+    isi: |
+      HR exported the employee directory. Everything you need is in there, but packed together: a full name in one cell, an email address, skills separated by commas, and a badge code like `NYC-2019-0042` (city, year joined, number).
+
+      The old way to pull text apart was `LEFT`, `MID`, and `FIND`, nested inside each other, or **Text to Columns**, which doesn't update when the data changes. Excel 365 has three functions made for the job: **TEXTBEFORE**, **TEXTAFTER**, and **TEXTSPLIT**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "What does `=TEXTAFTER(B2,\"@\")` return for Alex's email, `alex.morgan@brightlane.example`?"
+    pilihan:
+      - teks: brightlane.example
+        benar: true
+        alasan: "Right. TEXTAFTER returns everything after the delimiter, here the `@`."
+      - teks: alex.morgan
+        alasan: "That's the part **before** the `@`, which is what TEXTBEFORE returns."
+      - teks: "@brightlane.example"
+        alasan: "The delimiter itself isn't included in the result."
+
+  - jenis: teks
+    judul: TEXTBEFORE and TEXTAFTER
+    isi: |
+      ```
+      =TEXTBEFORE(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])
+      =TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])
+      ```
+
+      | Part | Meaning |
+      | --- | --- |
+      | `text` | The text, or a whole column such as `A2:A11` (the result spills) |
+      | `delimiter` | Where to cut, e.g. `" "` (a space), `"@"`, `"-"` |
+      | `[instance_num]` | Which match: 1 = the first (default), 2 = the second, **-1 = the last** |
+      | `[match_mode]` | 0 = case-sensitive (default), 1 = ignore case |
+      | `[if_not_found]` | What to show instead of `#N/A` when the delimiter isn't there |
+
+      These functions are available in Excel 365, Excel 2024, and Excel for the web (not Excel 2021).
+    lembar:
+      rumus: '=TEXTBEFORE(A2:A11," ")'
+      bisa_ubah: true
+      contoh:
+        - {label: "First name", rumus: '=TEXTBEFORE(A2:A11," ")'}
+        - {label: "Email user name", rumus: '=TEXTBEFORE(B2:B11,"@")'}
+        - {label: "Email domain", rumus: '=TEXTAFTER(B2:B11,"@")'}
+
+  - jenis: langkah
+    judul: Cutting at a space
+    langkah:
+      - teks: "The **Employee** column holds full names."
+        sorot: A2:A11
+      - teks: "`TEXTBEFORE(A2:A11,\" \")` cuts at the **first** space and keeps what's before it: the first names."
+        rumus: '=TEXTBEFORE(A2:A11," ")'
+      - teks: "`TEXTAFTER(A2:A11,\" \")` keeps what's after the first space. Look at Isla: she has a middle name, so she gets **Mae Novak**."
+        rumus: '=TEXTAFTER(A2:A11," ")'
+      - teks: "With `-1`, the cut is at the **last** space. Now everyone gets just their last name."
+        rumus: '=TEXTAFTER(A2:A11," ",-1)'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in F2 that shows the **last name** of every employee, including Isla Mae Novak."
+    jawaban: '=TEXTAFTER(A2:A11," ",-1)'
+    wajib_fungsi: [TEXTAFTER]
+    petunjuk:
+      - "Use TEXTAFTER on the whole column `A2:A11`, with a space as the delimiter."
+      - "Count from the end with `-1`: `TEXTAFTER(A2:A11,\" \",-1)`."
+    penjelasan: "A negative `instance_num` counts from the end, so it works whether a name has two words or three."
+
+  - jenis: ketik
+    judul: Email domains
+    tanya: "Write a formula in F2 that shows the **domain** of every email address (the part after `@`)."
+    jawaban: '=TEXTAFTER(B2:B11,"@")'
+    wajib_fungsi: [TEXTAFTER]
+    petunjuk:
+      - "The delimiter is `\"@\"`."
+    penjelasan: "Combine it with UNIQUE to see which companies are in the directory: `=UNIQUE(TEXTAFTER(B2:B11,\"@\"))`."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula in F2 should show the **city code** at the start of each badge, but it returns `#N/A`. Fix it, then press **Check**."
+    awal: '=TEXTBEFORE(D2:D11,"_")'
+    jawaban: '=TEXTBEFORE(D2:D11,"-")'
+    wajib_fungsi: [TEXTBEFORE]
+    petunjuk:
+      - "Look at a badge code: which character separates its parts?"
+      - "It's a hyphen, `\"-\"`, not an underscore."
+    penjelasan: "`#N/A` from TEXTBEFORE or TEXTAFTER means the delimiter wasn't found. Fill in the last argument, `if_not_found`, to show something else instead."
+
+  - jenis: langkah
+    judul: The nth delimiter
+    isi: "A badge code has two hyphens: `NYC-2019-0042`. `instance_num` picks which one to cut at."
+    langkah:
+      - teks: "`TEXTAFTER(D2:D11,\"-\")` cuts at the **first** hyphen: year and number."
+        rumus: '=TEXTAFTER(D2:D11,"-")'
+      - teks: "With `2`, the cut is at the **second** hyphen: only the number."
+        rumus: '=TEXTAFTER(D2:D11,"-",2)'
+      - teks: "To get the year in the middle, nest them: take what's after the first hyphen, then what's before the next one."
+        rumus: '=TEXTBEFORE(TEXTAFTER(D2:D11,"-"),"-")'
+
+  - jenis: pilihan
+    judul: What about the zeros?
+    tanya: "`=TEXTAFTER(D2,\"-\",-1)` returns `0042` for Alex's badge. What kind of value is that?"
+    pilihan:
+      - teks: "Text, so the zeros stay"
+        benar: true
+        alasan: "Right. TEXTBEFORE, TEXTAFTER, and TEXTSPLIT always return text. That's what you want for codes. If you need a number to calculate with, wrap it in `VALUE(…)` or add `+0`."
+      - teks: "The number 42"
+        alasan: "Excel would only turn it into 42 if you convert it, e.g. with `VALUE`. The result of TEXTAFTER is text."
+      - teks: "An error, because a code can't start with 0"
+        alasan: "No error. As text, 0042 is perfectly valid."
+
+  - jenis: teks
+    judul: "TEXTSPLIT: one cell into many"
+    isi: |
+      TEXTBEFORE and TEXTAFTER return one piece. **TEXTSPLIT** returns **all** the pieces at once:
+
+      ```
+      =TEXTSPLIT(text, col_delimiter, [row_delimiter], [ignore_empty], [match_mode], [pad_with])
+      ```
+
+      | Part | Meaning |
+      | --- | --- |
+      | `col_delimiter` | Splits into **columns** (side by side) |
+      | `[row_delimiter]` | Splits into **rows** (stacked). Leave `col_delimiter` empty to split into rows only: `TEXTSPLIT(C3,,", ")` |
+      | `[ignore_empty]` | TRUE skips empty pieces, e.g. from `,,` |
+      | `[pad_with]` | Fills gaps when the rows have different lengths (default `#N/A`) |
+
+      TEXTSPLIT is available in Excel 365, Excel 2024, and Excel for the web.
+    lembar:
+      rumus: '=TEXTSPLIT(C3,", ")'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Splitting Bella's skills
+    langkah:
+      - teks: "Bella's skills are in **C3**."
+        sorot: C3
+      - teks: "`TEXTSPLIT(C3,\", \")`: one skill per column. The delimiter is a comma **and** a space."
+        rumus: '=TEXTSPLIT(C3,", ")'
+      - teks: "With only a comma, `\",\"`, the space stays at the start of the second and third skills: ` Excel`, ` Power BI`. They look right, but they won't match `\"Excel\"` in a lookup."
+        rumus: '=TEXTSPLIT(C3,",")'
+      - teks: "Skip `col_delimiter` and give a `row_delimiter` instead: the skills stack in a column."
+        rumus: '=TEXTSPLIT(C3,,", ")'
+      - teks: "Given the whole column `C2:C11`, TEXTSPLIT can't return a row of results for every cell, so you only get each person's **first** skill. TEXTSPLIT is for one piece of text at a time."
+        rumus: '=TEXTSPLIT(C2:C11,", ")'
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that splits **Chloe's** skills (C4) into separate columns. Some pieces are decoys."
+    potongan: ['=TEXTSPLIT(', 'C4', ',', '", "', ')', 'C2:C11', '" "', 'TEXTAFTER(']
+    jawaban: '=TEXTSPLIT(C4,", ")'
+    penjelasan: "`\", \"` (comma + space) gives clean pieces. With `\" \"`, \"Power BI\" would be cut in two."
+
+  - jenis: teks
+    judul: Every skill in the directory
+    isi: |
+      How do you split a **whole column** of lists, then? Join it into one long text first with **TEXTJOIN**, then split that one text:
+
+      ```
+      =TEXTSPLIT(TEXTJOIN(", ", TRUE, C2:C11), , ", ")
+      ```
+
+      The result is one skill per row, 20 rows in all (too tall for this mini sheet). Add **UNIQUE** to remove duplicates and **SORT** to put them in order, as shown below.
+    lembar:
+      rumus: '=SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ",TRUE,C2:C11),,", ")))'
+      bisa_ubah: true
+      contoh:
+        - {label: "How many skills in all", rumus: '=COUNTA(TEXTSPLIT(TEXTJOIN(", ",TRUE,C2:C11),,", "))'}
+        - {label: "Unique and sorted", rumus: '=SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ",TRUE,C2:C11),,", ")))'}
+
+  - jenis: ketik
+    judul: The skill list
+    tanya: "Write a formula in F2 that lists each skill in the directory **once**, one per row."
+    jawaban: '=UNIQUE(TEXTSPLIT(TEXTJOIN(", ",TRUE,C2:C11),,", "))'
+    wajib_fungsi: [TEXTSPLIT, TEXTJOIN]
+    urutan_bebas: true
+    petunjuk:
+      - "Start by joining the column: `TEXTJOIN(\", \",TRUE,C2:C11)`."
+      - "Split it into rows with `TEXTSPLIT(…,,\", \")`, then wrap everything in `UNIQUE`."
+    penjelasan: "Four skills: Excel, SQL, Python, and Power BI. Add SORT if you want them A to Z."
+
+  - jenis: teks
+    judul: "Free lab: taking text apart"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - `HSTACK` puts the pieces side by side as a tidy table.
+      - `if_not_found` replaces `#N/A` with your own text.
+      - `TEXTBEFORE` with `-1` keeps everything except the last part.
+    lembar:
+      rumus: '=HSTACK(TEXTBEFORE(A2:A11," "),TEXTAFTER(A2:A11," ",-1),TEXTBEFORE(D2:D11,"-"))'
+      bisa_ubah: true
+      contoh:
+        - {label: "First, last, city", rumus: '=HSTACK(TEXTBEFORE(A2:A11," "),TEXTAFTER(A2:A11," ",-1),TEXTBEFORE(D2:D11,"-"))'}
+        - {label: "Companies in the directory", rumus: '=UNIQUE(TEXTAFTER(B2:B11,"@"))'}
+        - {label: "Year joined", rumus: '=TEXTBEFORE(TEXTAFTER(D2:D11,"-"),"-")'}
+        - {label: "Badge without the number", rumus: '=TEXTBEFORE(D2:D11,"-",-1)'}
+        - {label: "Delimiter not found", rumus: '=TEXTAFTER(A2:A11,",",1,0,0,"(none)")'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `TEXTBEFORE(text, delimiter)` and `TEXTAFTER(text, delimiter)`: one piece before or after the delimiter, and they spill for a whole column.
+      - `instance_num`: 2 = the second match, **-1 = the last**.
+      - `#N/A` means the delimiter wasn't found; use `if_not_found` to show something else.
+      - `TEXTSPLIT(text, col_delimiter, row_delimiter)`: every piece of one text, into columns or rows.
+      - For a whole column of lists: `TEXTSPLIT(TEXTJOIN(…), , …)`, then UNIQUE and SORT.
+      - The results are text, so codes keep their leading zeros.
+
+      Next: prove it in real Excel with a 4-task project.

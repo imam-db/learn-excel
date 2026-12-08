@@ -92,11 +92,21 @@ function buat(host, opts){
     }
     if(res.r*res.c>1) garis(target.r,target.c,res.r,res.c,"2px solid var(--spill)");
     sel(target.r,target.c).classList.add("anchor");
+    lihatSelHasil();
   }
   function tampilError(err, ghost){
     const td=sel(target.r,target.c);
     td.className="errcell anchor"; td.textContent=err.code==="#ERR"?"⚠":err.code; td.title=explain(err);
     if(ghost) garis(target.r,target.c,ghost.r,ghost.c,"2px dashed var(--bad)");
+    lihatSelHasil();
+  }
+  /** Data yang lebar (mis. kolom email) bisa mendorong sel hasil keluar layar: geser lembar sampai sel hasil terlihat. */
+  function lihatSelHasil(){
+    const wrap=host.querySelector(".gridwrap"), td=sel(target.r,target.c);
+    if(!wrap||!td||wrap.scrollWidth<=wrap.clientWidth) return;
+    const kiri=td.offsetLeft, kanan=kiri+td.offsetWidth;
+    if(kiri>=wrap.scrollLeft && kanan<=wrap.scrollLeft+wrap.clientWidth) return;
+    wrap.scrollTo({left: Math.max(0, kiri-40), behavior: reduce?"auto":"smooth"});
   }
 
   /** Hitung rumus di sel hasil, termasuk deteksi #SPILL!. */

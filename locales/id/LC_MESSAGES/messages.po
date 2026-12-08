@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 00:49+0700\n"
+"POT-Creation-Date: 2026-12-09 01:14+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: id\n"
@@ -41,65 +41,65 @@ msgstr ""
 "\n"
 "Abaikan email ini bila kamu tidak meminta masuk."
 
-#: app/main.py:150
+#: app/main.py:182
 msgid "Too many requests. Wait a few minutes and try again."
 msgstr "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi."
 
-#: app/main.py:156
+#: app/main.py:188
 msgid "This form has expired. Reload the page and try again."
 msgstr "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi."
 
-#: app/main.py:227 app/templates/pelajaran.html:92
+#: app/main.py:259 app/templates/pelajaran.html:92
 #, python-format
 msgid "%(slug)s-practice.xlsx"
 msgstr "%(slug)s-latihan.xlsx"
 
-#: app/main.py:302
+#: app/main.py:334
 msgid "That email address doesn't look right. Leave it empty if you don't want a reply."
 msgstr "Alamat email belum benar. Kosongkan saja bila tidak ingin dikabari."
 
-#: app/main.py:304
+#: app/main.py:336
 msgid "Tell us what is wrong, or attach your answer file."
 msgstr "Tulis apa yang salah, atau lampirkan file jawabanmu."
 
-#: app/main.py:313
+#: app/main.py:345
 #, python-format
 msgid "The file can't be attached. %(alasan)s"
 msgstr "File tidak bisa dilampirkan. %(alasan)s"
 
-#: app/main.py:315
+#: app/main.py:347
 msgid "The file can't be attached. The .xlsx file is damaged or incomplete."
 msgstr "File tidak bisa dilampirkan. File .xlsx rusak atau tidak lengkap."
 
-#: app/main.py:418 app/main.py:531
+#: app/main.py:450 app/main.py:564
 msgid "That email address doesn't look right."
 msgstr "Alamat email belum benar."
 
-#: app/main.py:427
+#: app/main.py:459
 msgid "We couldn't send the sign-in email. Try again in a moment."
 msgstr "Email tautan masuk gagal dikirim. Coba lagi beberapa saat lagi."
 
-#: app/main.py:437
+#: app/main.py:469
 msgid "This sign-in link is invalid or has expired. Request a new one."
 msgstr "Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru."
 
-#: app/main.py:445
+#: app/main.py:477
 msgid "This link has already been used. Request a new one."
 msgstr "Tautan ini sudah dipakai. Minta tautan baru."
 
-#: app/main.py:563
+#: app/main.py:596
 msgid "Enter the admin password."
 msgstr "Masukkan sandi admin."
 
-#: app/main.py:648
+#: app/main.py:681
 msgid "Page not found"
 msgstr "Halaman tidak ditemukan"
 
-#: app/main.py:649
+#: app/main.py:682
 msgid "The page you are looking for doesn't exist or isn't available yet."
 msgstr "Halaman yang kamu cari tidak ada atau belum tersedia."
 
-#: app/main.py:650
+#: app/main.py:683
 msgid "Something went wrong"
 msgstr "Ada masalah"
 
@@ -222,11 +222,11 @@ msgstr "Table %(tabel)s, kolom %(kolom)s: rujuk dengan %(tabel)s[%(kolom)s]"
 msgid "%(sel)s contains the formula %(rumus)s. Refer to its whole result with %(sel)s#"
 msgstr "%(sel)s berisi rumus %(rumus)s. Rujuk seluruh hasilnya dengan %(sel)s#"
 
-#: app/static/lembar-mini.js:111 app/static/mesin-rumus.js:680
+#: app/static/lembar-mini.js:111 app/static/mesin-rumus.js:728
 msgid "The result goes past the edge of the sheet."
 msgstr "Hasilnya melewati batas lembar."
 
-#: app/static/lembar-mini.js:112 app/static/mesin-rumus.js:681
+#: app/static/lembar-mini.js:112 app/static/mesin-rumus.js:729
 #, python-format
 msgid "Cell %(sel)s already contains data."
 msgstr "Sel %(sel)s sudah berisi data."
@@ -311,12 +311,12 @@ msgstr "Syarat FILTER harus menghasilkan TRUE/FALSE. Apakah kamu lupa tanda perb
 msgid "%(name)s needs %(n)s arguments; you gave %(diberi)s."
 msgstr "%(name)s butuh %(n)s argumen, kamu memberi %(diberi)s."
 
-#: app/static/mesin-rumus.js:100 app/static/mesin-rumus.js:416
+#: app/static/mesin-rumus.js:100 app/static/mesin-rumus.js:464
 #, python-format
 msgid "There is a %(v)s in the data being calculated."
 msgstr "Ada %(v)s di dalam data yang dihitung."
 
-#: app/static/mesin-rumus.js:114 app/static/mesin-rumus.js:412
+#: app/static/mesin-rumus.js:114 app/static/mesin-rumus.js:460
 #, python-format
 msgid "One of the %(nama)s arguments is empty."
 msgstr "Ada argumen %(nama)s yang kosong."
@@ -515,185 +515,204 @@ msgstr "SEQUENCE dengan 0 baris atau kolom menghasilkan array kosong."
 msgid "In this exercise SEQUENCE is limited to 10,000 cells."
 msgstr "Di latihan ini SEQUENCE dibatasi 10.000 sel."
 
-#: app/static/mesin-rumus.js:398
+#: app/static/mesin-rumus.js:399
+msgid "TEXTSPLIT needs a column delimiter or a row delimiter."
+msgstr "TEXTSPLIT butuh pemisah kolom atau pemisah baris."
+
+#: app/static/mesin-rumus.js:415
 msgid "MAP needs at least one array and a LAMBDA, e.g. MAP(C2:C11, LAMBDA(q, q*2))."
 msgstr "MAP butuh minimal satu array dan sebuah LAMBDA, mis. MAP(C2:C11; LAMBDA(q; q*2))."
 
-#: app/static/mesin-rumus.js:400
+#: app/static/mesin-rumus.js:417
 msgid "The last MAP argument must be a LAMBDA, e.g. LAMBDA(q, q*2)."
 msgstr "Argumen terakhir MAP harus LAMBDA, mis. LAMBDA(q; q*2)."
 
-#: app/static/mesin-rumus.js:401
+#: app/static/mesin-rumus.js:418
 msgid "Every MAP argument before the LAMBDA must be an array or range."
 msgstr "Setiap argumen MAP sebelum LAMBDA harus berupa array atau rentang."
 
-#: app/static/mesin-rumus.js:402
+#: app/static/mesin-rumus.js:419
 #, python-format
 msgid "The LAMBDA has %(n)s parameters, but MAP passes it %(m)s arrays. Give it one parameter per array."
 msgstr "LAMBDA-nya punya %(n)s parameter, tetapi MAP memberinya %(m)s array. Beri satu parameter untuk setiap array."
 
-#: app/static/mesin-rumus.js:405
+#: app/static/mesin-rumus.js:422
 msgid "Inside MAP, the LAMBDA must return a single value for each cell."
 msgstr "Di dalam MAP, LAMBDA harus menghasilkan satu nilai untuk setiap sel."
 
-#: app/static/mesin-rumus.js:418
+#: app/static/mesin-rumus.js:430
+#, python-format
+msgid "In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \"."
+msgstr "Di lembar latihan ini, %(nama)s menerima satu pemisah saja, mis. \", \"."
+
+#: app/static/mesin-rumus.js:436
+#, python-format
+msgid "The %(nama)s delimiter can't be empty. Use quotes, e.g. \" \" for a space."
+msgstr "Pemisah %(nama)s tidak boleh kosong. Pakai tanda kutip, mis. \" \" untuk spasi."
+
+#: app/static/mesin-rumus.js:441
+#, python-format
+msgid "%(nama)s instance_num can't be 0: use 1 for the first match, or -1 to count from the end."
+msgstr "instance_num %(nama)s tidak boleh 0: pakai 1 untuk kemunculan pertama, atau -1 untuk menghitung dari belakang."
+
+#: app/static/mesin-rumus.js:466
 #, python-format
 msgid "%(nama)s needs TRUE/FALSE values, not the text \"%(x)s\"."
 msgstr "%(nama)s butuh nilai TRUE/FALSE, bukan teks \"%(x)s\"."
 
-#: app/static/mesin-rumus.js:420
+#: app/static/mesin-rumus.js:468
 #, python-format
 msgid "%(nama)s found no TRUE/FALSE values."
 msgstr "%(nama)s tidak menemukan nilai TRUE/FALSE."
 
-#: app/static/mesin-rumus.js:431
+#: app/static/mesin-rumus.js:479
 #, python-format
 msgid "Expected \"%(x)s\"."
 msgstr "Diharapkan \"%(x)s\"."
 
-#: app/static/mesin-rumus.js:431 app/static/mesin-rumus.js:537
+#: app/static/mesin-rumus.js:479 app/static/mesin-rumus.js:585
 msgid "A closing bracket ) is missing."
 msgstr "Tanda kurung tutup ) kurang."
 
-#: app/static/mesin-rumus.js:437
+#: app/static/mesin-rumus.js:485
 msgid "Division by zero."
 msgstr "Pembagian dengan nol."
 
-#: app/static/mesin-rumus.js:445
+#: app/static/mesin-rumus.js:493
 #, python-format
 msgid "@%(x)s doesn't intersect the formula cell's row. The @ operator takes one cell from the same row."
 msgstr "@%(x)s tidak beririsan dengan baris sel rumus. Operator @ mengambil satu sel dari baris yang sama."
 
-#: app/static/mesin-rumus.js:453
+#: app/static/mesin-rumus.js:501
 msgid "The formula is incomplete."
 msgstr "Rumus belum lengkap."
 
-#: app/static/mesin-rumus.js:457
+#: app/static/mesin-rumus.js:505
 #, python-format
 msgid "%(sel)s isn't a formula cell with a spilled result, so %(x)s doesn't refer to anything."
 msgstr "%(sel)s bukan sel rumus yang hasilnya tumpah, jadi %(x)s tidak merujuk apa-apa."
 
-#: app/static/mesin-rumus.js:481
+#: app/static/mesin-rumus.js:529
 #, python-format
 msgid "Unknown function \"%(x)s\".%(lanjut)s"
 msgstr "Fungsi \"%(x)s\" tidak dikenal.%(lanjut)s"
 
-#: app/static/mesin-rumus.js:482
+#: app/static/mesin-rumus.js:530
 #, python-format
 msgid "The first %(x)s argument can't be empty."
 msgstr "Argumen pertama %(x)s tidak boleh kosong."
 
-#: app/static/mesin-rumus.js:484
+#: app/static/mesin-rumus.js:532
 #, python-format
 msgid "One of the %(x)s arguments is empty or incomplete."
 msgstr "Ada argumen %(x)s yang kosong atau tidak lengkap."
 
-#: app/static/mesin-rumus.js:489
+#: app/static/mesin-rumus.js:537
 #, python-format
 msgid "\"%(x)s\" isn't one of the names defined in LET or LAMBDA (%(nama)s). Check the spelling; text must be in quotes."
 msgstr "\"%(x)s\" bukan nama yang dibuat di LET atau LAMBDA (%(nama)s). Periksa ejaannya; teks harus diapit tanda kutip."
 
-#: app/static/mesin-rumus.js:490
+#: app/static/mesin-rumus.js:538
 #, python-format
 msgid "\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\"."
 msgstr "\"%(x)s\" tidak dikenal. Teks harus diapit tanda kutip, mis. \"Bali\"."
 
-#: app/static/mesin-rumus.js:492
+#: app/static/mesin-rumus.js:540
 #, python-format
 msgid "Unexpected \"%(x)s\" here."
 msgstr "Ada \"%(x)s\" di posisi yang tidak terduga."
 
-#: app/static/mesin-rumus.js:495
+#: app/static/mesin-rumus.js:543
 #, python-format
 msgid "Names in LET and LAMBDA can't look like a cell address (%(x)s). Use a name such as rate or tax_rate."
 msgstr "Nama di LET dan LAMBDA tidak boleh mirip alamat sel (%(x)s). Pakai nama seperti tarif atau tarif_pajak."
 
-#: app/static/mesin-rumus.js:506
+#: app/static/mesin-rumus.js:554
 #, python-format
 msgid "The name %(x)s in LET has no value."
 msgstr "Nama %(x)s di LET belum diberi nilai."
 
-#: app/static/mesin-rumus.js:508
+#: app/static/mesin-rumus.js:556
 msgid "LET needs a final calculation after the last name and value."
 msgstr "LET butuh perhitungan akhir setelah pasangan nama dan nilai terakhir."
 
-#: app/static/mesin-rumus.js:511
+#: app/static/mesin-rumus.js:559
 msgid "LET needs at least one name,value pair, then a calculation, e.g. LET(x, 5, x*2)."
 msgstr "LET butuh minimal satu pasangan nama;nilai, lalu perhitungan, mis. LET(x; 5; x*2)."
 
-#: app/static/mesin-rumus.js:520
+#: app/static/mesin-rumus.js:568
 msgid "One of the values passed to the LAMBDA is empty."
 msgstr "Ada nilai yang kosong di antara nilai yang diberikan ke LAMBDA."
 
-#: app/static/mesin-rumus.js:535
+#: app/static/mesin-rumus.js:583
 msgid "LAMBDA parameters must be names, e.g. LAMBDA(qty, price, qty*price)."
 msgstr "Parameter LAMBDA harus berupa nama, mis. LAMBDA(qty; harga; qty*harga)."
 
-#: app/static/mesin-rumus.js:538
+#: app/static/mesin-rumus.js:586
 msgid "LAMBDA needs a calculation as its last argument, e.g. LAMBDA(x, x*2)."
 msgstr "LAMBDA butuh perhitungan sebagai argumen terakhirnya, mis. LAMBDA(x; x*2)."
 
-#: app/static/mesin-rumus.js:544
+#: app/static/mesin-rumus.js:592
 #, python-format
 msgid "This LAMBDA expects %(n)s value(s), but it was given %(m)s."
 msgstr "LAMBDA ini butuh %(n)s nilai, tetapi diberi %(m)s."
 
-#: app/static/mesin-rumus.js:550 app/static/mesin-rumus.js:558
+#: app/static/mesin-rumus.js:598 app/static/mesin-rumus.js:606
 msgid "There is something left over at the end of the formula. Check the brackets and argument separators."
 msgstr "Ada sisa di akhir rumus. Cek tanda kurung dan pemisah argumen."
 
-#: app/static/mesin-rumus.js:558
+#: app/static/mesin-rumus.js:606
 msgid "There is an extra closing bracket )."
 msgstr "Kelebihan tanda kurung tutup )."
 
-#: app/static/mesin-rumus.js:559
+#: app/static/mesin-rumus.js:607
 msgid "A LAMBDA on its own returns #CALC!. Call it by adding the values in brackets, e.g. =LAMBDA(x, x*2)(C2:C11)."
 msgstr "LAMBDA saja menghasilkan #CALC!. Panggil dengan menambahkan nilainya dalam kurung, mis. =LAMBDA(x; x*2)(C2:C11)."
 
-#: app/static/mesin-rumus.js:564
+#: app/static/mesin-rumus.js:612
 msgid "FILTER found no matching data, and the third argument (if_empty) is empty. Add some text, e.g. ,\"No data\"."
 msgstr "FILTER tidak menemukan data yang cocok, dan argumen ketiga (if_empty) kosong. Tambahkan teks, mis. ;\"Tidak ada data\"."
 
-#: app/static/mesin-rumus.js:565
+#: app/static/mesin-rumus.js:613
 msgid "The spill range is blocked by cells that already contain data. Move the formula to a cell with empty space to the right and below."
 msgstr "Area tumpahan terhalang sel yang sudah berisi data. Pindahkan rumus ke sel yang area di kanan-bawahnya kosong."
 
-#: app/static/mesin-rumus.js:568
+#: app/static/mesin-rumus.js:616
 msgid "For XLOOKUP, fill in the fourth argument (if_not_found), e.g. ,\"Not found\"."
 msgstr "Untuk XLOOKUP, isi argumen keempat (if_not_found), mis. ;\"Tidak ditemukan\"."
 
-#: app/static/mesin-rumus.js:584
+#: app/static/mesin-rumus.js:632
 msgid "A square bracket ] isn't closed in the table reference."
 msgstr "Kurung siku ] belum ditutup pada rujukan tabel."
 
-#: app/static/mesin-rumus.js:603
+#: app/static/mesin-rumus.js:651
 #, python-format
 msgid "There is no table named \"%(x)s\"."
 msgstr "Table \"%(x)s\" tidak ada."
 
-#: app/static/mesin-rumus.js:604
+#: app/static/mesin-rumus.js:652
 msgid "A [@…] reference only works inside a Table."
 msgstr "Rujukan [@…] hanya berlaku di dalam Table."
 
-#: app/static/mesin-rumus.js:623
+#: app/static/mesin-rumus.js:671
 #, python-format
 msgid "Table %(x)s has no totals row."
 msgstr "Table %(x)s tidak punya baris total."
 
-#: app/static/mesin-rumus.js:627
+#: app/static/mesin-rumus.js:675
 #, python-format
 msgid "There is no column \"%(x)s\" in Table %(tabel)s. Its columns are: %(kolom)s."
 msgstr "Kolom \"%(x)s\" tidak ada di Table %(tabel)s. Kolomnya: %(kolom)s."
 
-#: app/static/mesin-rumus.js:633
+#: app/static/mesin-rumus.js:681
 msgid "For several columns, write [[Column1]:[Column2]]."
 msgstr "Untuk beberapa kolom, tulis [[Kolom1]:[Kolom2]]."
 
-#: app/static/mesin-rumus.js:637
+#: app/static/mesin-rumus.js:685
 msgid "[@Column] means \"this row\": the formula must be on the same row as one of the Table's rows."
 msgstr "[@Kolom] berarti \"baris ini\": rumusnya harus berada di baris yang sama dengan salah satu baris Table."
 
-#: app/static/mesin-rumus.js:665
+#: app/static/mesin-rumus.js:713
 msgid "The formula can't be read yet."
 msgstr "Rumus belum bisa dibaca."
 

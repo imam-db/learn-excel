@@ -64,6 +64,12 @@ RUMUS_ID = {
         "Soal3": '=HSTACK(UNIQUE(A2:A13);SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13);C2:C13;"Feb"))',
         "Soal4": "=SUMIFS(D2:D13;A2:A13;UNIQUE(A2:A13);C2:C13;TRANSPOSE(UNIQUE(C2:C13)))",
     },
+    "modul-fondasi-365/05-textsplit": {
+        "Soal1": '=TEXTBEFORE(A2:A11;" ")',
+        "Soal2": '=TEXTAFTER(D2:D11;"-";-1)',
+        "Soal3": '=TEXTSPLIT(XLOOKUP("Citra Wulandari";A2:A11;C2:C11);", ")',
+        "Soal4": '=SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ";TRUE;C2:C11);;", ")))',
+    },
     "modul-dynamic-arrays/01-spill": {
         "Soal1": "=C2:C11*(1+11%)",
         "Soal2": "=C2:C11*D2:D11",
@@ -126,6 +132,12 @@ RUMUS_EN = {
         "Task2": '=TEXTJOIN(", ",TRUE,FILTER(A2:A11,C2:C11="Boston"))',
         "Task3": '=TEXTJOIN(", ",TRUE,SORT(UNIQUE(C2:C11)))',
         "Task4": '="Finance team: "&TEXTJOIN(", ",TRUE,FILTER(A2:A11,D2:D11="Finance"))',
+    },
+    "modul-fondasi-365/05-textsplit": {
+        "Task1": '=TEXTBEFORE(A2:A11," ")',
+        "Task2": '=TEXTAFTER(D2:D11,"-",-1)',
+        "Task3": '=TEXTSPLIT(XLOOKUP("Chloe Park",A2:A11,C2:C11),", ")',
+        "Task4": '=SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ",TRUE,C2:C11),,", ")))',
     },
     "modul-dynamic-arrays/01-spill": {
         "Task1": "=C2:C11*(1+10%)",
@@ -210,7 +222,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)
@@ -315,4 +327,45 @@ def test_mesin_let_lambda():
                          capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert out.returncode == 0, out.stderr
     for (rumus, harap), hasil in zip(KASUS_LET_LAMBDA, json.loads(out.stdout)):
+        assert hasil == harap, rumus
+
+
+# ---------- mesin: TEXTBEFORE, TEXTAFTER, TEXTSPLIT (docs/specs/pelajaran-textsplit.md) ----------
+KASUS_TEKS = [
+    ('=TEXTBEFORE(A10," ")', [["Isla"]]),
+    ('=TEXTAFTER(A10," ")', [["Mae Novak"]]),
+    ('=TEXTAFTER(A10," ",-1)', [["Novak"]]),                   # dari belakang
+    ('=TEXTBEFORE(D2,"-",-1)', [["NYC-2019"]]),
+    ('=TEXTAFTER(D2,"-",2)', [["0042"]]),                      # tetap teks, nol di depan tidak hilang
+    ('=TEXTBEFORE(D2:D3,"_")', [["#N/A"], ["#N/A"]]),          # pemisah tidak ada
+    ('=TEXTBEFORE(D2,"_",,,,"none")', [["none"]]),             # if_not_found
+    ('=TEXTAFTER("ABCabc","b")', [["c"]]),                     # peka huruf besar/kecil
+    ('=TEXTAFTER("ABCabc","b",1,1)', [["Cabc"]]),              # match_mode 1
+    ('=TEXTBEFORE("a-b","-",2,,1)', [["a-b"]]),                # match_end: akhir teks dianggap pemisah
+    ('=TEXTBEFORE(A2,"")', [[""]]),
+    ('=TEXTAFTER(A2,"")', [["Alex Morgan"]]),
+    ('=TEXTBEFORE(A2," ",0)', "#VALUE!"),
+    ('=TEXTSPLIT(C3,", ")', [["Python", "Excel", "Power BI"]]),
+    ('=TEXTSPLIT(C3,,", ")', [["Python"], ["Excel"], ["Power BI"]]),
+    ('=TEXTSPLIT("a,b;c",",",";")', [["a", "b"], ["c", "#N/A"]]),
+    ('=TEXTSPLIT("a,b;c",",",";",,,"-")', [["a", "b"], ["c", "-"]]),
+    ('=TEXTSPLIT("a,,b",",")', [["a", "", "b"]]),
+    ('=TEXTSPLIT("a,,b",",",,TRUE)', [["a", "b"]]),
+    ('=TEXTSPLIT("aXbxc","x",,,1)', [["a", "b", "c"]]),
+    ('=TEXTSPLIT(C2:C4,", ")', [["Excel"], ["Python"], ["Excel"]]),  # rentang: bagian pertama tiap sel
+    ('=TEXTSPLIT("a")', "#ERR"),
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_textsplit():
+    data = yaml.safe_load((KONTEN / "modul-fondasi-365" / "05-textsplit" / "en" / "kartu.yaml").read_text(encoding="utf-8"))["data"]
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?h.err.code:h.res.d;})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "rumus": [r for r, _ in KASUS_TEKS]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap), hasil in zip(KASUS_TEKS, json.loads(out.stdout)):
         assert hasil == harap, rumus
