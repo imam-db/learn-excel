@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran Spill & operator #.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_spill.py
+    python scripts/buat_soal_spill.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-dynamic-arrays/01-spill/soal.xlsx  (diunduh pengguna)
-    content/modul-dynamic-arrays/01-spill/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-dynamic-arrays/01-spill/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-dynamic-arrays/01-spill/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Soal 3 dan 4 memakai dua sel kuning: daftar di A5 (sel_bantu), lalu rumus yang merujuknya
 dengan operator # (A5#) di sel yang dinilai. Di file Excel, A5# tersimpan sebagai
@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Produk", "Kategori", "Harga", "Stok"]
 DATA = [
@@ -96,17 +96,18 @@ SOAL = [
 assert [r[0] for r in menipis] == ["Pulpen", "Roti Tawar", "Spidol"] and len(kategori) == 3
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-dynamic-arrays/01-spill",
         id_pelajaran="dynamic-arrays-01-spill",
         skrip="scripts/buat_soal_spill.py",
-        judul="Spill & operator #",
-        modul_label="Modul 2 · Dynamic arrays · Pelajaran 1",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[3],
-        lebar_kolom=[16, 14, 12, 10],
-        soal=SOAL,
-        contoh="Nama produk ditambah kategori:   =Data!A2:A11&\" (\"&Data!B2:B11&\")\"",
+        id=dict(
+            judul="Spill & operator #",
+            modul_label="Modul 2 · Dynamic arrays · Pelajaran 1",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[3],
+            lebar_kolom=[16, 14, 12, 10],
+            soal=SOAL,
+            contoh="Nama produk ditambah kategori:   =Data!A2:A11&\" (\"&Data!B2:B11&\")\"",
+        ),
     )
-    print("OK:", out)

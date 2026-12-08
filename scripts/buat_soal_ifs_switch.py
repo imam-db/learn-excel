@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran IFS & SWITCH.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_ifs_switch.py
+    python scripts/buat_soal_ifs_switch.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-fondasi-365/03-ifs-switch/soal.xlsx  (diunduh pengguna)
-    content/modul-fondasi-365/03-ifs-switch/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-fondasi-365/03-ifs-switch/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-fondasi-365/03-ifs-switch/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Data: penilaian kinerja pegawai (kode cabang, skor KPI, masa kerja). Semua soal menghitung
 seluruh pegawai dengan satu rumus yang tumpah.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Nama", "Cabang", "Skor", "Masa kerja"]
 DATA = [
@@ -113,17 +113,18 @@ SOAL = [
 assert [predikat(r[2]) for r in DATA[:4]] == ["Sangat baik", "Cukup", "Baik", "Perlu pembinaan"]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-fondasi-365/03-ifs-switch",
         id_pelajaran="fondasi-365-03-ifs-switch",
         skrip="scripts/buat_soal_ifs_switch.py",
-        judul="IFS & SWITCH",
-        modul_label="Modul 1 · Fondasi 365 · Pelajaran 3",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[],
-        lebar_kolom=[10, 9, 8, 11],
-        soal=SOAL,
-        contoh="Lulus/tidak untuk satu pegawai:   =IF(Data!C2>=70; \"Lulus\"; \"Tidak\")",
+        id=dict(
+            judul="IFS & SWITCH",
+            modul_label="Modul 1 · Fondasi 365 · Pelajaran 3",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[],
+            lebar_kolom=[10, 9, 8, 11],
+            soal=SOAL,
+            contoh="Lulus/tidak untuk satu pegawai:   =IF(Data!C2>=70; \"Lulus\"; \"Tidak\")",
+        ),
     )
-    print("OK:", out)

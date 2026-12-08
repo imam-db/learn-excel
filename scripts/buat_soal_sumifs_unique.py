@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran SUMIFS + UNIQUE vs PivotTable.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_sumifs_unique.py
+    python scripts/buat_soal_sumifs_unique.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-migrasi-365/03-sumifs-unique-pivot/soal.xlsx  (diunduh pengguna)
-    content/modul-migrasi-365/03-sumifs-unique-pivot/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-migrasi-365/03-sumifs-unique-pivot/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-migrasi-365/03-sumifs-unique-pivot/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Laporan ringkas yang dulu dibuat dengan PivotTable (atau SUMIF dengan daftar yang diketik manual)
 dibuat ulang dengan rumus: UNIQUE untuk daftar, SUMIFS dengan kriteria berupa array.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Wilayah", "Produk", "Bulan", "Nilai"]
 DATA = [
@@ -102,17 +102,18 @@ SOAL = [
 assert SOAL[3]["hasil"] == [[6300000, 7500000], [6000000, 4300000], [4700000, 4800000]]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-migrasi-365/03-sumifs-unique-pivot",
         id_pelajaran="migrasi-365-03-sumifs-unique-pivot",
         skrip="scripts/buat_soal_sumifs_unique.py",
-        judul="SUMIFS + UNIQUE vs PivotTable",
-        modul_label="Modul 3 · Migrasi ke 365 · Pelajaran 3",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[4],
-        lebar_kolom=[12, 9, 7, 12],
-        soal=SOAL,
-        contoh="Total Nilai Bali:   =SUMIFS(Data!D2:D13; Data!A2:A13; \"Bali\")",
+        id=dict(
+            judul="SUMIFS + UNIQUE vs PivotTable",
+            modul_label="Modul 3 · Migrasi ke 365 · Pelajaran 3",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[4],
+            lebar_kolom=[12, 9, 7, 12],
+            soal=SOAL,
+            contoh="Total Nilai Bali:   =SUMIFS(Data!D2:D13; Data!A2:A13; \"Bali\")",
+        ),
     )
-    print("OK:", out)

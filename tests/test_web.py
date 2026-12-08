@@ -92,7 +92,7 @@ def test_pelajaran_belum_tersedia_404(client, monkeypatch):
     from app import konten
     data = copy.deepcopy(konten.kurikulum())
     data[-1]["pelajaran"][-1]["tersedia"] = False
-    monkeypatch.setattr(konten, "kurikulum", lambda: data)
+    monkeypatch.setattr(konten, "kurikulum", lambda bahasa=None: data)
     konten._isi_pelajaran.cache_clear()
     try:
         assert client.get(f"/id/learn/{data[-1]['slug']}/{data[-1]['pelajaran'][-1]['slug']}").status_code == 404
@@ -122,7 +122,7 @@ def test_unduh_soal_dan_kunci_tertutup(client):
     r = client.get(f"{PEL}/practice.xlsx")
     assert r.status_code == 200 and zipfile.is_zipfile(io.BytesIO(r.content))
     assert "filter-latihan.xlsx" in r.headers["content-disposition"]
-    for p in (f"{PEL}/kunci.yaml", "/static/../content/modul-dynamic-arrays/02-filter/kunci.yaml", "/content/modul-dynamic-arrays/02-filter/kunci.yaml"):
+    for p in (f"{PEL}/kunci.yaml", "/static/../content/modul-dynamic-arrays/02-filter/id/kunci.yaml", "/content/modul-dynamic-arrays/02-filter/id/kunci.yaml"):
         assert client.get(p).status_code == 404, p
 
 

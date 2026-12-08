@@ -9,11 +9,13 @@ Pelajaran terasa seperti Brilliant: satu kartu per layar, langsung mencoba, umpa
 ## Struktur file
 
 ```
-content/<modul>/<pelajaran>/
+content/<modul>/<pelajaran>/<bahasa>/   # en/ atau id/ (docs/specs/i18n.md)
   kartu.yaml   # isi pelajaran (menggantikan pelajaran.md)
   soal.xlsx    # proyek penutup
   kunci.yaml   # kunci proyek
 ```
+
+Tiap versi bahasa berdiri sendiri: data contoh dan teks boleh berbeda, tetapi struktur (jenis kartu, urutan soal, sel, `wajib_fungsi`) harus sama. `soal.xlsx` dan `kunci.yaml` dibuat skrip di `scripts/` lewat `jalankan(...)` di `soal_umum.py`, dengan opsi `--bahasa en|id|semua`.
 
 ### `kartu.yaml`
 
@@ -84,7 +86,7 @@ tabel: Penjualan            # tingkat pelajaran: seluruh `data` (judul + isi) ad
 - Lembar mini menampilkan Table dengan judul berwarna dan baris berpita.
 - Di kartu `langkah`, setiap langkah boleh punya `tambah_baris: [[…], …]`: baris yang ditambahkan ke Table pada langkah itu. Dipakai untuk memperagakan Table yang memanjang sendiri, sementara rujukan biasa seperti `D2:D11` tidak.
 - `wajib_fungsi` boleh berisi `"[]"`: rumus harus memakai rujukan berstruktur (`Nama[Kolom]`), di kartu maupun di proyek.
-- Proyek: `buat_pelajaran(..., tabel="Penjualan")` membuat Excel Table sungguhan di lembar Data (openpyxl `Table`), sehingga rumus pengguna seperti `=SUM(Penjualan[Qty])` berjalan di Excel. Rujukan berstruktur tersimpan apa adanya di file, jadi penilai cukup mencari pola `Nama[` di teks rumus.
+- Proyek: `tabel="Penjualan"` di isi `jalankan(...)` membuat Excel Table sungguhan di lembar Data (openpyxl `Table`), sehingga rumus pengguna seperti `=SUM(Penjualan[Qty])` berjalan di Excel. Rujukan berstruktur tersimpan apa adanya di file, jadi penilai cukup mencari pola `Nama[` di teks rumus.
 
 ### Animasi antarmuka
 

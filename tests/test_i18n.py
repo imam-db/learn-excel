@@ -1,11 +1,13 @@
 """Tes bahasa tampilan (docs/specs/i18n.md, ADR 0011)."""
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 from babel.messages.pofile import read_po
 from fastapi.testclient import TestClient
 
@@ -68,7 +70,66 @@ def test_antarmuka_mengikuti_bahasa(web):
 def test_konten_indonesia_di_halaman_inggris_diberi_tahu(web):
     r = web.get("/en/learn/dynamic-arrays/filter")
     assert r.status_code == 200 and "only available in Indonesian" in r.text
-    assert "only available in Indonesian" not in web.get("/id/learn/dynamic-arrays/filter").text
+    assert '<article class="lesson-body" lang="id">' in r.text  # pembaca layar memakai lafal Indonesia
+    idn = web.get("/id/learn/dynamic-arrays/filter").text
+    assert "only available in Indonesian" not in idn and '<article class="lesson-body">' in idn
+
+
+# ---------- konten per bahasa (fase 2) ----------
+
+@pytest.fixture
+def konten_sementara(tmp_path, monkeypatch):
+    """Salinan content/ yang boleh diubah tes; cache pemuat konten dikosongkan sebelum dan sesudahnya."""
+    from app import konten
+    salinan = tmp_path / "content"
+    shutil.copytree(konten.KONTEN, salinan)
+
+    def kosongkan():
+        for f in (konten._dasar, konten._kurikulum, konten._isi_pelajaran, konten._referensi):
+            f.cache_clear()
+    monkeypatch.setattr(konten, "KONTEN", salinan)
+    kosongkan()
+    yield salinan
+    kosongkan()
+
+
+def test_teks_kurikulum_per_bahasa():
+    from app.konten import _teks
+    assert _teks("XLOOKUP", "id") == "XLOOKUP"
+    assert _teks({"en": "Foundations", "id": "Fondasi"}, "id") == "Fondasi"
+    assert _teks({"en": "Foundations", "id": "Fondasi"}, "en") == "Foundations"
+    assert _teks({"id": "Fondasi"}, "en") == "Fondasi"  # belum ada versi Inggris: cadangan
+
+
+def test_tiap_bahasa_memakai_kontennya_sendiri(konten_sementara, web):
+    folder = konten_sementara / "modul-dynamic-arrays" / "02-filter"
+    shutil.copytree(folder / "id", folder / "en")
+    meta = yaml.safe_load((folder / "en" / "kartu.yaml").read_text(encoding="utf-8"))
+    meta["judul"] = "Penanda versi Inggris"
+    (folder / "en" / "kartu.yaml").write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    en = web.get("/en/learn/dynamic-arrays/filter").text
+    idn = web.get("/id/learn/dynamic-arrays/filter").text
+    assert "Penanda versi Inggris" in en and "Penanda versi Inggris" not in idn
+    assert 'class="note"' not in en.split("<h1>")[0] and "lesson-body\">" in en  # tanpa pemberitahuan, tanpa lang lain
+
+
+def test_pelajaran_belum_diterjemahkan_memakai_versi_inggris(konten_sementara, web):
+    folder = konten_sementara / "modul-dynamic-arrays" / "02-filter"
+    (folder / "id").rename(folder / "en")  # hanya ada versi Inggris (arah cadangan mulai fase 3)
+    idn = web.get("/id/learn/dynamic-arrays/filter")
+    assert idn.status_code == 200
+    assert "belum diterjemahkan ke bahasa Indonesia" in idn.text and '<article class="lesson-body" lang="en">' in idn.text
+    en = web.get("/en/learn/dynamic-arrays/filter").text
+    assert "not been translated" not in en and "only available in Indonesian" not in en
+    assert web.get("/id/learn/dynamic-arrays/filter/practice.xlsx").status_code == 200
+
+
+def test_referensi_belum_diterjemahkan_memakai_versi_inggris(konten_sementara, web):
+    ref = konten_sementara / "referensi"
+    (ref / "id").rename(ref / "en")
+    assert "belum diterjemahkan ke bahasa Indonesia" in web.get("/id/reference").text
+    assert "belum diterjemahkan ke bahasa Indonesia" in web.get("/id/reference/FILTER").text
+    assert "not been translated" not in web.get("/en/reference").text
 
 
 def test_bahasa_tidak_dikenal_404(web):

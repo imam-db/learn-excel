@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran migrasi rumus CSE → dynamic array.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_cse.py
+    python scripts/buat_soal_cse.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-migrasi-365/02-cse-ke-dynamic-array/soal.xlsx  (diunduh pengguna)
-    content/modul-migrasi-365/02-cse-ke-dynamic-array/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-migrasi-365/02-cse-ke-dynamic-array/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-migrasi-365/02-cse-ke-dynamic-array/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Setiap soal memberi rumus array lama (Ctrl+Shift+Enter, ditampilkan dengan { }) yang harus
 ditulis ulang dengan cara Excel 365: rumus biasa yang diakhiri Enter, FILTER, UNIQUE.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Sales", "Wilayah", "Qty", "Harga"]
 DATA = [
@@ -85,17 +85,18 @@ SOAL = [
 assert SOAL[0]["hasil"] == [[16920000]]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-migrasi-365/02-cse-ke-dynamic-array",
         id_pelajaran="migrasi-365-02-cse-ke-dynamic-array",
         skrip="scripts/buat_soal_cse.py",
-        judul="Rumus CSE → dynamic array",
-        modul_label="Modul 3 · Migrasi ke 365 · Pelajaran 2",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[4],
-        lebar_kolom=[9, 13, 7, 11],
-        soal=SOAL,
-        contoh="Total qty:   =SUM(Data!C2:C11)",
+        id=dict(
+            judul="Rumus CSE → dynamic array",
+            modul_label="Modul 3 · Migrasi ke 365 · Pelajaran 2",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[4],
+            lebar_kolom=[9, 13, 7, 11],
+            soal=SOAL,
+            contoh="Total qty:   =SUM(Data!C2:C11)",
+        ),
     )
-    print("OK:", out)

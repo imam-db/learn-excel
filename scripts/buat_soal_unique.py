@@ -1,18 +1,18 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran UNIQUE.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_unique.py
+    python scripts/buat_soal_unique.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-dynamic-arrays/04-unique/soal.xlsx  (diunduh pengguna)
-    content/modul-dynamic-arrays/04-unique/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-dynamic-arrays/04-unique/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-dynamic-arrays/04-unique/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 """
 import sys
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Pelanggan", "Kota", "Produk", "Nilai"]
 DATA = [
@@ -94,17 +94,18 @@ SOAL = [
 assert len(SOAL[2]["hasil"]) == 3 and len(kota) == 5
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-dynamic-arrays/04-unique",
         id_pelajaran="dynamic-arrays-04-unique",
         skrip="scripts/buat_soal_unique.py",
-        judul="UNIQUE",
-        modul_label="Modul 2 · Dynamic arrays · Pelajaran 4",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[4],
-        lebar_kolom=[20, 14, 16, 14],
-        soal=SOAL,
-        contoh="Daftar pelanggan tanpa dobel:   =UNIQUE(Data!A2:A13)",
+        id=dict(
+            judul="UNIQUE",
+            modul_label="Modul 2 · Dynamic arrays · Pelajaran 4",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[4],
+            lebar_kolom=[20, 14, 16, 14],
+            soal=SOAL,
+            contoh="Daftar pelanggan tanpa dobel:   =UNIQUE(Data!A2:A13)",
+        ),
     )
-    print("OK:", out)

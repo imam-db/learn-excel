@@ -1,6 +1,7 @@
 """Memuat konten dari folder content/ (kurikulum, pelajaran, referensi)."""
 from __future__ import annotations
 
+import copy
 from functools import lru_cache
 from pathlib import Path
 
@@ -9,14 +10,29 @@ import yaml
 
 from grader import muat_kunci
 
+from . import i18n
+
 KONTEN = Path(__file__).resolve().parent.parent / "content"
-# Bahasa yang kontennya (kartu, soal, referensi) sudah ada. Fase 1: konten masih hanya Indonesia;
-# halaman /en/ menampilkannya dengan pemberitahuan (docs/specs/i18n.md).
-BAHASA_KONTEN = ("id",)
+BERKAS_PELAJARAN = ("kartu.yaml", "soal.xlsx", "kunci.yaml")
+# Konten tiap pelajaran ada di subfolder per bahasa (<folder pelajaran>/en/, /id/; docs/specs/i18n.md).
+# Bila bahasa halaman belum punya konten, dipakai bahasa pertama yang ada menurut urutan ini.
+URUTAN_CADANGAN = ("en", "id")
+
+
+def urutan_bahasa(bahasa: str) -> tuple[str, ...]:
+    return (bahasa, *[b for b in URUTAN_CADANGAN if b != bahasa])
+
+
+def _teks(nilai, bahasa: str):
+    """`judul`/`ringkas` di kurikulum boleh string (sama di semua bahasa) atau peta per bahasa."""
+    if not isinstance(nilai, dict):
+        return nilai
+    return next((nilai[b] for b in urutan_bahasa(bahasa) if nilai.get(b)), "")
 
 
 @lru_cache
-def kurikulum() -> list[dict]:
+def _dasar() -> list[dict]:
+    """Kurikulum mentah plus bahasa konten yang tersedia per pelajaran (tidak bergantung bahasa halaman)."""
     data = yaml.safe_load((KONTEN / "kurikulum.yaml").read_text(encoding="utf-8"))
     for nomor, m in enumerate(data["modul"], start=1):
         m["jalur"] = (nomor - 1) % 3 + 1  # warna jalur di peta (DESIGN.md): 1 vermilion, 2 teal, 3 kuning
@@ -26,13 +42,34 @@ def kurikulum() -> list[dict]:
             p["id"] = f"{m['id']}/{p['slug']}"  # tetap walau slug URL modul berganti (kunci progres)
             p["modul"] = m["slug"]
             p["jalur"] = m["jalur"]
-            folder = KONTEN / m.get("folder", "") / p.get("folder", "") if p.get("folder") else None
-            p["_folder"] = folder
-            p["tersedia"] = bool(
-                folder and all((folder / f).is_file() for f in ("kartu.yaml", "soal.xlsx", "kunci.yaml"))
+            folder = KONTEN / m.get("folder", "") / p["folder"] if p.get("folder") else None
+            p["bahasa_konten"] = tuple(
+                b for b in URUTAN_CADANGAN
+                if folder and all((folder / b / f).is_file() for f in BERKAS_PELAJARAN)
             )
-            p["jumlah_soal"] = len(muat_kunci(folder / "kunci.yaml")["soal"]) if p["tersedia"] else 0
+            p["tersedia"] = bool(p["bahasa_konten"])
+            # jumlah soal sama di semua bahasa (tests/test_kartu.py)
+            p["jumlah_soal"] = (len(muat_kunci(folder / p["bahasa_konten"][0] / "kunci.yaml")["soal"])
+                                if p["tersedia"] else 0)
+            p["_folder"] = folder
     return data["modul"]
+
+
+@lru_cache
+def _kurikulum(bahasa: str) -> list[dict]:
+    modul = copy.deepcopy(_dasar())
+    for m in modul:
+        m["judul"], m["ringkas"] = _teks(m.get("judul"), bahasa), _teks(m.get("ringkas"), bahasa)
+        for p in m["pelajaran"]:
+            p["judul"] = _teks(p.get("judul"), bahasa)
+            # bahasa konten yang ditampilkan untuk bahasa halaman ini, dan foldernya
+            p["bahasa"] = next((b for b in urutan_bahasa(bahasa) if b in p["bahasa_konten"]), None)
+            p["folder_konten"] = p["_folder"] / p["bahasa"] if p["bahasa"] else None
+    return modul
+
+
+def kurikulum(bahasa: str | None = None) -> list[dict]:
+    return _kurikulum(bahasa or i18n.bahasa())
 
 
 def semua_pelajaran() -> list[dict]:
@@ -98,18 +135,19 @@ def _siapkan_kartu(k: dict) -> tuple[dict, dict]:
 
 
 def isi_pelajaran(modul: str, slug: str) -> dict | None:
+    """Isi pelajaran dalam bahasa halaman, atau bahasa cadangan bila belum ada (lihat p["bahasa"])."""
     p = cari_pelajaran(modul, slug)
-    return _isi_pelajaran(p["modul"], p["slug"]) if p else None
+    return _isi_pelajaran(p["modul"], p["slug"], i18n.bahasa()) if p else None
 
 
 @lru_cache
-def _isi_pelajaran(modul: str, slug: str) -> dict | None:
+def _isi_pelajaran(modul: str, slug: str, bahasa: str) -> dict | None:
     p = cari_pelajaran(modul, slug)
     if not p or not p["tersedia"]:
         return None
-    meta = yaml.safe_load((p["_folder"] / "kartu.yaml").read_text(encoding="utf-8"))
+    meta = yaml.safe_load((p["folder_konten"] / "kartu.yaml").read_text(encoding="utf-8"))
     pasangan = [_siapkan_kartu(k) for k in meta["kartu"]]
-    kunci = muat_kunci(p["_folder"] / "kunci.yaml")
+    kunci = muat_kunci(p["folder_konten"] / "kunci.yaml")
     return {
         **p,
         "meta": meta,
@@ -125,9 +163,19 @@ def modul_dari(pelajaran_id: str) -> dict | None:
     return next((m for m in kurikulum() if any(p["id"] == pelajaran_id for p in m["pelajaran"])), None)
 
 
+def bahasa_referensi(bahasa: str | None = None) -> str:
+    """Bahasa referensi fungsi yang ditampilkan untuk bahasa halaman (content/referensi/<bahasa>/fungsi.yaml)."""
+    tersedia = [b for b in urutan_bahasa(bahasa or i18n.bahasa()) if (KONTEN / "referensi" / b / "fungsi.yaml").is_file()]
+    return tersedia[0]
+
+
+def referensi(bahasa: str | None = None) -> list[dict]:
+    return _referensi(bahasa_referensi(bahasa))
+
+
 @lru_cache
-def referensi() -> list[dict]:
-    data = yaml.safe_load((KONTEN / "referensi" / "fungsi.yaml").read_text(encoding="utf-8"))
+def _referensi(bahasa: str) -> list[dict]:
+    data = yaml.safe_load((KONTEN / "referensi" / bahasa / "fungsi.yaml").read_text(encoding="utf-8"))
     return sorted(data["fungsi"], key=lambda f: f["nama"])
 
 

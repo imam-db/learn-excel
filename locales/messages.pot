@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 09:32+0700\n"
+"POT-Creation-Date: 2026-12-08 09:53+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -822,32 +822,36 @@ msgstr ""
 msgid "Syntax, arguments, and examples."
 msgstr ""
 
-#: app/templates/fungsi.html:7
+#: app/templates/fungsi.html:8
 msgid "This description is only available in Indonesian for now. The English version is on its way."
 msgstr ""
 
-#: app/templates/fungsi.html:17
+#: app/templates/fungsi.html:8
+msgid "This description has not been translated into Indonesian yet, so it is shown in English."
+msgstr ""
+
+#: app/templates/fungsi.html:18
 msgid "Examples"
 msgstr ""
 
-#: app/templates/fungsi.html:22
+#: app/templates/fungsi.html:23
 msgid "Note."
 msgstr ""
 
-#: app/templates/fungsi.html:24
+#: app/templates/fungsi.html:25
 msgid "Go deeper"
 msgstr ""
 
-#: app/templates/fungsi.html:24
+#: app/templates/fungsi.html:25
 #, python-format
 msgid "The %(judul)s lesson, with auto-graded practice."
 msgstr ""
 
-#: app/templates/fungsi.html:24
+#: app/templates/fungsi.html:25
 msgid "Open the lesson"
 msgstr ""
 
-#: app/templates/fungsi.html:27
+#: app/templates/fungsi.html:28
 msgid "Related functions"
 msgstr ""
 
@@ -894,6 +898,10 @@ msgstr ""
 
 #: app/templates/pelajaran.html:13
 msgid "This lesson is only available in Indonesian for now. The English version is on its way."
+msgstr ""
+
+#: app/templates/pelajaran.html:13
+msgid "This lesson has not been translated into Indonesian yet, so it is shown in English."
 msgstr ""
 
 #: app/templates/pelajaran.html:17
@@ -1219,11 +1227,15 @@ msgstr ""
 msgid "Modern functions that only exist in Excel 365 or Excel for the web, explained briefly."
 msgstr ""
 
-#: app/templates/referensi.html:8
+#: app/templates/referensi.html:9
 msgid "The function descriptions are only available in Indonesian for now. The English version is on its way."
 msgstr ""
 
 #: app/templates/referensi.html:9
+msgid "The function descriptions have not been translated into Indonesian yet, so they are shown in English."
+msgstr ""
+
+#: app/templates/referensi.html:10
 msgid "<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>."
 msgstr ""
 

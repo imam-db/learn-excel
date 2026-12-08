@@ -27,7 +27,7 @@ Membungkus pelajaran, file soal, dan penilai menjadi situs yang bisa dipakai cal
 
 ## Desain
 
-- **Konten:** `content/kurikulum.yaml` mendaftar modul dan pelajaran. Pelajaran dianggap tersedia bila foldernya berisi `kartu.yaml`, `soal.xlsx`, dan `kunci.yaml`. (Semula `pelajaran.md`; diganti format kartu, lihat [format-kartu.md](format-kartu.md) dan ADR 0005.) Referensi fungsi ada di `content/referensi/fungsi.yaml`.
+- **Konten:** `content/kurikulum.yaml` mendaftar modul dan pelajaran. Pelajaran dianggap tersedia bila foldernya berisi `kartu.yaml`, `soal.xlsx`, dan `kunci.yaml`. (Semula `pelajaran.md`; diganti format kartu, lihat [format-kartu.md](format-kartu.md) dan ADR 0005.) Referensi fungsi ada di `content/referensi/fungsi.yaml`. (Sejak i18n fase 2 berkas ini ada per bahasa: `<folder pelajaran>/<bahasa>/` dan `content/referensi/<bahasa>/fungsi.yaml`; lihat [i18n.md](i18n.md).)
 - **Akun:** email → token bertanda tangan (itsdangerous) berlaku 15 menit dan hanya sekali pakai (`token_terpakai`) → cookie sesi bertanda tangan, httponly, SameSite=Lax, berlaku 30 hari. Parameter `next` hanya menerima path lokal.
 - **Keamanan formulir:** token CSRF double-submit (cookie `csrf` + field tersembunyi) di semua POST.
 - **Penilaian:** unggahan dibaca dalam memori (maks. 5 MB + 1 byte), dinilai oleh `grader`, lalu tidak disimpan. Sejak ADR 0010, unggahan yang berhasil dinilai dari pengunjung tanpa sesi membuat pengguna anonim, sehingga progresnya tersimpan di browser itu.

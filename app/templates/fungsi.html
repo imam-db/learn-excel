@@ -4,7 +4,8 @@
 {% block main %}
 <div class="col">
   <div class="crumb"><a href="{{ tautan('/reference') }}">{{ _("Reference") }}</a> · {{ f.kategori }}</div>
-  {% if not konten_tersedia() %}<div class="note"><span>{{ _("This description is only available in Indonesian for now. The English version is on its way.") }}</span></div>{% endif %}
+  {% set bk = bahasa_referensi() %}
+  {% if bk != bahasa() %}<div class="note"><span>{% if bk == "id" %}{{ _("This description is only available in Indonesian for now. The English version is on its way.") }}{% else %}{{ _("This description has not been translated into Indonesian yet, so it is shown in English.") }}{% endif %}</span></div>{% endif %}
   <h1><code class="fn big">{{ f.nama }}</code></h1>
   <p class="lead">{{ f.ringkas }}</p>
   <div class="syntax">{{ f.sintaks }}</div>

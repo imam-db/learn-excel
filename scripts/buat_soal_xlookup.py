@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran XLOOKUP.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_xlookup.py
+    python scripts/buat_soal_xlookup.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-fondasi-365/02-xlookup/soal.xlsx  (diunduh pengguna)
-    content/modul-fondasi-365/02-xlookup/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-fondasi-365/02-xlookup/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-fondasi-365/02-xlookup/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Lembar Data berisi dua tabel: karyawan (A:D) dan tabel bonus KPI (F:G), dipisah kolom E
 yang kosong. Tabel bonus dipakai untuk pencocokan perkiraan (match_mode -1).
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["NIK", "Nama", "Divisi", "KPI", None, "Batas KPI", "Bonus"]
 KARYAWAN = [
@@ -94,17 +94,18 @@ SOAL = [
 assert [bonus(k[3]) for k in KARYAWAN[:4]] == [1000000, 2000000, 0, 500000]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-fondasi-365/02-xlookup",
         id_pelajaran="fondasi-365-02-xlookup",
         skrip="scripts/buat_soal_xlookup.py",
-        judul="XLOOKUP",
-        modul_label="Modul 1 · Fondasi 365 · Pelajaran 2",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[7],
-        lebar_kolom=[10, 12, 13, 8, 4, 11, 13],
-        soal=SOAL,
-        contoh="Divisi karyawan K-101:   =XLOOKUP(\"K-101\"; Data!A2:A11; Data!C2:C11)",
+        id=dict(
+            judul="XLOOKUP",
+            modul_label="Modul 1 · Fondasi 365 · Pelajaran 2",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[7],
+            lebar_kolom=[10, 12, 13, 8, 4, 11, 13],
+            soal=SOAL,
+            contoh="Divisi karyawan K-101:   =XLOOKUP(\"K-101\"; Data!A2:A11; Data!C2:C11)",
+        ),
     )
-    print("OK:", out)

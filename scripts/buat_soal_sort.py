@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran SORT & SORTBY.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_sort.py
+    python scripts/buat_soal_sort.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-dynamic-arrays/03-sort/soal.xlsx  (diunduh pengguna)
-    content/modul-dynamic-arrays/03-sort/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-dynamic-arrays/03-sort/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-dynamic-arrays/03-sort/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Semua nilai Realisasi dan persentase capaian dibuat unik supaya urutan jawaban tidak ambigu.
 """
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Sales", "Cabang", "Target", "Realisasi"]
 DATA = [
@@ -76,17 +76,18 @@ SOAL = [
 ]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-dynamic-arrays/03-sort",
         id_pelajaran="dynamic-arrays-03-sort",
         skrip="scripts/buat_soal_sort.py",
-        judul="SORT & SORTBY",
-        modul_label="Modul 2 · Dynamic arrays · Pelajaran 3",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[3, 4],
-        lebar_kolom=[14, 14, 16, 16],
-        soal=SOAL,
-        contoh="Mengurutkan nama sales dari A ke Z:   =SORT(Data!A2:D11; 1; 1)",
+        id=dict(
+            judul="SORT & SORTBY",
+            modul_label="Modul 2 · Dynamic arrays · Pelajaran 3",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[3, 4],
+            lebar_kolom=[14, 14, 16, 16],
+            soal=SOAL,
+            contoh="Mengurutkan nama sales dari A ke Z:   =SORT(Data!A2:D11; 1; 1)",
+        ),
     )
-    print("OK:", out)

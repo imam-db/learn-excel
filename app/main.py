@@ -50,7 +50,7 @@ templates.env.add_extension("jinja2.ext.i18n")
 templates.env.install_gettext_callables(i18n.gettext, i18n.ngettext, newstyle=True)
 templates.env.globals.update(tautan=tautan, bahasa=i18n.bahasa, BAHASA=i18n.BAHASA, BAHASA_BAWAAN=i18n.BAHASA_BAWAAN, NAMA_BAHASA=i18n.NAMA_BAHASA,
                              LOCALE_HTML=i18n.LOCALE_HTML, LOCALE_ANGKA=i18n.LOCALE_ANGKA, kamus_js=i18n.kamus_js,
-                             base_url=auth.base_url, konten_tersedia=lambda: i18n.bahasa() in konten.BAHASA_KONTEN)
+                             base_url=auth.base_url, bahasa_referensi=konten.bahasa_referensi)
 grader.penilai.terjemah = i18n.gettext  # pesan penilai mengikuti bahasa permintaan
 
 
@@ -170,6 +170,12 @@ def progres_pengguna(uid: int | None) -> dict[str, set[str]]:
     return out
 
 
+def kunci_soal(nomor: int) -> str:
+    """Kunci soal di tabel soal_lulus: "Soal<n>" menurut urutan di kunci.yaml, sama di semua bahasa (ADR 0012).
+    Nama ini sama dengan nama lembar konten Indonesia, jadi baris lama tetap terbaca."""
+    return f"Soal{nomor}"
+
+
 def ambil_pelajaran(modul: str, slug: str) -> dict:
     p = konten.isi_pelajaran(modul, slug)
     if not p:
@@ -211,7 +217,7 @@ def pelajaran(request: Request, modul: str, slug: str):
 def unduh_soal(modul: str, slug: str):
     p = ambil_pelajaran(modul, slug)
     return FileResponse(
-        p["_folder"] / "soal.xlsx",
+        p["folder_konten"] / "soal.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         filename=_("%(slug)s-practice.xlsx") % {"slug": slug},
     )
@@ -245,9 +251,10 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
                     "insert into percobaan(pengguna_id, pelajaran, skor, lulus_semua, detail, waktu) values (?,?,?,?,?,?)",
                     (uid, p["id"], hasil["skor"], int(hasil["lulus_semua"]), json.dumps(hasil, ensure_ascii=False), now),
                 )
-                for s in hasil["soal"]:
+                for nomor, s in enumerate(hasil["soal"], start=1):
                     if s["lulus"]:
-                        c.execute("insert or ignore into soal_lulus values (?,?,?,?)", (uid, p["id"], s["lembar"], now))
+                        # Kunci progres = urutan soal, bukan nama lembar (yang boleh berbeda per bahasa; ADR 0012).
+                        c.execute("insert or ignore into soal_lulus values (?,?,?,?)", (uid, p["id"], kunci_soal(nomor), now))
             if hasil["lulus_semua"]:
                 catat(c, "latihan_lulus", uid, pelajaran=p["id"])
                 if uid is not None:

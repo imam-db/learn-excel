@@ -19,7 +19,7 @@ HARAPAN = json.loads((DATA / "harapan.json").read_text(encoding="utf-8"))["file"
 
 def _nilai(nama: str) -> tuple[dict, dict]:
     h = HARAPAN[nama]
-    kunci = muat_kunci(AKAR / "content" / h["pelajaran"] / "kunci.yaml")
+    kunci = muat_kunci(AKAR / "content" / h["pelajaran"] / "id" / "kunci.yaml")
     return h, nilai((DATA / f"{nama}.xlsx").read_bytes(), kunci)
 
 
@@ -60,6 +60,6 @@ def test_aplikasi_pembuat_file():
     assert aplikasi_pembuat((DATA / "benar-01-table.xlsx").read_bytes()) == "Microsoft Excel 16.0300"
     _, hasil = _nilai("benar-01-table")
     assert hasil["aplikasi"] == "Microsoft Excel 16.0300"
-    soal = (AKAR / "content" / "modul-fondasi-365" / "01-table" / "soal.xlsx").read_bytes()
+    soal = (AKAR / "content" / "modul-fondasi-365" / "01-table" / "id" / "soal.xlsx").read_bytes()
     assert "Openpyxl" in aplikasi_pembuat(soal)
     assert aplikasi_pembuat(b"bukan zip") == "tidak diketahui"

@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran Table & structured references.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_table.py
+    python scripts/buat_soal_table.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-fondasi-365/01-table/soal.xlsx  (diunduh pengguna)
-    content/modul-fondasi-365/01-table/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-fondasi-365/01-table/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-fondasi-365/01-table/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Data di lembar Data adalah Excel Table sungguhan bernama "Penjualan", jadi rumus seperti
 =SUM(Penjualan[Qty]) langsung berjalan. Semua soal mewajibkan rujukan berstruktur ("[]").
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 TABEL = "Penjualan"
 HEADER = ["Faktur", "Kota", "Produk", "Qty", "Harga"]
@@ -83,18 +83,19 @@ SOAL = [
 ]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-fondasi-365/01-table",
         id_pelajaran="fondasi-365-01-table",
         skrip="scripts/buat_soal_table.py",
-        judul="Table & structured references",
-        modul_label="Modul 1 · Fondasi 365 · Pelajaran 1",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[5],
-        lebar_kolom=[10, 12, 15, 8, 11],
-        soal=SOAL,
-        contoh="Jumlah baris data di Table:   =ROWS(Penjualan)",
-        tabel=TABEL,
+        id=dict(
+            judul="Table & structured references",
+            modul_label="Modul 1 · Fondasi 365 · Pelajaran 1",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[5],
+            lebar_kolom=[10, 12, 15, 8, 11],
+            soal=SOAL,
+            contoh="Jumlah baris data di Table:   =ROWS(Penjualan)",
+            tabel=TABEL,
+        ),
     )
-    print("OK:", out)

@@ -1,14 +1,17 @@
-# Daftar modul dan pelajaran. Pelajaran dianggap tersedia bila `folder`-nya berisi
-# kartu.yaml, soal.xlsx, dan kunci.yaml (lihat docs/specs/format-kartu.md).
+# Daftar modul dan pelajaran. Konten pelajaran ada per bahasa di `<folder>/<bahasa>/`
+# (en/, id/), masing-masing berisi kartu.yaml, soal.xlsx, dan kunci.yaml (docs/specs/format-kartu.md).
+# Pelajaran tersedia bila setidaknya satu bahasa lengkap; bahasa yang belum ada memakai cadangan.
+# `judul` dan `ringkas` boleh string (sama di semua bahasa) atau peta per bahasa {en: ..., id: ...}.
 # `id` modul tetap selamanya (ID pelajaran = <id modul>/<slug pelajaran>, dipakai tabel progres);
 # `slug` dipakai di URL dan boleh berganti asal slug lamanya dicatat di `alias` (docs/specs/i18n.md).
 modul:
   - id: fondasi-365        # ID tetap: kunci progres di database, jangan diubah
     slug: foundations-365
     alias: [fondasi-365]     # slug lama, dialihkan 301
-    judul: Fondasi 365
+    judul: {id: Fondasi 365}
     folder: modul-fondasi-365
-    ringkas: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
+    ringkas:
+      id: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
     pelajaran:
       - {slug: table, judul: "Table & structured references", folder: 01-table}
       - {slug: xlookup, judul: XLOOKUP, folder: 02-xlookup}
@@ -19,7 +22,8 @@ modul:
     slug: dynamic-arrays
     judul: Dynamic arrays
     folder: modul-dynamic-arrays
-    ringkas: Satu rumus, banyak hasil yang tumpah otomatis. Inti cara kerja Excel 365.
+    ringkas:
+      id: Satu rumus, banyak hasil yang tumpah otomatis. Inti cara kerja Excel 365.
     pelajaran:
       - {slug: spill, judul: "Spill & operator #", folder: 01-spill}
       - {slug: filter, judul: FILTER, folder: 02-filter}
@@ -30,10 +34,11 @@ modul:
   - id: migrasi-365
     slug: migrating-to-365
     alias: [migrasi-365]
-    judul: Migrasi ke 365
+    judul: {id: Migrasi ke 365}
     folder: modul-migrasi-365
-    ringkas: Ganti kebiasaan lama dengan cara 365 yang lebih singkat dan tahan perubahan.
+    ringkas:
+      id: Ganti kebiasaan lama dengan cara 365 yang lebih singkat dan tahan perubahan.
     pelajaran:
       - {slug: vlookup-ke-xlookup, judul: "VLOOKUP → XLOOKUP", folder: 01-vlookup-ke-xlookup}
-      - {slug: cse-ke-dynamic-array, judul: "Rumus CSE → dynamic array", folder: 02-cse-ke-dynamic-array}
+      - {slug: cse-ke-dynamic-array, judul: {id: "Rumus CSE → dynamic array"}, folder: 02-cse-ke-dynamic-array}
       - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable", folder: 03-sumifs-unique-pivot}

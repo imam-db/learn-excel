@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran migrasi VLOOKUP → XLOOKUP.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_vlookup_xlookup.py
+    python scripts/buat_soal_vlookup_xlookup.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-migrasi-365/01-vlookup-ke-xlookup/soal.xlsx  (diunduh pengguna)
-    content/modul-migrasi-365/01-vlookup-ke-xlookup/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-migrasi-365/01-vlookup-ke-xlookup/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-migrasi-365/01-vlookup-ke-xlookup/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Setiap soal menunjukkan rumus lama (VLOOKUP, INDEX/MATCH, IFERROR) yang harus diganti XLOOKUP.
 Lembar Data: daftar barang toko (A:D, kode TIDAK urut) dan tabel diskon berjenjang (F:G).
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Kode", "Barang", "Kategori", "Harga", None, "Min belanja", "Diskon %"]
 BARANG = [
@@ -92,17 +92,18 @@ SOAL = [
 assert diskon(300000) == 10
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-migrasi-365/01-vlookup-ke-xlookup",
         id_pelajaran="migrasi-365-01-vlookup-ke-xlookup",
         skrip="scripts/buat_soal_vlookup_xlookup.py",
-        judul="VLOOKUP → XLOOKUP",
-        modul_label="Modul 3 · Migrasi ke 365 · Pelajaran 1",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[4, 6],
-        lebar_kolom=[9, 19, 12, 10, 4, 13, 10],
-        soal=SOAL,
-        contoh="Nama barang B-101:   =XLOOKUP(\"B-101\"; Data!A2:A11; Data!B2:B11)",
+        id=dict(
+            judul="VLOOKUP → XLOOKUP",
+            modul_label="Modul 3 · Migrasi ke 365 · Pelajaran 1",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[4, 6],
+            lebar_kolom=[9, 19, 12, 10, 4, 13, 10],
+            soal=SOAL,
+            contoh="Nama barang B-101:   =XLOOKUP(\"B-101\"; Data!A2:A11; Data!B2:B11)",
+        ),
     )
-    print("OK:", out)

@@ -66,8 +66,8 @@ def bersihkan_metadata(path: Path) -> None:
 def rencana_benar() -> list[tuple[str, str, dict]]:
     """(nama file, pelajaran, {lembar: {sel: rumus}}) berisi rumus acuan semua soal proyek."""
     out = []
-    for rel, rumus_soal in RUMUS_PROYEK.items():
-        kunci = muat_kunci(AKAR / "content" / rel / "kunci.yaml")
+    for rel, rumus_soal in RUMUS_PROYEK["id"].items():  # file rekaman memakai konten Indonesia
+        kunci = muat_kunci(AKAR / "content" / rel / "id" / "kunci.yaml")
         isi = {}
         for s in kunci["soal"]:
             lembar, r = s["lembar"], rumus_soal[s["lembar"]]
@@ -126,7 +126,7 @@ def main() -> None:
 
         for nama, rel, isi, cara in tugas:
             f = kerja / f"{nama}.xlsx"
-            shutil.copy(AKAR / "content" / rel / "soal.xlsx", f)
+            shutil.copy(AKAR / "content" / rel / "id" / "soal.xlsx", f)
             wb = excel.Workbooks.Open(str(f))
             for lembar, sel in isi.items():
                 ws = wb.Worksheets(lembar)

@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran SEQUENCE.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_sequence.py
+    python scripts/buat_soal_sequence.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-dynamic-arrays/05-sequence/soal.xlsx  (diunduh pengguna)
-    content/modul-dynamic-arrays/05-sequence/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-dynamic-arrays/05-sequence/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-dynamic-arrays/05-sequence/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Semua Nilai dibuat unik supaya urutan peringkat tidak ambigu.
 """
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Nama", "Divisi", "Nilai"]
 DATA = [
@@ -84,17 +84,18 @@ SOAL = [
 ]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-dynamic-arrays/05-sequence",
         id_pelajaran="dynamic-arrays-05-sequence",
         skrip="scripts/buat_soal_sequence.py",
-        judul="SEQUENCE",
-        modul_label="Modul 2 · Dynamic arrays · Pelajaran 5",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[],
-        lebar_kolom=[14, 14, 12],
-        soal=SOAL,
-        contoh="Angka 1 sampai 5 menurun ke bawah:   =SEQUENCE(5)",
+        id=dict(
+            judul="SEQUENCE",
+            modul_label="Modul 2 · Dynamic arrays · Pelajaran 5",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[],
+            lebar_kolom=[14, 14, 12],
+            soal=SOAL,
+            contoh="Angka 1 sampai 5 menurun ke bawah:   =SEQUENCE(5)",
+        ),
     )
-    print("OK:", out)

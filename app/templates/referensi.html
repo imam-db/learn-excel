@@ -5,7 +5,8 @@
 <div class="col">
   <h1>{{ _("Excel 365 function reference") }}</h1>
   <p class="lead">{{ _("Modern functions that only exist in Excel 365 or Excel for the web, explained briefly.") }}</p>
-  {% if not konten_tersedia() %}<div class="note"><span>{{ _("The function descriptions are only available in Indonesian for now. The English version is on its way.") }}</span></div>{% endif %}
+  {% set bk = bahasa_referensi() %}
+  {% if bk != bahasa() %}<div class="note"><span>{% if bk == "id" %}{{ _("The function descriptions are only available in Indonesian for now. The English version is on its way.") }}{% else %}{{ _("The function descriptions have not been translated into Indonesian yet, so they are shown in English.") }}{% endif %}</span></div>{% endif %}
   <div class="note"><span>{{ _("<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>.") }}</span></div>
   {% for kat, daftar in kategori %}
   <section class="ref-kat">

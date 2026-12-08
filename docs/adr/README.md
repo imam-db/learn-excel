@@ -15,3 +15,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0009](0009-produksi-di-cloudflare-containers-d1.md) | Produksi di Cloudflare: Containers + D1 + R2 (menggantikan 0006) | Diterima | 2026-12-07 |
 | [0010](0010-akun-email-ditunda-progres-anonim.md) | Akun email ditunda; progres disimpan anonim per browser | Diterima | 2026-12-07 |
 | [0011](0011-bahasa-sumber-inggris-terjemahan-indonesia.md) | Bahasa Inggris jadi bahasa sumber, bahasa Indonesia jadi terjemahan (menggantikan 0001) | Diterima | 2026-12-08 |
+| [0012](0012-kunci-progres-soal-menurut-urutan.md) | Kunci progres soal menurut urutan, bukan nama lembar | Diterima | 2026-12-08 |

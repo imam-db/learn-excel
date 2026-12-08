@@ -33,7 +33,7 @@ def main() -> None:
             continue
         rencana[nama] = {"pelajaran": rel, "lembar": lembar, "kode": kode, "isi": {lembar: sel}}
     for nama, r in rencana.items():
-        shutil.copy(AKAR / "content" / r["pelajaran"] / "soal.xlsx", TUJUAN / "unggah" / f"{nama}.xlsx")
+        shutil.copy(AKAR / "content" / r["pelajaran"] / "id" / "soal.xlsx", TUJUAN / "unggah" / f"{nama}.xlsx")
     (TUJUAN / "rencana.json").write_text(json.dumps(rencana, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(len(rencana), "file di", TUJUAN / "unggah")
 

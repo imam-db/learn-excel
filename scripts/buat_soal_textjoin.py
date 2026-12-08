@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran TEXTJOIN & CONCAT.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_textjoin.py
+    python scripts/buat_soal_textjoin.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-fondasi-365/04-textjoin/soal.xlsx  (diunduh pengguna)
-    content/modul-fondasi-365/04-textjoin/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-fondasi-365/04-textjoin/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-fondasi-365/04-textjoin/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Data: daftar karyawan. Sebagian karyawan hanya punya satu nama (Nama belakang kosong),
 seperti yang lazim di Indonesia, sehingga ada sel kosong untuk melatih ignore_empty dan TRIM.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Nama depan", "Nama belakang", "Kota", "Divisi"]
 DATA = [
@@ -90,17 +90,18 @@ SOAL = [
 assert SOAL[1]["hasil"] == [["Andi, Dedi, Gita"]]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-fondasi-365/04-textjoin",
         id_pelajaran="fondasi-365-04-textjoin",
         skrip="scripts/buat_soal_textjoin.py",
-        judul="TEXTJOIN & CONCAT",
-        modul_label="Modul 1 · Fondasi 365 · Pelajaran 4",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[],
-        lebar_kolom=[12, 14, 11, 11],
-        soal=SOAL,
-        contoh="Nama depan dan kota karyawan pertama:   =Data!A2&\" - \"&Data!C2",
+        id=dict(
+            judul="TEXTJOIN & CONCAT",
+            modul_label="Modul 1 · Fondasi 365 · Pelajaran 4",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[],
+            lebar_kolom=[12, 14, 11, 11],
+            soal=SOAL,
+            contoh="Nama depan dan kota karyawan pertama:   =Data!A2&\" - \"&Data!C2",
+        ),
     )
-    print("OK:", out)

@@ -8,7 +8,7 @@ Teks situs ditulis dalam bahasa Inggris di kode, lalu diterjemahkan ke bahasa In
 | --- | --- | --- |
 | `locales/id/LC_MESSAGES/messages.po` | Terjemahan Indonesia untuk semua teks tampilan: template, pesan penilai, dan pesan di lembar latihan (JavaScript) | **Ya**, ini berkas utama |
 | `locales/messages.pot` | Daftar semua teks bahasa Inggris yang diambil dari kode | Tidak, dibuat ulang dengan perintah di bawah |
-| `content/.../kartu.yaml`, `content/referensi/fungsi.yaml` | Isi pelajaran dan referensi | Ya; versi per bahasa mulai fase 2 |
+| `content/<modul>/<pelajaran>/id/kartu.yaml`, `content/referensi/id/fungsi.yaml` | Isi pelajaran dan referensi versi Indonesia (versi Inggris di folder `en/`) | Ya |
 
 ## Menyunting `messages.po`
 

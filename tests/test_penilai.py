@@ -19,7 +19,7 @@ from openpyxl import load_workbook
 from grader import FileDitolak, muat_kunci, nilai
 
 AKAR = Path(__file__).resolve().parent.parent
-FOLDER = AKAR / "content" / "modul-dynamic-arrays" / "02-filter"
+FOLDER = AKAR / "content" / "modul-dynamic-arrays" / "02-filter" / "id"
 KUNCI = muat_kunci(FOLDER / "kunci.yaml")
 URUTAN_LEMBAR = ["Petunjuk", "Data", "Soal1", "Soal2", "Soal3", "Soal4"]
 
@@ -240,7 +240,7 @@ def test_wajib_operator_spill(rumus, kurang):
 
 
 def test_kunci_spill_menilai_sel_lain_dan_sel_bantu_kuning():
-    folder = AKAR / "content" / "modul-dynamic-arrays" / "01-spill"
+    folder = AKAR / "content" / "modul-dynamic-arrays" / "01-spill" / "id"
     kunci = muat_kunci(folder / "kunci.yaml")
     sel = {s["lembar"]: (s["sel"], s.get("sel_bantu")) for s in kunci["soal"]}
     assert sel["Soal3"] == ("C5", "A5") and sel["Soal4"] == ("F5", "A5")
@@ -266,7 +266,7 @@ def test_wajib_rujukan_tabel(rumus, kurang):
 
 
 def test_soal_table_berisi_excel_table_asli():
-    wb = load_workbook(AKAR / "content" / "modul-fondasi-365" / "01-table" / "soal.xlsx")
+    wb = load_workbook(AKAR / "content" / "modul-fondasi-365" / "01-table" / "id" / "soal.xlsx")
     assert dict(wb["Data"].tables.items()) == {"Penjualan": "A1:E11"}
 
 

@@ -28,7 +28,7 @@ Produksi: Cloudflare Containers (image [Dockerfile](Dockerfile)) + D1 + R2, deng
 
 - `app/`: aplikasi web (FastAPI + Jinja2 + SQLite)
 - `grader/`: penilai jawaban `.xlsx` (bisa juga dipakai lewat `python -m grader <kunci.yaml> <jawaban.xlsx>`)
-- `content/`: kurikulum, pelajaran (`kartu.yaml` + soal + kunci), referensi fungsi
+- `content/`: kurikulum, pelajaran (`kartu.yaml` + soal + kunci, per bahasa di `en/`/`id/`), referensi fungsi
 - `scripts/`: pembuat file soal
 - `prototype/`: prototipe awal satu file (dibekukan)
 - `tests/`: tes

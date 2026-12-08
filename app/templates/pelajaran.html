@@ -8,9 +8,9 @@
 {% set urutan = modul.pelajaran|map(attribute="id")|list %}
 <div class="wrap jalur-{{ modul.jalur }}">
   {% include "_sidebar.html" %}
-  <article class="lesson-body">
+  <article class="lesson-body"{% if p.bahasa != bahasa() %} lang="{{ LOCALE_HTML[p.bahasa] }}"{% endif %}>
     <div class="crumb"><a class="lencana-jalur" href="{{ tautan('/learn') }}#{{ modul.slug }}">{{ modul.judul }}</a><span>{{ _('Station <span class="angka">%(n)s</span> of <span class="angka">%(total)s</span>', n=urutan.index(p.id) + 1, total=urutan|length) }}</span></div>
-    {% if not konten_tersedia() %}<div class="note"><span>{{ _("This lesson is only available in Indonesian for now. The English version is on its way.") }}</span></div>{% endif %}
+    {% if p.bahasa != bahasa() %}<div class="note"><span>{% if p.bahasa == "id" %}{{ _("This lesson is only available in Indonesian for now. The English version is on its way.") }}{% else %}{{ _("This lesson has not been translated into Indonesian yet, so it is shown in English.") }}{% endif %}</span></div>{% endif %}
     <h1>{{ p.meta.judul }}</h1>
     <div class="meta">
       {% if p.meta.durasi %}<span class="chip">{{ p.meta.durasi }}</span>{% endif %}

@@ -17,10 +17,11 @@ AKAR = Path(__file__).resolve().parent.parent
 KONTEN = AKAR / "content"
 NODE = shutil.which("node")
 
-# Rumus acuan proyek per soal. Di file soal data ada di lembar "Data"; di mesin data ada di A1.
+# Rumus acuan proyek per soal, per bahasa konten (RUMUS_PROYEK[bahasa][folder pelajaran][lembar]), karena
+# data contoh dan teks syarat berbeda antarbahasa. Di file soal data ada di lembar "Data"; di mesin data ada di A1.
 # Pasangan (dasar, rumus): rumus dasar dipasang di sel setelah data (F2 untuk 4 kolom) dan
 # dirujuk dengan F2#, meniru sel_bantu A5 + A5# di file soal.
-RUMUS_PROYEK = {
+RUMUS_ID = {
     "modul-fondasi-365/01-table": {
         "Soal1": "=SUM(Penjualan[Qty])",
         "Soal2": "=Penjualan[Qty]*Penjualan[Harga]",
@@ -95,6 +96,9 @@ RUMUS_PROYEK = {
     },
 }
 
+RUMUS_EN: dict = {}  # diisi bersama konten en/ (fase 3, docs/specs/i18n.md)
+RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
+
 # VLOOKUP tanpa argumen keempat (pencocokan perkiraan) pada kode yang TIDAK urut, data pelajaran
 # VLOOKUP → XLOOKUP. Hasil dicatat dari Excel desktop 365 (build 20729), 2026-12-07; mesin harus sama
 # karena kartu memperagakan harga yang salah ini.
@@ -106,7 +110,12 @@ VLOOKUP_PERKIRAAN_EXCEL = {
 
 
 def folder_pelajaran():
-    return sorted(p.parent for p in KONTEN.glob("*/*/kartu.yaml"))
+    """Folder konten per bahasa: content/<modul>/<pelajaran>/<bahasa>/."""
+    return sorted(p.parent for p in KONTEN.glob("*/*/*/kartu.yaml"))
+
+
+def nama_folder(f: Path) -> str:
+    return f"{f.parent.name}/{f.name}"
 
 
 def data_soal(folder: Path):
@@ -115,11 +124,11 @@ def data_soal(folder: Path):
 
 
 def test_ada_pelajaran_kartu():
-    nama = {f.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
+    nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
     assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot"} <= nama
 
 
-@pytest.mark.parametrize("folder", folder_pelajaran(), ids=lambda f: f.name)
+@pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)
 def test_data_kartu_sama_dengan_file_soal(folder):
     kartu = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
     soal = [row[: len(kartu["data"][0])] for row in data_soal(folder)]
@@ -130,17 +139,17 @@ def test_data_kartu_sama_dengan_file_soal(folder):
 def test_kartu_dan_mesin_lewat_node():
     pelajaran, kasus = [], []
     for folder in folder_pelajaran():
-        rel = folder.relative_to(KONTEN).as_posix()
+        rel, bahasa = folder.parent.relative_to(KONTEN).as_posix(), folder.name
         k = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
-        pelajaran.append({"id": rel, "data": k["data"], "tabel": k.get("tabel"), "kartu": k["kartu"]})
+        pelajaran.append({"id": f"{rel}/{bahasa}", "data": k["data"], "tabel": k.get("tabel"), "kartu": k["kartu"]})
         kunci = yaml.safe_load((folder / "kunci.yaml").read_text(encoding="utf-8"))
         for s in kunci["soal"]:
-            rumus = RUMUS_PROYEK.get(rel, {}).get(s["lembar"])
-            assert rumus, f"rumus acuan proyek {rel} {s['lembar']} belum didaftarkan di test_kartu.py"
+            rumus = RUMUS_PROYEK[bahasa].get(rel, {}).get(s["lembar"])
+            assert rumus, f"rumus acuan proyek {rel} ({bahasa}) {s['lembar']} belum didaftarkan di test_kartu.py"
             dasar, rumus = rumus if isinstance(rumus, tuple) else (None, rumus)
-            kasus.append({"nama": f"{rel} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar, "tabel": k.get("tabel"),
+            kasus.append({"nama": f"{rel}/{bahasa} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar, "tabel": k.get("tabel"),
                           "harap": s["hasil_diharapkan"]})
-    data_vlookup = next(p["data"] for p in pelajaran if p["id"].endswith("01-vlookup-ke-xlookup"))
+    data_vlookup = next(p["data"] for p in pelajaran if p["id"].endswith("01-vlookup-ke-xlookup/id"))
     for kode, harap in VLOOKUP_PERKIRAAN_EXCEL.items():
         kasus.append({"nama": f"VLOOKUP perkiraan {kode} (Excel 365)", "data": data_vlookup,
                       "rumus": f'=IFERROR(VLOOKUP("{kode}";A2:D11;4);"#N/A")', "dasar": None, "tabel": None, "harap": [[harap]]})
@@ -150,3 +159,40 @@ def test_kartu_dan_mesin_lewat_node():
     hasil = json.loads(out.stdout)
     assert hasil["jumlah_cek"] > 30
     assert hasil["galat"] == [], "\n".join(hasil["galat"])
+
+
+def _pelajaran_banyak_bahasa():
+    """Folder pelajaran yang kontennya ada di lebih dari satu bahasa."""
+    induk: dict[Path, list[Path]] = {}
+    for f in folder_pelajaran():
+        induk.setdefault(f.parent, []).append(f)
+    return [v for v in induk.values() if len(v) > 1]
+
+
+def _ringkas_struktur(folder: Path) -> dict:
+    kartu = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
+    kunci = yaml.safe_load((folder / "kunci.yaml").read_text(encoding="utf-8"))
+    return {
+        "kartu": [(k["jenis"], bool(k.get("lembar")), sorted(k.get("wajib_fungsi", []))) for k in kartu["kartu"]],
+        "ukuran_data": (len(kartu["data"]), len(kartu["data"][0])),
+        # nama lembar boleh berbeda (Soal1/Task1); progres memakai urutan soal (ADR 0012)
+        "soal": [(s.get("sel", "A5"), s.get("sel_bantu"), s["wajib_fungsi"], bool(s.get("urutan_penting")),
+                  len(s["hasil_diharapkan"]), len(s["hasil_diharapkan"][0]))
+                 for s in kunci["soal"]],
+    }
+
+
+@pytest.mark.parametrize("folder", _pelajaran_banyak_bahasa(), ids=lambda v: v[0].parent.name)
+def test_struktur_sama_antarbahasa(folder):
+    """Versi bahasa sebuah pelajaran boleh berbeda teks dan data, tapi tidak struktur (docs/specs/i18n.md)."""
+    acuan, *lain = folder
+    for f in lain:
+        assert _ringkas_struktur(f) == _ringkas_struktur(acuan), f"{f.name} berbeda struktur dengan {acuan.name}"
+
+
+def test_setiap_pelajaran_kurikulum_punya_konten_lengkap():
+    """Folder bahasa yang ada harus berisi ketiga berkas; folder setengah jadi tidak boleh diam-diam diabaikan."""
+    for d in KONTEN.glob("*/*/*/"):
+        if d.name in ("en", "id"):
+            hilang = [b for b in ("kartu.yaml", "soal.xlsx", "kunci.yaml") if not (d / b).is_file()]
+            assert not hilang, f"{d.relative_to(KONTEN).as_posix()} belum lengkap: {hilang}"

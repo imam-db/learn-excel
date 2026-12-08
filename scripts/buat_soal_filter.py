@@ -1,11 +1,11 @@
 """Membuat file soal dan kunci penilaian untuk pelajaran FILTER.
 
 Jalankan dari akar repo:
-    python scripts/buat_soal_filter.py
+    python scripts/buat_soal_filter.py [--bahasa en|id|semua]
 
 Hasil:
-    content/modul-dynamic-arrays/02-filter/soal.xlsx  (diunduh pengguna)
-    content/modul-dynamic-arrays/02-filter/kunci.yaml (aturan penilaian, TIDAK dibagikan)
+    content/modul-dynamic-arrays/02-filter/<bahasa>/soal.xlsx  (diunduh pengguna)
+    content/modul-dynamic-arrays/02-filter/<bahasa>/kunci.yaml (aturan penilaian, TIDAK dibagikan)
 
 Nilai yang diharapkan dihitung di Python dari DATA, bukan disimpan di file soal,
 supaya pengguna tidak bisa melihat kunci jawaban.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from soal_umum import buat_pelajaran  # noqa: E402
+from soal_umum import jalankan  # noqa: E402
 
 HEADER = ["Produk", "Wilayah", "Penjualan", "Bulan"]
 DATA = [
@@ -71,17 +71,18 @@ SOAL = [
 ]
 
 if __name__ == "__main__":
-    out = buat_pelajaran(
+    jalankan(
         "modul-dynamic-arrays/02-filter",
         id_pelajaran="dynamic-arrays-02-filter",
         skrip="scripts/buat_soal_filter.py",
-        judul="FILTER",
-        modul_label="Modul 2 · Dynamic arrays · Pelajaran 2",
-        header=HEADER,
-        data=DATA,
-        kolom_angka=[3],
-        lebar_kolom=[18, 16, 14, 10],
-        soal=SOAL,
-        contoh='Menampilkan penjualan wilayah Bali:   =FILTER(Data!A2:D11; Data!B2:B11="Bali")',
+        id=dict(
+            judul="FILTER",
+            modul_label="Modul 2 · Dynamic arrays · Pelajaran 2",
+            header=HEADER,
+            data=DATA,
+            kolom_angka=[3],
+            lebar_kolom=[18, 16, 14, 10],
+            soal=SOAL,
+            contoh='Menampilkan penjualan wilayah Bali:   =FILTER(Data!A2:D11; Data!B2:B11="Bali")',
+        ),
     )
-    print("OK:", out)

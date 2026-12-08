@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 2:** konten pelajaran dan referensi per bahasa (`id/`, nanti `en/`) dengan cadangan dua arah, judul kurikulum per bahasa, `--bahasa` di skrip pembuat soal, progres soal menurut urutan | [i18n](docs/specs/i18n.md), [0012](docs/adr/0012-kunci-progres-soal-menurut-urutan.md) |
 | 2026-12-08 | — | Worker mengganti kontainer yang masih memakai image lama setelah deploy (sebelumnya image baru baru terpakai setelah kontainer tidur) | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | **i18n fase 1:** URL ber-awalan `/en/` dan `/id/`, teks tampilan bahasa Inggris dengan terjemahan Indonesia (gettext/Babel), URL lama dialihkan 301, tautan ganti bahasa | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | Keputusan: bahasa Inggris jadi bahasa sumber, bahasa Indonesia jadi terjemahan; spesifikasi i18n bertahap (belum dikerjakan) | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
@@ -34,6 +35,24 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 2: konten per bahasa
+
+Persiapan menulis konten bahasa Inggris. Tidak ada perubahan yang terlihat di `/id/`. Di `/en/`, isi pelajaran kini ditandai `lang="id"`.
+
+### Ditambah
+- Pemuat konten dengan cadangan dua arah (`URUTAN_CADANGAN` di `app/konten.py`): halaman memakai konten bahasanya bila ada, bila belum memakai bahasa lain dengan pemberitahuan. Pemberitahuan baru untuk arah "belum diterjemahkan ke bahasa Indonesia" (3 teks di katalog).
+- `jalankan(...)` di `scripts/soal_umum.py` dengan opsi `--bahasa en|id|semua` dan `--keluar`. Teks tetap file soal per bahasa (`TEKS_UMUM`), termasuk versi Inggris.
+- Tes: struktur sama antarbahasa dan folder bahasa lengkap (`tests/test_kartu.py`); cadangan dua arah untuk pelajaran dan referensi, judul kurikulum per bahasa (`tests/test_i18n.py`).
+- [ADR 0012](docs/adr/0012-kunci-progres-soal-menurut-urutan.md): kunci progres soal menurut urutan.
+
+### Diubah
+- Berkas pelajaran pindah ke `content/<modul>/<pelajaran>/id/` dan referensi ke `content/referensi/id/fungsi.yaml` (`git mv`, isi tidak berubah).
+- `content/kurikulum.yaml`: `judul` dan `ringkas` yang berbahasa Indonesia menjadi peta per bahasa.
+- Kedua belas skrip `scripts/buat_soal_*.py` memakai `jalankan(..., id={...})`. Hasilnya diperiksa sama persis dengan berkas yang ada.
+- `soal_lulus` diisi `Soal<n>` menurut urutan soal, bukan nama lembar hasil penilaian. Nilainya sama untuk semua data lama.
+- `RUMUS_PROYEK` di `tests/test_kartu.py` dipisah per bahasa. Jalur di `tests/test_penilai*.py`, `scripts/rekam_excel365.py`, dan `scripts/siapkan_uji_excel_web.py` mengikuti folder `id/`.
+- Dokumen: spesifikasi i18n (catatan implementasi fase 2), format kartu, CLAUDE.md (cara membuat pelajaran baru), `docs/terjemahan.md`, roadmap, README.
 
 ## 2026-12-08 — Kontainer diganti saat image berubah
 
