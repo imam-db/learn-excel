@@ -106,8 +106,13 @@ def test_kartu_dirender_server(client, path):
     from app import konten
     r = client.get(path)
     assert r.status_code == 200
-    *_, modul, slug = path.strip("/").split("/")
-    p = konten.isi_pelajaran(modul, slug)
+    from app import i18n
+    bahasa, _, modul, slug = path.strip("/").split("/")
+    token = i18n.atur_bahasa(bahasa)  # isi pelajaran dalam bahasa halaman
+    try:
+        p = konten.isi_pelajaran(modul, slug)
+    finally:
+        i18n._bahasa.reset(token)
     assert r.text.count('<section class="kartu k-') == p["jumlah_kartu"]
     for k in p["kartu"]:
         assert k["judul"].replace("&", "&amp;").replace('"', "&#34;") in r.text or k["judul"] in r.text, k["judul"]
@@ -297,8 +302,9 @@ def test_modul_selesai_setelah_semua_proyek(client):
     with db() as c:
         uid = c.execute("select id from pengguna where email='admin@contoh.com'").fetchone()[0]
         for slug in ("spill", "sort", "unique", "sequence"):
-            for s in konten.isi_pelajaran("dynamic-arrays", slug)["kunci"]["soal"]:
-                c.execute("insert into soal_lulus values (?,?,?,0)", (uid, f"dynamic-arrays/{slug}", s["lembar"]))
+            from app.main import kunci_soal
+            for nomor, _ in enumerate(konten.isi_pelajaran("dynamic-arrays", slug)["kunci"]["soal"], start=1):
+                c.execute("insert into soal_lulus values (?,?,?,0)", (uid, f"dynamic-arrays/{slug}", kunci_soal(nomor)))
     unggah(client, buat_jawaban(semua_benar()))
     with db() as c:
         assert c.execute("select count(*) from peristiwa where nama='modul_selesai'").fetchone()[0] == 1

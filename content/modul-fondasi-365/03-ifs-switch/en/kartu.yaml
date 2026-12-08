@@ -1,0 +1,219 @@
+judul: "IFS & SWITCH: many conditions without nested IFs"
+modul_label: "Module 1 · Foundations 365 · Lesson 3 of 4"
+ringkas: "Learn IFS and SWITCH in Excel 365 with interactive cards: tiered performance ratings, the order of conditions, TRUE as \"otherwise\", branch codes turned into city names, combined conditions per row, and results that spill for every employee. Ends with a project in real Excel."
+durasi: "About 13 min"
+data:
+  - [Name, Branch, Score, Years]
+  - [Alex, NYC, 92, 6]
+  - [Bella, BOS, 78, 2]
+  - [Chloe, CHI, 85, 4]
+  - [David, NYC, 66, 1]
+  - [Emma, SEA, 88, 8]
+  - [Felix, BOS, 95, 3]
+  - [Grace, CHI, 71, 10]
+  - [Henry, NYC, 59, 5]
+  - [Isla, BOS, 81, 7]
+  - [Jack, CHI, 74, 2]
+
+kartu:
+  - jenis: teks
+    judul: Year-end performance review
+    isi: |
+      HR rates employees by their KPI **Score**: 90 and up is *Excellent*, 80 and up *Good*, 70 and up *Fair*, otherwise *Needs coaching*. The **Branch** column still holds codes (NYC, BOS, CHI, SEA).
+
+      Rules like this used to be written as an `IF` inside an `IF` inside an `IF`. Excel 365 has two functions that are far easier to read: **IFS** for tiered conditions and **SWITCH** for matching codes.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "Using those rules: which rating does **Chloe** (score 85) get?"
+    lembar: {}
+    pilihan:
+      - teks: Good
+        benar: true
+        alasan: "Exactly. 85 doesn't reach 90, but it does reach 80. The first condition that's met decides the result."
+      - teks: Excellent
+        alasan: "Excellent needs a score of at least 90. Chloe's score is 85."
+      - teks: Fair
+        alasan: "85 is indeed ≥ 70, but a higher condition (≥ 80) is met first."
+
+  - jenis: teks
+    judul: From nested IF to IFS
+    isi: |
+      A four-level rule with nested `IF`:
+
+      ```
+      =IF(C2>=90,"Excellent",IF(C2>=80,"Good",IF(C2>=70,"Fair","Needs coaching")))
+      ```
+
+      With **IFS**, each condition is followed directly by its result, with no stacked parentheses:
+
+      ```
+      =IFS(C2>=90,"Excellent", C2>=80,"Good", C2>=70,"Fair", TRUE,"Needs coaching")
+      ```
+
+      | Part | Meaning |
+      | --- | --- |
+      | `condition1, result1` | If condition1 is TRUE, the result is result1 |
+      | `condition2, result2` … | Checked only if the earlier conditions are FALSE (up to 127 pairs) |
+      | `TRUE, result` | The last pair: "otherwise". TRUE is always met |
+
+      IFS and SWITCH are available in Excel 365, Excel 2019 and later, and Excel for the web.
+
+  - jenis: langkah
+    judul: How IFS works
+    isi: "The formula uses the whole Score column `C2:C11`, so the result spills for every employee. Follow the steps."
+    langkah:
+      - teks: "IFS checks the **Score** column, row by row."
+        sorot: C2:C11
+      - teks: "The first condition is `C2:C11>=90`. Rows where it's TRUE (Alex, Felix) get **Excellent** right away and aren't checked again."
+        uji: {rumus: 'C2:C11>=90', di: C2:C11}
+      - teks: "The rest are tested with `C2:C11>=80`. Alex and Felix are TRUE here too, but they already got a result from the first condition: IFS stops at the **first** TRUE condition."
+        uji: {rumus: 'C2:C11>=80', di: C2:C11}
+      - teks: "Without an \"otherwise\" pair, David (66) and Henry (59) meet no condition, so they get `#N/A`."
+        rumus: '=IFS(C2:C11>=90,"Excellent",C2:C11>=80,"Good",C2:C11>=70,"Fair")'
+      - teks: "Add `TRUE,\"Needs coaching\"` at the end. Now every employee gets a rating."
+        rumus: '=IFS(C2:C11>=90,"Excellent",C2:C11>=80,"Good",C2:C11>=70,"Fair",TRUE,"Needs coaching")'
+
+  - jenis: pilihan
+    judul: The order of conditions matters
+    tanya: "This formula has its conditions reversed: `=IFS(C2>=70,\"Fair\",C2>=80,\"Good\",C2>=90,\"Excellent\",TRUE,\"Needs coaching\")`. What does it return for **Alex** (score 92)?"
+    pilihan:
+      - teks: Fair
+        benar: true
+        alasan: "Right, and that breaks the rule. 92 ≥ 70 is already TRUE in the first condition, so IFS stops there. For \"at least\" thresholds, order them from the **highest** down."
+      - teks: Excellent
+        alasan: "That's what you want, but IFS stops at the first TRUE condition. 92 ≥ 70 is already TRUE."
+      - teks: "#N/A"
+        alasan: "No, at least one condition is met (there's even a TRUE at the end). The problem is the order."
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in F2 for **all** employees: a score of **75 or more** gives `Pass`, otherwise `Retake`."
+    jawaban: '=IFS(C2:C11>=75,"Pass",TRUE,"Retake")'
+    wajib_fungsi: [IFS]
+    petunjuk:
+      - "Use the whole Score column `C2:C11` so the result spills."
+      - "The second pair is the \"otherwise\": `TRUE,\"Retake\"`."
+    penjelasan: "With only two outcomes, `IF(C2:C11>=75,\"Pass\",\"Retake\")` is also correct. IFS pulls ahead once you have three or more levels."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "The rating formula in F2 returns `#N/A` for two employees. Fix it so they get **Needs coaching**, then press **Check**."
+    awal: '=IFS(C2:C11>=90,"Excellent",C2:C11>=80,"Good",C2:C11>=70,"Fair")'
+    jawaban: '=IFS(C2:C11>=90,"Excellent",C2:C11>=80,"Good",C2:C11>=70,"Fair",TRUE,"Needs coaching")'
+    wajib_fungsi: [IFS]
+    petunjuk:
+      - "David's and Henry's scores are below 70, so no condition is TRUE."
+      - "Add a last pair that's always met: `,TRUE,\"Needs coaching\"`."
+    penjelasan: "IFS has no built-in \"otherwise\". Make a habit of closing IFS with `TRUE,…` so no `#N/A` slips through."
+
+  - jenis: teks
+    judul: "SWITCH: match one value against a list"
+    isi: |
+      To turn a **code** into text, IFS gets long (`B2="NYC"` over and over). **SWITCH** names the value just once:
+
+      ```
+      =SWITCH(expression, value1,result1, value2,result2, …, [default])
+      ```
+
+      | Part | Meaning |
+      | --- | --- |
+      | `expression` | What to match, e.g. the code column `B2:B11` |
+      | `value, result` | If the expression **equals** the value, the result is result |
+      | `[default]` | Optional, a last argument without a pair: the result when nothing matches |
+
+      SWITCH only matches values that are **exactly equal** (upper and lower case are treated the same). For number thresholds like "80 and up", stick with IFS.
+    lembar:
+      rumus: '=SWITCH(B2:B11,"NYC","New York","BOS","Boston","CHI","Chicago","Other")'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Branch codes into city names
+    langkah:
+      - teks: "The expression is the **Branch** column `B2:B11`."
+        sorot: B2:B11
+      - teks: "Each code is compared with the values in the list, e.g. `\"NYC\"`. A match gets its paired result, `\"New York\"`."
+        uji: {rumus: 'B2:B11="NYC"', di: B2:B11}
+      - teks: "The code **SEA** isn't in the list and this formula has no default, so the result is `#N/A`."
+        rumus: '=SWITCH(B2:B11,"NYC","New York","BOS","Boston","CHI","Chicago")'
+      - teks: "Add a last argument without a pair, `\"Other\"`, as the default. A new branch won't cause `#N/A`."
+        rumus: '=SWITCH(B2:B11,"NYC","New York","BOS","Boston","CHI","Chicago","Other")'
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula for every employee: branch **NYC** is `HQ`, any other branch is `Regional`. Some pieces are decoys."
+    potongan: ['=SWITCH(', 'B2:B11', ',', '"NYC"', ',', '"HQ"', ',', '"Regional"', ')', 'C2:C11', 'TRUE']
+    jawaban: '=SWITCH(B2:B11,"NYC","HQ","Regional")'
+    penjelasan: "Just one pair (`\"NYC\",\"HQ\"`), then `\"Regional\"` as the default. `TRUE` belongs in IFS, not in SWITCH."
+
+  - jenis: pilihan
+    judul: IFS or SWITCH?
+    tanya: "A loyalty bonus depends on **years of service**: 8 years and up $1,000, 5 years and up $750, 3 years and up $500, otherwise $0. Which function fits?"
+    pilihan:
+      - teks: IFS
+        benar: true
+        alasan: "Right. The rule uses thresholds (\"and up\"), so it needs `>=` comparisons. IFS checks conditions like that."
+      - teks: SWITCH
+        alasan: "SWITCH only matches values that are exactly equal. 6 or 7 years isn't in a list, so you'd have to write every number out."
+      - teks: Either one works the same
+        alasan: "For exact codes (NYC, BOS) both work, but for number thresholds only IFS is practical."
+
+  - jenis: teks
+    judul: Two conditions at once, per row
+    isi: |
+      A promotion requires a score of **at least 80 AND** **at least 3 years** of service. For one cell, `AND(C2>=80,D2>=3)` is enough. But `AND` on a range **doesn't work row by row**: `AND(C2:C11>=80,D2:D11>=3)` collapses everything into a single TRUE/FALSE.
+
+      For ranges, combine conditions with operators:
+
+      | Meaning | Write | Result per row |
+      | --- | --- | --- |
+      | AND | `(C2:C11>=80)*(D2:D11>=3)` | 1 if both are TRUE, otherwise 0 |
+      | OR | `(C2:C11>=80)+(D2:D11>=3)` | 0 if both are FALSE |
+
+      IFS treats any nonzero number as TRUE, so the product can be used directly as the condition.
+    lembar:
+      rumus: '=(C2:C11>=80)*(D2:D11>=3)'
+      bisa_ubah: true
+      contoh:
+        - {label: "AND: score ≥ 80 and years ≥ 3", rumus: '=(C2:C11>=80)*(D2:D11>=3)'}
+        - {label: "OR: score ≥ 90 or years ≥ 8", rumus: '=(C2:C11>=90)+(D2:D11>=8)'}
+
+  - jenis: ketik
+    judul: Promotion candidates
+    tanya: "Write a formula in F2 for every employee: `Promote` if the score is **at least 80** and years of service **at least 3**, otherwise `Not yet`."
+    jawaban: '=IFS((C2:C11>=80)*(D2:D11>=3),"Promote",TRUE,"Not yet")'
+    wajib_fungsi: [IFS]
+    petunjuk:
+      - "The combined condition: `(C2:C11>=80)*(D2:D11>=3)`."
+      - "Then close with `TRUE,\"Not yet\"`."
+    penjelasan: "Five employees meet both: Alex, Chloe, Emma, Felix, and Isla. Grace has 10 years of service, but her score is 71. A combined condition like this works in any IFS pair."
+
+  - jenis: teks
+    judul: "Free lab: more IFS & SWITCH"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - IFS can return **numbers**, such as a loyalty bonus.
+      - Combine with `HSTACK` to show names next to the results.
+      - With only two outcomes, a plain `IF` is enough.
+    lembar:
+      rumus: '=IFS(D2:D11>=8,1000,D2:D11>=5,750,D2:D11>=3,500,TRUE,0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Loyalty bonus", rumus: '=IFS(D2:D11>=8,1000,D2:D11>=5,750,D2:D11>=3,500,TRUE,0)'}
+        - {label: "Name + rating", rumus: '=HSTACK(A2:A11,IFS(C2:C11>=90,"Excellent",C2:C11>=80,"Good",C2:C11>=70,"Fair",TRUE,"Needs coaching"))'}
+        - {label: "Name + branch city", rumus: '=HSTACK(A2:A11,SWITCH(B2:B11,"NYC","New York","BOS","Boston","CHI","Chicago","Other"))'}
+        - {label: "Two outcomes: IF", rumus: '=IF(C2:C11>=70,"Pass","Retake")'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `IFS(condition1,result1, condition2,result2, …)`: conditions are checked in order, and the first TRUE one wins.
+      - For "at least" thresholds, order the conditions from the **highest** down.
+      - Close IFS with `TRUE,…` as the "otherwise", so there's no `#N/A`.
+      - `SWITCH(expression, value,result, …, default)`: matches exactly equal values, ideal for codes.
+      - Combined conditions on a range: `*` for AND, `+` for OR (not `AND`/`OR`).
+      - Use a whole column as the condition and the result spills for every row.
+
+      Next: prove it in real Excel with a 4-task project.

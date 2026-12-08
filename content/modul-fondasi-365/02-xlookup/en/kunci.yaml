@@ -1,0 +1,54 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_xlookup.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-02-xlookup
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Henry", "Operations", 80]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Three columns at once, without counting column numbers."
+      petunjuk: "return_array can be several columns at once: XLOOKUP(\"E-108\", Data!A2:A11, Data!B2:D11)."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["E-109"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Something VLOOKUP can't do without tricks."
+      petunjuk: "Search the Name column (B) and return from the ID column (A): XLOOKUP(\"Isla\", Data!B2:B11, Data!A2:A11)."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1000]
+      - [2000]
+      - [0]
+      - [500]
+      - [1000]
+      - [2000]
+      - [0]
+      - [1000]
+      - [500]
+      - [1000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "Ten lookups in one spilling formula."
+      petunjuk: "Look up every KPI at once with \"exact match or next smaller\": XLOOKUP(Data!D2:D11, Data!F2:F5, Data!G2:G5, , -1)."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Not registered"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "The report stays tidy even when some data is missing."
+      petunjuk: "Fill in XLOOKUP's fourth argument (if_not_found) with \"Not registered\"."

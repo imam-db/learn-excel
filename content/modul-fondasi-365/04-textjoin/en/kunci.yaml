@@ -1,0 +1,55 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_textjoin.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-04-textjoin
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Alex Parker"]
+      - ["Bella Lewis"]
+      - ["Chloe"]
+      - ["David Kim"]
+      - ["Emma Scott"]
+      - ["Felix"]
+      - ["Grace Perez"]
+      - ["Henry Santos"]
+      - ["Isla"]
+      - ["Jack Patel"]
+    urutan_penting: true
+    spasi_penting: true          # spasi di awal/akhir teks ikut dinilai
+    toleransi: 0.01
+    wajib_fungsi: []   # dicek di teks rumus
+    pesan:
+      lulus: "Chloe, Felix, and Isla have no hidden space after their names."
+      petunjuk: "Join row by row with &, then tidy up with TRIM: TRIM(Data!A2:A11&\" \"&Data!B2:B11)."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Alex, David, Grace"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTJOIN"]   # dicek di teks rumus
+    pesan:
+      lulus: "Ready to paste into a meeting invite."
+      petunjuk: "TEXTJOIN(\", \", TRUE, FILTER(Data!A2:A11, Data!C2:C11=\"Boston\"))."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Austin, Boston, Chicago, Denver"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTJOIN", "UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "A new city in the data joins this sentence straight away."
+      petunjuk: "Get the sorted unique cities, then join them: TEXTJOIN(\", \", TRUE, SORT(UNIQUE(Data!C2:C11)))."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Finance team: Alex, Emma, Henry, Jack"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["TEXTJOIN", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "A report sentence that changes when the employee data changes."
+      petunjuk: "Join fixed text to the TEXTJOIN result with &: \"Finance team: \"&TEXTJOIN(\", \", TRUE, FILTER(...))."

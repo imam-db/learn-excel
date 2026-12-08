@@ -192,6 +192,27 @@ def test_progres_sama_di_semua_bahasa(web):
     assert "Project done" in web.get("/en/progress").text
 
 
+def test_lembar_inggris_dinilai_dan_progres_lintas_bahasa(web):
+    """Versi Inggris memakai lembar Task1..Task4; progres tetap satu kunci per soal (ADR 0012)."""
+    import io
+    from openpyxl import load_workbook
+    from grader import muat_kunci
+    folder = AKAR / "content" / "modul-fondasi-365" / "01-table" / "en"
+    unduhan = web.get("/en/learn/foundations-365/table/practice.xlsx").content
+    assert load_workbook(io.BytesIO(unduhan)).sheetnames == ["Instructions", "Data", "Task1", "Task2", "Task3", "Task4"]
+    hasil = {s["lembar"]: s["hasil_diharapkan"] for s in muat_kunci(folder / "kunci.yaml")["soal"]}
+    rumus = {"Task1": "SUM(Sales[Qty])", "Task2": "Sales[Qty]*Sales[Price]",
+             "Task3": '_xlfn._xlws.FILTER(Sales,Sales[City]="Chicago")', "Task4": "_xlfn._xlws.SORT(_xlfn.UNIQUE(Sales[City]))"}
+    isi = buat_jawaban({k: (rumus[k], hasil[k]) for k in rumus}, folder=folder)
+    r = _unggah(web, "/en/learn/foundations-365/table", isi)
+    assert "4/4" in r.text and "Task1" in r.text
+    # yang tersimpan kunci urutan soal (sama dengan nama lembar versi Indonesia), bukan Task1..Task4
+    from app.db import db
+    with db() as c:
+        assert sorted(x[0] for x in c.execute("select lembar from soal_lulus")) == ["Soal1", "Soal2", "Soal3", "Soal4"]
+    assert "Proyek selesai" in web.get("/id/progress").text
+
+
 def test_nama_file_unduhan_mengikuti_bahasa(web):
     assert "filter-practice.xlsx" in web.get("/en/learn/dynamic-arrays/filter/practice.xlsx").headers["content-disposition"]
     assert "filter-latihan.xlsx" in web.get("/id/learn/dynamic-arrays/filter/practice.xlsx").headers["content-disposition"]

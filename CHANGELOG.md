@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 3, modul 1:** konten bahasa Inggris untuk keempat pelajaran Fondasi 365 (kartu, file latihan, kunci); kasus global dengan USD | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 2:** konten pelajaran dan referensi per bahasa (`id/`, nanti `en/`) dengan cadangan dua arah, judul kurikulum per bahasa, `--bahasa` di skrip pembuat soal, progres soal menurut urutan | [i18n](docs/specs/i18n.md), [0012](docs/adr/0012-kunci-progres-soal-menurut-urutan.md) |
 | 2026-12-08 | — | Worker mengganti kontainer yang masih memakai image lama setelah deploy (sebelumnya image baru baru terpakai setelah kontainer tidur) | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | **i18n fase 1:** URL ber-awalan `/en/` dan `/id/`, teks tampilan bahasa Inggris dengan terjemahan Indonesia (gettext/Babel), URL lama dialihkan 301, tautan ganti bahasa | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
@@ -35,6 +36,20 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 3, modul 1: Fondasi 365 dalam bahasa Inggris
+
+`/en/learn/foundations-365/...` kini menampilkan pelajaran, file latihan, dan pesan penilai dalam bahasa Inggris. Modul lain masih memakai konten Indonesia dengan pemberitahuan.
+
+### Ditambah
+- `en/` untuk Table & structured references, XLOOKUP, IFS & SWITCH, dan TEXTJOIN & CONCAT: `kartu.yaml` ditulis ulang dalam bahasa Inggris, `soal.xlsx` dan `kunci.yaml` dibuat dengan `--bahasa en`. Data dipetakan satu-satu dari versi Indonesia dengan kasus global dan USD, dengan lembar `Instructions`, `Task1`…`Task4` dan Table `Sales`.
+- Judul dan ringkasan modul "Foundations 365" di `content/kurikulum.yaml`.
+- `RUMUS_PROYEK["en"]` untuk keempat pelajaran.
+- Tes: file Inggris (lembar `Task1`…) dinilai lulus dan progresnya tersimpan dengan kunci urutan soal, sehingga terlihat di `/id/` (ADR 0012).
+
+### Diubah
+- `tests/test_web.py` memuat isi pelajaran dalam bahasa halaman yang diuji, dan mengisi `soal_lulus` lewat `kunci_soal()`. `buat_jawaban()` di `tests/test_penilai.py` menerima folder pelajaran mana pun.
+- Spesifikasi i18n: catatan fase 3, tabel kemajuan per modul, dan pertanyaan mata uang ditutup (USD).
 
 ## 2026-12-08 — i18n fase 2: konten per bahasa
 

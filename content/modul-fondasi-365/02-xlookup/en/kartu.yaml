@@ -1,0 +1,181 @@
+judul: "XLOOKUP: look up data without counting column numbers"
+modul_label: "Module 1 · Foundations 365 · Lesson 2 of 4"
+ringkas: "Learn XLOOKUP in Excel 365 with interactive cards: look up by code, look to the left, return several columns at once, if_not_found, approximate matching for a bonus table, and lookups of many values that spill. Ends with a project in real Excel."
+durasi: "About 14 min"
+data:
+  - [ID, Name, Department, KPI, null, KPI from, Bonus]
+  - [E-101, Alex, Finance, 82, null, 0, 0]
+  - [E-102, Bella, Marketing, 91, null, 70, 500]
+  - [E-103, Chloe, Operations, 68, null, 80, 1000]
+  - [E-104, David, Finance, 75, null, 90, 2000]
+  - [E-105, Emma, Marketing, 88, null, null, null]
+  - [E-106, Felix, Operations, 95, null, null, null]
+  - [E-107, Grace, Finance, 59, null, null, null]
+  - [E-108, Henry, Operations, 80, null, null, null]
+  - [E-109, Isla, Marketing, 73, null, null, null]
+  - [E-110, Jack, Operations, 86, null, null, null]
+
+kartu:
+  - jenis: teks
+    judul: "\"Which department is E-104 in?\""
+    isi: |
+      HR often gets asked about employees by their **ID**. On the left is the employee data; on the right (F:G) is a bonus table based on KPI.
+
+      The old answer was `VLOOKUP`: you had to count column numbers, it couldn't look to the left, and it broke when someone inserted a column. In Excel 365, use **XLOOKUP**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "Look it up by hand first: which department does employee **E-104** work in?"
+    lembar: {}
+    pilihan:
+      - teks: Finance
+        benar: true
+        alasan: "Exactly: row 5, David, Finance. XLOOKUP does this search for you, however many rows there are."
+      - teks: Operations
+        alasan: "That's the department of E-103 (Chloe). Look one row down."
+      - teks: Marketing
+        alasan: "Not quite. Find E-104 in the ID column, then read the Department column in the same row."
+
+  - jenis: langkah
+    judul: How XLOOKUP works
+    isi: "The formula: `=XLOOKUP(\"E-104\",A2:A11,C2:C11)`. Follow the steps."
+    langkah:
+      - teks: "**lookup_value**: what you're looking for, `\"E-104\"`. **lookup_array**: where to look, the ID column `A2:A11`."
+        sorot: A2:A11
+      - teks: "XLOOKUP checks from the top until it finds a **match**."
+        uji: {rumus: 'A2:A11="E-104"', di: A2:A11}
+      - teks: "**return_array**: the column to return, `C2:C11`. The value comes from the matching row."
+        sorot: C2:C11
+        pilih_baris: {rentang: A2:D11, syarat: 'A2:A11="E-104"'}
+      - teks: "The result is **Finance**. No column numbers to count, and if a new column is inserted, the formula stays correct."
+        rumus: '=XLOOKUP("E-104",A2:A11,C2:C11)'
+
+  - jenis: teks
+    judul: How to write XLOOKUP
+    isi: |
+      ```
+      =XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])
+      ```
+
+      | Argument | Meaning |
+      | --- | --- |
+      | `lookup_value` | What to look for, e.g. `"E-104"` or a cell like `D2` |
+      | `lookup_array` | The column to search, e.g. `A2:A11` |
+      | `return_array` | The column (or columns) to return, as tall as `lookup_array` |
+      | `[if_not_found]` | Optional. Shown when nothing is found, instead of `#N/A` |
+      | `[match_mode]` | Optional. `0` exact (default), `-1` exact or next smaller, `1` exact or next larger, `2` wildcard |
+      | `[search_mode]` | Optional. `1` from the top (default), `-1` from the bottom |
+
+      Upper and lower case are treated the same. Available in Excel 365, Excel 2021 and later, and Excel for the web.
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: Build a formula that shows the **KPI** of employee **E-106**. Some pieces are decoys.
+    potongan: ['=XLOOKUP(', '"E-106"', ',', 'A2:A11', ',', 'D2:D11', ')', 'C2:C11', '4']
+    jawaban: '=XLOOKUP("E-106",A2:A11,D2:D11)'
+    penjelasan: "KPI is in column D, so the return_array is `D2:D11`. The number `4` is the VLOOKUP way (a column number); XLOOKUP points at the column directly."
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: Write a formula in I2 that shows the **name** of the employee with ID **E-109**.
+    jawaban: '=XLOOKUP("E-109",A2:A11,B2:B11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Search the ID column (`A2:A11`)."
+      - "Names are in column B: the return_array is `B2:B11`."
+    penjelasan: "Text you look for goes in quotes. If the ID is in a cell, just write the cell address, e.g. `A10`."
+
+  - jenis: pilihan
+    judul: Looking to the left
+    tanya: "You know the name is **Emma** and you need the **ID**. The ID is to the left of the Name column. Which formula is right?"
+    pilihan:
+      - teks: '`=XLOOKUP("Emma",B2:B11,A2:A11)`'
+        benar: true
+        alasan: "Right. Search the Name column, return from the ID column. XLOOKUP doesn't care whether the returned column is on the left or the right."
+      - teks: '`=XLOOKUP("Emma",A2:A11,B2:B11)`'
+        alasan: "Backwards: this formula searches for \"Emma\" in the ID column, so the result is #N/A."
+      - teks: "You can't; you'd have to move the ID column to the right first"
+        alasan: "That's a VLOOKUP limitation. XLOOKUP can return from any column."
+
+  - jenis: ketik
+    judul: Several columns at once
+    tanya: "Show the **Name, Department, and KPI** of employee **E-105** with one formula. The result spills to the right."
+    jawaban: '=XLOOKUP("E-105",A2:A11,B2:D11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "return_array can be more than one column."
+      - "Return three columns at once: `B2:D11`."
+    penjelasan: "One formula gives you the whole row of data you need. With VLOOKUP, this takes three formulas with different column numbers."
+
+  - jenis: langkah
+    judul: "When nothing is found: if_not_found"
+    isi: ID **E-999** isn't in the data. See the difference.
+    langkah:
+      - teks: "Without the fourth argument, the result is `#N/A` (not available)."
+        rumus: '=XLOOKUP("E-999",A2:A11,B2:B11)'
+        harap_error: "#N/A"
+      - teks: "With the fourth argument, you choose the text yourself. No more `IFERROR`."
+        rumus: '=XLOOKUP("E-999",A2:A11,B2:B11,"Not registered")'
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "The formula in I2 should show the name of employee **E-107**, but it returns an error. Find the mistake, fix it, then press **Check**."
+    awal: '=XLOOKUP("E-107",A2:A11,B2:B10)'
+    jawaban: '=XLOOKUP("E-107",A2:A11,B2:B11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Compare the height of lookup_array and return_array."
+      - "`A2:A11` runs to row 11, `B2:B10` only to row 10."
+    penjelasan: "lookup_array and return_array must be **the same height**. Being off by a single row gives `#VALUE!`."
+
+  - jenis: langkah
+    judul: "Bonus table: exact or next smaller"
+    isi: The bonus comes from the table in F2:G5. Alex's KPI of **82** isn't in the table. How does XLOOKUP choose?
+    langkah:
+      - teks: "The bonus table: a **minimum** KPI of 0, 70, 80, 90, each with its bonus."
+        sorot: F2:G5
+      - teks: "Alex's KPI is 82. There's no 82 in the KPI from column."
+        sorot: [D2, F2:F5]
+      - teks: "`match_mode` **-1** means: if there's no exact match, take the **next smaller** value. The thresholds ≤ 82 are 0, 70, and 80; the closest is 80."
+        uji: {rumus: 'F2:F5<=82', di: F2:F5}
+      - teks: "The result is the bonus for 80: **$1,000**. The fourth argument is left empty with `,,`."
+        rumus: '=XLOOKUP(D2,F2:F5,G2:G5,,-1)'
+
+  - jenis: ketik
+    judul: Every employee's bonus at once
+    tanya: "Write **one** formula in I2 that shows the bonus for **all ten** employees, in data order."
+    jawaban: '=XLOOKUP(D2:D11,F2:F5,G2:G5,,-1)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "lookup_value can be a range: all the KPIs, `D2:D11`."
+      - "The rest is the same as the previous card: `F2:F5`, `G2:G5`, `,,-1`."
+    penjelasan: "Because there are ten values to look up, the result spills ten rows. This is XLOOKUP meeting dynamic arrays: no dragging formulas down."
+
+  - jenis: teks
+    judul: "Free lab: more XLOOKUP tricks"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - **Wildcard** (`match_mode` 2): `*` = any text, `?` = one character.
+      - **From the bottom** (`search_mode` -1): returns the last occurrence.
+      - **Two-way**: XLOOKUP inside XLOOKUP, finding the row and the column at once.
+    lembar:
+      rumus: '=XLOOKUP("Ch*",B2:B11,A2:D11,,2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Name starting with \"Ch\"", rumus: '=XLOOKUP("Ch*",B2:B11,A2:D11,,2)'}
+        - {label: "Last employee in Operations", rumus: '=XLOOKUP("Operations",C2:C11,B2:B11,,0,-1)'}
+        - {label: "Two-way: column picked by its header", rumus: '=XLOOKUP("E-110",A2:A11,XLOOKUP("Department",A1:D1,A2:D11))'}
+        - {label: "Name + bonus for everyone", rumus: '=HSTACK(B2:B11,XLOOKUP(D2:D11,F2:F5,G2:G5,,-1))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `=XLOOKUP(what, search_column, return_column)`: no column numbers, works to the left.
+      - return_array can be several columns: one formula returns the whole row.
+      - The fourth argument replaces `#N/A` with your own text.
+      - `match_mode` -1 for tiered tables (bonuses, commissions, grades); the table doesn't need sorting.
+      - A range as lookup_value returns many results that spill.
+
+      Next: prove it in real Excel with a 4-task project.

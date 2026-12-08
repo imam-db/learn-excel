@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_table.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-01-table
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [200]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["[]", "SUM"]   # dicek di teks rumus
+    pesan:
+      lulus: "This formula stays correct even when the Table grows by hundreds of rows."
+      petunjuk: "Table name, then the column name in square brackets: SUM(Sales[Qty])."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [204]
+      - [150]
+      - [252]
+      - [150]
+      - [136]
+      - [210]
+      - [200]
+      - [140]
+      - [120]
+      - [132]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["[]"]   # dicek di teks rumus
+    pesan:
+      lulus: "Add a row to the Table and this result grows with it."
+      petunjuk: "Multiply two table columns: Sales[Qty]*Sales[Price]. The result spills as many rows as the Table has."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["INV-002", "Chicago", "Green Tea", 30, 5]
+      - ["INV-005", "Chicago", "Arabica Coffee", 8, 17]
+      - ["INV-010", "Chicago", "Palm Sugar", 22, 6]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["[]", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "A formula anyone can read at a glance."
+      petunjuk: "FILTER the whole Table: FILTER(Sales, Sales[City]=\"Chicago\"). The table name on its own means all of its data."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Austin"]
+      - ["Boston"]
+      - ["Chicago"]
+      - ["Denver"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["[]", "UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "A new city in the Table joins this list straight away."
+      petunjuk: "SORT(UNIQUE(Sales[City]))."

@@ -96,7 +96,32 @@ RUMUS_ID = {
     },
 }
 
-RUMUS_EN: dict = {}  # diisi bersama konten en/ (fase 3, docs/specs/i18n.md)
+RUMUS_EN = {
+    "modul-fondasi-365/01-table": {
+        "Task1": "=SUM(Sales[Qty])",
+        "Task2": "=Sales[Qty]*Sales[Price]",
+        "Task3": '=FILTER(Sales,Sales[City]="Chicago")',
+        "Task4": "=SORT(UNIQUE(Sales[City]))",
+    },
+    "modul-fondasi-365/02-xlookup": {
+        "Task1": '=XLOOKUP("E-108",A2:A11,B2:D11)',
+        "Task2": '=XLOOKUP("Isla",B2:B11,A2:A11)',
+        "Task3": "=XLOOKUP(D2:D11,F2:F5,G2:G5,,-1)",
+        "Task4": '=XLOOKUP("E-120",A2:A11,C2:C11,"Not registered")',
+    },
+    "modul-fondasi-365/03-ifs-switch": {
+        "Task1": '=IFS(C2:C11>=90,"Excellent",C2:C11>=80,"Good",C2:C11>=70,"Fair",TRUE,"Needs coaching")',
+        "Task2": '=SWITCH(B2:B11,"NYC","New York","BOS","Boston","CHI","Chicago","Other")',
+        "Task3": '=IFS((C2:C11>=80)*(D2:D11>=3),"Promote",C2:C11>=80,"Retain",TRUE,"Coach")',
+        "Task4": "=IFS(D2:D11>=8,1000,D2:D11>=5,750,D2:D11>=3,500,TRUE,0)",
+    },
+    "modul-fondasi-365/04-textjoin": {
+        "Task1": '=TRIM(A2:A11&" "&B2:B11)',
+        "Task2": '=TEXTJOIN(", ",TRUE,FILTER(A2:A11,C2:C11="Boston"))',
+        "Task3": '=TEXTJOIN(", ",TRUE,SORT(UNIQUE(C2:C11)))',
+        "Task4": '="Finance team: "&TEXTJOIN(", ",TRUE,FILTER(A2:A11,D2:D11="Finance"))',
+    },
+}
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
 # VLOOKUP tanpa argumen keempat (pencocokan perkiraan) pada kode yang TIDAK urut, data pelajaran

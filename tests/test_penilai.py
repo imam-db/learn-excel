@@ -37,9 +37,11 @@ def harap(lembar):
     return next(s["hasil_diharapkan"] for s in KUNCI["soal"] if s["lembar"] == lembar)
 
 
-def buat_jawaban(jawaban: dict, array=True) -> bytes:
-    """jawaban: {lembar: (rumus|None, nilai_2d|None)}; nilai '#CALC!' dsb. = error."""
-    wb = load_workbook(FOLDER / "soal.xlsx")
+def buat_jawaban(jawaban: dict, array=True, folder: Path = FOLDER) -> bytes:
+    """jawaban: {lembar: (rumus|None, nilai_2d|None)}; nilai '#CALC!' dsb. = error.
+    folder: folder konten satu bahasa (bawaan: FILTER versi Indonesia)."""
+    wb = load_workbook(folder / "soal.xlsx")
+    urutan = wb.sheetnames  # sheetN.xml mengikuti urutan lembar
     for lembar, (_, vals) in jawaban.items():
         if vals:
             for i, row in enumerate(vals):
@@ -55,7 +57,7 @@ def buat_jawaban(jawaban: dict, array=True) -> bytes:
             data = src.read(item.filename)
             m = re.fullmatch(r"xl/worksheets/sheet(\d+)\.xml", item.filename)
             if m:
-                lembar = URUTAN_LEMBAR[int(m.group(1)) - 1]
+                lembar = urutan[int(m.group(1)) - 1]
                 if lembar in jawaban and jawaban[lembar][0]:
                     data = _tulis_rumus(data.decode(), *jawaban[lembar], array=array).encode()
             dst.writestr(item, data)

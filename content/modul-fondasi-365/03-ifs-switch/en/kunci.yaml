@@ -1,0 +1,81 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_ifs_switch.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: fondasi-365-03-ifs-switch
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Excellent"]
+      - ["Fair"]
+      - ["Good"]
+      - ["Needs coaching"]
+      - ["Good"]
+      - ["Excellent"]
+      - ["Fair"]
+      - ["Needs coaching"]
+      - ["Good"]
+      - ["Fair"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["IFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Four levels without nested IFs."
+      petunjuk: "Order the conditions from highest to lowest, and finish with TRUE: IFS(Data!C2:C11>=90, \"Excellent\", ..., TRUE, \"Needs coaching\")."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["New York"]
+      - ["Boston"]
+      - ["Chicago"]
+      - ["New York"]
+      - ["Other"]
+      - ["Boston"]
+      - ["Chicago"]
+      - ["New York"]
+      - ["Boston"]
+      - ["Chicago"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SWITCH"]   # dicek di teks rumus
+    pesan:
+      lulus: "The SEA code is still handled, thanks to the default."
+      petunjuk: "SWITCH(Data!B2:B11, \"NYC\", \"New York\", \"BOS\", \"Boston\", \"CHI\", \"Chicago\", \"Other\"). The last argument without a pair is the default."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Promote"]
+      - ["Coach"]
+      - ["Promote"]
+      - ["Coach"]
+      - ["Promote"]
+      - ["Promote"]
+      - ["Coach"]
+      - ["Coach"]
+      - ["Promote"]
+      - ["Coach"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["IFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Combined conditions per row, one formula for every employee."
+      petunjuk: "Two conditions at once on a range: multiply (Data!C2:C11>=80)*(Data!D2:D11>=3). The AND function doesn't work row by row."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [750]
+      - [0]
+      - [500]
+      - [0]
+      - [1000]
+      - [500]
+      - [1000]
+      - [750]
+      - [750]
+      - [0]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["IFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "The bonus table is ready for payroll."
+      petunjuk: "IFS can return numbers: IFS(Data!D2:D11>=8, 1000, ..., TRUE, 0)."

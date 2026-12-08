@@ -8,9 +8,10 @@ modul:
   - id: fondasi-365        # ID tetap: kunci progres di database, jangan diubah
     slug: foundations-365
     alias: [fondasi-365]     # slug lama, dialihkan 301
-    judul: {id: Fondasi 365}
+    judul: {en: Foundations 365, id: Fondasi 365}
     folder: modul-fondasi-365
     ringkas:
+      en: The Excel 365 environment and the modern formulas you use every day.
       id: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
     pelajaran:
       - {slug: table, judul: "Table & structured references", folder: 01-table}

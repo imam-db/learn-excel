@@ -1,0 +1,213 @@
+judul: "TEXTJOIN & CONCAT: joining text from many cells"
+modul_label: "Module 1 · Foundations 365 · Lesson 4 of 4"
+ringkas: "Learn to join text in Excel 365 with interactive cards: the & operator row by row, TRIM for extra spaces, TEXTJOIN with a delimiter and ignore_empty, a list of names in one cell with TEXTJOIN + FILTER, and CONCAT. Ends with a project in real Excel."
+durasi: "About 13 min"
+data:
+  - [First name, Last name, City, Department]
+  - [Alex, Parker, Boston, Finance]
+  - [Bella, Lewis, Chicago, Marketing]
+  - [Chloe, null, Denver, Operations]
+  - [David, Kim, Boston, Operations]
+  - [Emma, Scott, Chicago, Finance]
+  - [Felix, null, Austin, Marketing]
+  - [Grace, Perez, Boston, Marketing]
+  - [Henry, Santos, Denver, Finance]
+  - [Isla, null, Chicago, Operations]
+  - [Jack, Patel, Austin, Finance]
+
+kartu:
+  - jenis: teks
+    judul: From many cells to one sentence
+    isi: |
+      The office team often needs joined-up text: a **full name** from first and last names, or a **list of attendees** in one cell for a meeting invite, e.g. *"Boston attendees: Alex, David, Grace"*.
+
+      Notice: Chloe, Felix, and Isla only have one name, so their Last name cells are empty. Empty cells like these often make joined text messy.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "Which employees are in **Boston**?"
+    lembar: {}
+    pilihan:
+      - teks: Alex, David, Grace
+        benar: true
+        alasan: "Exactly: rows 2, 5, and 8. By the end of the lesson, one formula will write this list for you."
+      - teks: Alex, David
+        alasan: "There's one more, in row 8."
+      - teks: Bella, Emma, Isla
+        alasan: "Those are the Chicago employees."
+
+  - jenis: teks
+    judul: "The & operator: join row by row"
+    isi: |
+      The `&` operator joins text. When you join **ranges**, the result is calculated row by row and spills:
+
+      ```
+      =A2:A11&" "&B2:B11
+      ```
+
+      Fixed text (spaces, parentheses, words) goes between quotes. Try the examples below.
+    lembar:
+      rumus: '=A2:A11&" "&B2:B11'
+      bisa_ubah: true
+      contoh:
+        - {label: "First + last name", rumus: '=A2:A11&" "&B2:B11'}
+        - {label: "Name - Department", rumus: '=A2:A11&" - "&D2:D11'}
+
+  - jenis: langkah
+    judul: The invisible space
+    isi: The full names joined with `&` look right. Are they?
+    langkah:
+      - teks: "We join the **First name**, a space, and the **Last name**."
+        sorot: A2:B11
+      - teks: "The result looks neat. But for Chloe, Felix, and Isla, the formula still adds the space, with nothing after it."
+        rumus: '=A2:A11&" "&B2:B11'
+      - teks: "`LEN` counts characters. *Chloe* has 5 letters, but the result is **6**: there's a hidden space at the end. That space can make lookups and comparisons fail."
+        rumus: '=LEN(A2:A11&" "&B2:B11)'
+      - teks: "`TRIM` removes spaces at the start and end (and double spaces in the middle). Now every full name is clean."
+        rumus: '=TRIM(A2:A11&" "&B2:B11)'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in F2 that shows a label for **every** employee in the form `Alex (Boston)`: first name, a space, then the city in parentheses."
+    jawaban: '=A2:A11&" ("&C2:C11&")"'
+    petunjuk:
+      - "The fixed text is `\" (\"` before the city and `\")\"` after it."
+      - "`A2:A11&\" (\"&C2:C11&\")\"`"
+    penjelasan: "Each piece is joined with `&`. Because it uses ranges, the result spills ten rows."
+
+  - jenis: teks
+    judul: "TEXTJOIN: many values into one cell"
+    isi: |
+      `&` works row by row. To join **the whole range** into **one** piece of text, use TEXTJOIN:
+
+      ```
+      =TEXTJOIN(delimiter, ignore_empty, text1, [text2], …)
+      ```
+
+      | Argument | Meaning |
+      | --- | --- |
+      | `delimiter` | The text between each value, e.g. `", "` |
+      | `ignore_empty` | `TRUE`: empty cells are skipped. `FALSE`: empty cells still get a delimiter |
+      | `text1, …` | A range, an array (e.g. a FILTER result), or text |
+
+      TEXTJOIN is available in Excel 365, Excel 2019 and later, and Excel for the web.
+    lembar:
+      rumus: '=TEXTJOIN(", ",TRUE,A2:A11)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Boston employees in one cell
+    isi: "TEXTJOIN combined with FILTER: `=TEXTJOIN(\", \",TRUE,FILTER(A2:A11,C2:C11=\"Boston\"))`."
+    langkah:
+      - teks: "The condition: the **City** column equals Boston."
+        uji: {rumus: 'C2:C11="Boston"', di: C2:C11}
+      - teks: "FILTER returns the first names that meet the condition. That's three rows."
+        pilih_baris: {rentang: A2:D11, syarat: 'C2:C11="Boston"'}
+        rumus: '=FILTER(A2:A11,C2:C11="Boston")'
+      - teks: "TEXTJOIN strings all three into **one cell**, separated by a comma and a space. Add a new Boston employee and this list grows."
+        rumus: '=TEXTJOIN(", ",TRUE,FILTER(A2:A11,C2:C11="Boston"))'
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows the first names of the **Chicago** employees in one cell, separated by a comma and a space. Some pieces are decoys."
+    potongan: ['=TEXTJOIN(', '", "', ',', 'TRUE', ',', 'FILTER(', 'A2:A11', ',', 'C2:C11="Chicago"', ')', ')', 'CONCAT(', 'D2:D11']
+    jawaban: '=TEXTJOIN(", ",TRUE,FILTER(A2:A11,C2:C11="Chicago"))'
+    penjelasan: "The result is *Bella, Emma, Isla*. CONCAT has no delimiter, so the names would run together: *BellaEmmaIsla*."
+
+  - jenis: pilihan
+    judul: When there are empty cells
+    tanya: "B2:B4 contain *Parker*, *Lewis*, and an **empty** cell (Chloe). What does `=TEXTJOIN(\", \",FALSE,B2:B4)` return?"
+    pilihan:
+      - teks: '`Parker, Lewis, `'
+        benar: true
+        alasan: "Right. With FALSE, the empty cell still counts, so there's an extra delimiter at the end. With TRUE, the result is *Parker, Lewis*."
+      - teks: '`Parker, Lewis`'
+        alasan: "That's the result when the second argument is TRUE (ignore empty cells)."
+      - teks: "`#VALUE!`"
+        alasan: "Empty cells don't make TEXTJOIN fail; they count as empty text."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "The formula in F2 should show every **last name** there is, separated by a comma and a space. The result has double commas. Fix it, then press **Check**."
+    awal: '=TEXTJOIN(", ",FALSE,B2:B11)'
+    jawaban: '=TEXTJOIN(", ",TRUE,B2:B11)'
+    wajib_fungsi: [TEXTJOIN]
+    petunjuk:
+      - "The double commas show up where cells are empty."
+      - "Change the second argument to `TRUE`."
+    penjelasan: "Almost always use `TRUE` as the second argument. Use `FALSE` only when empty positions matter, e.g. for CSV data."
+
+  - jenis: ketik
+    judul: Cities without duplicates
+    tanya: "Write a formula in F2 that shows every city **with no duplicates, sorted A to Z**, in one cell, separated by a comma and a space."
+    jawaban: '=TEXTJOIN(", ",TRUE,SORT(UNIQUE(C2:C11)))'
+    wajib_fungsi: [TEXTJOIN, UNIQUE]
+    petunjuk:
+      - "You've already learned `SORT(UNIQUE(C2:C11))`."
+      - "Put that result into TEXTJOIN as the third argument."
+    penjelasan: "The result is *Austin, Boston, Chicago, Denver*. TEXTJOIN accepts any array, including the results of other dynamic arrays."
+
+  - jenis: teks
+    judul: "&, CONCAT, or TEXTJOIN?"
+    isi: |
+      | Tool | Result | Delimiter | Good for |
+      | --- | --- | --- | --- |
+      | `&` | Row by row (spills) | You write it each time | Full names, per-row labels |
+      | `CONCAT(…)` | One cell | None | Sticking pieces together with no gap, e.g. initials |
+      | `TEXTJOIN(…)` | One cell | Yes, written once | A list in one cell |
+
+      `CONCAT` replaces the old `CONCATENATE` and, unlike its predecessor, accepts ranges. Remember: CONCAT and TEXTJOIN on a range always return **one** cell, not one per row.
+    lembar:
+      rumus: '=CONCAT(LEFT(A2:A11,1))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Everyone's initials", rumus: '=CONCAT(LEFT(A2:A11,1))'}
+        - {label: "CONCAT without a delimiter", rumus: '=CONCAT(A2:A4)'}
+        - {label: "TEXTJOIN with a delimiter", rumus: '=TEXTJOIN(" | ",TRUE,A2:A4)'}
+
+  - jenis: pilihan
+    judul: Row by row, or one cell?
+    tanya: "You need **a full name for each employee** (10 results, one per row). Which formula fits?"
+    pilihan:
+      - teks: '`=TRIM(A2:A11&" "&B2:B11)`'
+        benar: true
+        alasan: "Right. `&` works row by row, and TRIM tidies the spaces for those without a last name."
+      - teks: '`=TEXTJOIN(" ",TRUE,A2:A11,B2:B11)`'
+        alasan: "TEXTJOIN returns one cell: all the first names, then all the last names, as one long sentence."
+      - teks: '`=CONCAT(A2:A11,B2:B11)`'
+        alasan: "CONCAT also returns one cell, with no spaces at all."
+
+  - jenis: ketik
+    judul: Summary sentence
+    tanya: "Write a formula in F2 that returns the sentence `Marketing team: ` followed by the first names of every **Marketing** employee, separated by a comma and a space."
+    jawaban: '="Marketing team: "&TEXTJOIN(", ",TRUE,FILTER(A2:A11,D2:D11="Marketing"))'
+    wajib_fungsi: [TEXTJOIN, FILTER]
+    petunjuk:
+      - "The list: `TEXTJOIN(\", \",TRUE,FILTER(A2:A11,D2:D11=\"Marketing\"))`."
+      - "Join the fixed text in front with `&`: `\"Marketing team: \"&…`. Mind the space after the colon."
+    penjelasan: "The result is *Marketing team: Bella, Felix, Grace*. A report sentence like this changes when the data changes."
+
+  - jenis: teks
+    judul: "Free lab: more text tricks"
+    isi: |
+      Try the examples below, or type your own formula. Other text functions you can use: `UPPER`, `LOWER`, `PROPER`, `LEFT`, `RIGHT`, `LEN`, `TRIM`.
+    lembar:
+      rumus: '=TEXTJOIN(" | ",TRUE,A2:A11&" ("&D2:D11&")")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Name (department) in one cell", rumus: '=TEXTJOIN(" | ",TRUE,A2:A11&" ("&D2:D11&")")'}
+        - {label: "Initials of the full name", rumus: '=LEFT(A2:A11,1)&LEFT(B2:B11,1)'}
+        - {label: "Cities in capitals", rumus: '=UPPER(C2:C11)'}
+        - {label: "Name + number of letters", rumus: '=HSTACK(TRIM(A2:A11&" "&B2:B11),LEN(TRIM(A2:A11&" "&B2:B11)))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `&` joins text row by row; on a range the result spills.
+      - `TRIM` removes extra spaces, e.g. when the last name is empty.
+      - `TEXTJOIN(delimiter, TRUE, range)` joins a whole range into one cell, skipping empty cells.
+      - TEXTJOIN + FILTER (or SORT/UNIQUE) makes a one-cell list that keeps itself up to date.
+      - `CONCAT` joins with no delimiter; CONCAT and TEXTJOIN always return one cell.
+
+      Next: prove it in real Excel with a 4-task project.

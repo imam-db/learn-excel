@@ -112,6 +112,84 @@ SOAL = [
 
 assert [predikat(r[2]) for r in DATA[:4]] == ["Sangat baik", "Cukup", "Baik", "Perlu pembinaan"]
 
+# ---------- versi Inggris (docs/specs/i18n.md): kasus global, USD ----------
+HEADER_EN = ["Name", "Branch", "Score", "Years"]
+DATA_EN = [
+    ["Alex", "NYC", 92, 6],
+    ["Bella", "BOS", 78, 2],
+    ["Chloe", "CHI", 85, 4],
+    ["David", "NYC", 66, 1],
+    ["Emma", "SEA", 88, 8],
+    ["Felix", "BOS", 95, 3],
+    ["Grace", "CHI", 71, 10],
+    ["Henry", "NYC", 59, 5],
+    ["Isla", "BOS", 81, 7],
+    ["Jack", "CHI", 74, 2],
+]
+CABANG_EN = {"NYC": "New York", "BOS": "Boston", "CHI": "Chicago"}
+
+
+def rating_en(skor):
+    return "Excellent" if skor >= 90 else "Good" if skor >= 80 else "Fair" if skor >= 70 else "Needs coaching"
+
+
+def rekomendasi_en(skor, masa):
+    return "Promote" if skor >= 80 and masa >= 3 else "Retain" if skor >= 80 else "Coach"
+
+
+SOAL_EN = [
+    {
+        "lembar": "Task1",
+        "judul": "Task 1 — Performance rating",
+        "tugas": "Show every employee's rating from their Score: 90 and up Excellent, 80 and up Good, 70 and up Fair, otherwise Needs coaching.",
+        "petunjuk": "Order the conditions from highest to lowest, and finish with TRUE: IFS(Data!C2:C11>=90, \"Excellent\", ..., TRUE, \"Needs coaching\").",
+        "header": ["Rating"],
+        "kolom_angka": [],
+        "hasil": [[rating_en(r[2])] for r in DATA_EN],
+        "urutan_penting": True,
+        "wajib_fungsi": ["IFS"],
+        "pesan_lulus": "Four levels without nested IFs.",
+    },
+    {
+        "lembar": "Task2",
+        "judul": "Task 2 — Branch name",
+        "tugas": "Turn each branch code into a city name: NYC New York, BOS Boston, CHI Chicago, any other code Other.",
+        "petunjuk": "SWITCH(Data!B2:B11, \"NYC\", \"New York\", \"BOS\", \"Boston\", \"CHI\", \"Chicago\", \"Other\"). The last argument without a pair is the default.",
+        "header": ["Branch name"],
+        "kolom_angka": [],
+        "hasil": [[CABANG_EN.get(r[1], "Other")] for r in DATA_EN],
+        "urutan_penting": True,
+        "wajib_fungsi": ["SWITCH"],
+        "pesan_lulus": "The SEA code is still handled, thanks to the default.",
+    },
+    {
+        "lembar": "Task3",
+        "judul": "Task 3 — Recommendation",
+        "tugas": "Give each employee a recommendation: Promote if Score is at least 80 AND Years is at least 3; Retain if Score is at least 80 but Years is lower; otherwise Coach.",
+        "petunjuk": "Two conditions at once on a range: multiply (Data!C2:C11>=80)*(Data!D2:D11>=3). The AND function doesn't work row by row.",
+        "header": ["Recommendation"],
+        "kolom_angka": [],
+        "hasil": [[rekomendasi_en(r[2], r[3])] for r in DATA_EN],
+        "urutan_penting": True,
+        "wajib_fungsi": ["IFS"],
+        "pesan_lulus": "Combined conditions per row, one formula for every employee.",
+    },
+    {
+        "lembar": "Task4",
+        "judul": "Task 4 — Loyalty bonus",
+        "tugas": "Calculate the loyalty bonus: 8 years and up 1000, 5 years and up 750, 3 years and up 500, otherwise 0.",
+        "petunjuk": "IFS can return numbers: IFS(Data!D2:D11>=8, 1000, ..., TRUE, 0).",
+        "header": ["Loyalty bonus"],
+        "kolom_angka": [1],
+        "hasil": [[1000 if r[3] >= 8 else 750 if r[3] >= 5 else 500 if r[3] >= 3 else 0] for r in DATA_EN],
+        "urutan_penting": True,
+        "wajib_fungsi": ["IFS"],
+        "pesan_lulus": "The bonus table is ready for payroll.",
+    },
+]
+
+assert [rating_en(r[2]) for r in DATA_EN[:4]] == ["Excellent", "Fair", "Good", "Needs coaching"]
+
 if __name__ == "__main__":
     jalankan(
         "modul-fondasi-365/03-ifs-switch",
@@ -126,5 +204,15 @@ if __name__ == "__main__":
             lebar_kolom=[10, 9, 8, 11],
             soal=SOAL,
             contoh="Lulus/tidak untuk satu pegawai:   =IF(Data!C2>=70; \"Lulus\"; \"Tidak\")",
+        ),
+        en=dict(
+            judul="IFS & SWITCH",
+            modul_label="Module 1 · Foundations 365 · Lesson 3",
+            header=HEADER_EN,
+            data=DATA_EN,
+            kolom_angka=[],
+            lebar_kolom=[10, 9, 8, 8],
+            soal=SOAL_EN,
+            contoh="Pass/fail for one employee:   =IF(Data!C2>=70, \"Pass\", \"Fail\")",
         ),
     )

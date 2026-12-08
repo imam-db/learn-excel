@@ -1,0 +1,189 @@
+judul: "Table & structured references: formulas that grow with your data"
+modul_label: "Module 1 · Foundations 365 · Lesson 1 of 4"
+ringkas: "Learn Excel Tables and structured references in Excel 365 with interactive cards: Sales[Qty] instead of D2:D11, Tables that grow on their own, calculated columns with [@Column], and Tables combined with FILTER, UNIQUE, and SORT. Ends with a project in real Excel."
+durasi: "About 12 min"
+tabel: Sales
+data:
+  - [Invoice, City, Product, Qty, Price]
+  - [INV-001, Boston, Arabica Coffee, 12, 17]
+  - [INV-002, Chicago, Green Tea, 30, 5]
+  - [INV-003, Denver, Robusta Coffee, 18, 14]
+  - [INV-004, Boston, Palm Sugar, 25, 6]
+  - [INV-005, Chicago, Arabica Coffee, 8, 17]
+  - [INV-006, Austin, Robusta Coffee, 15, 14]
+  - [INV-007, Denver, Green Tea, 40, 5]
+  - [INV-008, Boston, Robusta Coffee, 10, 14]
+  - [INV-009, Austin, Palm Sugar, 20, 6]
+  - [INV-010, Chicago, Palm Sugar, 22, 6]
+
+kartu:
+  - jenis: teks
+    judul: The formula that missed the new rows
+    isi: |
+      Every week, the warehouse clerk adds new invoices to the sales list. The total in the report uses `=SUM(D2:D11)`.
+
+      The problem: new rows below row 11 are **not counted**, and nobody notices until the number is wrong. The fix: turn the data into an **Excel Table**, then refer to its columns by name.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "A new invoice, **INV-011**, is added in row 12. What happens to `=SUM(D2:D11)`?"
+    lembar: {}
+    pilihan:
+      - teks: "It counts row 12 too"
+        alasan: "Unfortunately not. The range D2:D11 stops at row 11, whatever is below it."
+      - teks: "Nothing changes; row 12 is missed"
+        benar: true
+        alasan: "Exactly. A plain range doesn't know about new data. Tables and structured references fix that."
+      - teks: "It returns an error"
+        alasan: "No error, and that's the danger: the result looks reasonable but is too low."
+
+  - jenis: teks
+    judul: What is an Excel Table?
+    isi: |
+      A **Table** is a named range of data that Excel treats as one unit. To create one, click any cell in the data, press **Ctrl+T**, then give it a name under *Table Design* → *Table Name*.
+
+      The data on this sheet is already a Table named **Sales** (colored headers, banded rows). What you get:
+
+      - New rows typed right below it **join the Table** automatically.
+      - Columns can be referred to by **name** instead of address: `Sales[Qty]`.
+      - Formatting, filters, and column formulas carry over to new rows.
+
+      Tables have been around for a long time, but they really shine in Excel 365 because they combine with dynamic arrays (FILTER, UNIQUE, SORT).
+
+  - jenis: langkah
+    judul: Structured references
+    isi: The table name, then the column name in square brackets. Follow the steps.
+    langkah:
+      - teks: "`Sales[Qty]` means all the data in the Qty column of the Sales Table, without its header."
+        sorot: D2:D11
+        rumus: '=Sales[Qty]'
+      - teks: "Use it inside a function like any range: `=SUM(Sales[Qty])` = **200**."
+        sorot: D2:D11
+        rumus: '=SUM(Sales[Qty])'
+      - teks: "Several adjacent columns: `Sales[[City]:[Product]]`."
+        sorot: B2:C11
+        rumus: '=Sales[[City]:[Product]]'
+      - teks: "The table name alone (`Sales`) means all the data, and `Sales[#Headers]` means the header row."
+        sorot: A1:E1
+        rumus: '=Sales[#Headers]'
+
+  - jenis: langkah
+    judul: The Table grows
+    isi: "G2 contains `=SUM(D2:D11)` and I2 contains `=SUM(Sales[Qty])`. Watch what happens when new invoices come in."
+    dasar: '=SUM(D2:D11)'
+    langkah:
+      - teks: "Right now they match: **200**."
+        rumus: '=SUM(Sales[Qty])'
+      - teks: "Invoice **INV-011** (Qty 14) is typed in row 12. The Table grows at once, so I2 becomes **214**. G2 stays at 200 because `D2:D11` doesn't grow."
+        tambah_baris:
+          - [INV-011, Austin, Arabica Coffee, 14, 17]
+        sorot: A12:E12
+        rumus: '=SUM(Sales[Qty])'
+      - teks: "One more invoice, **INV-012** (Qty 6). I2: **220**. G2 is still 200, and nothing warns you."
+        tambah_baris:
+          - [INV-011, Austin, Arabica Coffee, 14, 17]
+          - [INV-012, Boston, Green Tea, 6, 5]
+        sorot: A12:E13
+        rumus: '=SUM(Sales[Qty])'
+
+  - jenis: teks
+    judul: How to write structured references
+    isi: |
+      | Reference | Meaning |
+      | --- | --- |
+      | `Sales` | All the Table's data, without headers |
+      | `Sales[Qty]` | One column |
+      | `Sales[[City]:[Product]]` | Several adjacent columns |
+      | `Sales[#Headers]` | The header row |
+      | `Sales[#All]` | Headers + data |
+      | `[@Qty]` | Qty **in the same row**, used inside the Table |
+
+      When you write a formula in Excel, just click the column and the structured reference is written for you. Column names with spaces still go inside square brackets, e.g. `Sales[Unit Price]`.
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: Build a formula for the **total sales value** (the sum of Qty × Price over all rows). Some pieces are decoys.
+    potongan: ['=SUM(', 'Sales[Qty]', '*', 'Sales[Price]', ')', 'D2:D11', 'Sales[City]']
+    jawaban: '=SUM(Sales[Qty]*Sales[Price])'
+    wajib_fungsi: ['[]']
+    penjelasan: "Column times column, then summed: $1,694. `D2:D11` gives the same answer today, but it doesn't grow."
+
+  - jenis: ketik
+    judul: Table + FILTER
+    tanya: Write a formula in G2 that shows every sale from **Boston** (all columns), using table references.
+    jawaban: '=FILTER(Sales,Sales[City]="Boston")'
+    wajib_fungsi: ['[]', FILTER]
+    petunjuk:
+      - "The array is the whole Table: just write `Sales`."
+      - "The condition: `Sales[City]=\"Boston\"`."
+    penjelasan: "Compare it with `=FILTER(A2:E11,B2:B11=\"Boston\")`: the Table version is easier to read and stays correct as the data grows."
+
+  - jenis: pilihan
+    judul: "Calculated columns: [@Column]"
+    tanya: "**Inside** the Table, you add a new column **Value** and type `=[@Qty]*[@Price]` in its first row. What happens?"
+    pilihan:
+      - teks: "The formula fills the whole column automatically, including future rows"
+        benar: true
+        alasan: "Right. This is called a **calculated column**. `[@Qty]` means the Qty in the same row, so each row calculates itself."
+      - teks: "Only the first row is filled; you have to drag the rest"
+        alasan: "That's how plain ranges behave. In a Table, the column formula fills itself."
+      - teks: "You get #SPILL! because there are many results"
+        alasan: "`[@Qty]*[@Price]` returns just one value per row, so nothing spills. What spills is `Sales[Qty]*Sales[Price]` outside the Table."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: The formula in G2 returns `#REF!`. Find the mistake, fix it, then press **Check**.
+    awal: '=SUM(Sales[Quantity])'
+    jawaban: '=SUM(Sales[Qty])'
+    wajib_fungsi: ['[]']
+    petunjuk:
+      - "Look at the column headers of the Sales Table again."
+      - "There's no column called Quantity. The one you mean is `Qty`."
+    penjelasan: "The column name must match its header exactly (upper or lower case doesn't matter). If you rename a column header in the Table, Excel updates every formula that refers to it automatically."
+
+  - jenis: ketik
+    judul: How many sales in Chicago?
+    tanya: Write a formula that returns **one number**, the count of sales in **Chicago**, using table references.
+    jawaban: '=COUNTIF(Sales[City],"Chicago")'
+    wajib_fungsi: ['[]']
+    petunjuk:
+      - "Use `COUNTIF(range, criteria)`."
+      - "The range is the City column: `Sales[City]`."
+    penjelasan: "There are 3 sales. Structured references work in any function that accepts a range."
+
+  - jenis: langkah
+    judul: A city list that's always up to date
+    isi: Table + UNIQUE + SORT. See what happens when a new city shows up.
+    langkah:
+      - teks: "`=SORT(UNIQUE(Sales[City]))`: four cities, sorted A to Z."
+        rumus: '=SORT(UNIQUE(Sales[City]))'
+      - teks: "A new invoice from **Seattle** is added. The Table grows, and Seattle joins the list at once, without touching the formula."
+        tambah_baris:
+          - [INV-011, Seattle, Green Tea, 16, 5]
+        sorot: A12:E12
+        rumus: '=SORT(UNIQUE(Sales[City]))'
+
+  - jenis: teks
+    judul: "Free lab: Tables + dynamic arrays"
+    isi: |
+      Try the examples below, or type your own formula. On this sheet, `[@Qty]` in G2 means the Qty in row 2.
+    lembar:
+      rumus: '=SORTBY(Sales,Sales[Qty]*Sales[Price],-1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Sorted by largest value", rumus: '=SORTBY(Sales,Sales[Qty]*Sales[Price],-1)'}
+        - {label: "Value of each sale", rumus: '=Sales[Qty]*Sales[Price]'}
+        - {label: "Headers + data", rumus: '=Sales[#All]'}
+        - {label: "City of invoice INV-007", rumus: '=XLOOKUP("INV-007",Sales[Invoice],Sales[City])'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - **Ctrl+T** turns data into a Table; name it under *Table Design*.
+      - `Sales[Qty]` refers to a column by name, and grows as rows are added.
+      - `Sales` = all the data, `[#Headers]` = headers, `[[City]:[Product]]` = several columns.
+      - `[@Qty]` = the same row, for calculated columns inside the Table.
+      - Table + FILTER/UNIQUE/SORT = reports that don't need editing when the data grows.
+
+      Next: prove it in real Excel with a 4-task project. The project file already contains a Table named Sales.
