@@ -1,0 +1,75 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_let_lambda.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: rumus-lanjutan-01-let-lambda
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [300000]
+      - [486000.0]
+      - [320000]
+      - [495000.0]
+      - [450000]
+      - [450000]
+      - [630000.0]
+      - [300000]
+      - [480000]
+      - [453600.0]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["LET"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu nama untuk nilai kotor, dan aturan diskonnya terbaca seperti kalimat."
+      petunjuk: "LET(kotor; Data!C2:C11*Data!D2:D11; IF(kotor>=500000; kotor*90%; kotor))"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["ORD-102", 486000.0]
+      - ["ORD-104", 495000.0]
+      - ["ORD-107", 630000.0]
+      - ["ORD-109", 480000]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["LET", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Nilai bersih dihitung sekali dan dipakai dua kali: di hasil dan di syarat."
+      petunjuk: "Beri nama nilai kotor, lalu nilai bersih (memakai kotor), lalu FILTER(HSTACK(Data!A2:A11; bersih); bersih>=480000)."
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Standar"]
+      - ["Besar"]
+      - ["Standar"]
+      - ["Besar"]
+      - ["Grosir"]
+      - ["Standar"]
+      - ["Besar"]
+      - ["Standar"]
+      - ["Grosir"]
+      - ["Standar"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["LAMBDA"]   # dicek di teks rumus
+    pesan:
+      lulus: "Fungsi buatanmu yang pertama. Simpan di Name Manager, dan seluruh workbook bisa memakainya."
+      petunjuk: "LAMBDA(qty; IFS(qty>=40; \"Grosir\"; qty>=20; \"Besar\"; TRUE; \"Standar\"))(Data!C2:C11)"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Biasa"]
+      - ["Biasa"]
+      - ["Biasa"]
+      - ["Prioritas"]
+      - ["Biasa"]
+      - ["Biasa"]
+      - ["Prioritas"]
+      - ["Biasa"]
+      - ["Biasa"]
+      - ["Biasa"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MAP", "LAMBDA"]   # dicek di teks rumus
+    pesan:
+      lulus: "MAP memberi LAMBDA satu Qty dan satu Harga setiap kali, jadi AND bekerja per baris."
+      petunjuk: "MAP(Data!C2:C11; Data!D2:D11; LAMBDA(q; h; IF(AND(q>=20; h>=20000); \"Prioritas\"; \"Biasa\")))"

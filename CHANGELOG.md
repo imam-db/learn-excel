@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Pelajaran LET & LAMBDA (16 kartu + proyek 4 soal, en dan id) di modul baru Rumus lanjutan; LET, LAMBDA, MAP, AND, OR di mesin rumus; penilai menerima LAMBDA dari Name Manager | [pelajaran-let-lambda](docs/specs/pelajaran-let-lambda.md) |
 | 2026-12-08 | — | Catatan pemisah argumen di halaman referensi mengikuti bahasa isi referensi (koma untuk versi Inggris) | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | CSP mengizinkan Cloudflare Web Analytics, yang sebelumnya diblokir di setiap halaman | [deploy](docs/specs/deploy.md) |
 | 2026-12-08 | — | Slug URL pelajaran migrasi berbahasa Inggris (`vlookup-to-xlookup`, `cse-to-dynamic-arrays`); slug lama dialihkan 301, progres tetap | [i18n](docs/specs/i18n.md), [0013](docs/adr/0013-slug-pelajaran-terpisah-dari-kunci-progres.md) |
@@ -43,6 +44,19 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Pelajaran LET & LAMBDA
+
+### Ditambah
+- Modul 4 **Advanced formulas / Rumus lanjutan** (`/learn/advanced-formulas`) dengan pelajaran **LET & LAMBDA** (`let-lambda`), 16 kartu dalam bahasa Inggris dan Indonesia. Pelajaran ini mengajarkan memberi nama perhitungan dengan LET, membuat dan memanggil fungsi sendiri dengan LAMBDA, menyimpannya di Name Manager, dan MAP + LAMBDA supaya AND/OR bekerja per baris. Kasus: pesanan grosir (USD di versi Inggris, rupiah di versi Indonesia).
+- Proyek 4 soal (`scripts/buat_soal_let_lambda.py`): nilai bersih dengan LET, pesanan besar dengan LET + FILTER, label ukuran pesanan dengan LAMBDA, dan pesanan prioritas dengan MAP + LAMBDA + AND.
+- Mesin rumus: LET (nama bertingkat), LAMBDA (dipanggil langsung, disimpan di LET lalu dipanggil dengan namanya, closure), MAP, AND, OR. LAMBDA yang tidak dipanggil menghasilkan `#CALC!`; nama yang salah eja atau mirip alamat sel menghasilkan `#NAME?` dengan penjelasan.
+- Penilai: `wajib_fungsi: [LAMBDA]` juga terpenuhi bila rumus memanggil nama di Name Manager yang isinya LAMBDA.
+- Tes: rumus acuan proyek kedua bahasa, 16 kasus mesin LET/LAMBDA/MAP, dan penilaian LAMBDA langsung maupun lewat Name Manager.
+
+### Diubah
+- Pesan error mesin yang sudah spesifik tidak lagi diganti penjelasan umum kode errornya (mis. `#CALC!` dari LAMBDA tidak dijelaskan sebagai FILTER kosong).
+- Daftar fungsi "belum didukung" di pesan error: LET dan LAMBDA keluar; BYROW, BYCOL, REDUCE, SCAN, MAKEARRAY masuk.
 
 ## 2026-12-08 — Catatan pemisah argumen di referensi mengikuti bahasa isi
 

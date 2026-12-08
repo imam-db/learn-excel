@@ -1,0 +1,75 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_let_lambda.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: rumus-lanjutan-01-let-lambda
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [300]
+      - [486.0]
+      - [320]
+      - [495.0]
+      - [450]
+      - [450]
+      - [630.0]
+      - [300]
+      - [480]
+      - [453.6]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["LET"]   # dicek di teks rumus
+    pesan:
+      lulus: "One name for the gross, and the discount rule reads like a sentence."
+      petunjuk: "LET(gross, Data!C2:C11*Data!D2:D11, IF(gross>=500, gross*90%, gross))"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["ORD-102", 486.0]
+      - ["ORD-104", 495.0]
+      - ["ORD-107", 630.0]
+      - ["ORD-109", 480]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["LET", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "The net amount is calculated once and used twice: in the result and in the condition."
+      petunjuk: "Name the gross, then the net (using the gross), then FILTER(HSTACK(Data!A2:A11, net), net>=480)."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Standard"]
+      - ["Large"]
+      - ["Standard"]
+      - ["Large"]
+      - ["Bulk"]
+      - ["Standard"]
+      - ["Large"]
+      - ["Standard"]
+      - ["Bulk"]
+      - ["Standard"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["LAMBDA"]   # dicek di teks rumus
+    pesan:
+      lulus: "Your first function of your own. Save it in Name Manager and the whole workbook can use it."
+      petunjuk: "LAMBDA(qty, IFS(qty>=40, \"Bulk\", qty>=20, \"Large\", TRUE, \"Standard\"))(Data!C2:C11)"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Normal"]
+      - ["Normal"]
+      - ["Normal"]
+      - ["Priority"]
+      - ["Normal"]
+      - ["Normal"]
+      - ["Priority"]
+      - ["Normal"]
+      - ["Normal"]
+      - ["Normal"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MAP", "LAMBDA"]   # dicek di teks rumus
+    pesan:
+      lulus: "MAP hands the LAMBDA one Qty and one Price at a time, so AND works on each row."
+      petunjuk: "MAP(Data!C2:C11, Data!D2:D11, LAMBDA(q, p, IF(AND(q>=20, p>=20), \"Priority\", \"Normal\")))"

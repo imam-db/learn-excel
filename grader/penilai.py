@@ -138,6 +138,17 @@ def _wajib_kurang(rumus: str, wajib: list[str]) -> list[str]:
     return kurang
 
 
+def _nama_lambda(wb, ws) -> set[str]:
+    """Nama terdefinisi (Name Manager) yang isinya LAMBDA, mis. OrderSize = LAMBDA(qty, ...).
+    Memanggil nama seperti itu di sel dihitung sebagai memakai LAMBDA (docs/specs/pelajaran-let-lambda.md)."""
+    nama = set()
+    for daftar in (getattr(wb, "defined_names", {}), getattr(ws, "defined_names", {})):
+        for n, dn in daftar.items():
+            if "LAMBDA(" in _bersihkan(dn.attr_text or "").upper():
+                nama.add(n.upper())
+    return nama
+
+
 def _area(ws_v, anchor, nilai_formula):
     """Kembalikan nilai area hasil sebagai list baris."""
     if isinstance(nilai_formula, ArrayFormula) and nilai_formula.ref:
@@ -269,6 +280,8 @@ def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal
         return gagal("isi_beda", _("The number of rows and columns is right, but the values don't match yet. Check the values you compare."))
 
     kurang = _wajib_kurang(rumus, soal.get("wajib_fungsi", []))
+    if "LAMBDA" in kurang and _fungsi_dipakai(rumus) & _nama_lambda(wb_f, ws_f):
+        kurang.remove("LAMBDA")
     if "[]" in kurang:
         return gagal("fungsi_wajib", _("The result is right, but this task must use a table reference (e.g. TableName[Column]), not cell addresses."), False)
     if "#" in kurang:

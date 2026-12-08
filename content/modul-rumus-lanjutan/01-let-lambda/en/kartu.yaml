@@ -1,0 +1,223 @@
+judul: "LET & LAMBDA: name your steps, build your own functions"
+modul_label: "Module 4 · Advanced formulas · Lesson 1 of 1"
+ringkas: "Learn LET, LAMBDA, and MAP in Excel 365 with interactive cards: name a repeated calculation once, read long formulas step by step, build and call your own function, save it in Name Manager, and use AND row by row inside MAP. Ends with a project in real Excel."
+durasi: "About 15 min"
+data:
+  - [Order, Customer, Qty, Price]
+  - [ORD-101, Apex Foods, 12, 25]
+  - [ORD-102, Blue Harbor, 30, 18]
+  - [ORD-103, Cedar Cafe, 8, 40]
+  - [ORD-104, Apex Foods, 25, 22]
+  - [ORD-105, Delta Market, 50, 9]
+  - [ORD-106, Elm Bakery, 15, 30]
+  - [ORD-107, Blue Harbor, 20, 35]
+  - [ORD-108, Cedar Cafe, 5, 60]
+  - [ORD-109, Delta Market, 40, 12]
+  - [ORD-110, Elm Bakery, 18, 28]
+
+kartu:
+  - jenis: teks
+    judul: Wholesale orders
+    isi: |
+      A wholesaler gives **10% off** any order whose gross amount (**Qty × Price**) is $500 or more. Without LET, the net amount formula repeats the same multiplication three times:
+
+      ```
+      =IF(C2:C11*D2:D11>=500, C2:C11*D2:D11*90%, C2:C11*D2:D11)
+      ```
+
+      It works, but it's hard to read, and if the rule changes you have to fix it in three places. In this lesson you'll learn **LET** to name a calculation once, and **LAMBDA** to turn a calculation into a function of your own.
+    lembar:
+      rumus: '=IF(C2:C11*D2:D11>=500,C2:C11*D2:D11*90%,C2:C11*D2:D11)'
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "Order **ORD-107** is 20 units at $35. What is its net amount?"
+    pilihan:
+      - teks: "630"
+        benar: true
+        alasan: "Right. The gross is 20 × 35 = 700, which reaches 500, so it gets 10% off: 700 × 90% = 630."
+      - teks: "700"
+        alasan: "700 is the gross. It's 500 or more, so the 10% discount applies."
+      - teks: "690"
+        alasan: "The discount is 10% of the amount (70), not a flat $10."
+
+  - jenis: teks
+    judul: "LET: give a calculation a name"
+    isi: |
+      ```
+      =LET(name1, value1, [name2, value2, …], calculation)
+      ```
+
+      | Part | Meaning |
+      | --- | --- |
+      | `name1` | A name you choose, e.g. `gross`. Letters, no spaces, and it must not look like a cell address (`tax1` is a cell) |
+      | `value1` | What the name stands for: a number, a range, or a formula |
+      | `calculation` | The last argument: the formula that uses the names. This is the result |
+
+      With LET, the discount formula becomes:
+
+      ```
+      =LET(gross, C2:C11*D2:D11, IF(gross>=500, gross*90%, gross))
+      ```
+
+      Excel calculates `gross` **once**, so long formulas also get faster. LET is available in Excel 365, Excel 2021 and later, and Excel for the web.
+    lembar:
+      rumus: '=LET(gross,C2:C11*D2:D11,IF(gross>=500,gross*90%,gross))'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Reading a LET formula
+    isi: "Read LET from left to right: first the names, then the calculation."
+    langkah:
+      - teks: "The value of `gross` uses two columns: **Qty** and **Price**."
+        sorot: C2:D11
+      - teks: "`gross` is `C2:C11*D2:D11`: one gross amount per order."
+        rumus: '=LET(gross,C2:C11*D2:D11,gross)'
+      - teks: "The calculation tests `gross>=500`. These orders get the discount."
+        uji: {rumus: 'C2:C11*D2:D11>=500', di: C2:C11}
+      - teks: "The full formula: `IF(gross>=500, gross*90%, gross)`. One name, used three times."
+        rumus: '=LET(gross,C2:C11*D2:D11,IF(gross>=500,gross*90%,gross))'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Shipping is free when the gross is **$400 or more**; otherwise add **$25**. Write a formula in F2 that names the gross with LET and returns the amount including shipping for every order."
+    jawaban: '=LET(gross,C2:C11*D2:D11,IF(gross>=400,gross,gross+25))'
+    wajib_fungsi: [LET]
+    petunjuk:
+      - "Start with `=LET(gross,C2:C11*D2:D11,` …"
+      - "The calculation: `IF(gross>=400,gross,gross+25)`, then close the bracket."
+    penjelasan: "Each name in LET only exists inside that formula. Another cell can use the name `gross` for something else."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula in F2 returns `#NAME?`. Fix it so it shows the net amount of every order, then press **Check**."
+    awal: '=LET(gross,C2:C11*D2:D11,IF(gros>=500,gross*90%,gross))'
+    jawaban: '=LET(gross,C2:C11*D2:D11,IF(gross>=500,gross*90%,gross))'
+    wajib_fungsi: [LET]
+    petunjuk:
+      - "Compare the name in the first argument with the names in the calculation."
+      - "`gros` is missing an s. Every name in the calculation must be spelled exactly like the name you defined."
+    penjelasan: "`#NAME?` in a LET formula almost always means a misspelled name. Upper and lower case don't matter, but every letter does."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that lists the order numbers with a gross of **500 or more**, using LET. Some pieces are decoys."
+    potongan: ['=LET(', 'gross', ',', 'C2:C11*D2:D11', ',', 'FILTER(', 'A2:A11', ',', 'gross>=500', ')', ')', 'C2:C11']
+    jawaban: '=LET(gross,C2:C11*D2:D11,FILTER(A2:A11,gross>=500))'
+    penjelasan: "LET works with any function. The name `gross` becomes the FILTER condition."
+
+  - jenis: teks
+    judul: "LAMBDA: your own function"
+    isi: |
+      LET names a **value**. **LAMBDA** names a **calculation** whose inputs you fill in later:
+
+      ```
+      =LAMBDA(parameter1, [parameter2, …], calculation)
+      ```
+
+      To try it right away in a cell, put the values in a second pair of brackets right after it:
+
+      ```
+      =LAMBDA(qty, price, qty*price)(C2:C11, D2:D11)
+      ```
+
+      `qty` gets `C2:C11`, `price` gets `D2:D11`, and the calculation runs. LAMBDA is available in Excel 365, Excel 2024, and Excel for the web.
+    lembar:
+      rumus: '=LAMBDA(qty,price,qty*price)(C2:C11,D2:D11)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Calling a LAMBDA
+    langkah:
+      - teks: "A LAMBDA with no values to work on returns `#CALC!`. It's a function that hasn't been called yet."
+        rumus: '=LAMBDA(x,x*2)'
+        harap_error: "#CALC!"
+      - teks: "Add the values in brackets: `(C2)`. Now `x` is 12, and the result is 24."
+        rumus: '=LAMBDA(x,x*2)(C2)'
+      - teks: "Give it the whole Qty column and the result spills for every order."
+        rumus: '=LAMBDA(x,x*2)(C2:C11)'
+
+  - jenis: ketik
+    judul: Write a LAMBDA
+    tanya: "Write a LAMBDA in F2 with one parameter, `price`, that returns the price including **10% sales tax**, and call it with the Price column."
+    jawaban: '=LAMBDA(price,price*110%)(D2:D11)'
+    wajib_fungsi: [LAMBDA]
+    petunjuk:
+      - "The function: `LAMBDA(price,price*110%)`."
+      - "Call it right away: add `(D2:D11)` after it."
+    penjelasan: "`price*(1+10%)` gives the same result. The parameter name is up to you, as long as the calculation uses the same name."
+
+  - jenis: teks
+    judul: Save it in Name Manager
+    isi: |
+      A LAMBDA really pays off once it has a name. In Excel:
+
+      1. **Formulas** → **Name Manager** → **New**.
+      2. Name: `PlusTax`. Refers to: `=LAMBDA(price, price*110%)`.
+      3. Now any cell in the workbook can use `=PlusTax(D2)` or `=PlusTax(D2:D11)`, like a built-in function.
+
+      Test a LAMBDA in a cell first (with values in brackets, as you just did), then copy it into Name Manager once it's right. In this lesson's practice sheet you call LAMBDA directly; in the Excel project both ways are accepted.
+
+  - jenis: pilihan
+    judul: AND on a range
+    tanya: "What does `=AND(C2:C11>=20,D2:D11>=20)` return?"
+    pilihan:
+      - teks: "A single FALSE"
+        benar: true
+        alasan: "Right. AND combines **all** the values into one answer. Not every order has Qty ≥ 20 and Price ≥ 20, so the result is one FALSE, not one per row."
+      - teks: "Ten TRUE/FALSE values, one per order"
+        alasan: "That's what you'd want, but AND doesn't work row by row. It collapses everything into one TRUE/FALSE."
+      - teks: "#VALUE!"
+        alasan: "No error. AND accepts ranges, but it returns only one value for all of them together."
+
+  - jenis: teks
+    judul: "MAP: one row at a time"
+    isi: |
+      **MAP** calls a LAMBDA once for **each value** in the arrays you give it:
+
+      ```
+      =MAP(C2:C11, D2:D11, LAMBDA(q, p, IF(AND(q>=20, p>=20), "Priority", "Normal")))
+      ```
+
+      For each order, `q` is one Qty and `p` is one Price, so `AND` sees single values and works per row. Give the LAMBDA one parameter per array. MAP is available in Excel 365, Excel 2024, and Excel for the web.
+    lembar:
+      rumus: '=MAP(C2:C11,D2:D11,LAMBDA(q,p,IF(AND(q>=20,p>=20),"Priority","Normal")))'
+      bisa_ubah: true
+
+  - jenis: ketik
+    judul: Orders to check
+    tanya: "Write a formula in F2 with MAP and LAMBDA: show `Check` when an order's Qty is **under 10** OR its Price is **$50 or more**, otherwise `OK`."
+    jawaban: '=MAP(C2:C11,D2:D11,LAMBDA(q,p,IF(OR(q<10,p>=50),"Check","OK")))'
+    wajib_fungsi: [MAP, LAMBDA]
+    petunjuk:
+      - "Start with `=MAP(C2:C11,D2:D11,LAMBDA(q,p,` …"
+      - "Inside: `IF(OR(q<10,p>=50),\"Check\",\"OK\")`, then close all three brackets."
+    penjelasan: "Two orders need checking: ORD-103 (8 units) and ORD-108 (5 units at $60). Without MAP you'd write `(C2:C11<10)+(D2:D11>=50)`, which also works, but MAP lets you use ordinary functions like AND and OR."
+
+  - jenis: teks
+    judul: "Free lab: LET, LAMBDA, and MAP"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - LET can hold several names, and a later name can use an earlier one.
+      - A LAMBDA stored in LET can be called by its name.
+      - Combine with `HSTACK` to show the order number next to the result.
+    lembar:
+      rumus: '=LET(gross,C2:C11*D2:D11,net,IF(gross>=500,gross*90%,gross),HSTACK(A2:A11,gross,net))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Gross and net side by side", rumus: '=LET(gross,C2:C11*D2:D11,net,IF(gross>=500,gross*90%,gross),HSTACK(A2:A11,gross,net))'}
+        - {label: "Large orders, net amount", rumus: '=LET(gross,C2:C11*D2:D11,net,IF(gross>=500,gross*90%,gross),FILTER(HSTACK(A2:A11,net),net>=480))'}
+        - {label: "LAMBDA stored in LET", rumus: '=LET(PlusTax,LAMBDA(price,price*110%),HSTACK(A2:A11,PlusTax(D2:D11)))'}
+        - {label: "Order size", rumus: '=LAMBDA(qty,IFS(qty>=40,"Bulk",qty>=20,"Large",TRUE,"Standard"))(C2:C11)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `LET(name, value, …, calculation)`: name a value once and use it many times. Tidier, and faster.
+      - A name that's misspelled in the calculation gives `#NAME?`.
+      - `LAMBDA(parameter, …, calculation)`: a function of your own. Test it with values in brackets, e.g. `LAMBDA(x, x*2)(C2:C11)`.
+      - Save a LAMBDA in **Name Manager** to use it by name across the workbook.
+      - `AND`/`OR` on ranges return one value. Inside `MAP(…, LAMBDA(…))` they work one row at a time.
+
+      Next: prove it in real Excel with a 4-task project.

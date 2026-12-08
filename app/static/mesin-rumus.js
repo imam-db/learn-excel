@@ -390,10 +390,42 @@ const FN = {
   COUNT(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") n++; return S(n); },
   ROWS(args){ nargs("ROWS",args,1,1); return S(args[0].r); },
   COLUMNS(args){ nargs("COLUMNS",args,1,1); return S(args[0].c); },
+  // AND/OR menggabungkan SEMUA nilai menjadi satu TRUE/FALSE, juga pada rentang (seperti Excel).
+  // Per baris: pakai * / + (pelajaran IFS) atau MAP + LAMBDA (pelajaran LET & LAMBDA).
+  AND(args){ return S(nilaiLogika("AND",args).every(Boolean)); },
+  OR(args){ return S(nilaiLogika("OR",args).some(Boolean)); },
+  MAP(args){
+    if(args.length<2) throw new XErr("#ERR",tr("MAP needs at least one array and a LAMBDA, e.g. MAP(C2:C11, LAMBDA(q, q*2))."));
+    const f=args[args.length-1], larik=args.slice(0,-1);
+    if(!f||!f.lambda) throw new XErr("#VALUE!",tr("The last MAP argument must be a LAMBDA, e.g. LAMBDA(q, q*2)."));
+    if(larik.some(a=>a===null||a.lambda)) throw new XErr("#ERR",tr("Every MAP argument before the LAMBDA must be an array or range."));
+    if(f.n!==larik.length) throw new XErr("#VALUE!",tr("The LAMBDA has %(n)s parameters, but MAP passes it %(m)s arrays. Give it one parameter per array.", {n: f.n, m: larik.length}));
+    return perSel("MAP",larik,v=>{
+      const h=f.panggil(v.map(S));
+      if(h.lambda||h.r!==1||h.c!==1) throw pesanSendiri(new XErr("#CALC!",tr("Inside MAP, the LAMBDA must return a single value for each cell.")));
+      return h.d[0][0];
+    });
+  },
 };
+/** Nilai TRUE/FALSE untuk AND/OR: di rentang, teks dan sel kosong diabaikan; nilai tunggal berupa teks ditolak. */
+function nilaiLogika(nama,args){
+  if(!args.length||args.some(a=>a===null)) throw new XErr("#ERR",tr("One of the %(nama)s arguments is empty.", {nama}));
+  const out=[];
+  for(const a of args){ const tunggal=a.r===1&&a.c===1;
+    for(const row of a.d) for(const v of row){
+      if(typeof v==="string"&&KODE_GALAT.has(v)) throw new XErr(v,tr("There is a %(v)s in the data being calculated.", {v}));
+      if(typeof v==="boolean"||typeof v==="number") out.push(typeof v==="boolean"?v:v!==0);
+      else if(tunggal&&v!==null) throw new XErr("#VALUE!",tr("%(nama)s needs TRUE/FALSE values, not the text \"%(x)s\".", {nama, x: v}));
+    } }
+  if(!out.length) throw new XErr("#VALUE!",tr("%(nama)s found no TRUE/FALSE values.", {nama}));
+  return out;
+}
+/** Tandai error yang pesannya sudah spesifik, supaya explain() tidak menggantinya dengan pesan umum kode itu. */
+const pesanSendiri = e => { e.pesanSendiri=true; return e; };
 
 function evaluate(src, grid){
   const toks=tokenize(src); let p=0;
+  let lingkup=new Map();  // nama LET dan parameter LAMBDA (huruf besar) -> nilai
   const peek=()=>toks[p], next=()=>toks[p++];
   const isOp=v=>peek()&&peek().t==="op"&&peek().v===v;
   const expect=t=>{ const k=next(); if(!k||k.t!==t) throw new XErr("#ERR", t===")"?tr("A closing bracket ) is missing."):tr("Expected \"%(x)s\".", {x: t})); };
@@ -430,6 +462,10 @@ function evaluate(src, grid){
     if(t.t==="("){ const v=expr(); expect(")"); return v; }
     if(t.t==="name"){
       if(peek()&&peek().t==="("){
+        if(t.v==="LET") return bacaLet();
+        if(t.v==="LAMBDA") return bacaLambda();
+        const f=lingkup.get(t.v);
+        if(f&&f.lambda) return f.panggil(argumenPanggil());
         next(); const args=[];
         const kosong=()=>peek()&&(peek().t===","||peek().t===")");
         // IFERROR: error di argumen pertama ditangkap (kecuali salah tulis rumus), lalu lanjut membaca setelah argumen itu
@@ -442,19 +478,85 @@ function evaluate(src, grid){
         };
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:argumen(0)); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:argumen(args.length)); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","LET","LAMBDA","CHOOSEROWS","GROUPBY","TEXTSPLIT"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
+        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","GROUPBY","TEXTSPLIT","BYROW","BYCOL","REDUCE","SCAN","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
         if(args[0]===null) throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
         try { return FN[t.v](args); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",tr("One of the %(x)s arguments is empty or incomplete.", {x: t.v})); }
       }
+      if(lingkup.has(t.v)) return lingkup.get(t.v);
       if(t.v==="TRUE") return S(true); if(t.v==="FALSE") return S(false);
       if(grid.tabel&&grid.tabel[t.v.toLowerCase()]){ const T=grid.tabel[t.v.toLowerCase()]; const d=[]; for(let r=T.r1;r<=T.r2;r++){ d.push(grid[r].slice(T.c1,T.c2+1)); } return {r:d.length,c:d[0].length,d}; }
+      if(lingkup.size) throw new XErr("#NAME?",tr("\"%(x)s\" isn't one of the names defined in LET or LAMBDA (%(nama)s). Check the spelling; text must be in quotes.", {x: t.asli, nama: [...lingkup.keys()].map(k=>k.toLowerCase()).join(", ")}));
       throw new XErr("#NAME?",tr("\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\".", {x: t.v}));
     }
     throw new XErr("#ERR",tr("Unexpected \"%(x)s\" here.", {x: t.v||t.t}));
   }
+  /* ---------- LET & LAMBDA (docs/specs/pelajaran-let-lambda.md) ---------- */
+  const NAMA_SEL = trN("Names in LET and LAMBDA can't look like a cell address (%(x)s). Use a name such as rate or tax_rate.");
+  // posisi token: nama diikuti koma = nama LET / parameter LAMBDA
+  const namaLalu = () => peek()&&peek().t==="name"&&toks[p+1]&&toks[p+1].t===",";
+  const cekNamaSel = () => { if(peek()&&peek().t==="ref"&&toks[p+1]&&toks[p+1].t===",") throw new XErr("#NAME?",tr(NAMA_SEL, {x: peek().txt})); };
+  function bacaLet(){
+    next();  // "("
+    const lama=lingkup; lingkup=new Map(lingkup);
+    try {
+      let pasangan=0;
+      for(cekNamaSel(); namaLalu(); cekNamaSel()){
+        const nama=next().v; next();
+        if(peek()&&(peek().t===","||peek().t===")")) throw new XErr("#ERR",tr("The name %(x)s in LET has no value.", {x: nama}));
+        lingkup.set(nama, expr()); pasangan++;
+        if(!(peek()&&peek().t===",")) throw new XErr("#ERR",tr("LET needs a final calculation after the last name and value."));
+        next();
+      }
+      if(!pasangan) throw new XErr("#ERR",tr("LET needs at least one name,value pair, then a calculation, e.g. LET(x, 5, x*2)."));
+      const v=expr(); expect(")"); return v;
+    } finally { lingkup=lama; }
+  }
+  function argumenPanggil(){
+    next();  // "("
+    const args=[];
+    if(peek()&&peek().t===")"){ next(); return args; }
+    for(;;){
+      if(peek()&&(peek().t===","||peek().t===")")) throw new XErr("#ERR",tr("One of the values passed to the LAMBDA is empty."));
+      args.push(expr());
+      if(peek()&&peek().t===","){ next(); continue; }
+      expect(")"); return args;
+    }
+  }
+  function bacaLambda(){
+    next();  // "("
+    const param=[];
+    for(cekNamaSel(); namaLalu(); cekNamaSel()){ param.push(next().v); next(); }
+    const mulai=p; let akhir=-1;
+    for(let k=p,d=0;k < toks.length;k++){
+      const u=toks[k];
+      if(u.t==="(") d++;
+      else if(u.t===")"){ if(d===0){ akhir=k; break; } d--; }
+      else if(u.t===","&&d===0) throw new XErr("#ERR",tr("LAMBDA parameters must be names, e.g. LAMBDA(qty, price, qty*price)."));
+    }
+    if(akhir<0) throw new XErr("#ERR",tr("A closing bracket ) is missing."));
+    if(akhir===mulai) throw new XErr("#ERR",tr("LAMBDA needs a calculation as its last argument, e.g. LAMBDA(x, x*2)."));
+    p=akhir+1;
+    const tangkap=new Map(lingkup);  // closure: nama yang ada saat LAMBDA dibuat
+    // r/c/d: bila LAMBDA ikut dihitung tanpa dipanggil, nilainya #CALC! seperti Excel
+    const L={lambda:true, n:param.length, r:1, c:1, d:[["#CALC!"]]};
+    L.panggil=args=>{
+      if(args.length!==param.length) throw new XErr("#VALUE!",tr("This LAMBDA expects %(n)s value(s), but it was given %(m)s.", {n: param.length, m: args.length}));
+      const simpanP=p, simpanL=lingkup;
+      lingkup=new Map(tangkap); param.forEach((nama,i)=>lingkup.set(nama,args[i]));
+      p=mulai;
+      try {
+        const v=expr();
+        if(p!==akhir) throw new XErr("#ERR",tr("There is something left over at the end of the formula. Check the brackets and argument separators."));
+        return v;
+      } finally { p=simpanP; lingkup=simpanL; }
+    };
+    if(peek()&&peek().t==="(") return L.panggil(argumenPanggil());
+    return L;
+  }
   const v=expr();
   if(p < toks.length) throw new XErr("#ERR", toks[p].t===")"?tr("There is an extra closing bracket )."):tr("There is something left over at the end of the formula. Check the brackets and argument separators."));
+  if(v.lambda) throw pesanSendiri(new XErr("#CALC!",tr("A LAMBDA on its own returns #CALC!. Call it by adding the values in brackets, e.g. =LAMBDA(x, x*2)(C2:C11).")));
   return v;
 }
 
@@ -465,7 +567,7 @@ const EXPLAIN = {
 const EXPLAIN_TAMBAHAN = {
   "#N/A": trN("For XLOOKUP, fill in the fourth argument (if_not_found), e.g. ,\"Not found\"."),
 };
-const explain = e => (EXPLAIN[e.code] ? tr(EXPLAIN[e.code]) : EXPLAIN_TAMBAHAN[e.code] && !e.tanpaTambahan ? e.message+" "+tr(EXPLAIN_TAMBAHAN[e.code]) : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
+const explain = e => (e.pesanSendiri ? e.message : EXPLAIN[e.code] ? tr(EXPLAIN[e.code]) : EXPLAIN_TAMBAHAN[e.code] && !e.tanpaTambahan ? e.message+" "+tr(EXPLAIN_TAMBAHAN[e.code]) : e.message) + (e.code==="#CALC!"||e.code==="#SPILL!" ? "" : "");
 
 
 /** Ukuran lembar mini (lembar-mini.js); hasil rumus mulai di baris 2 kolom setelah data + 1 kolom jeda.

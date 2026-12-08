@@ -94,6 +94,12 @@ RUMUS_ID = {
         "Soal3": "=HSTACK(SEQUENCE(10);SORT(A2:C11;3;-1))",
         "Soal4": "=HSTACK(SEQUENCE(12);SEQUENCE(12;1;750000;750000))",
     },
+    "modul-rumus-lanjutan/01-let-lambda": {
+        "Soal1": "=LET(kotor;C2:C11*D2:D11;IF(kotor>=500000;kotor*90%;kotor))",
+        "Soal2": "=LET(kotor;C2:C11*D2:D11;bersih;IF(kotor>=500000;kotor*90%;kotor);FILTER(HSTACK(A2:A11;bersih);bersih>=480000))",
+        "Soal3": '=LAMBDA(qty;IFS(qty>=40;"Grosir";qty>=20;"Besar";TRUE;"Standar"))(C2:C11)',
+        "Soal4": '=MAP(C2:C11;D2:D11;LAMBDA(q;h;IF(AND(q>=20;h>=20000);"Prioritas";"Biasa")))',
+    },
 }
 
 RUMUS_EN = {
@@ -169,6 +175,12 @@ RUMUS_EN = {
         "Task3": '=HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13),C2:C13,"Feb"))',
         "Task4": "=SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13),C2:C13,TRANSPOSE(UNIQUE(C2:C13)))",
     },
+    "modul-rumus-lanjutan/01-let-lambda": {
+        "Task1": "=LET(gross,C2:C11*D2:D11,IF(gross>=500,gross*90%,gross))",
+        "Task2": "=LET(gross,C2:C11*D2:D11,net,IF(gross>=500,gross*90%,gross),FILTER(HSTACK(A2:A11,net),net>=480))",
+        "Task3": '=LAMBDA(qty,IFS(qty>=40,"Bulk",qty>=20,"Large",TRUE,"Standard"))(C2:C11)',
+        "Task4": '=MAP(C2:C11,D2:D11,LAMBDA(q,p,IF(AND(q>=20,p>=20),"Priority","Normal")))',
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
@@ -198,7 +210,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)
@@ -269,3 +281,38 @@ def test_setiap_pelajaran_kurikulum_punya_konten_lengkap():
         if d.name in ("en", "id"):
             hilang = [b for b in ("kartu.yaml", "soal.xlsx", "kunci.yaml") if not (d / b).is_file()]
             assert not hilang, f"{d.relative_to(KONTEN).as_posix()} belum lengkap: {hilang}"
+
+
+# ---------- mesin: LET, LAMBDA, MAP, AND/OR (docs/specs/pelajaran-let-lambda.md) ----------
+KASUS_LET_LAMBDA = [
+    ("=LET(x,5,x*2)", [[10]]),
+    ("=LET(x,2,y,x*3,x+y)", [[8]]),                            # nama berikutnya memakai nama sebelumnya
+    ("=LET(f,LAMBDA(x,x*2),f(C2))", [[24]]),                   # LAMBDA disimpan di LET lalu dipanggil
+    ("=LET(k,3,f,LAMBDA(x,x*k),k,100,f(2))", [[6]]),           # closure: k saat LAMBDA dibuat
+    ("=LAMBDA(a,b,a+b)(1,2)", [[3]]),
+    ("=MAP(C2:C3,D2:D3,LAMBDA(q,p,q*p))", [[300], [540]]),
+    ("=AND(C2:C11>=20,D2:D11>=20)", [[False]]),                # AND merangkum semua nilai
+    ("=OR(C2:C11>=50)", [[True]]),
+    ("=LET(sum,5,SUM(sum,1))", [[6]]),                         # nama tidak menutupi fungsi bawaan
+    ("=LAMBDA(x,x*2)", "#CALC!"),
+    ("=LAMBDA(x,y,x+y)(1)", "#VALUE!"),
+    ("=LET(tax1,5,tax1)", "#NAME?"),
+    ("=LET(gros,1,gross)", "#NAME?"),
+    ("=LET(x,5)", "#ERR"),
+    ("=MAP(C2:C3,LAMBDA(q,C2:C3))", "#CALC!"),
+    ("=MAP(C2:C3,LAMBDA(a,b,a))", "#VALUE!"),
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_let_lambda():
+    data = yaml.safe_load((KONTEN / "modul-rumus-lanjutan" / "01-let-lambda" / "en" / "kartu.yaml").read_text(encoding="utf-8"))["data"]
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?h.err.code:h.res.d;})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "rumus": [r for r, _ in KASUS_LET_LAMBDA]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap), hasil in zip(KASUS_LET_LAMBDA, json.loads(out.stdout)):
+        assert hasil == harap, rumus

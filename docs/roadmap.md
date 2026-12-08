@@ -48,6 +48,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Sudah deploy; uji dengan pengguna belum mulai |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
+| Pelajaran LET & LAMBDA (modul Rumus lanjutan) | 1 | [specs/pelajaran-let-lambda.md](specs/pelajaran-let-lambda.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli |
 | Bahasa Inggris sebagai sumber, Indonesia sebagai terjemahan (i18n) | 1 | [specs/i18n.md](specs/i18n.md) | Fase 1 (infrastruktur, antarmuka Inggris + terjemahan Indonesia) dan fase 2 (konten per bahasa) selesai; fase 3 (konten Inggris: 12 pelajaran dan referensi) selesai, menunggu tinjauan pemilik; fase 4 (Inggris jadi bawaan) selesai; fase 5 (perbaikan terjemahan oleh pemilik) berikutnya |
 | Office Add-in | 2 | — | Belum mulai |
 | Jalur per peran | 2 | — | Belum mulai |

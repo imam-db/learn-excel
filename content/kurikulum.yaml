@@ -46,3 +46,13 @@ modul:
       - {slug: vlookup-to-xlookup, id: vlookup-ke-xlookup, alias: [vlookup-ke-xlookup], judul: "VLOOKUP → XLOOKUP", folder: 01-vlookup-ke-xlookup}
       - {slug: cse-to-dynamic-arrays, id: cse-ke-dynamic-array, alias: [cse-ke-dynamic-array], judul: {en: "CSE formulas → dynamic arrays", id: "Rumus CSE → dynamic array"}, folder: 02-cse-ke-dynamic-array}
       - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable", folder: 03-sumifs-unique-pivot}
+
+  - id: rumus-lanjutan
+    slug: advanced-formulas
+    judul: {en: Advanced formulas, id: Rumus lanjutan}
+    folder: modul-rumus-lanjutan
+    ringkas:
+      en: Name the steps of a long formula and build functions of your own.
+      id: Beri nama langkah rumus panjang dan buat fungsi sendiri.
+    pelajaran:
+      - {slug: let-lambda, judul: "LET & LAMBDA", folder: 01-let-lambda}

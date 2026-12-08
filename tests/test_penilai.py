@@ -15,6 +15,7 @@ from xml.sax.saxutils import escape
 
 import pytest
 from openpyxl import load_workbook
+from openpyxl.workbook.defined_name import DefinedName
 
 from grader import FileDitolak, muat_kunci, nilai
 
@@ -37,10 +38,13 @@ def harap(lembar):
     return next(s["hasil_diharapkan"] for s in KUNCI["soal"] if s["lembar"] == lembar)
 
 
-def buat_jawaban(jawaban: dict, array=True, folder: Path = FOLDER) -> bytes:
+def buat_jawaban(jawaban: dict, array=True, folder: Path = FOLDER, nama: dict | None = None) -> bytes:
     """jawaban: {lembar: (rumus|None, nilai_2d|None)}; nilai '#CALC!' dsb. = error.
-    folder: folder konten satu bahasa (bawaan: FILTER versi Indonesia)."""
+    folder: folder konten satu bahasa (bawaan: FILTER versi Indonesia).
+    nama: nama terdefinisi workbook (Name Manager), {nama: isi}."""
     wb = load_workbook(folder / "soal.xlsx")
+    for n, isi in (nama or {}).items():
+        wb.defined_names[n] = DefinedName(n, attr_text=isi)
     urutan = wb.sheetnames  # sheetN.xml mengikuti urutan lembar
     for lembar, (_, vals) in jawaban.items():
         if vals:
@@ -280,3 +284,39 @@ def test_soal_table_berisi_excel_table_asli():
 def test_wajib_ifs_switch(rumus, wajib, kurang):
     from grader.penilai import _wajib_kurang
     assert _wajib_kurang(rumus, wajib) == kurang
+
+
+# ---------- LET & LAMBDA (docs/specs/pelajaran-let-lambda.md) ----------
+FOLDER_LAMBDA = AKAR / "content" / "modul-rumus-lanjutan" / "01-let-lambda" / "en"
+KUNCI_LAMBDA = muat_kunci(FOLDER_LAMBDA / "kunci.yaml")
+UKURAN = "_xlfn.LAMBDA(_xlpm.qty,_xlfn.IFS(_xlpm.qty>=40,\"Bulk\",_xlpm.qty>=20,\"Large\",TRUE,\"Standard\"))"
+
+
+def _soal_lambda(rumus, nama=None):
+    harap_ = next(s["hasil_diharapkan"] for s in KUNCI_LAMBDA["soal"] if s["lembar"] == "Task3")
+    res = nilai(buat_jawaban({"Task3": (rumus, harap_)}, folder=FOLDER_LAMBDA, nama=nama), KUNCI_LAMBDA)
+    return hasil_soal(res, "Task3")
+
+
+def test_lambda_langsung_lulus():
+    assert _soal_lambda(f"{UKURAN}(Data!C2:C11)")["lulus"]
+
+
+def test_lambda_lewat_name_manager_lulus():
+    assert _soal_lambda("OrderSize(Data!C2:C11)", {"OrderSize": UKURAN})["lulus"]
+
+
+def test_nama_bukan_lambda_tidak_dihitung_lambda():
+    h = _soal_lambda("OrderSize(Data!C2:C11)", {"OrderSize": "Data!$C$2:$C$11"})
+    assert not h["lulus"] and h["kode"] == "fungsi_wajib"
+
+
+def test_let_lambda_map_dengan_awalan_excel():
+    """Excel menyimpan LET/MAP/LAMBDA dengan awalan _xlfn. dan parameter _xlpm.; wajib_fungsi tetap terbaca."""
+    soal = {s["lembar"]: s["hasil_diharapkan"] for s in KUNCI_LAMBDA["soal"]}
+    jawab = {
+        "Task1": ("_xlfn.LET(_xlpm.gross,Data!C2:C11*Data!D2:D11,IF(_xlpm.gross>=500,_xlpm.gross*90%,_xlpm.gross))", soal["Task1"]),
+        "Task4": ("_xlfn.MAP(Data!C2:C11,Data!D2:D11,_xlfn.LAMBDA(_xlpm.q,_xlpm.p,IF(AND(_xlpm.q>=20,_xlpm.p>=20),\"Priority\",\"Normal\")))", soal["Task4"]),
+    }
+    res = nilai(buat_jawaban(jawab, folder=FOLDER_LAMBDA), KUNCI_LAMBDA)
+    assert hasil_soal(res, "Task1")["lulus"] and hasil_soal(res, "Task4")["lulus"]
