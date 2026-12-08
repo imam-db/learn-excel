@@ -4,6 +4,7 @@ Jalankan (dev):  uvicorn app.main:app --reload
 """
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import os
@@ -22,7 +23,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from grader import FileDitolak, nilai
 from grader.penilai import MAKS_UKURAN, aplikasi_pembuat, bersihkan_metadata, periksa_file
 
-from . import auth, konten
+from . import auth, konten, lampiran
 from .batas import Pembatas
 from .db import catat, db, init
 
@@ -91,7 +92,8 @@ def render(request: Request, nama: str, status: int = 200, **ctx) -> HTMLRespons
     token = request.cookies.get("csrf") or secrets.token_urlsafe(24)
     ctx.setdefault("pengguna", pengguna_saat_ini(request))
     resp = templates.TemplateResponse(
-        request, nama, {"csrf": token, "dev": auth.mode_dev(), "kurikulum": konten.kurikulum(), **ctx}, status_code=status
+        request, nama, {"csrf": token, "dev": auth.mode_dev(), "akun_email": auth.akun_email_aktif(),
+                        "kurikulum": konten.kurikulum(), **ctx}, status_code=status
     )
     if request.cookies.get("csrf") != token:
         resp.set_cookie("csrf", token, httponly=True, samesite="lax", secure=not auth.mode_dev())
@@ -99,8 +101,32 @@ def render(request: Request, nama: str, status: int = 200, **ctx) -> HTMLRespons
 
 
 def ip_klien(request: Request) -> str:
-    # Di balik reverse proxy, uvicorn --proxy-headers sudah mengisi client.host dari X-Forwarded-For.
+    # Di Cloudflare Containers hanya Worker yang bisa menghubungi kontainer, jadi CF-Connecting-IP bisa dipercaya.
+    # Di balik reverse proxy biasa, uvicorn --proxy-headers sudah mengisi client.host dari X-Forwarded-For.
+    if os.environ.get("PERCAYA_CF_IP") == "1" and request.headers.get("cf-connecting-ip"):
+        return request.headers["cf-connecting-ip"]
     return request.client.host if request.client else "?"
+
+
+def pasang_sesi(resp: Response, uid: int) -> None:
+    resp.set_cookie("sesi", auth.buat_sesi(uid), max_age=auth.UMUR_SESI, httponly=True, samesite="lax",
+                    secure=not auth.mode_dev())
+
+
+def pastikan_pengguna(request: Request):
+    """Pengguna saat ini, atau pengguna anonim baru (ADR 0010). Mengembalikan (pengguna, uid_baru).
+
+    uid_baru diisi bila pengguna baru dibuat: pemanggil wajib memasang cookie sesi di responsnya.
+    Pembuatan dibatasi 20 per IP per jam; bila lewat batas, (None, None) dan progres tidak disimpan."""
+    u = pengguna_saat_ini(request)
+    if u:
+        return u, None
+    if not request.app.state.pembatas.boleh(f"anon:{ip_klien(request)}", 20, 3600):
+        return None, None
+    with db() as c:
+        uid = c.execute("insert into pengguna(email, dibuat) values (null, ?)", (int(time.time()),)).lastrowid
+        catat(c, "pengguna_anonim", uid)
+    return {"id": uid, "email": None}, uid
 
 
 def batasi(request: Request, kunci: str, batas: int, jendela: float) -> None:
@@ -185,7 +211,6 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
     p = ambil_pelajaran(modul, slug)
     batasi(request, f"nilai:{ip_klien(request)}", 30, 300)
     u = pengguna_saat_ini(request)
-    uid = u["id"] if u else None
     data = await jawaban.read(MAKS_UKURAN + 1)
     try:
         hasil = nilai(data, p["kunci"])
@@ -193,6 +218,10 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
     except FileDitolak as e:
         hasil, ditolak = None, str(e)
 
+    uid_baru = None
+    if hasil and not u:
+        u, uid_baru = pastikan_pengguna(request)
+    uid = u["id"] if u else None
     if hasil:
         with db() as c:
             catat(c, "latihan_dikirim", uid, pelajaran=p["id"], skor=hasil["skor"],
@@ -211,9 +240,12 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
                 if uid is not None:
                     _cek_modul_selesai(c, uid, p["id"])
 
-    return render(request, "pelajaran.html", status=400 if ditolak else 200, p=p, pengguna=u,
+    resp = render(request, "pelajaran.html", status=400 if ditolak else 200, p=p, pengguna=u,
                   progres=progres_pengguna(uid), hasil=hasil, ditolak=ditolak,
                   kartu_sampai=kartu_pengguna(uid).get(p["id"], 0))
+    if uid_baru:
+        pasang_sesi(resp, uid_baru)
+    return resp
 
 
 UMUR_FILE_LAPORAN = 90 * 24 * 3600  # file lampiran laporan dihapus setelah 90 hari (ADR 0007)
@@ -265,13 +297,25 @@ async def lapor_nilai(request: Request, modul: str, slug: str, komentar: str = F
 
     now = int(time.time())
     with db() as c:
-        c.execute("update laporan set file = null where file is not null and waktu < ?", (now - UMUR_FILE_LAPORAN,))
-        c.execute("insert into laporan(pengguna_id, email, pelajaran, komentar, ringkasan, hasil, aplikasi, file, waktu) "
-                  "values (?,?,?,?,?,?,?,?,?)",
-                  (uid, alamat, p["id"], komentar, ringkasan or None,
-                   json.dumps(hasil, ensure_ascii=False) if hasil else None, aplikasi, berkas, now))
+        hapus_lampiran_lama(c, now)
+        lid = c.execute("insert into laporan(pengguna_id, email, pelajaran, komentar, ringkasan, hasil, aplikasi, waktu) "
+                        "values (?,?,?,?,?,?,?,?)",
+                        (uid, alamat, p["id"], komentar, ringkasan or None,
+                         json.dumps(hasil, ensure_ascii=False) if hasil else None, aplikasi, now)).lastrowid
+        if berkas is not None:
+            kunci = lampiran.kunci_laporan(lid)
+            lampiran.simpan(kunci, berkas)
+            c.execute("update laporan set file_kunci = ? where id = ?", (kunci, lid))
         catat(c, "laporan_nilai", uid, pelajaran=p["id"], ada_file=berkas is not None)
     return tampil(laporan_terkirim=True)
+
+
+def hapus_lampiran_lama(c, now: int) -> None:
+    """File lampiran dihapus 90 hari setelah laporan masuk; teks laporannya tetap (ADR 0007)."""
+    for r in c.execute("select id, file_kunci from laporan where file_kunci is not null and waktu < ?",
+                       (now - UMUR_FILE_LAPORAN,)).fetchall():
+        lampiran.hapus(r["file_kunci"])
+        c.execute("update laporan set file_kunci = null where id = ?", (r["id"],))
 
 
 @app.post("/api/progres-kartu")
@@ -280,9 +324,6 @@ async def progres_kartu(request: Request):
     cookie = request.cookies.get("csrf")
     if not cookie or not token or not secrets.compare_digest(cookie, token):
         return JSONResponse({"ok": False, "pesan": "CSRF"}, status_code=403)
-    u = pengguna_saat_ini(request)
-    if not u:
-        return JSONResponse({"ok": False, "pesan": "Belum masuk"}, status_code=401)
     try:
         body = await request.json()
         modul, slug = str(body["pelajaran"]).split("/", 1)
@@ -292,6 +333,9 @@ async def progres_kartu(request: Request):
     p = konten.isi_pelajaran(modul, slug)
     if not p or not 0 <= sampai <= p["jumlah_kartu"]:
         return JSONResponse({"ok": False, "pesan": "Data tidak valid"}, status_code=400)
+    u, uid_baru = pastikan_pengguna(request)
+    if not u:
+        return JSONResponse({"ok": False, "pesan": "Terlalu banyak permintaan"}, status_code=429)
     with db() as c:
         lama = c.execute("select sampai from kartu_progres where pengguna_id=? and pelajaran=?", (u["id"], p["id"])).fetchone()
         lama = lama["sampai"] if lama else 0
@@ -301,7 +345,10 @@ async def progres_kartu(request: Request):
                       (u["id"], p["id"], sampai, int(time.time())))
             if sampai == p["jumlah_kartu"]:
                 catat(c, "kartu_selesai", u["id"], pelajaran=p["id"])
-    return {"ok": True, "sampai": max(sampai, lama)}
+    resp = JSONResponse({"ok": True, "sampai": max(sampai, lama)})
+    if uid_baru:
+        pasang_sesi(resp, uid_baru)
+    return resp
 
 
 @app.get("/belajar/{modul}/{slug}/nilai")
@@ -326,13 +373,20 @@ def _cek_modul_selesai(c, uid: int, pelajaran_id: str) -> None:
 
 # ---------------- akun ----------------
 
+def wajib_akun_email() -> None:
+    if not auth.akun_email_aktif():
+        raise HTTPException(404)
+
+
 @app.get("/masuk", response_class=HTMLResponse)
 def masuk(request: Request, next: str = "/progres"):
+    wajib_akun_email()
     return render(request, "masuk.html", next=auth.path_aman(next))
 
 
 @app.post("/masuk", response_class=HTMLResponse)
 def masuk_kirim(request: Request, email: str = Form(""), next: str = Form("/progres"), csrf: str = Form("")):
+    wajib_akun_email()
     periksa_csrf(request, csrf)
     alamat = auth.normalisasi_email(email)
     if not alamat:
@@ -351,28 +405,40 @@ def masuk_kirim(request: Request, email: str = Form(""), next: str = Form("/prog
 
 @app.get("/masuk/verifikasi")
 def verifikasi(request: Request, token: str = ""):
+    wajib_akun_email()
     data = auth.baca_token_masuk(token)
     if not data:
         return render(request, "masuk.html", status=400, next="/progres", galat="Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru.")
+    anon = pengguna_saat_ini(request)
     with db() as c:
-        if c.execute("select 1 from token_terpakai where jti=?", (data["j"],)).fetchone():
+        # Satu pernyataan atomik: token yang sama tidak bisa dipakai dua kali, juga di D1 tanpa transaksi.
+        pakai = c.execute("insert into token_terpakai values (?,?) on conflict(jti) do nothing",
+                          (data["j"], int(time.time())))
+        if pakai.rowcount == 0:
             return render(request, "masuk.html", status=400, next="/progres", galat="Tautan ini sudah dipakai. Minta tautan baru.")
-        c.execute("insert into token_terpakai values (?,?)", (data["j"], int(time.time())))
         # jti yang tokennya sudah kedaluwarsa tidak perlu disimpan lagi
         c.execute("delete from token_terpakai where waktu < ?", (int(time.time()) - auth.UMUR_TOKEN - 60,))
         row = c.execute("select id from pengguna where email=?", (data["e"],)).fetchone()
         if row:
             uid = row["id"]
+        elif anon and anon["email"] is None:
+            # progres anonim di browser ini ikut ke akun (docs/specs/progres-anonim.md)
+            c.execute("update pengguna set email = ? where id = ? and email is null", (data["e"], anon["id"]))
+            uid = anon["id"]
+            catat(c, "daftar", uid, dari_anonim=True)
         else:
-            uid = c.execute("insert into pengguna(email, dibuat) values (?,?)", (data["e"], int(time.time()))).lastrowid
+            c.execute("insert into pengguna(email, dibuat) values (?,?) on conflict(email) do nothing",
+                      (data["e"], int(time.time())))
+            uid = c.execute("select id from pengguna where email=?", (data["e"],)).fetchone()["id"]
             catat(c, "daftar", uid)
     resp = RedirectResponse(auth.path_aman(data.get("n")), status_code=303)
-    resp.set_cookie("sesi", auth.buat_sesi(uid), max_age=auth.UMUR_SESI, httponly=True, samesite="lax", secure=not auth.mode_dev())
+    pasang_sesi(resp, uid)
     return resp
 
 
 @app.post("/keluar")
 def keluar(request: Request, csrf: str = Form("")):
+    wajib_akun_email()
     periksa_csrf(request, csrf)
     resp = RedirectResponse("/", status_code=303)
     resp.delete_cookie("sesi")
@@ -382,17 +448,20 @@ def keluar(request: Request, csrf: str = Form("")):
 @app.get("/progres", response_class=HTMLResponse)
 def progres(request: Request):
     u = pengguna_saat_ini(request)
-    if not u:
+    if not u and auth.akun_email_aktif():
         return RedirectResponse("/masuk?next=/progres", status_code=303)
+    uid = u["id"] if u else None
     jumlah = {p["id"]: konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_soal"]
               for p in konten.semua_pelajaran() if p["tersedia"]}
-    with db() as c:
-        riwayat = c.execute("select pelajaran, skor, waktu from percobaan where pengguna_id=? order by waktu desc limit 10",
-                            (u["id"],)).fetchall()
+    riwayat = []
+    if uid is not None:
+        with db() as c:
+            riwayat = c.execute("select pelajaran, skor, waktu from percobaan where pengguna_id=? order by waktu desc limit 10",
+                                (uid,)).fetchall()
     kartu_total = {p["id"]: konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_kartu"]
                    for p in konten.semua_pelajaran() if p["tersedia"]}
-    return render(request, "progres.html", pengguna=u, progres=progres_pengguna(u["id"]), jumlah=jumlah,
-                  riwayat=riwayat, kartu=kartu_pengguna(u["id"]), kartu_total=kartu_total)
+    return render(request, "progres.html", pengguna=u, progres=progres_pengguna(uid), jumlah=jumlah,
+                  riwayat=riwayat, kartu=kartu_pengguna(uid), kartu_total=kartu_total)
 
 
 # ---------------- referensi ----------------
@@ -443,13 +512,28 @@ def pro_daftar(request: Request, email: str = Form(""), csrf: str = Form("")):
 
 # ---------------- admin & SEO ----------------
 
-def wajib_admin(request: Request):
-    """Halaman admin hanya untuk email di ADMIN_EMAILS; selain itu 404 supaya keberadaannya tidak terlihat."""
-    u = pengguna_saat_ini(request)
-    admin = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
-    if not u or u["email"] not in admin:
+def wajib_admin(request: Request) -> None:
+    """Halaman admin (docs/specs/progres-anonim.md):
+    - ADMIN_TOKEN lewat HTTP Basic (nama pengguna bebas);
+    - bila AKUN_EMAIL=1, juga email di ADMIN_EMAILS yang sedang login.
+    Tanpa ADMIN_TOKEN dan tanpa akun admin: 404 supaya keberadaannya tidak terlihat."""
+    if auth.akun_email_aktif():
+        u = pengguna_saat_ini(request)
+        admin = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
+        if u and u["email"] and u["email"] in admin:
+            return
+    token = os.environ.get("ADMIN_TOKEN", "")
+    if not token:
         raise HTTPException(404)
-    return u
+    h = request.headers.get("authorization", "")
+    if h.lower().startswith("basic "):
+        try:
+            sandi = base64.b64decode(h[6:]).decode("utf-8").partition(":")[2]
+        except Exception:
+            sandi = ""
+        if secrets.compare_digest(sandi.encode(), token.encode()):
+            return
+    raise HTTPException(401, "Masukkan sandi admin.", headers={"WWW-Authenticate": 'Basic realm="admin", charset="UTF-8"'})
 
 
 @app.get("/admin/laporan", response_class=HTMLResponse)
@@ -458,7 +542,7 @@ def daftar_laporan(request: Request):
     with db() as c:
         rows = c.execute("""
             select l.id, l.pelajaran, l.komentar, l.ringkasan, l.hasil, l.aplikasi, l.waktu,
-                   l.file is not null ada_file, coalesce(p.email, l.email) email
+                   l.file_kunci is not null ada_file, coalesce(p.email, l.email) email
             from laporan l left join pengguna p on p.id = l.pengguna_id
             order by l.id desc limit 100""").fetchall()
     laporan = [{**dict(r), "hasil": json.loads(r["hasil"]) if r["hasil"] else None} for r in rows]
@@ -469,10 +553,11 @@ def daftar_laporan(request: Request):
 def unduh_laporan(request: Request, lid: int):
     wajib_admin(request)
     with db() as c:
-        r = c.execute("select file from laporan where id = ?", (lid,)).fetchone()
-    if not r or r["file"] is None:
+        r = c.execute("select file_kunci from laporan where id = ?", (lid,)).fetchone()
+    isi = lampiran.ambil(r["file_kunci"]) if r and r["file_kunci"] else None
+    if isi is None:
         raise HTTPException(404)
-    return Response(r["file"], media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    return Response(isi, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="laporan-{lid}.xlsx"',
                              "Cache-Control": "no-store"})
 
@@ -528,4 +613,7 @@ async def galat_http(request: Request, exc: StarletteHTTPException):
     if exc.status_code == 404:
         return render(request, "galat.html", status=404, judul="Halaman tidak ditemukan",
                       pesan="Halaman yang kamu cari tidak ada atau belum tersedia.")
-    return render(request, "galat.html", status=exc.status_code, judul="Ada masalah", pesan=str(exc.detail))
+    resp = render(request, "galat.html", status=exc.status_code, judul="Ada masalah", pesan=str(exc.detail))
+    for k, v in (exc.headers or {}).items():
+        resp.headers[k] = v
+    return resp

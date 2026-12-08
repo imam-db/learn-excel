@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | Siap deploy ke Cloudflare: penggerak D1, lampiran ke R2, Worker + kontainer; login email ditunda, progres anonim per browser, admin dengan `ADMIN_TOKEN` | [cloudflare](docs/specs/cloudflare.md), [progres-anonim](docs/specs/progres-anonim.md), [0009](docs/adr/0009-produksi-di-cloudflare-containers-d1.md), [0010](docs/adr/0010-akun-email-ditunda-progres-anonim.md) |
 | 2026-12-07 | — | Rancangan produksi di Cloudflare (Containers + D1 + R2 + Email Service): spesifikasi draf dan ADR 0009 diusulkan | [cloudflare](docs/specs/cloudflare.md), [0009](docs/adr/0009-produksi-di-cloudflare-containers-d1.md) |
 | 2026-12-07 | — | Sistem desain baru "Peta Jalur Komuter": modul = jalur berwarna, pelajaran = stasiun; font Overpass di-host sendiri; semua halaman ditata ulang | [DESIGN](DESIGN.md), [0008](docs/adr/0008-identitas-visual-peta-jalur-komuter.md) |
 | 2026-12-07 | — | Tombol "Laporkan nilai salah" di halaman hasil (opsional melampirkan file), halaman admin laporan | [laporan-nilai](docs/specs/laporan-nilai.md), [0007](docs/adr/0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md) |
@@ -26,6 +27,30 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — Produksi di Cloudflare + progres anonim
+
+Aplikasi siap dijalankan di Cloudflare Containers dengan data di D1 dan lampiran di R2. Login email ditunda sampai paket Pro; progres disimpan anonim per browser.
+
+### Ditambah
+- `app/d1.py`: penggerak D1 (`DB_DRIVER=d1`) yang meniru antarmuka `sqlite3` dan memanggil `http://d1.internal/query`.
+- `app/lampiran.py`: lampiran laporan di R2 (`http://r2.internal`) atau folder lokal.
+- `migrations/0001_awal.sql`: skema sebagai migrasi, dipakai D1 dan SQLite lokal (tabel `_migrasi`).
+- `cloudflare/worker.ts` + `cloudflare.config.ts`: Durable Object `Aplikasi` yang memiliki kontainer (instance `basic`, tidur setelah 30 menit, tanpa internet), entrypoint `D1Gudang` dan `R2Gudang` (outbound intercept). Build: `vite.config.mts`, `package.json`, `tsconfig.json`.
+- Progres anonim: unggahan yang dinilai atau kemajuan kartu membuat pengguna tanpa email dan cookie `sesi` 365 hari. Pembuatan dibatasi 20 per IP per jam.
+- `ADMIN_TOKEN`: halaman admin dibuka lewat HTTP Basic.
+- `PERCAYA_CF_IP=1`: IP pengguna dibaca dari `CF-Connecting-IP` (diisi Worker).
+- `tests/gudang_palsu.py`: tiruan Worker Gudang. Semua tes web kini dijalankan dengan SQLite dan D1 tiruan, ditambah 11 tes progres anonim, admin, migrasi DB lama, dan token atomik (188 tes).
+- Spesifikasi `progres-anonim.md`, ADR 0010; ADR 0009 diterima.
+
+### Diubah
+- Setiap pernyataan SQL langsung tersimpan (autocommit), sama seperti D1. Pemakaian token masuk kini satu pernyataan atomik (`on conflict do nothing`), dan pembuatan akun tidak lagi baca-lalu-tulis.
+- `pengguna.email` boleh kosong; `laporan.file` (BLOB) diganti `laporan.file_kunci`. Database SQLite lokal lama ditingkatkan otomatis.
+- Login email (`/masuk`, `/keluar`) hanya aktif bila `AKUN_EMAIL=1`. Bila login dari browser dengan progres anonim, emailnya ditempelkan ke pengguna anonim itu.
+- Navigasi: tautan Progres selalu tampil, tombol Masuk hanya bila akun email aktif. Halaman Progres dan pelajaran menjelaskan bahwa progres tersimpan di browser.
+- Konfigurasi produksi: `ADMIN_TOKEN` wajib; SMTP hanya wajib bila `AKUN_EMAIL=1`.
+- Sesi berlaku 365 hari (sebelumnya 30 hari).
+- `Dockerfile` ikut menyalin `migrations/`; `deploy.md` (VPS) menjadi opsi cadangan; ADR 0006 digantikan 0009.
 
 ## 2026-12-07 — Sistem desain "Peta Jalur Komuter"
 

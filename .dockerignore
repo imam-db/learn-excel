@@ -16,3 +16,11 @@ tests/
 *.md
 Dockerfile
 docker-compose.yml
+node_modules/
+.cloudflare/
+cloudflare/
+cloudflare.config.ts
+vite.config.mts
+tsconfig.json
+package*.json
+.impeccable/

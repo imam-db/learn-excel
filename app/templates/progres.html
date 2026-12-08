@@ -3,7 +3,8 @@
 {% block main %}
 <div class="col">
   <h1>Progres belajarmu</h1>
-  <p class="muted">Masuk sebagai {{ pengguna.email }}</p>
+  {% if pengguna and pengguna.email %}<p class="muted">Masuk sebagai {{ pengguna.email }}</p>
+  {% else %}<p class="muted">Progres tersimpan di browser ini. Bila cookie dihapus atau kamu pindah perangkat, progres tidak ikut.</p>{% endif %}
   {% for m in kurikulum %}
   <section class="modul jalur-{{ m.jalur }}">
     <div class="modul-kepala"><span class="lencana-jalur">{{ m.judul }}</span></div>

@@ -15,8 +15,8 @@ Membungkus pelajaran, file soal, dan penilai menjadi situs yang bisa dipakai cal
 | `GET /belajar/{modul}/{pelajaran}` | Materi (Markdown + lembar mini interaktif), unduh soal, unggah jawaban |
 | `GET /belajar/{modul}/{pelajaran}/soal.xlsx` | Unduh file soal. `kunci.yaml` **tidak pernah** disajikan |
 | `POST /belajar/{modul}/{pelajaran}/nilai` | Unggah dan nilai jawaban; hasil tampil di halaman pelajaran |
-| `GET/POST /masuk`, `GET /masuk/verifikasi`, `POST /keluar` | Login magic link |
-| `GET /progres` | Progres pengguna per pelajaran (wajib login) |
+| `GET/POST /masuk`, `GET /masuk/verifikasi`, `POST /keluar` | Login magic link (hanya bila `AKUN_EMAIL=1`, lihat [progres-anonim.md](progres-anonim.md)) |
+| `GET /progres` | Progres pengguna per pelajaran (anonim per browser sejak ADR 0010) |
 | `GET /referensi`, `GET /referensi/{fungsi}` | Referensi fungsi Excel 365 (publik, untuk SEO) |
 | `GET/POST /pro` | Penjelasan paket Pro + daftar tunggu |
 | `GET /admin/metrik` | Jumlah peristiwa analitik dan unggahan per aplikasi pembuat file (hanya email di `ADMIN_EMAILS`) |
@@ -28,7 +28,7 @@ Membungkus pelajaran, file soal, dan penilai menjadi situs yang bisa dipakai cal
 - **Konten:** `content/kurikulum.yaml` mendaftar modul dan pelajaran. Pelajaran dianggap tersedia bila foldernya berisi `kartu.yaml`, `soal.xlsx`, dan `kunci.yaml`. (Semula `pelajaran.md`; diganti format kartu, lihat [format-kartu.md](format-kartu.md) dan ADR 0005.) Referensi fungsi ada di `content/referensi/fungsi.yaml`.
 - **Akun:** email → token bertanda tangan (itsdangerous) berlaku 15 menit dan hanya sekali pakai (`token_terpakai`) → cookie sesi bertanda tangan, httponly, SameSite=Lax, berlaku 30 hari. Parameter `next` hanya menerima path lokal.
 - **Keamanan formulir:** token CSRF double-submit (cookie `csrf` + field tersembunyi) di semua POST.
-- **Penilaian:** unggahan dibaca dalam memori (maks. 5 MB + 1 byte), dinilai oleh `grader`, lalu tidak disimpan. Pengguna tanpa login tetap bisa dinilai, tetapi progresnya tidak tersimpan.
+- **Penilaian:** unggahan dibaca dalam memori (maks. 5 MB + 1 byte), dinilai oleh `grader`, lalu tidak disimpan. Sejak ADR 0010, unggahan yang berhasil dinilai dari pengunjung tanpa sesi membuat pengguna anonim, sehingga progresnya tersimpan di browser itu.
 - **Data (SQLite):** `pengguna`, `token_terpakai`, `percobaan`, `soal_lulus`, `daftar_tunggu`, `peristiwa`, `laporan`.
 - **Analitik (`peristiwa`):** `daftar`, `latihan_dikirim`, `latihan_lulus`, `modul_selesai`, `klik_pro`, `daftar_tunggu`, `laporan_nilai`. `latihan_dikirim` menyimpan `pelajaran`, `skor`, `lulus_semua`, dan `aplikasi` (aplikasi pembuat file, mis. `Microsoft Excel 16.0300`). Isian lain dari `docProps/app.xml` seperti Company dan Manager tidak dibaca karena bisa berisi data pribadi.
 - **Konfigurasi (env):** `APP_SECRET` (tanpa ini berarti mode pengembangan), `APP_BASE_URL`, `APP_DB`, `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`/`SMTP_FROM`, `ADMIN_EMAILS`.

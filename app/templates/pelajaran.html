@@ -17,7 +17,7 @@
       <span class="chip">Proyek {{ p.jumlah_soal }} soal di Excel</span>
     </div>
 
-    <div class="pemutar" id="pemutar" data-pelajaran="{{ p.id }}" data-login="{{ 1 if pengguna else 0 }}" data-sampai="{{ kartu_sampai or 0 }}" data-csrf="{{ csrf }}">
+    <div class="pemutar" id="pemutar" data-pelajaran="{{ p.id }}" data-login="{{ 1 if (pengguna or not akun_email) else 0 }}" data-sampai="{{ kartu_sampai or 0 }}" data-csrf="{{ csrf }}">
       <div class="pm-atas" aria-hidden="true">
         <div class="pm-bar">{% for k in p.kartu %}<i></i>{% endfor %}</div>
         <span class="pm-hitung"></span>
@@ -101,7 +101,8 @@
           <input type="file" id="jawaban" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
         </label>
         <button class="btn primary" type="submit">Nilai jawaban</button>
-        {% if not pengguna %}<p class="muted small"><a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> supaya progresmu tersimpan.</p>{% endif %}
+        {% if not akun_email %}<p class="muted small">Progres tersimpan di browser ini.</p>
+        {% elif not pengguna %}<p class="muted small"><a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> supaya progresmu tersimpan.</p>{% endif %}
       </form>
 
       {% if ditolak %}
@@ -120,7 +121,7 @@
             </li>
             {% endfor %}
           </ul>
-          {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan. <a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> untuk menyimpan progres.</p>{% endif %}
+          {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan.{% if akun_email %} <a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> untuk menyimpan progres.{% endif %}</p>{% endif %}
         </div>
       {% endif %}
 
@@ -138,7 +139,7 @@
             <label for="fileLapor">Lampirkan file jawabanmu <span class="muted">(opsional, sangat membantu)</span></label>
             <input type="file" id="fileLapor" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
             <p class="muted small">Pilih lagi file yang tadi diunggah. Bila dilampirkan, file disimpan supaya tim bisa memeriksa penilaiannya. Sebelum disimpan, nama penyusun dan lokasi folder di properti file dihapus. File dihapus otomatis setelah 90 hari dan hanya dibuka oleh tim kami.</p>
-            {% if not pengguna %}
+            {% if not (pengguna and pengguna.email) %}
             <label for="emailLapor">Email <span class="muted">(opsional, bila ingin dikabari)</span></label>
             <input type="email" id="emailLapor" name="email" maxlength="254" value="{{ email_laporan or '' }}" autocomplete="email">
             {% endif %}

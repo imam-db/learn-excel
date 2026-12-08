@@ -1,6 +1,6 @@
 # 0006. Produksi berjalan sebagai satu kontainer dengan disk persisten, bukan serverless
 
-- Status: Diterima
+- Status: Digantikan oleh [0009](0009-produksi-di-cloudflare-containers-d1.md)
 - Tanggal: 2026-12-07
 
 ## Konteks

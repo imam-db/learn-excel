@@ -9,7 +9,8 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0003](0003-penilai-python-openpyxl.md) | Penilai ditulis dengan Python + openpyxl | Diterima | 2026-12-05 |
 | [0004](0004-web-fastapi-jinja-sqlite.md) | Web MVP memakai FastAPI + Jinja2 + SQLite dalam satu layanan Python | Diterima | 2026-12-05 |
 | [0005](0005-pelajaran-format-kartu-interaktif.md) | Pelajaran memakai format kartu interaktif beranimasi | Diterima | 2026-12-05 |
-| [0006](0006-hosting-satu-kontainer-dengan-disk.md) | Produksi berjalan sebagai satu kontainer dengan disk persisten, bukan serverless | Diterima | 2026-12-07 |
+| [0006](0006-hosting-satu-kontainer-dengan-disk.md) | Produksi berjalan sebagai satu kontainer dengan disk persisten, bukan serverless | Digantikan oleh 0009 | 2026-12-07 |
 | [0007](0007-file-jawaban-disimpan-hanya-saat-dilaporkan.md) | File jawaban disimpan hanya bila pengguna melaporkan nilai salah | Diterima | 2026-12-07 |
 | [0008](0008-identitas-visual-peta-jalur-komuter.md) | Identitas visual "Peta Jalur Komuter" dengan font Overpass yang di-host sendiri | Diterima | 2026-12-07 |
-| [0009](0009-produksi-di-cloudflare-containers-d1.md) | Produksi di Cloudflare: Containers + D1 + R2 (menggantikan 0006 bila diterima) | Diusulkan | 2026-12-07 |
+| [0009](0009-produksi-di-cloudflare-containers-d1.md) | Produksi di Cloudflare: Containers + D1 + R2 (menggantikan 0006) | Diterima | 2026-12-07 |
+| [0010](0010-akun-email-ditunda-progres-anonim.md) | Akun email ditunda; progres disimpan anonim per browser | Diterima | 2026-12-07 |

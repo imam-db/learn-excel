@@ -1,6 +1,6 @@
 # 0009. Produksi di Cloudflare: Containers untuk aplikasi, D1 untuk data, R2 untuk lampiran
 
-- Status: Diusulkan
+- Status: Diterima
 - Tanggal: 2026-12-07
 - Menggantikan: [0006](0006-hosting-satu-kontainer-dengan-disk.md)
 

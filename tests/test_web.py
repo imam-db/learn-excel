@@ -11,15 +11,52 @@ from test_penilai import buat_jawaban, harap, semua_benar
 PEL = "/belajar/dynamic-arrays/filter"
 
 
-@pytest.fixture
-def client(tmp_path, monkeypatch):
+ADMIN_TOKEN = "t" * 30
+
+
+def _siapkan(tmp_path, monkeypatch, penggerak: str, akun_email: bool):
+    """Lingkungan tes. penggerak "d1" memakai tiruan Worker Gudang (tests/gudang_palsu.py)."""
     monkeypatch.setenv("APP_DB", str(tmp_path / "tes.db"))
     monkeypatch.delenv("APP_SECRET", raising=False)
     monkeypatch.delenv("SMTP_HOST", raising=False)
     monkeypatch.setenv("ADMIN_EMAILS", "admin@contoh.com")
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN_TOKEN)
+    if akun_email:
+        monkeypatch.setenv("AKUN_EMAIL", "1")
+    else:
+        monkeypatch.delenv("AKUN_EMAIL", raising=False)
+    gudang = None
+    if penggerak == "d1":
+        from gudang_palsu import GudangPalsu
+        gudang = GudangPalsu(tmp_path / "tes.db")
+        monkeypatch.setenv("DB_DRIVER", "d1")
+        monkeypatch.setenv("D1_URL", gudang.url)
+        monkeypatch.setenv("R2_URL", gudang.url)
+    else:
+        monkeypatch.delenv("DB_DRIVER", raising=False)
+    return gudang
+
+
+@pytest.fixture(params=["sqlite", "d1"])
+def client(request, tmp_path, monkeypatch):
+    """Login email aktif (AKUN_EMAIL=1), dijalankan dengan kedua penggerak database."""
+    gudang = _siapkan(tmp_path, monkeypatch, request.param, akun_email=True)
     from app.main import app
     with TestClient(app) as c:
         yield c
+    if gudang:
+        gudang.tutup()
+
+
+@pytest.fixture(params=["sqlite", "d1"])
+def anon(request, tmp_path, monkeypatch):
+    """Bawaan produksi sekarang: tanpa akun email, progres anonim (ADR 0010)."""
+    gudang = _siapkan(tmp_path, monkeypatch, request.param, akun_email=False)
+    from app.main import app
+    with TestClient(app) as c:
+        yield c
+    if gudang:
+        gudang.tutup()
 
 
 def csrf(c, path="/"):
@@ -123,9 +160,10 @@ def test_unggah_tanpa_csrf_ditolak(client):
     assert r.status_code == 403
 
 
-def test_unggah_anonim_dinilai_tidak_disimpan(client):
+def test_unggah_tanpa_login_disimpan_sebagai_anonim(client):
     r = unggah(client, buat_jawaban(semua_benar()))
-    assert r.status_code == 200 and "4/4" in r.text and "tidak tersimpan" in r.text
+    assert r.status_code == 200 and "4/4" in r.text and "tidak tersimpan" not in r.text
+    assert client.cookies.get("sesi")
 
 
 def test_get_nilai_dialihkan(client):
@@ -204,9 +242,9 @@ def test_daftar_tunggu(client):
 
 
 def test_admin_metrik(client):
-    assert client.get("/admin/metrik").status_code == 404
+    assert client.get("/admin/metrik").status_code == 401
     client.get(masuk(client, "budi@contoh.com"))
-    assert client.get("/admin/metrik").status_code == 404
+    assert client.get("/admin/metrik").status_code == 401
     client.cookies.clear()
     client.get(masuk(client, "admin@contoh.com"))
     unggah(client, buat_jawaban(semua_benar()))
@@ -229,9 +267,10 @@ def kirim_progres(c, sampai, pelajaran="dynamic-arrays/filter", csrf_header=True
     return c.post("/api/progres-kartu", json={"pelajaran": pelajaran, "sampai": sampai}, headers=headers)
 
 
-def test_progres_kartu_butuh_csrf_dan_login(client):
+def test_progres_kartu_butuh_csrf_dan_tanpa_login_jadi_anonim(client):
     assert kirim_progres(client, 3, csrf_header=False).status_code == 403
-    assert kirim_progres(client, 3).status_code == 401
+    r = kirim_progres(client, 3)
+    assert r.status_code == 200 and client.cookies.get("sesi")
 
 
 def test_progres_kartu_tersimpan_dan_tidak_mundur(client):
@@ -272,7 +311,7 @@ PRODUKSI_LENGKAP = {
     "APP_SECRET": "x" * 40,
     "APP_BASE_URL": "https://contoh.id",
     "SMTP_HOST": "smtp.contoh.id",
-    "SMTP_FROM": "Belajar Excel <masuk@contoh.id>",
+    "ADMIN_TOKEN": "a" * 30,
 }
 
 
@@ -356,6 +395,11 @@ def baris_laporan():
         return k.execute("select * from laporan order by id").fetchall()
 
 
+def isi_lampiran(row):
+    from app import lampiran
+    return lampiran.ambil(row["file_kunci"]) if row["file_kunci"] else None
+
+
 def test_tautan_laporan_muncul_di_bawah_hasil(client):
     assert "Laporkan" not in client.get(PEL).text
     r = unggah(client, buat_jawaban(semua_benar()))
@@ -377,7 +421,7 @@ def test_laporan_dengan_file_disimpan_bersih_dan_dinilai_ulang(client):
     hasil = json.loads(row["hasil"])
     lulus, total = hasil["skor"].split("/")
     assert lulus == total and all(s["kode"] == "lulus" for s in hasil["soal"])
-    z = zipfile.ZipFile(io.BytesIO(row["file"]))
+    z = zipfile.ZipFile(io.BytesIO(isi_lampiran(row)))
     assert b"Budi Rahasia" not in z.read("docProps/core.xml")
     assert "Openpyxl" in row["aplikasi"]
 
@@ -396,7 +440,7 @@ def test_laporan_tanpa_file_dan_batas_laju(client):
     kode = [lapor(client, {"komentar": f"laporan {i}"}).status_code for i in range(6)]
     assert kode == [200] * 5 + [429]
     rows = baris_laporan()
-    assert len(rows) == 5 and all(r["file"] is None and r["hasil"] is None for r in rows)
+    assert len(rows) == 5 and all(r["file_kunci"] is None and r["hasil"] is None for r in rows)
 
 
 def test_file_laporan_lama_dihapus_setelah_90_hari(client):
@@ -407,17 +451,19 @@ def test_file_laporan_lama_dihapus_setelah_90_hari(client):
         k.execute("update laporan set waktu = waktu - 91 * 24 * 3600")
     lapor(client, {"komentar": "baru"}, buat_jawaban(semua_benar()))
     lama, baru = baris_laporan()
-    assert lama["file"] is None and lama["komentar"] == "lama"
-    assert baru["file"] is not None
+    assert lama["file_kunci"] is None and lama["komentar"] == "lama"
+    assert isi_lampiran(baru) is not None
+    from app import lampiran
+    assert lampiran.ambil("laporan/1.xlsx") is None  # filenya benar-benar dihapus, bukan hanya kolomnya
 
 
 def test_admin_laporan_hanya_untuk_admin(client):
     lapor(client, {"komentar": "cek <b>tebal</b>"}, buat_jawaban(semua_benar()))
-    assert client.get("/admin/laporan").status_code == 404
-    assert client.get("/admin/laporan/1/jawaban.xlsx").status_code == 404
+    assert client.get("/admin/laporan").status_code == 401
+    assert client.get("/admin/laporan/1/jawaban.xlsx").status_code == 401
     client.get(masuk(client, "budi@contoh.com"))
-    assert client.get("/admin/laporan").status_code == 404
-    assert client.get("/admin/laporan/1/jawaban.xlsx").status_code == 404
+    assert client.get("/admin/laporan").status_code == 401
+    assert client.get("/admin/laporan/1/jawaban.xlsx").status_code == 401
     client.cookies.clear()
     client.get(masuk(client, "admin@contoh.com"))
     r = client.get("/admin/laporan")
@@ -427,3 +473,144 @@ def test_admin_laporan_hanya_untuk_admin(client):
     assert f.status_code == 200 and "attachment" in f.headers["content-disposition"]
     assert zipfile.is_zipfile(io.BytesIO(f.content))
     assert client.get("/admin/laporan/99/jawaban.xlsx").status_code == 404
+
+
+# ---------------- progres anonim tanpa akun email (docs/specs/progres-anonim.md) ----------------
+
+def jumlah(sql):
+    from app.db import db
+    with db() as c:
+        return c.execute(sql).fetchone()[0]
+
+
+def test_tanpa_akun_email_tidak_ada_halaman_masuk(anon):
+    for path in ("/masuk", "/masuk/verifikasi?token=x"):
+        assert anon.get(path).status_code == 404
+    assert anon.post("/masuk", data={"email": "a@b.co", "csrf": csrf(anon)}).status_code == 404
+    assert anon.post("/keluar", data={"csrf": csrf(anon)}).status_code == 404
+    r = anon.get("/")
+    assert 'href="/masuk' not in r.text and 'href="/progres"' in r.text
+    assert "Progres tersimpan di browser ini" in anon.get(PEL).text
+
+
+def test_progres_anonim_tersimpan_di_browser(anon):
+    assert jumlah("select count(*) from pengguna") == 0
+    r = anon.get("/progres")
+    assert r.status_code == 200 and "Progres tersimpan di browser ini" in r.text
+    assert jumlah("select count(*) from pengguna") == 0  # melihat saja tidak membuat pengguna
+
+    j = semua_benar()
+    j["Soal4"] = (j["Soal4"][0], [["#CALC!"]])
+    unggah(anon, buat_jawaban(j))
+    assert anon.cookies.get("sesi")
+    assert jumlah("select count(*) from pengguna where email is null") == 1
+    assert "3/4 soal" in anon.get("/progres").text
+
+    unggah(anon, buat_jawaban(semua_benar()))
+    assert kirim_progres(anon, 2).json() == {"ok": True, "sampai": 2}
+    assert jumlah("select count(*) from pengguna") == 1  # pengguna yang sama
+    assert "4/4" in anon.get("/progres").text
+    assert jumlah("select count(*) from peristiwa where nama='pengguna_anonim'") == 1
+
+
+def test_unggah_ditolak_tidak_membuat_pengguna(anon):
+    unggah(anon, b"bukan xlsx")
+    assert jumlah("select count(*) from pengguna") == 0 and not anon.cookies.get("sesi")
+
+
+def test_pengguna_anonim_dibatasi_per_ip(anon):
+    for i in range(20):
+        anon.cookies.clear()
+        assert kirim_progres(anon, 1).status_code == 200, i
+    anon.cookies.clear()
+    assert kirim_progres(anon, 1).status_code == 429
+    anon.cookies.clear()
+    r = unggah(anon, buat_jawaban(semua_benar()))  # hasil tetap tampil, hanya tidak disimpan
+    assert r.status_code == 200 and "4/4" in r.text and "tidak tersimpan" in r.text
+    assert jumlah("select count(*) from pengguna") == 20
+
+
+def test_login_dari_sesi_anonim_menempelkan_email(client):
+    unggah(client, buat_jawaban(semua_benar()))
+    (uid,) = [jumlah("select id from pengguna where email is null")]
+    client.get(masuk(client, "ani@contoh.com"))
+    assert jumlah("select count(*) from pengguna") == 1
+    assert jumlah("select id from pengguna where email='ani@contoh.com'") == uid
+    assert "Masuk sebagai ani@contoh.com" in client.get("/progres").text and "4/4" in client.get("/progres").text
+
+
+def test_admin_dengan_token(anon):
+    import base64
+    lapor(anon, {"komentar": "cek"}, buat_jawaban(semua_benar()))
+    r = anon.get("/admin/laporan")
+    assert r.status_code == 401 and r.headers["www-authenticate"].startswith("Basic")
+
+    def kepala(sandi):
+        return {"Authorization": "Basic " + base64.b64encode(f"admin:{sandi}".encode()).decode()}
+
+    assert anon.get("/admin/laporan", headers=kepala("salah")).status_code == 401
+    assert anon.get("/admin/laporan", headers={"Authorization": "Basic !!!"}).status_code == 401
+    assert anon.get("/admin/laporan", headers=kepala(ADMIN_TOKEN)).status_code == 200
+    assert anon.get("/admin/metrik", headers=kepala(ADMIN_TOKEN)).status_code == 200
+    f = anon.get("/admin/laporan/1/jawaban.xlsx", headers=kepala(ADMIN_TOKEN))
+    assert f.status_code == 200 and zipfile.is_zipfile(io.BytesIO(f.content))
+
+
+def test_admin_tanpa_token_404(anon, monkeypatch):
+    monkeypatch.delenv("ADMIN_TOKEN")
+    assert anon.get("/admin/laporan").status_code == 404
+
+
+def test_produksi_tanpa_akun_email_tidak_butuh_smtp(monkeypatch):
+    from app import auth
+    for k in ("SMTP_HOST", "SMTP_FROM", "AKUN_EMAIL"):
+        monkeypatch.delenv(k, raising=False)
+    for k, v in PRODUKSI_LENGKAP.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("SMTP_HOST")
+    assert auth.masalah_konfigurasi() == []
+    monkeypatch.setenv("AKUN_EMAIL", "1")
+    assert any("SMTP_HOST" in m for m in auth.masalah_konfigurasi())
+    monkeypatch.delenv("AKUN_EMAIL")
+    monkeypatch.setenv("ADMIN_TOKEN", "pendek")
+    assert any("ADMIN_TOKEN" in m for m in auth.masalah_konfigurasi())
+
+
+def test_db_lama_dibangun_ulang_tanpa_kehilangan_data(tmp_path, monkeypatch):
+    import sqlite3
+    f = tmp_path / "lama.db"
+    k = sqlite3.connect(f)
+    k.executescript("""
+        create table pengguna(id integer primary key, email text unique not null, dibuat integer not null);
+        create table laporan(id integer primary key, pengguna_id integer, email text, pelajaran text not null,
+          komentar text not null, ringkasan text, hasil text, aplikasi text, file blob, waktu integer not null);
+        insert into pengguna values (7, 'lama@contoh.com', 1);
+        insert into laporan(pelajaran, komentar, waktu) values ('x', 'y', 1);
+    """)
+    k.close()
+    monkeypatch.setenv("APP_DB", str(f))
+    monkeypatch.delenv("DB_DRIVER", raising=False)
+    from app import db as dbmod
+    dbmod.init()
+    dbmod.init()  # aman dijalankan berulang
+    with dbmod.db() as c:
+        assert c.execute("select email from pengguna where id=7").fetchone()[0] == "lama@contoh.com"
+        c.execute("insert into pengguna(email, dibuat) values (null, 2)")
+        assert "file_kunci" in {r["name"] for r in c.execute("pragma table_info(laporan)")}
+        assert c.execute("select count(*) from _migrasi").fetchone()[0] == len(dbmod.berkas_migrasi())
+
+
+def test_token_masuk_atomik_di_d1(tmp_path, monkeypatch):
+    """Dua permintaan verifikasi dengan token yang sama: hanya satu yang berhasil (tanpa transaksi)."""
+    gudang = _siapkan(tmp_path, monkeypatch, "d1", akun_email=True)
+    from app.main import app
+    try:
+        with TestClient(app) as c:
+            url = masuk(c)
+            c.cookies.clear()
+            assert c.get(url, follow_redirects=False).status_code == 303
+            c.cookies.clear()
+            assert c.get(url).status_code == 400
+        assert any("on conflict(jti) do nothing" in q for q in gudang.kueri)
+    finally:
+        gudang.tutup()

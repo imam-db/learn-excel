@@ -1,6 +1,6 @@
 # Spesifikasi: deploy produksi
 
-> Status: siap deploy, **belum dideploy**. Tanggal: 2026-12-07.
+> Status: **opsi cadangan.** Produksi utama sekarang Cloudflare ([cloudflare.md](cloudflare.md), [ADR 0009](../adr/0009-produksi-di-cloudflare-containers-d1.md)). Langkah VPS di bawah tetap berlaku bila suatu saat pindah ke VPS; sejak [ADR 0010](../adr/0010-akun-email-ditunda-progres-anonim.md) SMTP hanya wajib bila `AKUN_EMAIL=1`, dan `ADMIN_TOKEN` wajib. Tanggal: 2026-12-07.
 >
 > - Induk: [mvp.md](mvp.md).
 > - Keputusan hosting: [ADR 0006](../adr/0006-hosting-satu-kontainer-dengan-disk.md).

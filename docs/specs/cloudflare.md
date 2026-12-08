@@ -1,6 +1,6 @@
-# Spesifikasi: produksi di Cloudflare (Containers + D1 + R2 + Email Service)
+# Spesifikasi: produksi di Cloudflare (Containers + D1 + R2)
 
-> Status: **Draf, menunggu persetujuan pemilik.** Keputusan: [ADR 0009](../adr/0009-produksi-di-cloudflare-containers-d1.md), menggantikan [ADR 0006](../adr/0006-hosting-satu-kontainer-dengan-disk.md).
+> Status: **Kode selesai 2026-12-08, belum dideploy.** Akun email ditunda: [ADR 0010](../adr/0010-akun-email-ditunda-progres-anonim.md), jadi Email Service belum dipakai. Keputusan: [ADR 0009](../adr/0009-produksi-di-cloudflare-containers-d1.md), menggantikan [ADR 0006](../adr/0006-hosting-satu-kontainer-dengan-disk.md).
 > Fakta platform di bawah dicek dari dokumentasi Cloudflare pada 2026-12-07. Harga dan batas bisa berubah; cek ulang sebelum deploy.
 
 ## Tujuan
@@ -15,7 +15,7 @@ Disk Cloudflare Containers tidak permanen: setiap kali instance bangun lagi, dis
 | --- | --- | --- |
 | Tabel (pengguna, progres, percobaan, peristiwa, laporan, ...) | SQLite di disk | **D1**, diakses kontainer lewat Worker |
 | File lampiran laporan (≤ 5 MB) | kolom BLOB `laporan.file` | **R2**; batas baris D1 2 MB tidak cukup |
-| Email link masuk | SMTP pihak ketiga | **Cloudflare Email Service** lewat SMTP `smtp.mx.cloudflare.net:465` |
+| Email link masuk | SMTP pihak ketiga | **Belum dipakai** (ADR 0010). Bila akun email dinyalakan: Cloudflare Email Service lewat SMTP `smtp.mx.cloudflare.net:465`, dan kontainer perlu `enableInternet: true` |
 | HTTPS, domain | Caddy | Cloudflare (Caddy tidak dipakai) |
 | Cadangan DB | `scripts/cadangkan_db.py` | D1 Time Travel (30 hari di paket berbayar) + ekspor berkala |
 
@@ -31,13 +31,14 @@ Pengunjung ──HTTPS──► Worker "belajar-excel" (TypeScript, kecil)
                         ▼            (outbound intercept, tidak keluar ke internet)
                       WorkerEntrypoint "Gudang"  ──binding──►  D1 "belajar-excel"
                                                   ──binding──►  R2 "belajar-excel-lampiran"
-                        │  smtp.mx.cloudflare.net:465 (internet keluar, hanya untuk email)
+                        (tanpa akses internet keluar: enableInternet false)
 ```
 
 - **Satu instance saja**, dipanggil dengan nama tetap. Pembatas laju di memori (`app/batas.py`) tetap benar karena semua permintaan sampai ke proses yang sama; hitungannya hilang saat instance tidur, dan itu dapat diterima.
 - **Ukuran instance:** mulai dari `basic` (1/4 vCPU, 1 GiB, disk 4 GB) karena openpyxl memuat seluruh workbook ke memori. Ukur pemakaian memori saat menilai file 5 MB; turun ke `lite` (256 MiB) hanya bila hasil ukur aman.
 - **Tidur:** instance tidur setelah 30 menit tanpa permintaan. Cold start 1–3 detik.
-- **Rahasia** (`APP_SECRET`, token SMTP) disimpan sebagai secret Worker dan diteruskan ke kontainer sebagai variabel lingkungan. Kode Python tidak pernah memegang token API Cloudflare; akses D1/R2 cukup lewat host internal.
+- **Rahasia** (`APP_SECRET`, `ADMIN_TOKEN`) disimpan sebagai secret Worker dan diteruskan ke kontainer sebagai variabel lingkungan saat `start()`. Kode Python tidak pernah memegang token API Cloudflare; akses D1/R2 cukup lewat host internal.
+- **Kesiapan:** Worker menunggu `/robots.txt` menjawab 200 (tanpa kueri D1) sebelum meneruskan permintaan pertama.
 
 ## Perubahan di aplikasi Python
 
@@ -75,14 +76,26 @@ Pengunjung ──HTTPS──► Worker "belajar-excel" (TypeScript, kecil)
 
 - Galat SQL dijawab `400 {"error": ...}`, lalu dimunculkan sebagai `sqlite3.DatabaseError` di Python supaya penanganan galat yang ada tetap jalan.
 - Kunci R2 harus diawali `laporan/`; selain itu ditolak.
-- Host lain dari kontainer tidak dicegat. Internet keluar hanya perlu untuk SMTP.
+- Kueri baca (`select`/`with`) memakai `raw({columnNames: true})` supaya urutan kolom terjaga; kueri tulis memakai `run()` untuk `last_row_id` dan `changes`.
+- Kontainer tidak punya akses internet; host lain tidak bisa dihubungi.
 
-## Berkas baru
+## Berkas
 
-- `cloudflare/` berisi Worker TypeScript (`src/index.ts`: kelas Container, entrypoint `Gudang`, handler fetch), `package.json`, dan konfigurasi deploy.
-  - CLI: `cf` bila sudah mendukung Containers; bila belum, Wrangler. Dicek saat implementasi dan dicatat di sini.
-- `migrations/0001_awal.sql`.
-- `app/d1.py` (penggerak D1) dan `app/lampiran.py`.
+- `cloudflare/worker.ts`: Durable Object `Aplikasi` (pemilik kontainer, API `ctx.container`), entrypoint `D1Gudang` dan `R2Gudang`, dan handler fetch yang meneruskan semua permintaan ke instance `utama`.
+- `cloudflare.config.ts`: konfigurasi CLI `cf` (kontainer dengan `schedulingPolicy: "durable-object"`, binding D1 `DB`, R2 `LAMPIRAN`, secret, `APP_BASE_URL`). **Ganti `APP_BASE_URL`** dengan domain produksi sebelum deploy.
+- `vite.config.mts`, `package.json`, `tsconfig.json`: build Worker (`@cloudflare/vite-plugin`) dan pemeriksaan tipe (`npm run cek`). Tipe binding dibuat dengan `npm run types` ke `.cloudflare/` (tidak di-commit).
+- `migrations/0001_awal.sql`: skema D1. SQLite lokal memakai berkas yang sama (tabel `_migrasi`).
+- `app/d1.py` (penggerak D1), `app/lampiran.py` (lampiran R2/lokal), `tests/gudang_palsu.py` (tiruan Worker Gudang untuk tes).
+
+## Langkah deploy (dikerjakan/disetujui pemilik)
+
+1. Pasang **Docker Desktop** dan jalankan. `cf deploy` membangun image dari `Dockerfile` secara lokal.
+2. `npm install`, lalu `npx cf auth login` (akun Cloudflare dengan paket Workers Paid).
+3. Buat D1 dan terapkan skema: `npx cf d1 create` (nama `belajar-excel`, lokasi `apac`), lalu `npx cf d1 migrations apply <ID-DATABASE> --dir migrations`. Cek bentuk perintahnya dengan `--help` atau `--dry-run` dulu.
+4. Buat bucket R2 `belajar-excel-lampiran`.
+5. Ganti `APP_BASE_URL` di `cloudflare.config.ts`, lalu siapkan secret `APP_SECRET` (≥ 32 karakter) dan `ADMIN_TOKEN` (≥ 24 karakter): `npx wrangler secret put <NAMA> --name belajar-excel`, atau `--secrets-file` saat `cf deploy`.
+6. `npx cf deploy --dry-run`, lalu `npx cf deploy`.
+7. Pasang domain (DNS Cloudflare) ke Worker, lalu jalankan `python scripts/uji_asap.py https://<domain>`.
 
 ## Biaya perkiraan (harga 2026-12-07)
 
@@ -107,7 +120,9 @@ Pengunjung ──HTTPS──► Worker "belajar-excel" (TypeScript, kecil)
 
 ## Kriteria selesai
 
-- [ ] Tes Python lulus dengan kedua penggerak.
+- [x] Tes Python lulus dengan kedua penggerak (188 tes, 2026-12-08).
+- [x] Worker lolos pemeriksaan tipe dan bundelnya terbangun (`cf deploy --dry-run` sampai tahap image; image butuh Docker).
+- [ ] Tes Worker otomatis untuk kontrak `/query` dan penolakan kunci R2. Belum dibuat; kontraknya sekarang diuji lewat tiruan Python.
 - [ ] Worker dan kontainer berjalan di lingkungan pratinjau dengan D1, R2, dan Email Service sungguhan.
 - [ ] Data tetap ada setelah instance dihentikan paksa lalu dibangunkan.
 - [ ] Uji asap lulus di domain produksi.
@@ -116,9 +131,9 @@ Pengunjung ──HTTPS──► Worker "belajar-excel" (TypeScript, kecil)
 ## Yang dikerjakan pemilik (bukan Claude)
 
 - Membuat akun Cloudflare, berlangganan Workers Paid, dan menambahkan domain ke DNS Cloudflare.
-- Login CLI (`cf`/Wrangler) di laptop sendiri.
-- Menyetujui pembuatan D1, R2, dan onboarding Email Sending, serta setiap deploy.
-- Mengisi secret (`APP_SECRET`, token SMTP) sendiri.
+- Memasang Docker Desktop dan login CLI `cf` di laptop sendiri.
+- Menyetujui pembuatan D1 dan R2, serta setiap deploy.
+- Mengisi secret (`APP_SECRET`, `ADMIN_TOKEN`) sendiri.
 
 ## Di luar cakupan
 

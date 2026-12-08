@@ -2,7 +2,7 @@
 
 Platform belajar Excel 365 berbahasa Indonesia: pelajaran singkat, kasus kerja Indonesia, dan latihan yang dinilai otomatis.
 
-Status: **web MVP berjalan lokal, siap deploy** (belum dideploy; lihat [docs/specs/deploy.md](docs/specs/deploy.md)). Semua 12 pelajaran MVP tersedia dalam format kartu interaktif: modul Fondasi 365 (Table & structured references, XLOOKUP, IFS & SWITCH, TEXTJOIN & CONCAT), Dynamic arrays (Spill & operator #, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE), dan Migrasi ke 365 (VLOOKUP → XLOOKUP, Rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable).
+Status: **web MVP berjalan lokal, siap deploy ke Cloudflare** (belum dideploy; lihat [docs/specs/cloudflare.md](docs/specs/cloudflare.md)). Belum ada login: progres disimpan anonim per browser ([ADR 0010](docs/adr/0010-akun-email-ditunda-progres-anonim.md)). Semua 12 pelajaran MVP tersedia dalam format kartu interaktif: modul Fondasi 365 (Table & structured references, XLOOKUP, IFS & SWITCH, TEXTJOIN & CONCAT), Dynamic arrays (Spill & operator #, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE), dan Migrasi ke 365 (VLOOKUP → XLOOKUP, Rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable).
 
 ## Menjalankan
 
@@ -22,7 +22,7 @@ Tes semua (penilai, web, validasi kartu; validasi kartu butuh Node.js):
 python -m pytest
 ```
 
-Produksi: image [Dockerfile](Dockerfile) + [docker-compose.yml](docker-compose.yml) (aplikasi + Caddy untuk HTTPS). Variabel lingkungan dan penjelasannya ada di [.env.contoh](.env.contoh); dengan `APP_ENV=produksi` aplikasi menolak start bila `APP_SECRET`, `APP_BASE_URL` (https), atau SMTP belum diisi. Langkah lengkap: [docs/specs/deploy.md](docs/specs/deploy.md).
+Produksi: Cloudflare Containers (image [Dockerfile](Dockerfile)) + D1 + R2, dengan Worker di [cloudflare/worker.ts](cloudflare/worker.ts) dan konfigurasi [cloudflare.config.ts](cloudflare.config.ts). Langkah lengkap: [docs/specs/cloudflare.md](docs/specs/cloudflare.md). Opsi VPS ([docker-compose.yml](docker-compose.yml) + Caddy, [.env.contoh](.env.contoh)) tetap tersedia: [docs/specs/deploy.md](docs/specs/deploy.md). Cek tipe Worker: `npm install` lalu `npm run types && npm run cek`.
 
 ## Struktur
 

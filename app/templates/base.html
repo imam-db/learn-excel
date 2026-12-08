@@ -29,15 +29,19 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <a href="/belajar"{% if path.startswith('/belajar') %} aria-current="page"{% endif %}>Belajar</a>
     <a href="/referensi"{% if path.startswith('/referensi') %} aria-current="page"{% endif %}>Referensi</a>
     <a href="/pro"{% if path.startswith('/pro') %} aria-current="page"{% endif %}>Pro</a>
-    {% if pengguna %}
+    {% if pengguna or not akun_email %}
       <a href="/progres"{% if path.startswith('/progres') %} aria-current="page"{% endif %}>Progres</a>
+    {% endif %}
+    {% if akun_email %}
+      {% if pengguna and pengguna.email %}
       <form method="post" action="/keluar" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Keluar</button></form>
-    {% else %}
+      {% else %}
       <a class="btn small" href="/masuk?next={{ request.url.path }}">Masuk</a>
+      {% endif %}
     {% endif %}
   </nav>
 </header>
-{% if dev %}<div class="devbar">Mode pengembangan: APP_SECRET belum diisi, email tidak dikirim.</div>{% endif %}
+{% if dev %}<div class="devbar">Mode pengembangan: APP_SECRET belum diisi.</div>{% endif %}
 <main>{% block main %}{% endblock %}</main>
 <footer>
   <div class="col">

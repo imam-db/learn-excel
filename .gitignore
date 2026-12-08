@@ -11,3 +11,6 @@ __pycache__/
 /uji-excel-web/
 /.impeccable/review/
 /.impeccable/questions/
+
+node_modules/
+/.cloudflare/

@@ -1,4 +1,4 @@
-"""Login magic link dan cookie sesi (lihat docs/specs/web-mvp.md)."""
+"""Cookie sesi, pengguna anonim, dan login magic link (docs/specs/web-mvp.md, docs/specs/progres-anonim.md)."""
 from __future__ import annotations
 
 import logging
@@ -13,12 +13,17 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 log = logging.getLogger("belajar-excel")
 
 UMUR_TOKEN = 15 * 60
-UMUR_SESI = 30 * 24 * 3600
+UMUR_SESI = 365 * 24 * 3600  # sesi anonim mengikat progres ke browser (ADR 0010)
 POLA_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def mode_dev() -> bool:
     return not os.environ.get("APP_SECRET")
+
+
+def akun_email_aktif() -> bool:
+    """Login magic link mati secara bawaan sampai paket Pro (ADR 0010)."""
+    return os.environ.get("AKUN_EMAIL", "").strip() == "1"
 
 
 def produksi() -> bool:
@@ -32,10 +37,13 @@ def masalah_konfigurasi() -> list[str]:
         masalah.append("APP_SECRET wajib diisi, minimal 32 karakter acak")
     if not os.environ.get("APP_BASE_URL", "").startswith("https://"):
         masalah.append("APP_BASE_URL wajib diisi dan memakai https://")
-    if not os.environ.get("SMTP_HOST"):
-        masalah.append("SMTP_HOST wajib diisi (tautan masuk dikirim lewat email)")
-    if "@" not in os.environ.get("SMTP_FROM", "") or os.environ.get("SMTP_FROM", "").endswith("@localhost"):
-        masalah.append("SMTP_FROM wajib berisi alamat pengirim di domain sendiri")
+    if len(os.environ.get("ADMIN_TOKEN", "")) < 24:
+        masalah.append("ADMIN_TOKEN wajib diisi, minimal 24 karakter acak (sandi halaman admin)")
+    if akun_email_aktif():
+        if not os.environ.get("SMTP_HOST"):
+            masalah.append("SMTP_HOST wajib diisi bila AKUN_EMAIL=1 (tautan masuk dikirim lewat email)")
+        if "@" not in os.environ.get("SMTP_FROM", "") or os.environ.get("SMTP_FROM", "").endswith("@localhost"):
+            masalah.append("SMTP_FROM wajib berisi alamat pengirim di domain sendiri bila AKUN_EMAIL=1")
     return masalah
 
 

@@ -1,4 +1,12 @@
-"""Akses SQLite sederhana (lihat ADR 0004)."""
+"""Akses database (ADR 0004, 0009).
+
+Dua penggerak, dipilih dengan DB_DRIVER:
+- "sqlite" (bawaan): file SQLite di APP_DB, untuk dev lokal, tes, dan VPS.
+- "d1": Cloudflare D1 lewat Worker "Gudang" (app/d1.py), untuk produksi di Cloudflare Containers.
+
+Setiap pernyataan dianggap langsung tersimpan. D1 tidak punya transaksi interaktif, jadi kode
+tidak boleh bergantung pada rollback banyak pernyataan (docs/specs/cloudflare.md).
+"""
 from __future__ import annotations
 
 import json
@@ -9,65 +17,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
+MIGRASI = AKAR / "migrations"
 
-SKEMA = """
-create table if not exists pengguna(
-  id integer primary key,
-  email text unique not null,
-  dibuat integer not null
-);
-create table if not exists token_terpakai(
-  jti text primary key,
-  waktu integer not null
-);
-create table if not exists percobaan(
-  id integer primary key,
-  pengguna_id integer references pengguna(id),
-  pelajaran text not null,
-  skor text not null,
-  lulus_semua integer not null,
-  detail text not null,
-  waktu integer not null
-);
-create table if not exists soal_lulus(
-  pengguna_id integer not null references pengguna(id),
-  pelajaran text not null,
-  lembar text not null,
-  waktu integer not null,
-  primary key (pengguna_id, pelajaran, lembar)
-);
-create table if not exists daftar_tunggu(
-  email text primary key,
-  waktu integer not null
-);
-create table if not exists peristiwa(
-  id integer primary key,
-  nama text not null,
-  pengguna_id integer,
-  data text,
-  waktu integer not null
-);
-create index if not exists idx_peristiwa_nama on peristiwa(nama);
-create table if not exists kartu_progres(
-  pengguna_id integer not null references pengguna(id),
-  pelajaran text not null,
-  sampai integer not null,
-  waktu integer not null,
-  primary key (pengguna_id, pelajaran)
-);
-create table if not exists laporan(
-  id integer primary key,
-  pengguna_id integer references pengguna(id),
-  email text,
-  pelajaran text not null,
-  komentar text not null,
-  ringkasan text,
-  hasil text,
-  aplikasi text,
-  file blob,
-  waktu integer not null
-);
-"""
+
+def penggerak() -> str:
+    return os.environ.get("DB_DRIVER", "sqlite").strip().lower() or "sqlite"
 
 
 def db_path() -> Path:
@@ -76,22 +30,57 @@ def db_path() -> Path:
 
 @contextmanager
 def db():
-    conn = sqlite3.connect(db_path(), timeout=10)
+    if penggerak() == "d1":
+        from .d1 import KoneksiD1
+        yield KoneksiD1()
+        return
+    conn = sqlite3.connect(db_path(), timeout=10, isolation_level=None)  # autocommit, sama seperti D1
     conn.row_factory = sqlite3.Row
     conn.execute("pragma foreign_keys = on")
     conn.execute("pragma busy_timeout = 10000")
     try:
         yield conn
-        conn.commit()
     finally:
         conn.close()
 
 
+def berkas_migrasi() -> list[Path]:
+    return sorted(MIGRASI.glob("[0-9][0-9][0-9][0-9]_*.sql"))
+
+
 def init() -> None:
+    """SQLite: terapkan migrasi yang belum jalan. D1: migrasi dijalankan lewat CLI Cloudflare saat deploy."""
+    if penggerak() == "d1":
+        return
     db_path().parent.mkdir(parents=True, exist_ok=True)
     with db() as c:
         c.execute("pragma journal_mode = wal")  # pembaca tidak menunggu penulis
-        c.executescript(SKEMA)
+        _tingkatkan_db_lama(c)
+        c.execute("create table if not exists _migrasi(nama text primary key, waktu integer not null)")
+        sudah = {r[0] for r in c.execute("select nama from _migrasi")}
+        for f in berkas_migrasi():
+            if f.name not in sudah:
+                c.executescript(f.read_text(encoding="utf-8"))
+                c.execute("insert into _migrasi values (?,?)", (f.name, int(time.time())))
+
+
+def _tingkatkan_db_lama(c) -> None:
+    """Database lokal dari sebelum ADR 0009/0010: email wajib dan lampiran berupa BLOB."""
+    kolom = {r["name"]: r for r in c.execute("pragma table_info(pengguna)")}
+    if kolom and kolom["email"]["notnull"]:
+        c.executescript("""
+            pragma foreign_keys = off;
+            begin;
+            create table pengguna_baru(id integer primary key, email text unique, dibuat integer not null);
+            insert into pengguna_baru select id, email, dibuat from pengguna;
+            drop table pengguna;
+            alter table pengguna_baru rename to pengguna;
+            commit;
+            pragma foreign_keys = on;
+        """)
+    kolom = {r["name"] for r in c.execute("pragma table_info(laporan)")}
+    if kolom and "file_kunci" not in kolom:
+        c.execute("alter table laporan add column file_kunci text")
 
 
 def catat(c, nama: str, pengguna_id: int | None = None, **data) -> None:

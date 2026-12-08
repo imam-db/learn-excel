@@ -1,0 +1,15 @@
+{
+  "name": "belajar-excel-cloudflare",
+  "private": true,
+  "description": "Worker + konfigurasi deploy Cloudflare (docs/specs/cloudflare.md). Aplikasinya sendiri Python.",
+  "scripts": {
+    "types": "cf workers types",
+    "cek": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.10",
+    "cf": "^1.0.0-rc.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
