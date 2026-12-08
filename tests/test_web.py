@@ -625,3 +625,33 @@ def test_token_masuk_atomik_di_d1(tmp_path, monkeypatch):
         assert any("on conflict(jti) do nothing" in q for q in gudang.kueri)
     finally:
         gudang.tutup()
+
+
+def test_head_dijawab_seperti_get_tanpa_badan(anon):
+    """Pemantau uptime dan pemeriksa tautan memakai HEAD; dulu semua halaman menjawab 405."""
+    for path in ("/en/", "/id/learn", "/en/learn/dynamic-arrays/filter", "/en/reference", "/en/reference/FILTER",
+                 "/en/learn/dynamic-arrays/filter/practice.xlsx", "/healthz", "/robots.txt", "/sitemap.xml",
+                 "/static/gaya.css"):
+        get, head = anon.get(path), anon.head(path)
+        assert get.status_code == head.status_code == 200, path
+        assert head.content == b"", path
+        assert head.headers["content-type"] == get.headers["content-type"], path
+        assert head.headers.get("content-security-policy") == get.headers.get("content-security-policy"), path
+    r = anon.head("/en/learn/no-such-module/x")
+    assert r.status_code == 404 and r.content == b""
+    r = anon.head("/", follow_redirects=False)  # pengalihan bahasa tetap jalan
+    assert r.status_code == 302 and r.headers["location"] == "/en/"
+
+
+def test_head_tidak_mencatat_klik_pro_dan_tidak_memakai_token_masuk(client):
+    from app.db import db
+    client.head("/en/pro")
+    with db() as c:
+        assert c.execute("select count(*) from peristiwa where nama='klik_pro'").fetchone()[0] == 0
+    client.get("/en/pro")
+    with db() as c:
+        assert c.execute("select count(*) from peristiwa where nama='klik_pro'").fetchone()[0] == 1
+    # token tautan masuk sekali pakai: HEAD (mis. pemindai tautan email) tidak boleh menghabiskannya
+    tautan = masuk(client)
+    assert client.head(tautan, follow_redirects=False).status_code == 405
+    assert client.get(tautan, follow_redirects=False).status_code in (302, 303)

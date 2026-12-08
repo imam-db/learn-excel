@@ -65,8 +65,40 @@ async def lifespan(app_):
     yield
 
 
+class MiddlewareHead:
+    """ASGI: jawab HEAD seperti GET tanpa badan (RFC 9110), untuk pemantau uptime dan pemeriksa tautan.
+    FastAPI hanya mendaftarkan GET, jadi tanpa ini HEAD mendapat 405.
+
+    Rute yang mengubah keadaan saat dibuka tidak ikut: /login/verify memakai token sekali pakai, yang tidak
+    boleh habis oleh pemindai tautan email yang mengirim HEAD. Handler bisa mengenali HEAD lewat
+    request.state.head, mis. supaya tidak mencatat analitik."""
+
+    TANPA_HEAD = frozenset({"/login/verify"})
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "HEAD" or scope["path"] in self.TANPA_HEAD:
+            return await self.app(scope, receive, send)
+        scope = {**scope, "method": "GET", "state": {**scope.get("state", {}), "head": True}}
+
+        async def tanpa_badan(pesan):
+            if pesan["type"] == "http.response.body":
+                pesan = {**pesan, "body": b""}  # header (termasuk Content-Length) tetap seperti GET
+            await send(pesan)
+
+        await self.app(scope, receive, tanpa_badan)
+
+
+def permintaan_head(request: Request) -> bool:
+    return getattr(request.state, "head", False)
+
+
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
+# Paling dalam: melihat path tanpa awalan bahasa (sudah dilepas MiddlewareBahasa).
+app.add_middleware(MiddlewareHead)
 # Ditambahkan sebelum header_keamanan, jadi berada di dalamnya: pengalihan bahasa tetap mendapat header keamanan.
 app.add_middleware(i18n.MiddlewareBahasa, slug_modul=konten.slug_modul, slug_pelajaran=konten.slug_pelajaran)
 
@@ -518,8 +550,9 @@ def fungsi(request: Request, nama: str):
 @app.get("/pro", response_class=HTMLResponse)
 def pro(request: Request):
     u = pengguna_saat_ini(request)
-    with db() as c:
-        catat(c, "klik_pro", u["id"] if u else None)
+    if not permintaan_head(request):  # HEAD dari pemantau bukan klik
+        with db() as c:
+            catat(c, "klik_pro", u["id"] if u else None)
     return render(request, "pro.html", pengguna=u)
 
 

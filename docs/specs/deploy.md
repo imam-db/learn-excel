@@ -47,6 +47,7 @@ Menjalankan web MVP di internet dengan HTTPS, email tautan masuk sungguhan, dan 
   - `busy_timeout` 10 detik;
   - `jti` tautan masuk yang sudah kedaluwarsa dibersihkan saat verifikasi.
 - **`GET /healthz`** mengembalikan `{"ok": true}` bila aplikasi hidup dan database bisa dibaca. Dipakai `HEALTHCHECK` Docker dan pemantau luar.
+- **`HEAD`** dijawab seperti `GET` tanpa badan di semua halaman (pemantau uptime dan pemeriksa tautan sering memakai HEAD). Pengecualian: `/login/verify` tetap 405, supaya token masuk sekali pakai tidak habis oleh pemindai tautan email. HEAD ke `/pro` tidak dicatat sebagai `klik_pro`.
 - **SMTP** mendukung port 587 (STARTTLS) dan 465 (TLS langsung).
 - **File unggahan** hanya diproses di memori dan tidak disimpan. Yang disimpan hanya hasil penilaian.
 

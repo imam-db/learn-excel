@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Permintaan HEAD dijawab seperti GET tanpa badan (sebelumnya 405 di semua halaman), kecuali tautan masuk sekali pakai | [deploy](docs/specs/deploy.md) |
 | 2026-12-09 | — | Pelajaran LET & LAMBDA (16 kartu + proyek 4 soal, en dan id) di modul baru Rumus lanjutan; LET, LAMBDA, MAP, AND, OR di mesin rumus; penilai menerima LAMBDA dari Name Manager | [pelajaran-let-lambda](docs/specs/pelajaran-let-lambda.md) |
 | 2026-12-08 | — | Catatan pemisah argumen di halaman referensi mengikuti bahasa isi referensi (koma untuk versi Inggris) | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | CSP mengizinkan Cloudflare Web Analytics, yang sebelumnya diblokir di setiap halaman | [deploy](docs/specs/deploy.md) |
@@ -44,6 +45,13 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — HEAD dijawab seperti GET
+
+### Diperbaiki
+- FastAPI hanya mendaftarkan GET, jadi permintaan HEAD ke halaman mana pun dijawab 405. Pemantau uptime dan pemeriksa tautan yang memakai HEAD bisa mengira situsnya rusak. Middleware `MiddlewareHead` (`app/main.py`) kini menjawab HEAD dengan status dan header yang sama seperti GET, tanpa badan.
+- `/login/verify` sengaja tetap 405 untuk HEAD: tokennya sekali pakai, dan pemindai tautan email yang mengirim HEAD tidak boleh menghabiskannya. HEAD ke `/pro` tidak dicatat sebagai peristiwa `klik_pro`.
+- Tes: HEAD ke halaman, unduhan, referensi, `robots.txt`, `sitemap.xml`, berkas statis, 404, dan pengalihan bahasa; HEAD tidak mencatat klik Pro dan tidak memakai token masuk.
 
 ## 2026-12-09 — Pelajaran LET & LAMBDA
 
