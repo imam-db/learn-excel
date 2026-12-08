@@ -23,7 +23,7 @@ export default defineConfig({
     domains: [DOMAIN],
     env: {
       APLIKASI: bindings.durableObject({ worker: NAMA_WORKER, exportName: "Aplikasi" }),
-      DB: bindings.d1({ name: "belajar-excel" }),
+      DB: bindings.d1({ name: "belajar-excel", id: "17331d08-1d8a-4274-9d94-c25838c7772a" }), // dibuat 2026-12-08, APAC
       LAMPIRAN: bindings.r2({ name: "belajar-excel-lampiran" }),
       APP_BASE_URL: bindings.text(APP_BASE_URL),
       APP_SECRET: bindings.secret(),

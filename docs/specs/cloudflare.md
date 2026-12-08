@@ -96,7 +96,7 @@ Alamat produksi: **https://learnexcel.vvizh.com** (zona `vvizh.com` sudah di DNS
 Image dibangun di server Cloudflare dari repo GitHub privat, karena storage laptop terbatas untuk Docker Desktop.
 
 1. Kode di-push ke repo GitHub privat (branch `main`).
-2. Buat D1 `belajar-excel` (petunjuk lokasi `apac`) dan terapkan skema: `npx cf d1 migrations apply <ID-DATABASE> --dir migrations`. Buat juga bucket R2 `belajar-excel-lampiran`.
+2. **Selesai 2026-12-08:** D1 `belajar-excel` (APAC, tanpa read replica, ID dikunci di `cloudflare.config.ts`) dengan migrasi `0001_awal.sql` terpasang, dan bucket R2 `belajar-excel-lampiran` (APAC). Migrasi berikutnya: `npx cf d1 migrations apply <ID-DATABASE> --dir migrations`.
 3. Di dashboard Cloudflare: **Workers & Pages → Create → Import a repository**, pilih repo ini. Nama Worker `belajar-excel`, build command `npm ci`, deploy command `npx cf deploy`, root directory `/`. Izin GitHub App harus diberikan pemilik sendiri.
 4. Di Worker `belajar-excel` → **Settings → Variables and Secrets**: tambahkan secret `APP_SECRET` (≥ 32 karakter acak) dan `ADMIN_TOKEN` (≥ 24 karakter acak). Nilainya hanya diketahui pemilik.
 5. Setiap push ke `main` membangun dan men-deploy ulang. Custom domain `learnexcel.vvizh.com` dipasang otomatis dari `domains` di `cloudflare.config.ts`.
