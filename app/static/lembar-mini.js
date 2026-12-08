@@ -6,7 +6,7 @@
  */
 (function(){
 "use strict";
-const M = window.MesinRumus;
+const M = window.MesinRumus, tr = M.tr;
 const {fmt, colName, addr, explain} = M;
 const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -29,16 +29,21 @@ function buat(host, opts){
   const NCOLS = target.c + NOUT;
   let dasar = opts.dasar || "", areaDasar = null, tambah = null;  // tambah: baris baru di bawah data (Table memanjang)
   const lebar = [...Array(nc)].map((_,c)=>lebarKolom(data,c));
-  const COLW = [...lebar, 28, ...(lebarDasar ? [...Array(lebarDasar)].map(()=>90).concat([28]) : []), ...[...Array(NOUT)].map((_,j)=>j<nc?lebar[j]:64)];
+  const COLW = [...lebar, 28, ...(lebarDasar ? [...Array(lebarDasar)].map(()=>90).concat([28]) : []), ...[...Array(NOUT)].map((_,j)=>j < nc?lebar[j]:64)];
   let grid = M.gridDari(data, NROWS, NCOLS);
   const bisaUbah = opts.bisaUbah !== false;
 
   host.classList.add("sheet");
+  // Teks terjemahan disiapkan di luar template literal: ekstraktor Babel tidak membaca tr() di dalam `...${}`.
+  const labelInput = tr("Formula in cell %(sel)s", {sel: addr(target.r,target.c)});
+  const contohInput = tr("Type a formula, e.g. =FILTER(…)");
+  const tombol = bisaUbah && opts.labelTombol!==null
+    ? '<button type="button" class="btn primary run">'+(opts.labelTombol||tr("Run"))+'</button>' : "";
   host.innerHTML = `
     <div class="fbar">
       <span class="namebox">${addr(target.r,target.c)}</span><span class="fx">fx</span>
-      <input class="finput" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Rumus di sel ${addr(target.r,target.c)}" ${bisaUbah?"":"readonly"} placeholder="Ketik rumus, mis. =FILTER(…)">
-      ${bisaUbah && opts.labelTombol!==null ? `<button type="button" class="btn primary run">${opts.labelTombol||"Jalankan"}</button>` : ""}
+      <input class="finput" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${labelInput}" ${bisaUbah?"":"readonly"} placeholder="${contohInput}">
+      ${tombol}
     </div>
     <div class="gridwrap"><table class="grid"></table></div>
     ${opts.status?'<div class="sstatus" aria-live="polite"></div>':""}`;
@@ -51,23 +56,23 @@ function buat(host, opts){
   const tunda = (td, i) => { if(!reduce) td.style.animationDelay = Math.min(i*45, 600)+"ms"; };
 
   function garis(r0,c0,rr,cc,style){
-    for(let i=0;i<rr;i++) for(let j=0;j<cc;j++){
+    for(let i=0;i < rr;i++) for(let j=0;j < cc;j++){
       const td=sel(r0+i,c0+j); if(!td) continue;
       if(i===0) td.style.borderTop=style; if(i===rr-1) td.style.borderBottom=style;
       if(j===0) td.style.borderLeft=style; if(j===cc-1) td.style.borderRight=style;
     }
   }
   function bersihkan(){
-    for(let r=0;r<NROWS;r++) for(let c=0;c<NCOLS;c++){
+    for(let r=0;r < NROWS;r++) for(let c=0;c < NCOLS;c++){
       const td=cells[r][c], v=grid[r][c];
-      td.className=(r===0&&v!==null&&c<nc?"hdr ":"")+(typeof v==="number"?"num":"");
+      td.className=(r===0&&v!==null&&c < nc?"hdr ":"")+(typeof v==="number"?"num":"");
       td.textContent=fmt(v); td.removeAttribute("style"); td.title="";
     }
     const T = opts.tabel && grid.tabel && grid.tabel[opts.tabel.toLowerCase()];
     if(T){
       for(let r=T.hdr;r<=T.r2;r++) for(let c=T.c1;c<=T.c2;c++){
         const td=cells[r][c]; td.classList.add(r===T.hdr?"tbl-hdr":"tbl"); if(r>T.hdr&&(r-T.r1)%2===1) td.classList.add("tbl-b");
-        if(r===T.hdr) td.title=`Table ${T.nama}, kolom ${T.kolom[c-T.c1]}: rujuk dengan ${T.nama}[${T.kolom[c-T.c1]}]`;
+        if(r===T.hdr) td.title=tr("Table %(tabel)s, column %(kolom)s: refer to it as %(tabel)s[%(kolom)s]", {tabel: T.nama, kolom: T.kolom[c-T.c1]});
       }
       if(tambah) for(let r=T.r2-tambah.length+1;r<=T.r2;r++) for(let c=T.c1;c<=T.c2;c++) cells[r][c].classList.add("tbl-baru");
     }
@@ -75,13 +80,13 @@ function buat(host, opts){
       const {r1,c1,r2,c2}=areaDasar;
       for(let r=r1;r<=r2;r++) for(let c=c1;c<=c2;c++) cells[r][c].classList.add("spilled","dasar");
       garis(r1,c1,r2-r1+1,c2-c1+1,"2px solid var(--spill)");
-      const a=sel(r1,c1); a.classList.add("anchor"); a.title=`${addr(r1,c1)} berisi rumus ${dasar}. Rujuk seluruh hasilnya dengan ${addr(r1,c1)}#`;
+      const a=sel(r1,c1); a.classList.add("anchor"); a.title=tr("%(sel)s contains the formula %(rumus)s. Refer to its whole result with %(sel)s#", {sel: addr(r1,c1), rumus: dasar});
     }
     sel(target.r,target.c).classList.add("anchor");
   }
   function tampilHasil(res){
     let i=0;
-    for(let a=0;a<res.r;a++) for(let b=0;b<res.c;b++){
+    for(let a=0;a < res.r;a++) for(let b=0;b < res.c;b++){
       const td=sel(target.r+a,target.c+b); if(!td) continue; const v=res.d[a][b];
       td.className="spilled pop"+(typeof v==="number"?" num":"")+(v==="#N/A"?" nilai-error":""); tunda(td,i++); td.textContent=fmt(v);
     }
@@ -100,20 +105,20 @@ function buat(host, opts){
     const h = M.hitung(f, grid);
     if(h.err) return {err:h.err, rumus:f};
     const res=h.res;
-    for(let a=0;a<res.r;a++) for(let b=0;b<res.c;b++){
+    for(let a=0;a < res.r;a++) for(let b=0;b < res.c;b++){
       if(a===0&&b===0) continue;
       const r=target.r+a, c=target.c+b;
-      if(r>=NROWS||c>=NCOLS) return {err:new M.XErr("#SPILL!","Hasilnya melewati batas lembar."), ghost:res, rumus:f};
-      if(grid[r][c]!==null) return {err:new M.XErr("#SPILL!",`Sel ${addr(r,c)} sudah berisi data.`), ghost:res, rumus:f};
+      if(r>=NROWS||c>=NCOLS) return {err:new M.XErr("#SPILL!",tr("The result goes past the edge of the sheet.")), ghost:res, rumus:f};
+      if(grid[r][c]!==null) return {err:new M.XErr("#SPILL!",tr("Cell %(sel)s already contains data.", {sel: addr(r,c)})), ghost:res, rumus:f};
     }
     return {res, rumus:f};
   }
   function tulisStatus(out){
     if(!status) return;
     status.className="sstatus"+(out.err?" err":"");
-    if(out.kosong) status.textContent="Ketik rumus lalu tekan Enter.";
-    else if(out.err) status.textContent=(out.err.code==="#ERR"?"Rumus belum benar: ":out.err.code+": ")+explain(out.err)+(out.err.code==="#SPILL!"?" ("+out.err.message+")":"");
-    else { const r=out.res, a0=addr(target.r,target.c); status.innerHTML = r.r*r.c>1 ? `Hasil tumpah ke <b>${a0}:${addr(target.r+r.r-1,target.c+r.c-1)}</b> (${r.r} baris × ${r.c} kolom). Rujuk seluruh hasil dengan <code>${a0}#</code>.` : `Hasil: <b>${fmt(r.d[0][0])}</b>`; }
+    if(out.kosong) status.textContent=tr("Type a formula and press Enter.");
+    else if(out.err) status.textContent=(out.err.code==="#ERR"?tr("The formula isn't right yet:")+" ":out.err.code+": ")+explain(out.err)+(out.err.code==="#SPILL!"?" ("+out.err.message+")":"");
+    else { const r=out.res, a0=addr(target.r,target.c); status.innerHTML = r.r*r.c>1 ? tr("The result spills into <b>%(area)s</b> (%(b)s rows × %(k)s columns). Refer to the whole result with <code>%(sel)s#</code>.", {area: a0+":"+addr(target.r+r.r-1,target.c+r.c-1), b: r.r, k: r.c, sel: a0}) : tr("Result: <b>%(x)s</b>", {x: fmt(r.d[0][0])}); }
   }
   function jalankan(){
     const out = hitungRumus(input.value.trim());

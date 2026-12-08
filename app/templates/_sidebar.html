@@ -1,4 +1,4 @@
-<aside class="side" aria-label="Daftar pelajaran">
+<aside class="side" aria-label="{{ _('Lessons') }}">
   {% for m in kurikulum %}
   <div class="mod jalur-{{ m.jalur }}">
     <h4><span class="lencana-jalur">{{ m.judul }}</span></h4>
@@ -8,9 +8,9 @@
       {% set aktif = p is defined and p.id == x.id %}
       <li class="{% if not x.tersedia %}segera{% elif x.jumlah_soal and lulus >= x.jumlah_soal %}lulus{% endif %}{% if aktif %} kini{% endif %}">
       {% if x.tersedia %}
-        <a href="/belajar/{{ x.modul }}/{{ x.slug }}"{% if aktif %} aria-current="page"{% endif %}>{{ x.judul }}</a>
+        <a href="{{ tautan('/learn/' ~ x.modul ~ '/' ~ x.slug) }}"{% if aktif %} aria-current="page"{% endif %}>{{ x.judul }}</a>
       {% else %}
-        <span>{{ x.judul }}</span><em>segera</em>
+        <span>{{ x.judul }}</span><em>{{ _("soon") }}</em>
       {% endif %}
       </li>
     {% endfor %}

@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 1:** URL ber-awalan `/en/` dan `/id/`, teks tampilan bahasa Inggris dengan terjemahan Indonesia (gettext/Babel), URL lama dialihkan 301, tautan ganti bahasa | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | Keputusan: bahasa Inggris jadi bahasa sumber, bahasa Indonesia jadi terjemahan; spesifikasi i18n bertahap (belum dikerjakan) | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | **Deploy pertama ke https://learnexcel.vvizh.com berhasil.** Worker mengalihkan http ke https; skrip uji asap membaca skor dengan benar; deploy command Workers Builds memakai `--force` | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Repo tersambung ke Workers Builds, secret `APP_SECRET` dan `ADMIN_TOKEN` terpasang; deploy pertama | [cloudflare](docs/specs/cloudflare.md) |
@@ -32,6 +33,32 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 1: infrastruktur bahasa
+
+Antarmuka kini ditulis dalam bahasa Inggris dan diterjemahkan ke bahasa Indonesia. Konten pelajaran masih Indonesia (fase 2–3). `/id/...` tampil seperti sebelumnya; `/en/...` menampilkan antarmuka Inggris dengan pemberitahuan bahwa kontennya baru tersedia dalam bahasa Indonesia.
+
+### Ditambah
+- `app/i18n.py`:
+  - `MiddlewareBahasa` melepas awalan `/en`/`/id` sebelum routing, mengisi bahasa permintaan, dan mengingat pilihan di cookie `bahasa`;
+  - `/` dialihkan sesuai cookie lalu `Accept-Language`;
+  - katalog `.po` dibaca langsung tanpa kompilasi `.mo`.
+- `locales/messages.pot` dan `locales/id/LC_MESSAGES/messages.po`: 307 teks dengan terjemahan Indonesia yang memakai teks situs sebelumnya. `babel.cfg` untuk ekstraksi.
+- Tautan ganti bahasa di kepala halaman, `<link rel="alternate" hreflang>`, dan sitemap untuk kedua bahasa.
+- `tests/test_i18n.py` (24 tes):
+  - pemilihan bahasa, URL lama, cookie;
+  - pesan penilai per bahasa, progres lintas bahasa, kamus JS;
+  - kelengkapan katalog dan kecocokan placeholder.
+- `docs/terjemahan.md`: cara pemilik menyunting terjemahan.
+
+### Diubah
+- **Rute halaman** berbahasa Inggris dan ber-awalan bahasa. Contoh: `/belajar/fondasi-365/xlookup` menjadi `/id/learn/foundations-365/xlookup`, `soal.xlsx` menjadi `practice.xlsx`, `nilai` menjadi `grade`, `laporan` menjadi `report`. URL lama dialihkan 301 (POST: 308).
+- **Slug modul:** `fondasi-365` menjadi `foundations-365` dan `migrasi-365` menjadi `migrating-to-365`. `id` modul di `kurikulum.yaml` tetap, jadi ID pelajaran dan progres tidak berubah. Slug lama dicatat di `alias`.
+- **Teks di kode** (template, `main.py`, `auth.py`, `grader/penilai.py`, `mesin-rumus.js`, `kartu.js`, `lembar-mini.js`) kini berbahasa Inggris, lewat `_()`/`ngettext` dan `tr()`/`trN()`.
+- **Format angka** di lembar latihan dan waktu di halaman progres mengikuti bahasa halaman.
+- **Penilai:** tanpa aplikasi web, pesan berbahasa Inggris. Penyebab error kini kalimat terpisah dari "Your formula returns X".
+- `scripts/uji_asap.py` memeriksa kedua bahasa dan pengalihan URL lama.
+- Dependensi baru `Babel==2.19.0`. Dockerfile menyalin `locales/`.
 
 ## 2026-12-08 — Keputusan i18n: bahasa Inggris sebagai sumber
 

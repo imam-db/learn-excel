@@ -5,7 +5,8 @@
 "use strict";
 const root = document.getElementById("pemutar");
 if(!root) return;
-const M = window.MesinRumus, LM = window.LembarMini;
+const M = window.MesinRumus, LM = window.LembarMini, tr = M.tr;
+const NAMA_TABEL = tr("Table");
 const DATA = JSON.parse(document.getElementById("data-kartu").textContent);
 const kartuEl = [...root.querySelectorAll(".kartu")];   // termasuk kartu selesai di akhir
 const N = DATA.kartu.length;
@@ -51,22 +52,22 @@ function utama(el, label, aktif){ const b = el.querySelector(".k-utama"); b.text
 
 function nilaiHasil(out, k){
   const exp = M.hitung(k.jawaban, gridUntuk(k)).res;
-  if(out.kosong) return {ok:false, jenis:"hint", pesan:"Tulis rumusnya dulu, diawali tanda <code>=</code>."};
+  if(out.kosong) return {ok:false, jenis:"hint", pesan:tr("Write the formula first, starting with <code>=</code>.")};
   if(out.err){
     const e = out.err;
-    return {ok:false, jenis:"bad", pesan: e.code==="#ERR" ? `Rumus belum bisa dibaca: ${M.explain(e)}` : `<b>${e.code}</b>: ${M.explain(e)}${e.code==="#SPILL!"?" "+e.message:""}`};
+    return {ok:false, jenis:"bad", pesan: e.code==="#ERR" ? tr("The formula can't be read yet: %(alasan)s", {alasan: M.explain(e)}) : `<b>${e.code}</b>: ${M.explain(e)}${e.code==="#SPILL!"?" "+e.message:""}`};
   }
   const r = out.res;
   if(!M.samaHasil(r, exp, k.urutan_bebas)){
-    if(M.samaHasil(r, exp, true)) return {ok:false, jenis:"bad", pesan:"Isinya sudah benar, tetapi <b>urutannya</b> belum."};
-    if(r.c !== exp.c) return {ok:false, jenis:"bad", pesan:`Hasilmu ${r.c} kolom, seharusnya ${exp.c} kolom.`};
-    if(r.r !== exp.r) return {ok:false, jenis:"bad", pesan:`Hasilmu ${r.r} baris, seharusnya ${exp.r} baris.`};
-    return {ok:false, jenis:"bad", pesan:"Ukurannya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan."};
+    if(M.samaHasil(r, exp, true)) return {ok:false, jenis:"bad", pesan:tr("The values are right, but the <b>order</b> isn't.")};
+    if(r.c !== exp.c) return {ok:false, jenis:"bad", pesan:tr("Your result has %(a)s columns; it should have %(b)s.", {a: r.c, b: exp.c})};
+    if(r.r !== exp.r) return {ok:false, jenis:"bad", pesan:tr("Your result has %(a)s rows; it should have %(b)s.", {a: r.r, b: exp.r})};
+    return {ok:false, jenis:"bad", pesan:tr("The size is right, but the values don't match yet. Check the values you compare.")};
   }
   const kurang = M.wajibKurang(out.rumus, k.wajib_fungsi);
-  if(kurang.includes("[]")) return {ok:false, jenis:"hint", pesan:"Hasilnya benar, tetapi kartu ini mengajak memakai <b>rujukan tabel</b>, mis. <code>"+(DATA.tabel||"Tabel")+"[Kolom]</code>, bukan alamat sel."};
-  if(kurang.includes("#")) return {ok:false, jenis:"hint", pesan:"Hasilnya benar, tetapi kartu ini mengajak memakai <b>operator #</b> untuk merujuk hasil spill, mis. <code>"+SEL_DASAR+"#</code>."};
-  if(kurang.length) return {ok:false, jenis:"hint", pesan:`Hasilnya benar, tetapi kartu ini mengajak memakai fungsi <code>${kurang.join(", ")}</code>.`};
+  if(kurang.includes("[]")) return {ok:false, jenis:"hint", pesan:tr("The result is right, but this card asks you to use a <b>table reference</b>, e.g. <code>%(tabel)s[Column]</code>, not cell addresses.", {tabel: DATA.tabel || NAMA_TABEL})};
+  if(kurang.includes("#")) return {ok:false, jenis:"hint", pesan:tr("The result is right, but this card asks you to use the <b># operator</b> to refer to the spilled result, e.g. <code>%(sel)s#</code>.", {sel: SEL_DASAR})};
+  if(kurang.length) return {ok:false, jenis:"hint", pesan:tr("The result is right, but this card asks you to use <code>%(fungsi)s</code>.", {fungsi: kurang.join(", ")})};
   return {ok:true};
 }
 
@@ -76,7 +77,7 @@ function susunJawaban(potongan, jawaban){
   const pakai = new Array(potongan.length).fill(false), jalur = [];
   (function cari(pos){
     if(pos === target.length) return true;
-    for(let j=0;j<potongan.length;j++){
+    for(let j=0;j < potongan.length;j++){
       const t = potongan[j].replace(/\s+/g,"");
       if(!pakai[j] && t && target.startsWith(t, pos)){
         pakai[j]=true; jalur.push(j);
@@ -112,14 +113,15 @@ function buat(i){
   }
   function berhasil(pesan){
     c.sudah = true;
-    fb(el, "ok", `<span class="cek" aria-hidden="true"></span><b>Benar.</b> ${pesan||""}`);
+    const benar = tr("Correct.");
+    fb(el, "ok", `<span class="cek" aria-hidden="true"></span><b>${benar}</b> ${pesan||""}`);
     ulangAnim(el, "benar"); tampilPenjelasan(el);
     if(btnJawaban) btnJawaban.hidden = true;
-    utama(el, "Lanjut", true);
+    utama(el, tr("Continue"), true);
   }
 
   if(k.jenis === "teks"){
-    utama(el, "Lanjut", true);
+    utama(el, tr("Continue"), true);
     if(host && k.lembar){
       c.masuk = () => {
         if(sheet) return;
@@ -136,23 +138,23 @@ function buat(i){
     const items = [...el.querySelectorAll(".langkah-list li")], n = k.langkah.length;
     const prev = el.querySelector(".l-prev"), next = el.querySelector(".l-next"), putar = el.querySelector(".l-putar"), hit = el.querySelector(".l-hitung");
     let j = -1, timer = null;
-    utama(el, "Lanjut", c.sudah);
+    utama(el, tr("Continue"), c.sudah);
     function tampil(x){
       j = Math.max(0, Math.min(n-1, x));
       sheet.terapkanLangkah(k.langkah[j]);
-      items.forEach((li, q) => { li.classList.toggle("kini", q===j); li.classList.toggle("lewat", q<j); });
+      items.forEach((li, q) => { li.classList.toggle("kini", q===j); li.classList.toggle("lewat", q < j); });
       if(items[j]) ulangAnim(items[j], "muncul");
-      hit.textContent = `Langkah ${j+1} dari ${n}`;
+      hit.textContent = tr("Step %(a)s of %(b)s", {a: j+1, b: n});
       prev.disabled = j === 0; next.disabled = j === n-1;
-      if(j === n-1){ c.sudah = true; utama(el, "Lanjut", true); berhenti(); }
+      if(j === n-1){ c.sudah = true; utama(el, tr("Continue"), true); berhenti(); }
     }
-    function berhenti(){ if(timer){ clearInterval(timer); timer = null; } putar.textContent = "Putar otomatis"; }
+    function berhenti(){ if(timer){ clearInterval(timer); timer = null; } putar.textContent = tr("Autoplay"); }
     prev.onclick = () => { berhenti(); tampil(j-1); };
     next.onclick = () => { berhenti(); tampil(j+1); };
     putar.onclick = () => {
       if(timer){ berhenti(); return; }
       if(j >= n-1) tampil(0);
-      putar.textContent = "Jeda";
+      putar.textContent = tr("Pause");
       timer = setInterval(() => { if(j >= n-1) berhenti(); else tampil(j+1); }, 2600);
     };
     c.masuk = () => {
@@ -164,12 +166,12 @@ function buat(i){
   else if(k.jenis === "pilihan"){
     const opsi = [...el.querySelectorAll(".opsi-btn")];
     let dipilih = -1;
-    utama(el, c.sudah ? "Lanjut" : "Periksa", c.sudah);
+    utama(el, c.sudah ? tr("Continue") : tr("Check"), c.sudah);
     opsi.forEach((b, q) => b.onclick = () => {
       if(el.classList.contains("terkunci")) return;
       dipilih = q;
       opsi.forEach((o, z) => { o.classList.toggle("dipilih", z===q); o.classList.remove("salah"); o.setAttribute("aria-checked", z===q ? "true" : "false"); });
-      utama(el, "Periksa", true); c.sudah = false;
+      utama(el, tr("Check"), true); c.sudah = false;
     });
     c.aksi = () => {
       if(c.sudah) return selesai(i);
@@ -179,8 +181,8 @@ function buat(i){
         berhasil(o.alasan_html);
       } else {
         opsi[dipilih].classList.add("salah"); coba++;
-        fb(el, "bad", o.alasan_html || "Belum tepat. Coba pilihan lain."); ulangAnim(el, "goyang");
-        utama(el, "Periksa", false);
+        fb(el, "bad", o.alasan_html || tr("Not quite. Try another option.")); ulangAnim(el, "goyang");
+        utama(el, tr("Check"), false);
       }
     };
     if(host && k.lembar) c.masuk = () => {
@@ -191,17 +193,17 @@ function buat(i){
   }
 
   else if(k.jenis === "ketik"){
-    utama(el, c.sudah ? "Lanjut" : "Periksa", true);
+    utama(el, c.sudah ? tr("Continue") : tr("Check"), true);
     c.aksi = () => {
       if(c.sudah && (el.dataset.terakhir === undefined || el.dataset.terakhir === sheet.input.value)) return selesai(i);
       const out = sheet.jalankan(); el.dataset.terakhir = sheet.input.value;
       const h = nilaiHasil(out, k);
-      if(h.ok) berhasil(); else { c.sudah = false; utama(el, "Periksa", true); gagal(h); }
+      if(h.ok) berhasil(); else { c.sudah = false; utama(el, tr("Check"), true); gagal(h); }
     };
-    if(btnJawaban) btnJawaban.onclick = () => { sheet.input.value = k.jawaban; sheet.input.focus(); fb(el, "hint", "Jawabannya sudah diisi. Pahami dulu, lalu tekan <b>Periksa</b>."); };
+    if(btnJawaban) btnJawaban.onclick = () => { sheet.input.value = k.jawaban; sheet.input.focus(); fb(el, "hint", tr("The answer has been filled in. Make sense of it first, then press <b>Check</b>.")); };
     c.masuk = () => {
       if(sheet) return;
-      sheet = buatLembar(host, k, {rumus: k.awal || "=", bisaUbah: true, status: true, labelTombol: "Jalankan",
+      sheet = buatLembar(host, k, {rumus: k.awal || "=", bisaUbah: true, status: true, labelTombol: tr("Run"),
                              onEnter: () => c.aksi()});
       if(k.awal) sheet.jalankan();
       if(c.sudah) el.dataset.terakhir = sheet.input.value;  // kartu selesai: rumus yang diubah tetap diperiksa
@@ -214,18 +216,18 @@ function buat(i){
     const pool = [...el.querySelectorAll(".susun-potongan .token")];
     const lembarHost = el.querySelector(".susun-lembar");
     let urut = [], sheetHasil = null;
-    utama(el, c.sudah ? "Lanjut" : "Periksa", c.sudah);
+    utama(el, c.sudah ? tr("Continue") : tr("Check"), c.sudah);
     function gambar(){
       tray.querySelectorAll(".token").forEach(t => t.remove());
       kosong.hidden = urut.length > 0;
       urut.forEach((j, pos) => {
         const t = document.createElement("button"); t.type = "button"; t.className = "token di-tray masuk"; t.textContent = k.potongan[j];
-        t.setAttribute("aria-label", `Hapus ${k.potongan[j]}`);
+        t.setAttribute("aria-label", tr("Remove %(x)s", {x: k.potongan[j]}));
         t.onclick = () => { urut.splice(pos, 1); pool[j].classList.remove("dipakai"); gambar(); ubah(); };
         tray.appendChild(t);
       });
     }
-    function ubah(){ c.sudah = false; utama(el, "Periksa", urut.length > 0); fbHapus(el); }
+    function ubah(){ c.sudah = false; utama(el, tr("Check"), urut.length > 0); fbHapus(el); }
     pool.forEach((b, j) => b.onclick = () => { if(b.classList.contains("dipakai")) return; b.classList.add("dipakai"); urut.push(j); gambar(); ubah(); });
     c.aksi = () => {
       if(c.sudah) return selesai(i);
@@ -239,7 +241,7 @@ function buat(i){
     if(btnJawaban) btnJawaban.onclick = () => {
       const jalur = susunJawaban(k.potongan, k.jawaban); if(!jalur) return;
       pool.forEach(p => p.classList.remove("dipakai")); urut = jalur.slice(); jalur.forEach(j => pool[j].classList.add("dipakai"));
-      gambar(); utama(el, "Periksa", true); fb(el, "hint", "Susunannya sudah diisi. Perhatikan urutannya, lalu tekan <b>Periksa</b>.");
+      gambar(); utama(el, tr("Check"), true); fb(el, "hint", tr("The pieces have been placed. Look at the order, then press <b>Check</b>."));
     };
   }
 
@@ -249,7 +251,7 @@ function buat(i){
 /* ---------- navigasi ---------- */
 function perbaruiBar(){
   barEl.forEach((b, q) => { b.classList.toggle("isi", q < st.sampai); b.classList.toggle("kini", q === st.cur); });
-  hitungEl.textContent = st.cur < N ? `${st.cur+1} / ${N}` : "Selesai";
+  hitungEl.textContent = st.cur < N ? `${st.cur+1} / ${N}` : tr("Done");
 }
 function tampil(i, arah){
   const lama = kartuEl.find(e => e.classList.contains("aktif"));

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Cek email — Belajar Excel 365{% endblock %}
+{% block title %}{{ _("Check your email") }} — {{ _("Learn Excel 365") }}{% endblock %}
 {% block main %}
 <div class="col narrow">
-  <h1>Cek emailmu</h1>
-  <p class="lead">Tautan masuk dikirim ke <b>{{ email }}</b>. Tautan berlaku 15 menit dan hanya bisa dipakai sekali.</p>
+  <h1>{{ _("Check your email") }}</h1>
+  <p class="lead">{{ _("We sent a sign-in link to <b>%(email)s</b>. The link is valid for 15 minutes and works only once.", email=email) }}</p>
   {% if tautan_dev %}
-  <div class="note"><span><b>Mode pengembangan.</b> Email tidak dikirim. Pakai tautan ini: <a href="{{ tautan_dev }}" id="tautanDev">Masuk sekarang</a></span></div>
+  <div class="note"><span><b>{{ _("Development mode.") }}</b> {{ _("No email was sent. Use this link:") }} <a href="{{ tautan_dev }}" id="tautanDev">{{ _("Sign in now") }}</a></span></div>
   {% endif %}
 </div>
 {% endblock %}

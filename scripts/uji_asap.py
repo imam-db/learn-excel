@@ -22,7 +22,8 @@ from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
 JAWABAN = AKAR / "tests" / "data" / "excel365" / "benar-03-sumifs-unique-pivot.xlsx"
-PELAJARAN = "/belajar/migrasi-365/sumifs-unique-pivot"
+PELAJARAN = "/id/learn/migrating-to-365/sumifs-unique-pivot"
+PELAJARAN_LAMA = "/belajar/migrasi-365/sumifs-unique-pivot"  # URL sebelum i18n, harus 301 ke PELAJARAN
 
 hasil: list[tuple[bool, str]] = []
 
@@ -63,11 +64,17 @@ def main(base: str) -> int:
         "header keamanan ada")
     cek("uvicorn" not in (h.get("Server") or "").lower(), "header Server tidak menyebut uvicorn")
 
-    for path in ["/belajar", PELAJARAN, "/referensi", "/robots.txt", "/static/mesin-rumus.js"]:
+    for path in ["/id/learn", "/en/learn", PELAJARAN, PELAJARAN.replace("/id/", "/en/", 1), "/id/reference",
+                 "/robots.txt", "/static/mesin-rumus.js"]:
         cek(ambil(path).status == 200, f"{path} 200")
     r = ambil("/sitemap.xml")
     isi = r.read().decode("utf-8", "replace")
-    cek(r.status == 200 and base + "/belajar" in isi, "sitemap.xml memakai APP_BASE_URL yang benar")
+    cek(r.status == 200 and base + "/id/learn" in isi and base + "/en/learn" in isi, "sitemap.xml memakai APP_BASE_URL dan memuat kedua bahasa")
+    try:
+        urllib.request.build_opener(TanpaAlih).open(urllib.request.Request(base + PELAJARAN_LAMA, headers={"User-Agent": "uji-asap"}), timeout=30)
+        cek(False, "URL lama dialihkan permanen ke URL berbahasa")
+    except urllib.error.HTTPError as e:
+        cek(e.code == 301 and (e.headers.get("Location") or "") == PELAJARAN, "URL lama dialihkan permanen ke URL berbahasa")
     cek(ambil("/tidak-ada-halaman-ini").status == 404, "halaman tak dikenal 404")
 
     if base.startswith("https://"):
@@ -93,7 +100,7 @@ def main(base: str) -> int:
             "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\r\n\r\n"
         ).encode() + JAWABAN.read_bytes() + f"\r\n--{batas}--\r\n".encode()
         # cookie dikirim manual: cookie Secure tidak dikirim balik oleh CookieJar bila diuji lewat http lokal
-        r = ambil(f"{PELAJARAN}/nilai", data=badan, method="POST", polos=True,
+        r = ambil(f"{PELAJARAN}/grade", data=badan, method="POST", polos=True,
                   headers={"Content-Type": f"multipart/form-data; boundary={batas}", "Cookie": f"csrf={token}"})
         teks = r.read().decode("utf-8", "replace")
         # skor tampil sebagai <span class="big">4/4</span>; "N dari M" juga dipakai label kartu, jadi jangan dipakai

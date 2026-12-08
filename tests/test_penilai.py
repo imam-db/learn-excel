@@ -131,7 +131,7 @@ def test_jumlah_baris_salah():
     j = semua_benar()
     j["Soal1"] = (f'{F}(Data!A2:D11,Data!B2:B11="Bali")', [["Kopi Robusta", "Bali", 6400000, "Feb"], ["Madu Hutan", "Bali", 2750000, "Mar"]])
     h = hasil_soal(nilai(buat_jawaban(j), KUNCI), "Soal1")
-    assert h["kode"] == "ukuran_beda" and "2 baris, seharusnya 5" in h["pesan"]
+    assert h["kode"] == "ukuran_beda" and "has 2 rows; it should have 5" in h["pesan"]
 
 
 def test_jumlah_kolom_salah():
@@ -213,7 +213,7 @@ def test_tolak_makro():
         for it in src.infolist():
             dst.writestr(it, src.read(it.filename))
         dst.writestr("xl/vbaProject.bin", b"\0" * 10)
-    with pytest.raises(FileDitolak, match="makro"):
+    with pytest.raises(FileDitolak, match="macros"):
         nilai(buf.getvalue(), KUNCI)
 
 
@@ -222,7 +222,7 @@ def test_tolak_zip_bomb():
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", "x")
         z.writestr("besar.bin", b"\0" * (60 * 1024 * 1024))
-    with pytest.raises(FileDitolak, match="terlalu besar"):
+    with pytest.raises(FileDitolak, match="too large"):
         nilai(buf.getvalue(), KUNCI)
 
 

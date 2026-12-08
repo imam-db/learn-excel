@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Referensi fungsi Excel 365 — Belajar Excel 365{% endblock %}
-{% block desc %}Referensi fungsi Excel 365 dalam bahasa Indonesia: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GROUPBY, dan lainnya, lengkap dengan sintaks dan contoh.{% endblock %}
+{% block title %}{{ _("Excel 365 function reference") }} — {{ _("Learn Excel 365") }}{% endblock %}
+{% block desc %}{{ _("Excel 365 function reference: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GROUPBY, and more, with syntax and examples.") }}{% endblock %}
 {% block main %}
 <div class="col">
-  <h1>Referensi fungsi Excel 365</h1>
-  <p class="lead">Fungsi modern yang hanya ada di Excel 365 atau Excel for the web, dijelaskan singkat dalam bahasa Indonesia.</p>
-  <div class="note"><span><b>Pemisah argumen.</b> Contoh di sini memakai titik koma (<code>;</code>) seperti Excel berpengaturan wilayah Indonesia. Bila Excel-mu memakai koma, ganti <code>;</code> dengan <code>,</code>.</span></div>
+  <h1>{{ _("Excel 365 function reference") }}</h1>
+  <p class="lead">{{ _("Modern functions that only exist in Excel 365 or Excel for the web, explained briefly.") }}</p>
+  {% if not konten_tersedia() %}<div class="note"><span>{{ _("The function descriptions are only available in Indonesian for now. The English version is on its way.") }}</span></div>{% endif %}
+  <div class="note"><span>{{ _("<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>.") }}</span></div>
   {% for kat, daftar in kategori %}
   <section class="ref-kat">
     <h2>{{ kat }}</h2>
     <div class="ref-grid">
       {% for f in daftar %}
-      <a class="ref" href="/referensi/{{ f.nama }}"><code class="fn">{{ f.nama }}</code><span>{{ f.ringkas }}</span></a>
+      <a class="ref" href="{{ tautan('/reference/' ~ f.nama) }}"><code class="fn">{{ f.nama }}</code><span>{{ f.ringkas }}</span></a>
       {% endfor %}
     </div>
   </section>

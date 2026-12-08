@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% block main %}
 <section class="hero col">
-  <h1>Kuasai Excel 365, satu stasiun demi satu stasiun.</h1>
-  <p class="lead">FILTER, XLOOKUP, dynamic arrays. Pelajari lewat kasus kerja Indonesia, kerjakan di Excel-mu sendiri, dan dapatkan nilai otomatis dalam hitungan detik.</p>
+  <h1>{{ _("Master Excel 365, one station at a time.") }}</h1>
+  <p class="lead">{{ _("FILTER, XLOOKUP, dynamic arrays. Learn from real work cases, practice in your own Excel, and get graded automatically in seconds.") }}</p>
   <div class="actions">
-    {% if pertama %}<a class="btn primary jalur-{{ pertama.jalur }}" href="/belajar/{{ pertama.modul }}/{{ pertama.slug }}">{% if progres %}Lanjut ke {{ pertama.judul }}{% else %}Mulai dari {{ pertama.judul }}{% endif %}
+    {% if pertama %}<a class="btn primary jalur-{{ pertama.jalur }}" href="{{ tautan('/learn/' ~ pertama.modul ~ '/' ~ pertama.slug) }}">{% if progres %}{{ _("Continue with %(judul)s", judul=pertama.judul) }}{% else %}{{ _("Start with %(judul)s", judul=pertama.judul) }}{% endif %}
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
-    <a class="btn" href="/belajar">Lihat semua jalur</a>
+    <a class="btn" href="{{ tautan('/learn') }}">{{ _("See all lines") }}</a>
   </div>
 
-  <div class="peta" role="group" aria-label="Peta kurikulum">
+  <div class="peta" role="group" aria-label="{{ _('Curriculum map') }}">
     {% for m in kurikulum %}
     <div class="peta-baris jalur-{{ m.jalur }}">
       <div>
-        <a class="lencana-jalur" href="/belajar#{{ m.slug }}">{{ m.judul }}</a>
-        <span class="peta-ket">{{ m.pelajaran|length }} stasiun</span>
+        <a class="lencana-jalur" href="{{ tautan('/learn') }}#{{ m.slug }}">{{ m.judul }}</a>
+        <span class="peta-ket">{{ ngettext("%(num)d station", "%(num)d stations", m.pelajaran|length) }}</span>
       </div>
       <ol class="lintas" style="--n:{{ m.pelajaran|length }}">
         {% for x in m.pelajaran %}
@@ -22,7 +22,7 @@
           {% set kini = pertama and x.id == pertama.id %}
           <li class="{% if not x.tersedia %}segera{% elif x.jumlah_soal and lulus >= x.jumlah_soal %}lulus{% endif %}{% if kini %} kini{% endif %}">
             {% if x.tersedia %}
-              <a href="/belajar/{{ x.modul }}/{{ x.slug }}"{% if kini %} aria-current="step"{% endif %}><span class="titik"></span><span class="nama">{{ x.judul }}</span>{% if kini %}<span class="di-sini">{% if progres %}Anda di sini{% else %}Mulai di sini{% endif %}</span>{% endif %}</a>
+              <a href="{{ tautan('/learn/' ~ x.modul ~ '/' ~ x.slug) }}"{% if kini %} aria-current="step"{% endif %}><span class="titik"></span><span class="nama">{{ x.judul }}</span>{% if kini %}<span class="di-sini">{% if progres %}{{ _("You are here") }}{% else %}{{ _("Start here") }}{% endif %}</span>{% endif %}</a>
             {% else %}
               <span class="stn"><span class="titik"></span><span class="nama">{{ x.judul }}</span></span>
             {% endif %}
@@ -35,24 +35,24 @@
 </section>
 
 <section class="col alur" aria-labelledby="judul-alur">
-  <h2 id="judul-alur">Satu perjalanan, tiga pemberhentian</h2>
+  <h2 id="judul-alur">{{ _("One journey, three stops") }}</h2>
   <ol>
-    <li><h3>Kartu interaktif</h3><p>Penjelasan singkat, lalu langsung ketik rumus di lembar mini yang benar-benar menghitung.</p></li>
-    <li><h3>Kerjakan di Excel</h3><p>Unduh file soal dengan data kerja Indonesia, kerjakan di Excel 365 atau Excel for the web.</p></li>
-    <li><h3>Unggah, langsung dinilai</h3><p>Hasil dan fungsi yang kamu pakai diperiksa per soal, lengkap dengan petunjuk bila belum tepat.</p></li>
+    <li><h3>{{ _("Interactive cards") }}</h3><p>{{ _("A short explanation, then type formulas straight into a mini sheet that really calculates.") }}</p></li>
+    <li><h3>{{ _("Practice in Excel") }}</h3><p>{{ _("Download the task file with real work data and solve it in Excel 365 or Excel for the web.") }}</p></li>
+    <li><h3>{{ _("Upload, graded instantly") }}</h3><p>{{ _("Your results and the functions you used are checked task by task, with hints when something isn't right yet.") }}</p></li>
   </ol>
 </section>
 
 <section class="col split">
   <div>
-    <h2>Referensi fungsi 365</h2>
-    <p>{{ jumlah_fungsi }} fungsi modern dijelaskan singkat dalam bahasa Indonesia, lengkap dengan sintaks dan contoh.</p>
-    <a class="btn" href="/referensi">Buka referensi</a>
+    <h2>{{ _("365 function reference") }}</h2>
+    <p>{{ _("%(n)s modern functions explained briefly, with syntax and examples.", n=jumlah_fungsi) }}</p>
+    <a class="btn" href="{{ tautan('/reference') }}">{{ _("Open the reference") }}</a>
   </div>
   <div>
-    <h2>Paket Pro</h2>
-    <p>Semua modul, latihan tanpa batas, dan sertifikat. Daftar tunggu dibuka sekarang.</p>
-    <a class="btn" href="/pro">Lihat paket Pro</a>
+    <h2>{{ _("Pro plan") }}</h2>
+    <p>{{ _("All modules, unlimited practice, and a certificate. The waitlist is open now.") }}</p>
+    <a class="btn" href="{{ tautan('/pro') }}">{{ _("See the Pro plan") }}</a>
   </div>
 </section>
 {% endblock %}

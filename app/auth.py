@@ -68,7 +68,7 @@ def path_aman(next_: str | None) -> str:
     """Hanya izinkan path lokal untuk redirect (cegah open redirect)."""
     if next_ and next_.startswith("/") and not next_.startswith("//") and "\\" not in next_:
         return next_
-    return "/progres"
+    return "/progress"
 
 
 def buat_token_masuk(email: str, next_: str) -> str:
@@ -102,12 +102,14 @@ def kirim_tautan(email: str, tautan: str) -> bool:
         log.info("SMTP belum dikonfigurasi; tautan masuk hanya ditampilkan di halaman (mode dev).")
         return False
     msg = EmailMessage()
-    msg["Subject"] = "Tautan masuk Belajar Excel 365"
+    from .i18n import _  # diimpor di sini karena i18n memakai auth
+
+    msg["Subject"] = _("Your Learn Excel 365 sign-in link")
     msg["From"] = os.environ.get("SMTP_FROM", "noreply@localhost")
     msg["To"] = email
     msg.set_content(
-        "Halo!\n\nKlik tautan berikut untuk masuk (berlaku 15 menit, sekali pakai):\n\n"
-        f"{tautan}\n\nAbaikan email ini bila kamu tidak meminta masuk."
+        _("Hi!\n\nClick this link to sign in (valid for 15 minutes, single use):\n\n%(tautan)s\n\n"
+          "Ignore this email if you didn't ask to sign in.") % {"tautan": tautan}
     )
     port = int(os.environ.get("SMTP_PORT", "587"))
     if port == 465:  # TLS langsung (SMTPS)

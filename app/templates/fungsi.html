@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Fungsi {{ f.nama }} di Excel 365: sintaks & contoh — Belajar Excel 365{% endblock %}
-{% block desc %}{{ f.nama }}: {{ f.ringkas }} Sintaks, penjelasan argumen, dan contoh dalam bahasa Indonesia.{% endblock %}
+{% block title %}{{ _("The %(nama)s function in Excel 365: syntax & examples", nama=f.nama) }} — {{ _("Learn Excel 365") }}{% endblock %}
+{% block desc %}{{ f.nama }}: {{ f.ringkas }} {{ _("Syntax, arguments, and examples.") }}{% endblock %}
 {% block main %}
 <div class="col">
-  <div class="crumb"><a href="/referensi">Referensi</a> · {{ f.kategori }}</div>
+  <div class="crumb"><a href="{{ tautan('/reference') }}">{{ _("Reference") }}</a> · {{ f.kategori }}</div>
+  {% if not konten_tersedia() %}<div class="note"><span>{{ _("This description is only available in Indonesian for now. The English version is on its way.") }}</span></div>{% endif %}
   <h1><code class="fn big">{{ f.nama }}</code></h1>
   <p class="lead">{{ f.ringkas }}</p>
   <div class="syntax">{{ f.sintaks }}</div>
@@ -13,18 +14,18 @@
   </table>
   {% endif %}
   {% if f.contoh %}
-  <h2>Contoh</h2>
+  <h2>{{ _("Examples") }}</h2>
   {% for c in f.contoh %}
   <div class="contoh card"><code>{{ c.rumus }}</code><p>{{ c.hasil }}</p></div>
   {% endfor %}
   {% endif %}
-  {% if f.catatan %}<div class="note"><span><b>Catatan.</b> {{ f.catatan }}</span></div>{% endif %}
+  {% if f.catatan %}<div class="note"><span><b>{{ _("Note.") }}</b> {{ f.catatan }}</span></div>{% endif %}
   {% if pel and pel.tersedia %}
-  <div class="card cta jalur-{{ pel.jalur }}"><div><b>Pelajari lebih dalam</b><p class="muted">Pelajaran {{ pel.judul }} dengan latihan yang dinilai otomatis.</p></div><a class="btn primary" href="/belajar/{{ pel.modul }}/{{ pel.slug }}">Buka pelajaran</a></div>
+  <div class="card cta jalur-{{ pel.jalur }}"><div><b>{{ _("Go deeper") }}</b><p class="muted">{{ _("The %(judul)s lesson, with auto-graded practice.", judul=pel.judul) }}</p></div><a class="btn primary" href="{{ tautan('/learn/' ~ pel.modul ~ '/' ~ pel.slug) }}">{{ _("Open the lesson") }}</a></div>
   {% endif %}
   {% if f.terkait %}
-  <h2>Fungsi terkait</h2>
-  <p class="terkait">{% for t in f.terkait %}<a href="/referensi/{{ t }}"><code>{{ t }}</code></a>{% endfor %}</p>
+  <h2>{{ _("Related functions") }}</h2>
+  <p class="terkait">{% for t in f.terkait %}<a href="{{ tautan('/reference/' ~ t) }}"><code>{{ t }}</code></a>{% endfor %}</p>
   {% endif %}
 </div>
 {% endblock %}

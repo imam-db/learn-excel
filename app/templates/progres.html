@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Progres — Belajar Excel 365{% endblock %}
+{% block title %}{{ _("Progress") }} — {{ _("Learn Excel 365") }}{% endblock %}
 {% block main %}
 <div class="col">
-  <h1>Progres belajarmu</h1>
-  {% if pengguna and pengguna.email %}<p class="muted">Masuk sebagai {{ pengguna.email }}</p>
-  {% else %}<p class="muted">Progres tersimpan di browser ini. Bila cookie dihapus atau kamu pindah perangkat, progres tidak ikut.</p>{% endif %}
+  <h1>{{ _("Your learning progress") }}</h1>
+  {% if pengguna and pengguna.email %}<p class="muted">{{ _("Signed in as %(email)s", email=pengguna.email) }}</p>
+  {% else %}<p class="muted">{{ _("Your progress is saved in this browser. If cookies are cleared or you switch devices, it won't come along.") }}</p>{% endif %}
   {% for m in kurikulum %}
   <section class="modul jalur-{{ m.jalur }}">
     <div class="modul-kepala"><span class="lencana-jalur">{{ m.judul }}</span></div>
@@ -12,23 +12,23 @@
       {% for x in m.pelajaran if x.tersedia %}
         {% set lulus = (progres.get(x.id) or [])|length %}
         <li class="{% if lulus >= jumlah[x.id] %}lulus{% endif %}">
-          <a href="/belajar/{{ x.modul }}/{{ x.slug }}">{{ x.judul }}</a>
-          <span class="chip">{{ kartu.get(x.id, 0) }}/{{ kartu_total[x.id] }} kartu</span>
-          <span class="chip {% if lulus >= jumlah[x.id] %}ok{% endif %}">{% if lulus >= jumlah[x.id] %}Proyek selesai{% elif lulus %}Proyek {{ lulus }}/{{ jumlah[x.id] }} soal{% else %}Proyek belum{% endif %}</span>
+          <a href="{{ tautan('/learn/' ~ x.modul ~ '/' ~ x.slug) }}">{{ x.judul }}</a>
+          <span class="chip">{{ _("%(a)s/%(b)s cards", a=kartu.get(x.id, 0), b=kartu_total[x.id]) }}</span>
+          <span class="chip {% if lulus >= jumlah[x.id] %}ok{% endif %}">{% if lulus >= jumlah[x.id] %}{{ _("Project done") }}{% elif lulus %}{{ _("Project %(a)s/%(b)s tasks", a=lulus, b=jumlah[x.id]) }}{% else %}{{ _("Project not started") }}{% endif %}</span>
         </li>
       {% else %}
-        <li class="segera"><span>Pelajaran modul ini segera tersedia.</span></li>
+        <li class="segera"><span>{{ _("Lessons in this module are coming soon.") }}</span></li>
       {% endfor %}
     </ol>
   </section>
   {% endfor %}
   {% if riwayat %}
-  <h2>Unggahan terakhir</h2>
+  <h2>{{ _("Recent uploads") }}</h2>
   <table class="tabel">
-    <tr><th>Pelajaran</th><th>Skor</th><th>Waktu</th></tr>
+    <tr><th>{{ _("Lesson") }}</th><th>{{ _("Score") }}</th><th>{{ _("Time") }}</th></tr>
     {% for r in riwayat %}<tr><td>{{ r.pelajaran }}</td><td>{{ r.skor }}</td><td class="waktu" data-t="{{ r.waktu }}"></td></tr>{% endfor %}
   </table>
   {% endif %}
 </div>
 {% endblock %}
-{% block scripts %}<script>document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString("id-ID"));</script>{% endblock %}
+{% block scripts %}<script>document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString({{ LOCALE_ANGKA[bahasa()]|tojson }}));</script>{% endblock %}

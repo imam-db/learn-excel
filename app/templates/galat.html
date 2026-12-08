@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ judul }} — Belajar Excel 365{% endblock %}
+{% block title %}{{ judul }} — {{ _("Learn Excel 365") }}{% endblock %}
 {% block main %}
 <div class="col narrow">
   <h1>{{ judul }}</h1>
   <p class="lead">{{ pesan }}</p>
-  <a class="btn" href="/">Kembali ke beranda</a>
+  <a class="btn" href="{{ tautan('/') }}">{{ _("Back to home") }}</a>
 </div>
 {% endblock %}

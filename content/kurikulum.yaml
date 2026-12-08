@@ -1,7 +1,11 @@
 # Daftar modul dan pelajaran. Pelajaran dianggap tersedia bila `folder`-nya berisi
 # kartu.yaml, soal.xlsx, dan kunci.yaml (lihat docs/specs/format-kartu.md).
+# `id` modul tetap selamanya (ID pelajaran = <id modul>/<slug pelajaran>, dipakai tabel progres);
+# `slug` dipakai di URL dan boleh berganti asal slug lamanya dicatat di `alias` (docs/specs/i18n.md).
 modul:
-  - slug: fondasi-365
+  - id: fondasi-365        # ID tetap: kunci progres di database, jangan diubah
+    slug: foundations-365
+    alias: [fondasi-365]     # slug lama, dialihkan 301
     judul: Fondasi 365
     folder: modul-fondasi-365
     ringkas: Lingkungan Excel 365 dan rumus modern yang dipakai setiap hari.
@@ -11,7 +15,8 @@ modul:
       - {slug: ifs-switch, judul: "IFS & SWITCH", folder: 03-ifs-switch}
       - {slug: textjoin, judul: "TEXTJOIN & CONCAT", folder: 04-textjoin}
 
-  - slug: dynamic-arrays
+  - id: dynamic-arrays
+    slug: dynamic-arrays
     judul: Dynamic arrays
     folder: modul-dynamic-arrays
     ringkas: Satu rumus, banyak hasil yang tumpah otomatis. Inti cara kerja Excel 365.
@@ -22,7 +27,9 @@ modul:
       - {slug: unique, judul: UNIQUE, folder: 04-unique}
       - {slug: sequence, judul: SEQUENCE, folder: 05-sequence}
 
-  - slug: migrasi-365
+  - id: migrasi-365
+    slug: migrating-to-365
+    alias: [migrasi-365]
     judul: Migrasi ke 365
     folder: modul-migrasi-365
     ringkas: Ganti kebiasaan lama dengan cara 365 yang lebih singkat dan tahan perubahan.

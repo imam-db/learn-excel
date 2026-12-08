@@ -18,6 +18,7 @@ COPY app ./app
 COPY grader ./grader
 COPY content ./content
 COPY migrations ./migrations
+COPY locales ./locales
 COPY scripts/cadangkan_db.py ./scripts/
 
 # Jalan sebagai pengguna biasa; database di volume /data.

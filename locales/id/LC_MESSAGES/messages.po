@@ -1,0 +1,1360 @@
+# Indonesian translations for Learn Excel 365.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Learn Excel 365 project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Learn Excel 365 VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-08 09:32+0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: id\n"
+"Language-Team: id <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: app/auth.py:107
+msgid "Your Learn Excel 365 sign-in link"
+msgstr "Tautan masuk Belajar Excel 365"
+
+#: app/auth.py:111
+#, python-format
+msgid ""
+"Hi!\n"
+"\n"
+"Click this link to sign in (valid for 15 minutes, single use):\n"
+"\n"
+"%(tautan)s\n"
+"\n"
+"Ignore this email if you didn't ask to sign in."
+msgstr ""
+"Halo!\n"
+"\n"
+"Klik tautan berikut untuk masuk (berlaku 15 menit, sekali pakai):\n"
+"\n"
+"%(tautan)s\n"
+"\n"
+"Abaikan email ini bila kamu tidak meminta masuk."
+
+#: app/main.py:145
+msgid "Too many requests. Wait a few minutes and try again."
+msgstr "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi."
+
+#: app/main.py:151
+msgid "This form has expired. Reload the page and try again."
+msgstr "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi."
+
+#: app/main.py:216 app/templates/pelajaran.html:92
+#, python-format
+msgid "%(slug)s-practice.xlsx"
+msgstr "%(slug)s-latihan.xlsx"
+
+#: app/main.py:290
+msgid "That email address doesn't look right. Leave it empty if you don't want a reply."
+msgstr "Alamat email belum benar. Kosongkan saja bila tidak ingin dikabari."
+
+#: app/main.py:292
+msgid "Tell us what is wrong, or attach your answer file."
+msgstr "Tulis apa yang salah, atau lampirkan file jawabanmu."
+
+#: app/main.py:301
+#, python-format
+msgid "The file can't be attached. %(alasan)s"
+msgstr "File tidak bisa dilampirkan. %(alasan)s"
+
+#: app/main.py:303
+msgid "The file can't be attached. The .xlsx file is damaged or incomplete."
+msgstr "File tidak bisa dilampirkan. File .xlsx rusak atau tidak lengkap."
+
+#: app/main.py:406 app/main.py:519
+msgid "That email address doesn't look right."
+msgstr "Alamat email belum benar."
+
+#: app/main.py:415
+msgid "We couldn't send the sign-in email. Try again in a moment."
+msgstr "Email tautan masuk gagal dikirim. Coba lagi beberapa saat lagi."
+
+#: app/main.py:425
+msgid "This sign-in link is invalid or has expired. Request a new one."
+msgstr "Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru."
+
+#: app/main.py:433
+msgid "This link has already been used. Request a new one."
+msgstr "Tautan ini sudah dipakai. Minta tautan baru."
+
+#: app/main.py:551
+msgid "Enter the admin password."
+msgstr "Masukkan sandi admin."
+
+#: app/main.py:636
+msgid "Page not found"
+msgstr "Halaman tidak ditemukan"
+
+#: app/main.py:637
+msgid "The page you are looking for doesn't exist or isn't available yet."
+msgstr "Halaman yang kamu cari tidak ada atau belum tersedia."
+
+#: app/main.py:638
+msgid "Something went wrong"
+msgstr "Ada masalah"
+
+#: app/static/kartu.js:9
+msgid "Table"
+msgstr "Tabel"
+
+#: app/static/kartu.js:55
+msgid "Write the formula first, starting with <code>=</code>."
+msgstr "Tulis rumusnya dulu, diawali tanda <code>=</code>."
+
+#: app/static/kartu.js:58
+#, python-format
+msgid "The formula can't be read yet: %(alasan)s"
+msgstr "Rumus belum bisa dibaca: %(alasan)s"
+
+#: app/static/kartu.js:62
+msgid "The values are right, but the <b>order</b> isn't."
+msgstr "Isinya sudah benar, tetapi <b>urutannya</b> belum."
+
+#: app/static/kartu.js:63
+#, python-format
+msgid "Your result has %(a)s columns; it should have %(b)s."
+msgstr "Hasilmu %(a)s kolom, seharusnya %(b)s kolom."
+
+#: app/static/kartu.js:64
+#, python-format
+msgid "Your result has %(a)s rows; it should have %(b)s."
+msgstr "Hasilmu %(a)s baris, seharusnya %(b)s baris."
+
+#: app/static/kartu.js:65
+msgid "The size is right, but the values don't match yet. Check the values you compare."
+msgstr "Ukurannya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan."
+
+#: app/static/kartu.js:68
+#, python-format
+msgid "The result is right, but this card asks you to use a <b>table reference</b>, e.g. <code>%(tabel)s[Column]</code>, not cell addresses."
+msgstr "Hasilnya benar, tetapi kartu ini mengajak memakai <b>rujukan tabel</b>, mis. <code>%(tabel)s[Kolom]</code>, bukan alamat sel."
+
+#: app/static/kartu.js:69
+#, python-format
+msgid "The result is right, but this card asks you to use the <b># operator</b> to refer to the spilled result, e.g. <code>%(sel)s#</code>."
+msgstr "Hasilnya benar, tetapi kartu ini mengajak memakai <b>operator #</b> untuk merujuk hasil spill, mis. <code>%(sel)s#</code>."
+
+#: app/static/kartu.js:70
+#, python-format
+msgid "The result is right, but this card asks you to use <code>%(fungsi)s</code>."
+msgstr "Hasilnya benar, tetapi kartu ini mengajak memakai fungsi <code>%(fungsi)s</code>."
+
+#: app/static/kartu.js:116
+msgid "Correct."
+msgstr "Benar."
+
+#: app/static/kartu.js:120 app/static/kartu.js:124 app/static/kartu.js:141
+#: app/static/kartu.js:149 app/static/kartu.js:169 app/static/kartu.js:196
+#: app/static/kartu.js:219 app/templates/pelajaran.html:70
+msgid "Continue"
+msgstr "Lanjut"
+
+#: app/static/kartu.js:147
+#, python-format
+msgid "Step %(a)s of %(b)s"
+msgstr "Langkah %(a)s dari %(b)s"
+
+#: app/static/kartu.js:151 app/templates/pelajaran.html:40
+msgid "Autoplay"
+msgstr "Putar otomatis"
+
+#: app/static/kartu.js:157
+msgid "Pause"
+msgstr "Jeda"
+
+#: app/static/kartu.js:169 app/static/kartu.js:174 app/static/kartu.js:185
+#: app/static/kartu.js:196 app/static/kartu.js:201 app/static/kartu.js:219
+#: app/static/kartu.js:230 app/static/kartu.js:244
+msgid "Check"
+msgstr "Periksa"
+
+#: app/static/kartu.js:184
+msgid "Not quite. Try another option."
+msgstr "Belum tepat. Coba pilihan lain."
+
+#: app/static/kartu.js:203
+msgid "The answer has been filled in. Make sense of it first, then press <b>Check</b>."
+msgstr "Jawabannya sudah diisi. Pahami dulu, lalu tekan <b>Periksa</b>."
+
+#: app/static/kartu.js:206 app/static/lembar-mini.js:41
+msgid "Run"
+msgstr "Jalankan"
+
+#: app/static/kartu.js:225
+#, python-format
+msgid "Remove %(x)s"
+msgstr "Hapus %(x)s"
+
+#: app/static/kartu.js:244
+msgid "The pieces have been placed. Look at the order, then press <b>Check</b>."
+msgstr "Susunannya sudah diisi. Perhatikan urutannya, lalu tekan <b>Periksa</b>."
+
+#: app/static/kartu.js:254
+msgid "Done"
+msgstr "Selesai"
+
+#: app/static/lembar-mini.js:38
+#, python-format
+msgid "Formula in cell %(sel)s"
+msgstr "Rumus di sel %(sel)s"
+
+#: app/static/lembar-mini.js:39
+msgid "Type a formula, e.g. =FILTER(…)"
+msgstr "Ketik rumus, mis. =FILTER(…)"
+
+#: app/static/lembar-mini.js:75
+#, python-format
+msgid "Table %(tabel)s, column %(kolom)s: refer to it as %(tabel)s[%(kolom)s]"
+msgstr "Table %(tabel)s, kolom %(kolom)s: rujuk dengan %(tabel)s[%(kolom)s]"
+
+#: app/static/lembar-mini.js:83
+#, python-format
+msgid "%(sel)s contains the formula %(rumus)s. Refer to its whole result with %(sel)s#"
+msgstr "%(sel)s berisi rumus %(rumus)s. Rujuk seluruh hasilnya dengan %(sel)s#"
+
+#: app/static/lembar-mini.js:111 app/static/mesin-rumus.js:578
+msgid "The result goes past the edge of the sheet."
+msgstr "Hasilnya melewati batas lembar."
+
+#: app/static/lembar-mini.js:112 app/static/mesin-rumus.js:579
+#, python-format
+msgid "Cell %(sel)s already contains data."
+msgstr "Sel %(sel)s sudah berisi data."
+
+#: app/static/lembar-mini.js:119
+msgid "Type a formula and press Enter."
+msgstr "Ketik rumus lalu tekan Enter."
+
+#: app/static/lembar-mini.js:120
+msgid "The formula isn't right yet:"
+msgstr "Rumus belum benar:"
+
+#: app/static/lembar-mini.js:121
+#, python-format
+msgid "The result spills into <b>%(area)s</b> (%(b)s rows × %(k)s columns). Refer to the whole result with <code>%(sel)s#</code>."
+msgstr "Hasil tumpah ke <b>%(area)s</b> (%(b)s baris × %(k)s kolom). Rujuk seluruh hasil dengan <code>%(sel)s#</code>."
+
+#: app/static/lembar-mini.js:121
+#, python-format
+msgid "Result: <b>%(x)s</b>"
+msgstr "Hasil: <b>%(x)s</b>"
+
+#: app/static/mesin-rumus.js:15
+msgid "This practice sheet doesn't support it yet (it does exist in Excel 365)."
+msgstr "Lembar latihan ini belum mendukungnya (di Excel 365 fungsi ini ada)."
+
+#: app/static/mesin-rumus.js:16
+msgid "Check the spelling."
+msgstr "Cek ejaannya."
+
+#: app/static/mesin-rumus.js:17
+msgid "a value range, then "
+msgstr "rentang nilai, lalu "
+
+#: app/static/mesin-rumus.js:26
+#, python-brace-format
+msgid "Curly braces { } aren't something you type: older Excel added them with Ctrl+Shift+Enter. In Excel 365, type the formula without { } and press Enter."
+msgstr "Kurung kurawal { } bukan bagian yang diketik: dulu Excel menambahkannya saat Ctrl+Shift+Enter. Di Excel 365, ketik rumusnya tanpa { } lalu tekan Enter."
+
+#: app/static/mesin-rumus.js:27
+msgid "A formula in Excel always starts with an equals sign (=)."
+msgstr "Rumus di Excel selalu diawali tanda sama dengan (=)."
+
+#: app/static/mesin-rumus.js:29
+msgid "Write numbers without thousands separators, e.g. 5000000 (not 5.000.000)."
+msgstr "Tulis angka tanpa pemisah ribuan, mis. 5000000 (bukan 5.000.000)."
+
+#: app/static/mesin-rumus.js:37
+msgid "A quotation mark isn't closed."
+msgstr "Tanda kutip belum ditutup."
+
+#: app/static/mesin-rumus.js:40
+msgid "Use straight quotes (\") instead of curly quotes (“ ”)."
+msgstr "Pakai tanda kutip biasa (\") bukan tanda kutip miring (“ ”)."
+
+#: app/static/mesin-rumus.js:55
+#, python-format
+msgid "Character \"%(ch)s\" isn't recognized."
+msgstr "Karakter \"%(ch)s\" tidak dikenali."
+
+#: app/static/mesin-rumus.js:65
+#, python-format
+msgid "The text \"%(x)s\" can't be calculated as a number."
+msgstr "Teks \"%(x)s\" tidak bisa dihitung sebagai angka."
+
+#: app/static/mesin-rumus.js:79
+#, python-format
+msgid "The ranges have different sizes (%(what)s %(a)s vs %(b)s). Make sure all ranges are the same height, e.g. all rows 2 to 11."
+msgstr "Ukuran rentang tidak sama (%(what)s %(a)s vs %(b)s). Pastikan semua rentang sama tingginya, mis. sama-sama baris 2 sampai 11."
+
+#: app/static/mesin-rumus.js:87
+#, python-format
+msgid "The %(name)s argument must be a single value, not a range."
+msgstr "Argumen %(name)s harus satu nilai, bukan rentang."
+
+#: app/static/mesin-rumus.js:90
+msgid "The FILTER condition must return TRUE/FALSE. Did you forget a comparison sign, e.g. B2:B11=\"Bali\"?"
+msgstr "Syarat FILTER harus menghasilkan TRUE/FALSE. Apakah kamu lupa tanda perbandingan, mis. B2:B11=\"Bali\"?"
+
+#: app/static/mesin-rumus.js:93
+#, python-format
+msgid "%(name)s needs %(n)s arguments; you gave %(diberi)s."
+msgstr "%(name)s butuh %(n)s argumen, kamu memberi %(diberi)s."
+
+#: app/static/mesin-rumus.js:100
+#, python-format
+msgid "There is a %(v)s in the data being calculated."
+msgstr "Ada %(v)s di dalam data yang dihitung."
+
+#: app/static/mesin-rumus.js:114
+#, python-format
+msgid "One of the %(nama)s arguments is empty."
+msgstr "Ada argumen %(nama)s yang kosong."
+
+#: app/static/mesin-rumus.js:116
+#, python-format
+msgid "%(nama)s needs %(awal)scriteria_range,criteria pairs."
+msgstr "%(nama)s butuh %(awal)spasangan rentang_kriteria;kriteria."
+
+#: app/static/mesin-rumus.js:121
+#, python-format
+msgid "All %(nama)s ranges must be the same size, e.g. all rows 2 to 13."
+msgstr "Semua rentang %(nama)s harus sama ukurannya, mis. sama-sama baris 2 sampai 13."
+
+#: app/static/mesin-rumus.js:132
+#, python-format
+msgid "The %(nama)s condition must return TRUE/FALSE, not the text \"%(x)s\". Did you forget a comparison sign, e.g. C2:C11>=90?"
+msgstr "Syarat %(nama)s harus menghasilkan TRUE/FALSE, bukan teks \"%(x)s\". Apakah kamu lupa tanda perbandingan, mis. C2:C11>=90?"
+
+#: app/static/mesin-rumus.js:138
+msgid "rows"
+msgstr "baris"
+
+#: app/static/mesin-rumus.js:138
+msgid "columns"
+msgstr "kolom"
+
+#: app/static/mesin-rumus.js:154
+#, python-format
+msgid "The condition range (%(a)s rows) must be as tall as the array (%(b)s rows)."
+msgstr "Rentang syarat (%(a)s baris) harus setinggi array (%(b)s baris)."
+
+#: app/static/mesin-rumus.js:155
+msgid "No matching data."
+msgstr "Tidak ada data yang cocok."
+
+#: app/static/mesin-rumus.js:161
+#, python-format
+msgid "sort_index %(idx)s is beyond the number of columns (%(n)s)."
+msgstr "sort_index %(idx)s di luar jumlah kolom (%(n)s)."
+
+#: app/static/mesin-rumus.js:162 app/static/mesin-rumus.js:172
+msgid "sort_order must be 1 (ascending) or -1 (descending)."
+msgstr "sort_order harus 1 (naik) atau -1 (turun)."
+
+#: app/static/mesin-rumus.js:167
+msgid "SORTBY needs at least 2 arguments."
+msgstr "SORTBY butuh minimal 2 argumen."
+
+#: app/static/mesin-rumus.js:171
+#, python-format
+msgid "by_array #%(k)s must be as tall as the array (%(n)s rows)."
+msgstr "by_array ke-%(k)s harus setinggi array (%(n)s baris)."
+
+#: app/static/mesin-rumus.js:183
+msgid "TAKE with 0 rows or columns returns an empty array."
+msgstr "TAKE dengan 0 baris atau kolom menghasilkan array kosong."
+
+#: app/static/mesin-rumus.js:195
+msgid "DROP removes all rows or columns."
+msgstr "DROP membuang semua baris atau kolom."
+
+#: app/static/mesin-rumus.js:199
+msgid "CHOOSECOLS needs at least 2 arguments."
+msgstr "CHOOSECOLS butuh minimal 2 argumen."
+
+#: app/static/mesin-rumus.js:201
+#, python-format
+msgid "Column number %(k)s is beyond the number of columns (%(n)s)."
+msgstr "Nomor kolom %(k)s di luar jumlah kolom (%(n)s)."
+
+#: app/static/mesin-rumus.js:214
+msgid "No value appears exactly once."
+msgstr "Tidak ada nilai yang muncul tepat sekali."
+
+#: app/static/mesin-rumus.js:226
+msgid "In this exercise, the SUMIF sum_range must be the same size as range."
+msgstr "Di latihan ini, sum_range SUMIF harus sama ukurannya dengan range."
+
+#: app/static/mesin-rumus.js:235
+msgid "HSTACK needs at least 1 argument."
+msgstr "HSTACK butuh minimal 1 argumen."
+
+#: app/static/mesin-rumus.js:241
+msgid "VSTACK needs at least 1 argument."
+msgstr "VSTACK butuh minimal 1 argumen."
+
+#: app/static/mesin-rumus.js:251
+msgid "match_mode must be 0 (exact), -1 (exact or next smaller), 1 (exact or next larger), or 2 (wildcard)."
+msgstr "match_mode harus 0 (persis), -1 (persis atau lebih kecil), 1 (persis atau lebih besar), atau 2 (wildcard)."
+
+#: app/static/mesin-rumus.js:252
+msgid "search_mode must be 1, -1, 2, or -2."
+msgstr "search_mode harus 1, -1, 2, atau -2."
+
+#: app/static/mesin-rumus.js:255
+msgid "lookup_array must be a single column or a single row."
+msgstr "lookup_array harus satu kolom atau satu baris."
+
+#: app/static/mesin-rumus.js:257
+#, python-format
+msgid "return_array must match the size of lookup_array (%(n)s %(satuan)s), e.g. both rows 2 to 11."
+msgstr "return_array harus seukuran lookup_array (%(n)s %(satuan)s), mis. sama-sama baris 2 sampai 11."
+
+#: app/static/mesin-rumus.js:285
+#, python-format
+msgid "\"%(x)s\" was not found in lookup_array."
+msgstr "\"%(x)s\" tidak ditemukan di lookup_array."
+
+#: app/static/mesin-rumus.js:289
+msgid "When you look up several values at once, return_array must be a single column (or row)."
+msgstr "Kalau yang dicari banyak nilai sekaligus, return_array harus satu kolom (atau satu baris)."
+
+#: app/static/mesin-rumus.js:298
+#, python-format
+msgid "IFS needs condition,result pairs (an even number of arguments); you gave %(n)s."
+msgstr "IFS butuh pasangan syarat;hasil (jumlah argumen genap), kamu memberi %(n)s."
+
+#: app/static/mesin-rumus.js:299
+msgid "One of the IFS arguments is empty. Every condition needs a result."
+msgstr "Ada argumen IFS yang kosong. Setiap syarat harus punya hasil."
+
+#: app/static/mesin-rumus.js:303
+msgid "No IFS condition was met. Add a final TRUE,\"…\" pair as the \"otherwise\" case."
+msgstr "Tidak ada syarat IFS yang terpenuhi. Tambahkan pasangan terakhir TRUE;\"…\" sebagai \"selain itu\"."
+
+#: app/static/mesin-rumus.js:306
+#, python-format
+msgid "SWITCH needs at least 3 arguments (expression, value, result); you gave %(n)s."
+msgstr "SWITCH butuh minimal 3 argumen (ekspresi; nilai; hasil), kamu memberi %(n)s."
+
+#: app/static/mesin-rumus.js:307
+msgid "One of the SWITCH arguments is empty."
+msgstr "Ada argumen SWITCH yang kosong."
+
+#: app/static/mesin-rumus.js:313
+msgid "The expression doesn't match any of the values. Add a last argument as the default result."
+msgstr "Nilai ekspresi tidak cocok dengan pilihan mana pun. Tambahkan argumen terakhir sebagai hasil bawaan (default)."
+
+#: app/static/mesin-rumus.js:320
+msgid "The VLOOKUP column number must be at least 1."
+msgstr "Nomor kolom VLOOKUP minimal 1."
+
+#: app/static/mesin-rumus.js:321
+#, python-format
+msgid "Column number %(kol)s is wider than the table (%(n)s columns). VLOOKUP counts columns from the table's first column."
+msgstr "Nomor kolom %(kol)s melebihi lebar tabel (%(n)s kolom). VLOOKUP menghitung kolom dari kolom pertama tabel."
+
+#: app/static/mesin-rumus.js:337
+#, python-format
+msgid "\"%(x)s\" was not found in the first column of the VLOOKUP table."
+msgstr "\"%(x)s\" tidak ditemukan di kolom pertama tabel VLOOKUP."
+
+#: app/static/mesin-rumus.js:349
+msgid "SUMPRODUCT needs at least 1 range."
+msgstr "SUMPRODUCT butuh minimal 1 rentang."
+
+#: app/static/mesin-rumus.js:351
+msgid "All SUMPRODUCT ranges must be the same size."
+msgstr "Semua rentang SUMPRODUCT harus berukuran sama."
+
+#: app/static/mesin-rumus.js:357
+msgid "AVERAGE found no numbers to average."
+msgstr "AVERAGE tidak menemukan angka untuk dirata-rata."
+
+#: app/static/mesin-rumus.js:359
+#, python-format
+msgid "TEXTJOIN needs at least 3 arguments (delimiter, ignore_empty, text); you gave %(n)s."
+msgstr "TEXTJOIN butuh minimal 3 argumen (pemisah; abaikan_kosong; teks), kamu memberi %(n)s."
+
+#: app/static/mesin-rumus.js:360
+msgid "The second TEXTJOIN argument (ignore_empty) can't be empty: use TRUE or FALSE."
+msgstr "Argumen kedua TEXTJOIN (abaikan_kosong) tidak boleh kosong: isi TRUE atau FALSE."
+
+#: app/static/mesin-rumus.js:367
+msgid "CONCAT needs at least 1 argument."
+msgstr "CONCAT butuh minimal 1 argumen."
+
+#: app/static/mesin-rumus.js:375
+msgid "The LEFT character count can't be negative."
+msgstr "Jumlah karakter LEFT tidak boleh negatif."
+
+#: app/static/mesin-rumus.js:376
+msgid "The RIGHT character count can't be negative."
+msgstr "Jumlah karakter RIGHT tidak boleh negatif."
+
+#: app/static/mesin-rumus.js:381
+msgid "The SEQUENCE row and column counts can't be negative."
+msgstr "Jumlah baris dan kolom SEQUENCE tidak boleh negatif."
+
+#: app/static/mesin-rumus.js:382
+msgid "SEQUENCE with 0 rows or columns returns an empty array."
+msgstr "SEQUENCE dengan 0 baris atau kolom menghasilkan array kosong."
+
+#: app/static/mesin-rumus.js:384
+msgid "In this exercise SEQUENCE is limited to 10,000 cells."
+msgstr "Di latihan ini SEQUENCE dibatasi 10.000 sel."
+
+#: app/static/mesin-rumus.js:399
+msgid "A closing bracket ) is missing."
+msgstr "Tanda kurung tutup ) kurang."
+
+#: app/static/mesin-rumus.js:399
+#, python-format
+msgid "Expected \"%(x)s\"."
+msgstr "Diharapkan \"%(x)s\"."
+
+#: app/static/mesin-rumus.js:405
+msgid "Division by zero."
+msgstr "Pembagian dengan nol."
+
+#: app/static/mesin-rumus.js:413
+#, python-format
+msgid "@%(x)s doesn't intersect the formula cell's row. The @ operator takes one cell from the same row."
+msgstr "@%(x)s tidak beririsan dengan baris sel rumus. Operator @ mengambil satu sel dari baris yang sama."
+
+#: app/static/mesin-rumus.js:421
+msgid "The formula is incomplete."
+msgstr "Rumus belum lengkap."
+
+#: app/static/mesin-rumus.js:425
+#, python-format
+msgid "%(sel)s isn't a formula cell with a spilled result, so %(x)s doesn't refer to anything."
+msgstr "%(sel)s bukan sel rumus yang hasilnya tumpah, jadi %(x)s tidak merujuk apa-apa."
+
+#: app/static/mesin-rumus.js:445
+#, python-format
+msgid "Unknown function \"%(x)s\".%(lanjut)s"
+msgstr "Fungsi \"%(x)s\" tidak dikenal.%(lanjut)s"
+
+#: app/static/mesin-rumus.js:446
+#, python-format
+msgid "The first %(x)s argument can't be empty."
+msgstr "Argumen pertama %(x)s tidak boleh kosong."
+
+#: app/static/mesin-rumus.js:448
+#, python-format
+msgid "One of the %(x)s arguments is empty or incomplete."
+msgstr "Ada argumen %(x)s yang kosong atau tidak lengkap."
+
+#: app/static/mesin-rumus.js:452
+#, python-format
+msgid "\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\"."
+msgstr "\"%(x)s\" tidak dikenal. Teks harus diapit tanda kutip, mis. \"Bali\"."
+
+#: app/static/mesin-rumus.js:454
+#, python-format
+msgid "Unexpected \"%(x)s\" here."
+msgstr "Ada \"%(x)s\" di posisi yang tidak terduga."
+
+#: app/static/mesin-rumus.js:457
+msgid "There is an extra closing bracket )."
+msgstr "Kelebihan tanda kurung tutup )."
+
+#: app/static/mesin-rumus.js:457
+msgid "There is something left over at the end of the formula. Check the brackets and argument separators."
+msgstr "Ada sisa di akhir rumus. Cek tanda kurung dan pemisah argumen."
+
+#: app/static/mesin-rumus.js:462
+msgid "FILTER found no matching data, and the third argument (if_empty) is empty. Add some text, e.g. ,\"No data\"."
+msgstr "FILTER tidak menemukan data yang cocok, dan argumen ketiga (if_empty) kosong. Tambahkan teks, mis. ;\"Tidak ada data\"."
+
+#: app/static/mesin-rumus.js:463
+msgid "The spill range is blocked by cells that already contain data. Move the formula to a cell with empty space to the right and below."
+msgstr "Area tumpahan terhalang sel yang sudah berisi data. Pindahkan rumus ke sel yang area di kanan-bawahnya kosong."
+
+#: app/static/mesin-rumus.js:466
+msgid "For XLOOKUP, fill in the fourth argument (if_not_found), e.g. ,\"Not found\"."
+msgstr "Untuk XLOOKUP, isi argumen keempat (if_not_found), mis. ;\"Tidak ditemukan\"."
+
+#: app/static/mesin-rumus.js:482
+msgid "A square bracket ] isn't closed in the table reference."
+msgstr "Kurung siku ] belum ditutup pada rujukan tabel."
+
+#: app/static/mesin-rumus.js:501
+#, python-format
+msgid "There is no table named \"%(x)s\"."
+msgstr "Table \"%(x)s\" tidak ada."
+
+#: app/static/mesin-rumus.js:502
+msgid "A [@…] reference only works inside a Table."
+msgstr "Rujukan [@…] hanya berlaku di dalam Table."
+
+#: app/static/mesin-rumus.js:521
+#, python-format
+msgid "Table %(x)s has no totals row."
+msgstr "Table %(x)s tidak punya baris total."
+
+#: app/static/mesin-rumus.js:525
+#, python-format
+msgid "There is no column \"%(x)s\" in Table %(tabel)s. Its columns are: %(kolom)s."
+msgstr "Kolom \"%(x)s\" tidak ada di Table %(tabel)s. Kolomnya: %(kolom)s."
+
+#: app/static/mesin-rumus.js:531
+msgid "For several columns, write [[Column1]:[Column2]]."
+msgstr "Untuk beberapa kolom, tulis [[Kolom1]:[Kolom2]]."
+
+#: app/static/mesin-rumus.js:535
+msgid "[@Column] means \"this row\": the formula must be on the same row as one of the Table's rows."
+msgstr "[@Kolom] berarti \"baris ini\": rumusnya harus berada di baris yang sama dengan salah satu baris Table."
+
+#: app/static/mesin-rumus.js:563
+msgid "The formula can't be read yet."
+msgstr "Rumus belum bisa dibaca."
+
+#: app/templates/_sidebar.html:1
+msgid "Lessons"
+msgstr "Daftar pelajaran"
+
+#: app/templates/_sidebar.html:13 app/templates/belajar.html:20
+#: app/templates/pro.html:9
+msgid "soon"
+msgstr "segera"
+
+#: app/templates/base.html:6 app/templates/base.html:31
+#: app/templates/base.html:57 app/templates/belajar.html:2
+#: app/templates/cek_email.html:2 app/templates/fungsi.html:2
+#: app/templates/galat.html:2 app/templates/masuk.html:2
+#: app/templates/pelajaran.html:2 app/templates/pro.html:2
+#: app/templates/progres.html:2 app/templates/referensi.html:2
+msgid "Learn Excel 365"
+msgstr "Belajar Excel 365"
+
+#: app/templates/base.html:7
+msgid "Learn Excel 365 with short lessons, real work cases, and practice that is graded automatically."
+msgstr "Belajar Excel 365 dalam bahasa Indonesia: pelajaran singkat, kasus kerja nyata, dan latihan yang dinilai otomatis."
+
+#: app/templates/base.html:29
+msgid "Learn Excel 365, home"
+msgstr "Belajar Excel 365, beranda"
+
+#: app/templates/base.html:33
+msgid "Main"
+msgstr "Utama"
+
+#: app/templates/base.html:34
+msgid "Learn"
+msgstr "Belajar"
+
+#: app/templates/base.html:35 app/templates/fungsi.html:6
+msgid "Reference"
+msgstr "Referensi"
+
+#: app/templates/base.html:38 app/templates/progres.html:2
+msgid "Progress"
+msgstr "Progres"
+
+#: app/templates/base.html:42
+msgid "Sign out"
+msgstr "Keluar"
+
+#: app/templates/base.html:44 app/templates/masuk.html:2
+#: app/templates/masuk.html:5
+msgid "Sign in"
+msgstr "Masuk"
+
+#: app/templates/base.html:52
+msgid "Development mode: APP_SECRET is not set."
+msgstr "Mode pengembangan: APP_SECRET belum diisi."
+
+#: app/templates/base.html:57
+msgid "a self-paced platform for learning Excel 365."
+msgstr "platform belajar mandiri berbahasa Indonesia."
+
+#: app/templates/base.html:58
+msgid "Not affiliated with Microsoft. Microsoft, Excel, and Microsoft 365 are trademarks of Microsoft Corporation."
+msgstr "Tidak berafiliasi dengan Microsoft. Microsoft, Excel, dan Microsoft 365 adalah merek dagang Microsoft Corporation."
+
+#: app/templates/belajar.html:2
+msgid "Curriculum"
+msgstr "Kurikulum"
+
+#: app/templates/belajar.html:3
+msgid "The Excel 365 curriculum: 365 foundations, dynamic arrays, and migrating from the old ways."
+msgstr "Kurikulum belajar Excel 365 berbahasa Indonesia: fondasi 365, dynamic arrays, dan migrasi dari cara lama."
+
+#: app/templates/belajar.html:6
+msgid "All lines"
+msgstr "Semua jalur"
+
+#: app/templates/belajar.html:7
+msgid "Each line is a module, each station a lesson. Board anywhere; stations with dashed outlines are still being built."
+msgstr "Setiap jalur satu modul, setiap stasiun satu pelajaran. Naik di mana saja; stasiun bergaris putus-putus sedang disiapkan."
+
+#: app/templates/belajar.html:18
+msgid "tasks"
+msgstr "soal"
+
+#: app/templates/beranda.html:4
+msgid "Master Excel 365, one station at a time."
+msgstr "Kuasai Excel 365, satu stasiun demi satu stasiun."
+
+#: app/templates/beranda.html:5
+msgid "FILTER, XLOOKUP, dynamic arrays. Learn from real work cases, practice in your own Excel, and get graded automatically in seconds."
+msgstr "FILTER, XLOOKUP, dynamic arrays. Pelajari lewat kasus kerja Indonesia, kerjakan di Excel-mu sendiri, dan dapatkan nilai otomatis dalam hitungan detik."
+
+#: app/templates/beranda.html:7
+#, python-format
+msgid "Continue with %(judul)s"
+msgstr "Lanjut ke %(judul)s"
+
+#: app/templates/beranda.html:7
+#, python-format
+msgid "Start with %(judul)s"
+msgstr "Mulai dari %(judul)s"
+
+#: app/templates/beranda.html:9
+msgid "See all lines"
+msgstr "Lihat semua jalur"
+
+#: app/templates/beranda.html:12
+msgid "Curriculum map"
+msgstr "Peta kurikulum"
+
+#: app/templates/beranda.html:17
+#, python-format
+msgid "%(num)d station"
+msgid_plural "%(num)d stations"
+msgstr[0] "%(num)d stasiun"
+
+#: app/templates/beranda.html:25
+msgid "You are here"
+msgstr "Anda di sini"
+
+#: app/templates/beranda.html:25
+msgid "Start here"
+msgstr "Mulai di sini"
+
+#: app/templates/beranda.html:38
+msgid "One journey, three stops"
+msgstr "Satu perjalanan, tiga pemberhentian"
+
+#: app/templates/beranda.html:40
+msgid "Interactive cards"
+msgstr "Kartu interaktif"
+
+#: app/templates/beranda.html:40
+msgid "A short explanation, then type formulas straight into a mini sheet that really calculates."
+msgstr "Penjelasan singkat, lalu langsung ketik rumus di lembar mini yang benar-benar menghitung."
+
+#: app/templates/beranda.html:41
+msgid "Practice in Excel"
+msgstr "Kerjakan di Excel"
+
+#: app/templates/beranda.html:41
+msgid "Download the task file with real work data and solve it in Excel 365 or Excel for the web."
+msgstr "Unduh file soal dengan data kerja Indonesia, kerjakan di Excel 365 atau Excel for the web."
+
+#: app/templates/beranda.html:42
+msgid "Upload, graded instantly"
+msgstr "Unggah, langsung dinilai"
+
+#: app/templates/beranda.html:42
+msgid "Your results and the functions you used are checked task by task, with hints when something isn't right yet."
+msgstr "Hasil dan fungsi yang kamu pakai diperiksa per soal, lengkap dengan petunjuk bila belum tepat."
+
+#: app/templates/beranda.html:48
+msgid "365 function reference"
+msgstr "Referensi fungsi 365"
+
+#: app/templates/beranda.html:49
+#, python-format
+msgid "%(n)s modern functions explained briefly, with syntax and examples."
+msgstr "%(n)s fungsi modern dijelaskan singkat dalam bahasa Indonesia, lengkap dengan sintaks dan contoh."
+
+#: app/templates/beranda.html:50
+msgid "Open the reference"
+msgstr "Buka referensi"
+
+#: app/templates/beranda.html:53 app/templates/pro.html:2
+#: app/templates/pro.html:5
+msgid "Pro plan"
+msgstr "Paket Pro"
+
+#: app/templates/beranda.html:54
+msgid "All modules, unlimited practice, and a certificate. The waitlist is open now."
+msgstr "Semua modul, latihan tanpa batas, dan sertifikat. Daftar tunggu dibuka sekarang."
+
+#: app/templates/beranda.html:55
+msgid "See the Pro plan"
+msgstr "Lihat paket Pro"
+
+#: app/templates/cek_email.html:2 app/templates/cek_email.html:5
+msgid "Check your email"
+msgstr "Cek emailmu"
+
+#: app/templates/cek_email.html:6
+#, python-format
+msgid "We sent a sign-in link to <b>%(email)s</b>. The link is valid for 15 minutes and works only once."
+msgstr "Tautan masuk dikirim ke <b>%(email)s</b>. Tautan berlaku 15 menit dan hanya bisa dipakai sekali."
+
+#: app/templates/cek_email.html:8
+msgid "Development mode."
+msgstr "Mode pengembangan."
+
+#: app/templates/cek_email.html:8
+msgid "No email was sent. Use this link:"
+msgstr "Email tidak dikirim. Pakai tautan ini:"
+
+#: app/templates/cek_email.html:8
+msgid "Sign in now"
+msgstr "Masuk sekarang"
+
+#: app/templates/fungsi.html:2
+#, python-format
+msgid "The %(nama)s function in Excel 365: syntax & examples"
+msgstr "Fungsi %(nama)s di Excel 365: sintaks & contoh"
+
+#: app/templates/fungsi.html:3
+msgid "Syntax, arguments, and examples."
+msgstr "Sintaks, penjelasan argumen, dan contoh dalam bahasa Indonesia."
+
+#: app/templates/fungsi.html:7
+msgid "This description is only available in Indonesian for now. The English version is on its way."
+msgstr "Penjelasan ini baru tersedia dalam bahasa Indonesia. Versi bahasa Inggris sedang disiapkan."
+
+#: app/templates/fungsi.html:17
+msgid "Examples"
+msgstr "Contoh"
+
+#: app/templates/fungsi.html:22
+msgid "Note."
+msgstr "Catatan."
+
+#: app/templates/fungsi.html:24
+msgid "Go deeper"
+msgstr "Pelajari lebih dalam"
+
+#: app/templates/fungsi.html:24
+#, python-format
+msgid "The %(judul)s lesson, with auto-graded practice."
+msgstr "Pelajaran %(judul)s dengan latihan yang dinilai otomatis."
+
+#: app/templates/fungsi.html:24
+msgid "Open the lesson"
+msgstr "Buka pelajaran"
+
+#: app/templates/fungsi.html:27
+msgid "Related functions"
+msgstr "Fungsi terkait"
+
+#: app/templates/galat.html:7
+msgid "Back to home"
+msgstr "Kembali ke beranda"
+
+#: app/templates/masuk.html:6
+msgid "No password. We'll email you a sign-in link."
+msgstr "Tanpa kata sandi. Kami kirim tautan masuk ke emailmu."
+
+#: app/templates/masuk.html:12 app/templates/pro.html:28
+msgid "name@example.com"
+msgstr "nama@contoh.com"
+
+#: app/templates/masuk.html:13
+msgid "Send sign-in link"
+msgstr "Kirim tautan masuk"
+
+#: app/templates/pelajaran.html:6
+msgid "Concept"
+msgstr "Konsep"
+
+#: app/templates/pelajaran.html:6
+msgid "See how it works"
+msgstr "Lihat cara kerjanya"
+
+#: app/templates/pelajaran.html:6
+msgid "Guess"
+msgstr "Tebak"
+
+#: app/templates/pelajaran.html:6
+msgid "Try it yourself"
+msgstr "Coba sendiri"
+
+#: app/templates/pelajaran.html:6
+msgid "Build the formula"
+msgstr "Susun rumus"
+
+#: app/templates/pelajaran.html:12
+#, python-format
+msgid "Station <span class=\"angka\">%(n)s</span> of <span class=\"angka\">%(total)s</span>"
+msgstr "Stasiun <span class=\"angka\">%(n)s</span> dari <span class=\"angka\">%(total)s</span>"
+
+#: app/templates/pelajaran.html:13
+msgid "This lesson is only available in Indonesian for now. The English version is on its way."
+msgstr "Pelajaran ini baru tersedia dalam bahasa Indonesia. Versi bahasa Inggris sedang disiapkan."
+
+#: app/templates/pelajaran.html:17
+#, python-format
+msgid "%(num)d card"
+msgid_plural "%(num)d cards"
+msgstr[0] "%(num)d kartu"
+
+#: app/templates/pelajaran.html:18
+#, python-format
+msgid "Excel project, %(num)d task"
+msgid_plural "Excel project, %(num)d tasks"
+msgstr[0] "Proyek %(num)d soal di Excel"
+
+#: app/templates/pelajaran.html:28
+#, python-format
+msgid "Card %(n)s of %(total)s"
+msgstr "Kartu %(n)s dari %(total)s"
+
+#: app/templates/pelajaran.html:37
+msgid "Previous step"
+msgstr "Langkah sebelumnya"
+
+#: app/templates/pelajaran.html:39
+msgid "Next step"
+msgstr "Langkah berikutnya"
+
+#: app/templates/pelajaran.html:57
+msgid "Tap the pieces below to build the formula"
+msgstr "Ketuk potongan di bawah untuk menyusun rumus"
+
+#: app/templates/pelajaran.html:66
+msgid "Back"
+msgstr "Kembali"
+
+#: app/templates/pelajaran.html:68
+msgid "Hint"
+msgstr "Petunjuk"
+
+#: app/templates/pelajaran.html:69
+msgid "Show answer"
+msgstr "Lihat jawaban"
+
+#: app/templates/pelajaran.html:77
+msgid "All cards done"
+msgstr "Semua kartu selesai"
+
+#: app/templates/pelajaran.html:78
+#, python-format
+msgid "One more step: prove it in real Excel with a %(n)s-task project."
+msgstr "Satu langkah lagi: buktikan di Excel sungguhan lewat proyek %(n)s soal."
+
+#: app/templates/pelajaran.html:80
+msgid "Repeat the cards"
+msgstr "Ulangi kartu"
+
+#: app/templates/pelajaran.html:82
+msgid "Do the project"
+msgstr "Kerjakan proyek"
+
+#: app/templates/pelajaran.html:86
+msgid "Turn on JavaScript to try the interactive cards. You can still read the cards above."
+msgstr "Aktifkan JavaScript untuk mencoba kartu interaktif. Isi kartu tetap bisa dibaca di atas."
+
+#: app/templates/pelajaran.html:89
+msgid "Project: do it in real Excel"
+msgstr "Proyek: kerjakan di Excel asli"
+
+#: app/templates/pelajaran.html:91
+msgid "Download the tasks"
+msgstr "Unduh soal"
+
+#: app/templates/pelajaran.html:91
+#, python-format
+msgid "Contains the data, %(num)d task, and instructions."
+msgid_plural "Contains the data, %(num)d tasks, and instructions."
+msgstr[0] "Berisi data, %(num)d soal, dan petunjuk."
+
+#: app/templates/pelajaran.html:92
+#, python-format
+msgid "Download %(nama)s"
+msgstr "Unduh %(nama)s"
+
+#: app/templates/pelajaran.html:93
+msgid "Work in Excel"
+msgstr "Kerjakan di Excel"
+
+#: app/templates/pelajaran.html:93
+msgid "Open it in Excel 365 or Excel for the web (free with a Microsoft account). Write formulas in the yellow cells, then save."
+msgstr "Buka di Excel 365 atau Excel for the web (gratis dengan akun Microsoft). Tulis rumus di sel kuning, lalu simpan."
+
+#: app/templates/pelajaran.html:94
+msgid "Upload"
+msgstr "Unggah"
+
+#: app/templates/pelajaran.html:94
+msgid "Your answers are graded automatically in seconds."
+msgstr "Jawabanmu dinilai otomatis dalam hitungan detik."
+
+#: app/templates/pelajaran.html:100
+msgid "Choose your answer file (.xlsx)"
+msgstr "Pilih file jawaban (.xlsx)"
+
+#: app/templates/pelajaran.html:101
+msgid "Max. 5 MB. The file isn't kept after grading."
+msgstr "Maks. 5 MB. File tidak disimpan setelah dinilai."
+
+#: app/templates/pelajaran.html:104
+msgid "Grade my answers"
+msgstr "Nilai jawaban"
+
+#: app/templates/pelajaran.html:106
+msgid "Your progress is saved in this browser."
+msgstr "Progres tersimpan di browser ini."
+
+#: app/templates/pelajaran.html:107 app/templates/pelajaran.html:126
+#, python-format
+msgid "<a href=\"%(url)s\">Sign in</a> to save your progress."
+msgstr "<a href=\"%(url)s\">Masuk</a> supaya progresmu tersimpan."
+
+#: app/templates/pelajaran.html:111
+msgid "The file can't be graded."
+msgstr "File tidak bisa dinilai."
+
+#: app/templates/pelajaran.html:116
+msgid "All tasks correct. This station is done."
+msgstr "Semua soal benar. Stasiun ini selesai."
+
+#: app/templates/pelajaran.html:116
+msgid "tasks correct. Fix the rest, then upload again."
+msgstr "soal benar. Perbaiki yang belum, lalu unggah lagi."
+
+#: app/templates/pelajaran.html:121
+msgid "Passed"
+msgstr "Lulus"
+
+#: app/templates/pelajaran.html:121
+msgid "Not yet"
+msgstr "Belum tepat"
+
+#: app/templates/pelajaran.html:126
+msgid "This result wasn't saved."
+msgstr "Hasil ini tidak tersimpan."
+
+#: app/templates/pelajaran.html:131
+msgid "Thanks, we've received your report."
+msgstr "Terima kasih, laporanmu sudah kami terima."
+
+#: app/templates/pelajaran.html:131
+msgid "We'll look into it to improve the grading."
+msgstr "Kami akan memeriksanya untuk memperbaiki penilaian."
+
+#: app/templates/pelajaran.html:134
+msgid "Does the grade look wrong? Report it"
+msgstr "Nilainya terasa salah? Laporkan"
+
+#: app/templates/pelajaran.html:139
+msgid "What's wrong?"
+msgstr "Apa yang salah?"
+
+#: app/templates/pelajaran.html:140
+msgid "E.g. I'm sure task 2 is right, my formula is =FILTER(...)"
+msgstr "Mis. Soal2 saya yakin benar, rumus saya =FILTER(...)"
+
+#: app/templates/pelajaran.html:141
+msgid "Attach your answer file"
+msgstr "Lampirkan file jawabanmu"
+
+#: app/templates/pelajaran.html:141
+msgid "(optional, very helpful)"
+msgstr "(opsional, sangat membantu)"
+
+#: app/templates/pelajaran.html:143
+msgid "Choose the file you uploaded again. If you attach it, we keep it so the team can check the grading. Before it's stored, the author name and folder location in the file properties are removed. The file is deleted automatically after 90 days and only opened by our team."
+msgstr "Pilih lagi file yang tadi diunggah. Bila dilampirkan, file disimpan supaya tim bisa memeriksa penilaiannya. Sebelum disimpan, nama penyusun dan lokasi folder di properti file dihapus. File dihapus otomatis setelah 90 hari dan hanya dibuka oleh tim kami."
+
+#: app/templates/pelajaran.html:145
+msgid "(optional, if you'd like a reply)"
+msgstr "(opsional, bila ingin dikabari)"
+
+#: app/templates/pelajaran.html:148
+msgid "Send report"
+msgstr "Kirim laporan"
+
+#: app/templates/pro.html:6
+msgid "Not open yet. Join the waitlist to be the first to know, plus a special early-signup price."
+msgstr "Belum dibuka. Daftar tunggu supaya kamu yang pertama tahu, plus harga khusus pendaftar awal."
+
+#: app/templates/pro.html:9
+msgid "Free"
+msgstr "Gratis"
+
+#: app/templates/pro.html:9
+msgid "forever"
+msgstr "selamanya"
+
+#: app/templates/pro.html:9
+msgid "Team"
+msgstr "Tim"
+
+#: app/templates/pro.html:9
+msgid "for companies"
+msgstr "untuk perusahaan"
+
+#: app/templates/pro.html:12
+msgid "365 Foundations module"
+msgstr "Modul Fondasi 365"
+
+#: app/templates/pro.html:12 app/templates/pro.html:13
+#: app/templates/pro.html:15 app/templates/pro.html:16
+#: app/templates/pro.html:17 app/templates/pro.html:18
+msgid "Yes"
+msgstr "Ya"
+
+#: app/templates/pro.html:13
+msgid "Function reference"
+msgstr "Referensi fungsi"
+
+#: app/templates/pro.html:14
+msgid "Auto-graded practice"
+msgstr "Latihan dinilai otomatis"
+
+#: app/templates/pro.html:14
+msgid "Free lessons"
+msgstr "Pelajaran gratis"
+
+#: app/templates/pro.html:14
+msgid "All lessons"
+msgstr "Semua pelajaran"
+
+#: app/templates/pro.html:15 app/templates/pro.html:16
+#: app/templates/pro.html:17 app/templates/pro.html:18
+msgid "No"
+msgstr "Tidak"
+
+#: app/templates/pro.html:16
+msgid "Learning paths by role"
+msgstr "Jalur belajar per peran"
+
+#: app/templates/pro.html:17
+msgid "Certificate with a final project"
+msgstr "Sertifikat dengan proyek akhir"
+
+#: app/templates/pro.html:18
+msgid "Staff classes and a team progress dashboard"
+msgstr "Kelas karyawan dan dasbor progres tim"
+
+#: app/templates/pro.html:22
+msgid "Thank you."
+msgstr "Terima kasih."
+
+#: app/templates/pro.html:22
+msgid "You're on the waitlist."
+msgstr "Kamu sudah masuk daftar tunggu."
+
+#: app/templates/pro.html:29
+msgid "Join the waitlist"
+msgstr "Masuk daftar tunggu"
+
+#: app/templates/progres.html:5
+msgid "Your learning progress"
+msgstr "Progres belajarmu"
+
+#: app/templates/progres.html:6
+#, python-format
+msgid "Signed in as %(email)s"
+msgstr "Masuk sebagai %(email)s"
+
+#: app/templates/progres.html:7
+msgid "Your progress is saved in this browser. If cookies are cleared or you switch devices, it won't come along."
+msgstr "Progres tersimpan di browser ini. Bila cookie dihapus atau kamu pindah perangkat, progres tidak ikut."
+
+#: app/templates/progres.html:16
+#, python-format
+msgid "%(a)s/%(b)s cards"
+msgstr "%(a)s/%(b)s kartu"
+
+#: app/templates/progres.html:17
+msgid "Project done"
+msgstr "Proyek selesai"
+
+#: app/templates/progres.html:17
+#, python-format
+msgid "Project %(a)s/%(b)s tasks"
+msgstr "Proyek %(a)s/%(b)s soal"
+
+#: app/templates/progres.html:17
+msgid "Project not started"
+msgstr "Proyek belum"
+
+#: app/templates/progres.html:20
+msgid "Lessons in this module are coming soon."
+msgstr "Pelajaran modul ini segera tersedia."
+
+#: app/templates/progres.html:26
+msgid "Recent uploads"
+msgstr "Unggahan terakhir"
+
+#: app/templates/progres.html:28
+msgid "Lesson"
+msgstr "Pelajaran"
+
+#: app/templates/progres.html:28
+msgid "Score"
+msgstr "Skor"
+
+#: app/templates/progres.html:28
+msgid "Time"
+msgstr "Waktu"
+
+#: app/templates/referensi.html:2 app/templates/referensi.html:6
+msgid "Excel 365 function reference"
+msgstr "Referensi fungsi Excel 365"
+
+#: app/templates/referensi.html:3
+msgid "Excel 365 function reference: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GROUPBY, and more, with syntax and examples."
+msgstr "Referensi fungsi Excel 365 dalam bahasa Indonesia: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GROUPBY, dan lainnya, lengkap dengan sintaks dan contoh."
+
+#: app/templates/referensi.html:7
+msgid "Modern functions that only exist in Excel 365 or Excel for the web, explained briefly."
+msgstr "Fungsi modern yang hanya ada di Excel 365 atau Excel for the web, dijelaskan singkat dalam bahasa Indonesia."
+
+#: app/templates/referensi.html:8
+msgid "The function descriptions are only available in Indonesian for now. The English version is on its way."
+msgstr "Penjelasan fungsi baru tersedia dalam bahasa Indonesia. Versi bahasa Inggris sedang disiapkan."
+
+#: app/templates/referensi.html:9
+msgid "<b>Argument separator.</b> The examples here use a semicolon (<code>;</code>), like Excel set to the Indonesian region. If your Excel uses commas, replace <code>;</code> with <code>,</code>."
+msgstr "<b>Pemisah argumen.</b> Contoh di sini memakai titik koma (<code>;</code>) seperti Excel berpengaturan wilayah Indonesia. Bila Excel-mu memakai koma, ganti <code>;</code> dengan <code>,</code>."
+
+#: grader/penilai.py:50
+msgid "For FILTER, this means no rows matched and the third argument (if_empty) is empty."
+msgstr "Untuk FILTER, artinya tidak ada data yang cocok dan argumen ketiga (if_empty) kosong."
+
+#: grader/penilai.py:51
+msgid "The spill range is blocked by a cell that isn't empty. Clear the area to the right of and below the formula cell."
+msgstr "Area tumpahan terhalang sel yang berisi sesuatu. Kosongkan area di kanan-bawah sel rumus."
+
+#: grader/penilai.py:52
+msgid "A function name is misspelled, text is missing its quotes, or your Excel doesn't support this function yet (it needs Excel 365 or Excel for the web)."
+msgstr "Ada nama fungsi yang salah eja, teks tanpa tanda kutip, atau Excel-mu belum mendukung fungsi ini (butuh Excel 365 / Excel for the web)."
+
+#: grader/penilai.py:53
+msgid "Usually the ranges have different sizes, e.g. A2:D11 with B2:B10."
+msgstr "Biasanya ukuran rentang tidak sama, mis. A2:D11 dengan B2:B10."
+
+#: grader/penilai.py:54
+msgid "The value you looked up wasn't found or no condition matched. For XLOOKUP, fill in the fourth argument (if_not_found); for IFS, add a final TRUE,\"...\" pair; for SWITCH, give a default result as the last argument."
+msgstr "Nilai yang dicari tidak ditemukan atau tidak ada syarat yang cocok. Untuk XLOOKUP, isi argumen keempat (if_not_found); untuk IFS, tambahkan pasangan terakhir TRUE;\"...\"; untuk SWITCH, beri hasil bawaan di argumen terakhir."
+
+#: grader/penilai.py:55
+msgid "A reference points to a cell or sheet that doesn't exist."
+msgstr "Ada rujukan ke sel atau lembar yang tidak ada."
+
+#: grader/penilai.py:86
+#, python-format
+msgid "The file is too large (max. %(mb)s MB)."
+msgstr "File terlalu besar (maks. %(mb)s MB)."
+
+#: grader/penilai.py:88
+msgid "This isn't an .xlsx file. Save it from Excel as an Excel Workbook (.xlsx)."
+msgstr "Ini bukan file .xlsx. Simpan dari Excel sebagai Excel Workbook (.xlsx)."
+
+#: grader/penilai.py:92
+msgid "The file's contents are too large to grade."
+msgstr "Isi file terlalu besar untuk dinilai."
+
+#: grader/penilai.py:95
+msgid "The file contains macros. Save it as a regular .xlsx (not .xlsm)."
+msgstr "File berisi makro. Simpan sebagai .xlsx biasa (bukan .xlsm)."
+
+#: grader/penilai.py:97
+msgid "The .xlsx file is damaged or incomplete."
+msgstr "File .xlsx rusak atau tidak lengkap."
+
+#: grader/penilai.py:100
+msgid "This file format isn't supported. Save it as an Excel Workbook (.xlsx)."
+msgstr "Format file tidak didukung. Simpan sebagai Excel Workbook (.xlsx)."
+
+#: grader/penilai.py:220
+#, python-format
+msgid "Hint: %(petunjuk)s"
+msgstr "Petunjuk: %(petunjuk)s"
+
+#: grader/penilai.py:224
+#, python-format
+msgid "Sheet \"%(lembar)s\" was not found. Don't rename or delete the task sheets."
+msgstr "Lembar \"%(lembar)s\" tidak ditemukan. Jangan ganti nama atau hapus lembar soal."
+
+#: grader/penilai.py:232
+#, python-format
+msgid "Cell %(sel)s is still empty. Write your formula in the yellow cell %(sel)s."
+msgstr "Sel %(sel)s masih kosong. Tulis rumusmu di sel kuning %(sel)s."
+
+#: grader/penilai.py:233
+#, python-format
+msgid "Cell %(sel)s contains a typed value, not a formula. Write a formula that starts with =."
+msgstr "Sel %(sel)s berisi nilai yang diketik, bukan rumus. Tulis rumus yang diawali tanda =."
+
+#: grader/penilai.py:240
+#, python-format
+msgid "Your formula returns %(kode)s."
+msgstr "Rumusmu menghasilkan %(kode)s."
+
+#: grader/penilai.py:242
+msgid "The formula is there but its result wasn't saved. Open the file in Excel 365 or Excel for the web, make sure the result shows, save, and upload again."
+msgstr "Rumus ditemukan tetapi hasilnya tidak tersimpan. Buka file di Excel 365 atau Excel for the web, pastikan hasilnya tampil, simpan, lalu unggah lagi."
+
+#: grader/penilai.py:252
+#, python-format
+msgid "Your result has %(a)s columns; it should have %(d)s. Check the first argument (array)."
+msgstr "Hasilmu %(a)s kolom, seharusnya %(d)s kolom. Cek argumen pertama (array)."
+
+#: grader/penilai.py:254
+#, python-format
+msgid "Your result has %(a)s rows; it should have %(d)s. Check the condition again."
+msgstr "Hasilmu %(a)s baris, seharusnya %(d)s baris. Cek syaratnya lagi."
+
+#: grader/penilai.py:260
+#, python-format
+msgid "Some cells in your result contain %(kode)s."
+msgstr "Sebagian sel hasilmu berisi %(kode)s."
+
+#: grader/penilai.py:266
+msgid "Almost right, but some text has extra spaces at the start or end (invisible, but they count). Clean them up with TRIM."
+msgstr "Isinya hampir benar, tetapi ada spasi berlebih di awal atau akhir teks (tidak terlihat, tetapi ikut dihitung). Rapikan dengan TRIM."
+
+#: grader/penilai.py:268
+msgid "The values are right, but the order isn't what the task asks for."
+msgstr "Isinya sudah benar, tetapi urutannya belum sesuai permintaan soal."
+
+#: grader/penilai.py:269
+msgid "The number of rows and columns is right, but the values don't match yet. Check the values you compare."
+msgstr "Jumlah baris dan kolomnya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan."
+
+#: grader/penilai.py:273
+msgid "The result is right, but this task must use a table reference (e.g. TableName[Column]), not cell addresses."
+msgstr "Hasilnya benar, tetapi soal ini harus memakai rujukan tabel (mis. NamaTabel[Kolom]), bukan alamat sel."
+
+#: grader/penilai.py:275
+#, python-format
+msgid "The result is right, but this task must refer to the spilled result with the # operator (e.g. %(sel)s#)."
+msgstr "Hasilnya benar, tetapi soal ini harus merujuk hasil spill dengan operator # (mis. %(sel)s#)."
+
+#: grader/penilai.py:277
+#, python-format
+msgid "The result is right, but this task must use %(fungsi)s."
+msgstr "Hasilnya benar, tetapi soal ini harus memakai fungsi %(fungsi)s."
+
+#: grader/penilai.py:279
+msgid "Correct!"
+msgstr "Benar!"
+
+#: grader/penilai.py:327
+msgid "The file can't be opened as an Excel workbook."
+msgstr "File tidak bisa dibuka sebagai workbook Excel."
+

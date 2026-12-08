@@ -10,6 +10,9 @@ import yaml
 from grader import muat_kunci
 
 KONTEN = Path(__file__).resolve().parent.parent / "content"
+# Bahasa yang kontennya (kartu, soal, referensi) sudah ada. Fase 1: konten masih hanya Indonesia;
+# halaman /en/ menampilkannya dengan pemberitahuan (docs/specs/i18n.md).
+BAHASA_KONTEN = ("id",)
 
 
 @lru_cache
@@ -17,8 +20,10 @@ def kurikulum() -> list[dict]:
     data = yaml.safe_load((KONTEN / "kurikulum.yaml").read_text(encoding="utf-8"))
     for nomor, m in enumerate(data["modul"], start=1):
         m["jalur"] = (nomor - 1) % 3 + 1  # warna jalur di peta (DESIGN.md): 1 vermilion, 2 teal, 3 kuning
+        m.setdefault("id", m["slug"])
+        m.setdefault("alias", [])
         for p in m["pelajaran"]:
-            p["id"] = f"{m['slug']}/{p['slug']}"
+            p["id"] = f"{m['id']}/{p['slug']}"  # tetap walau slug URL modul berganti (kunci progres)
             p["modul"] = m["slug"]
             p["jalur"] = m["jalur"]
             folder = KONTEN / m.get("folder", "") / p.get("folder", "") if p.get("folder") else None
@@ -34,8 +39,20 @@ def semua_pelajaran() -> list[dict]:
     return [p for m in kurikulum() for p in m["pelajaran"]]
 
 
+def cari_modul(modul: str) -> dict | None:
+    """Modul dari slug URL, ID tetap, atau slug lama (alias)."""
+    return next((m for m in kurikulum() if modul == m["slug"] or modul == m["id"] or modul in m["alias"]), None)
+
+
+def slug_modul(modul: str) -> str:
+    """Slug URL terkini untuk slug lama/ID; tidak dikenal -> apa adanya."""
+    m = cari_modul(modul)
+    return m["slug"] if m else modul
+
+
 def cari_pelajaran(modul: str, slug: str) -> dict | None:
-    return next((p for p in semua_pelajaran() if p["modul"] == modul and p["slug"] == slug), None)
+    m = cari_modul(modul)
+    return next((p for p in m["pelajaran"] if p["slug"] == slug), None) if m else None
 
 
 JENIS_KARTU = {"teks", "langkah", "pilihan", "ketik", "susun"}
@@ -80,8 +97,13 @@ def _siapkan_kartu(k: dict) -> tuple[dict, dict]:
     return t, mesin
 
 
-@lru_cache
 def isi_pelajaran(modul: str, slug: str) -> dict | None:
+    p = cari_pelajaran(modul, slug)
+    return _isi_pelajaran(p["modul"], p["slug"]) if p else None
+
+
+@lru_cache
+def _isi_pelajaran(modul: str, slug: str) -> dict | None:
     p = cari_pelajaran(modul, slug)
     if not p or not p["tersedia"]:
         return None

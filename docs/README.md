@@ -7,6 +7,7 @@
 | [specs/](specs/) | Spesifikasi teknis per fitur, ditulis **sebelum** implementasi: [mvp.md](specs/mvp.md), [web-mvp.md](specs/web-mvp.md), [format-kartu.md](specs/format-kartu.md), [deploy.md](specs/deploy.md), [laporan-nilai.md](specs/laporan-nilai.md), [cloudflare.md](specs/cloudflare.md), [progres-anonim.md](specs/progres-anonim.md), [i18n.md](specs/i18n.md) |
 | [../DESIGN.md](../DESIGN.md), [../PRODUCT.md](../PRODUCT.md) | Sistem desain "Peta Jalur Komuter" (token, komponen, aturan) dan konteks produk untuk desain |
 | [adr/](adr/README.md) | Catatan keputusan besar (kenapa) |
+| [terjemahan.md](terjemahan.md) | Cara menyunting terjemahan Indonesia (`locales/`) |
 | [../CHANGELOG.md](../CHANGELOG.md) | Apa yang berubah, terbaru di atas |
 
 ## Alur kerja

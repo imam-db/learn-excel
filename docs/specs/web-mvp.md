@@ -8,6 +8,8 @@ Membungkus pelajaran, file soal, dan penilai menjadi situs yang bisa dipakai cal
 
 ## Halaman dan rute
 
+> Sejak i18n fase 1 (2026-12-08), semua rute halaman berbahasa Inggris dan ber-awalan bahasa, misalnya `/id/learn/{modul}/{pelajaran}`. URL di tabel ini adalah bentuk lama yang kini dialihkan 301. Lihat [i18n.md](i18n.md).
+
 | Rute | Isi |
 | --- | --- |
 | `GET /` | Beranda: nilai jual, gambaran kurikulum, ajakan mulai |

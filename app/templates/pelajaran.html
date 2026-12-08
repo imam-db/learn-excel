@@ -1,20 +1,21 @@
 {% extends "base.html" %}
-{% block title %}{{ p.meta.judul }} — Belajar Excel 365{% endblock %}
+{% block title %}{{ p.meta.judul }} — {{ _("Learn Excel 365") }}{% endblock %}
 {% block desc %}{{ p.meta.ringkas }}{% endblock %}
 {% block head %}<script>document.documentElement.classList.add("js");</script>{% endblock %}
 {% block main %}
-{% set label = {"teks": "Konsep", "langkah": "Lihat cara kerjanya", "pilihan": "Tebak", "ketik": "Coba sendiri", "susun": "Susun rumus"} %}
-{% set modul = kurikulum|selectattr("slug", "equalto", p.id.split("/")[0])|first %}
+{% set label = {"teks": _("Concept"), "langkah": _("See how it works"), "pilihan": _("Guess"), "ketik": _("Try it yourself"), "susun": _("Build the formula")} %}
+{% set modul = kurikulum|selectattr("slug", "equalto", p.modul)|first %}
 {% set urutan = modul.pelajaran|map(attribute="id")|list %}
 <div class="wrap jalur-{{ modul.jalur }}">
   {% include "_sidebar.html" %}
   <article class="lesson-body">
-    <div class="crumb"><a class="lencana-jalur" href="/belajar#{{ modul.slug }}">{{ modul.judul }}</a><span>Stasiun <span class="angka">{{ urutan.index(p.id) + 1 }}</span> dari <span class="angka">{{ urutan|length }}</span></span></div>
+    <div class="crumb"><a class="lencana-jalur" href="{{ tautan('/learn') }}#{{ modul.slug }}">{{ modul.judul }}</a><span>{{ _('Station <span class="angka">%(n)s</span> of <span class="angka">%(total)s</span>', n=urutan.index(p.id) + 1, total=urutan|length) }}</span></div>
+    {% if not konten_tersedia() %}<div class="note"><span>{{ _("This lesson is only available in Indonesian for now. The English version is on its way.") }}</span></div>{% endif %}
     <h1>{{ p.meta.judul }}</h1>
     <div class="meta">
       {% if p.meta.durasi %}<span class="chip">{{ p.meta.durasi }}</span>{% endif %}
-      <span class="chip">{{ p.jumlah_kartu }} kartu</span>
-      <span class="chip">Proyek {{ p.jumlah_soal }} soal di Excel</span>
+      <span class="chip">{{ ngettext("%(num)d card", "%(num)d cards", p.jumlah_kartu) }}</span>
+      <span class="chip">{{ ngettext("Excel project, %(num)d task", "Excel project, %(num)d tasks", p.jumlah_soal) }}</span>
     </div>
 
     <div class="pemutar" id="pemutar" data-pelajaran="{{ p.id }}" data-login="{{ 1 if (pengguna or not akun_email) else 0 }}" data-sampai="{{ kartu_sampai or 0 }}" data-csrf="{{ csrf }}">
@@ -24,7 +25,7 @@
       </div>
 
       {% for k in p.kartu %}
-      <section class="kartu k-{{ k.jenis }}" data-i="{{ loop.index0 }}" aria-label="Kartu {{ loop.index }} dari {{ p.jumlah_kartu }}">
+      <section class="kartu k-{{ k.jenis }}" data-i="{{ loop.index0 }}" aria-label="{{ _('Card %(n)s of %(total)s', n=loop.index, total=p.jumlah_kartu) }}">
         <header class="k-kepala"><h2>{{ k.judul }}</h2><span class="k-jenis">{{ label[k.jenis] }}</span></header>
         {% if k.isi_html %}<div class="prose">{{ k.isi_html|safe }}</div>{% endif %}
         {% if k.tanya_html %}<div class="prose tanya">{{ k.tanya_html|safe }}</div>{% endif %}
@@ -33,10 +34,10 @@
           <div class="k-lembar"></div>
           <ol class="langkah-list">{% for L in k.langkah %}<li>{{ L.teks_html|safe }}</li>{% endfor %}</ol>
           <div class="langkah-kontrol">
-            <button type="button" class="btn l-prev" aria-label="Langkah sebelumnya"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4L3 9l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="btn l-prev" aria-label="{{ _('Previous step') }}"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4L3 9l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <span class="l-hitung"></span>
-            <button type="button" class="btn l-next">Langkah berikutnya <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button type="button" class="btn ghost l-putar">Putar otomatis</button>
+            <button type="button" class="btn l-next">{{ _("Next step") }} <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="btn ghost l-putar">{{ _("Autoplay") }}</button>
           </div>
         {% elif "lembar" in k or k.jenis == "ketik" %}
           <div class="k-lembar"></div>
@@ -53,7 +54,7 @@
         {% endif %}
 
         {% if k.jenis == "susun" %}
-          <div class="susun-tray" aria-live="polite"><span class="susun-kosong">Ketuk potongan di bawah untuk menyusun rumus</span></div>
+          <div class="susun-tray" aria-live="polite"><span class="susun-kosong">{{ _("Tap the pieces below to build the formula") }}</span></div>
           <div class="susun-potongan">{% for t in k.potongan %}<button type="button" class="token" data-j="{{ loop.index0 }}">{{ t }}</button>{% endfor %}</div>
           <div class="k-lembar susun-lembar" hidden></div>
         {% endif %}
@@ -62,88 +63,89 @@
         {% if k.penjelasan_html %}<div class="penjelasan" hidden>{{ k.penjelasan_html|safe }}</div>{% endif %}
 
         <div class="k-aksi">
-          <button type="button" class="btn k-kembali"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4L3 9l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Kembali</button>
+          <button type="button" class="btn k-kembali"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4L3 9l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> {{ _("Back") }}</button>
           <span class="sp"></span>
-          {% if k.petunjuk %}<button type="button" class="btn ghost k-petunjuk">Petunjuk</button>{% endif %}
-          <button type="button" class="btn ghost k-jawaban" hidden>Lihat jawaban</button>
-          <button type="button" class="btn primary k-utama">Lanjut</button>
+          {% if k.petunjuk %}<button type="button" class="btn ghost k-petunjuk">{{ _("Hint") }}</button>{% endif %}
+          <button type="button" class="btn ghost k-jawaban" hidden>{{ _("Show answer") }}</button>
+          <button type="button" class="btn primary k-utama">{{ _("Continue") }}</button>
         </div>
       </section>
       {% endfor %}
 
       <section class="kartu kartu-selesai" data-i="{{ p.jumlah_kartu }}">
         <div class="selesai-ikon" aria-hidden="true"></div>
-        <h2>Semua kartu selesai</h2>
-        <p class="muted">Satu langkah lagi: buktikan di Excel sungguhan lewat proyek {{ p.jumlah_soal }} soal.</p>
+        <h2>{{ _("All cards done") }}</h2>
+        <p class="muted">{{ _("One more step: prove it in real Excel with a %(n)s-task project.", n=p.jumlah_soal) }}</p>
         <div class="k-aksi">
-          <button type="button" class="btn k-ulang">Ulangi kartu</button>
+          <button type="button" class="btn k-ulang">{{ _("Repeat the cards") }}</button>
           <span class="sp"></span>
-          <a class="btn primary" href="#latihan">Kerjakan proyek <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v11M4 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn primary" href="#latihan">{{ _("Do the project") }} <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v11M4 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </section>
     </div>
-    <noscript><p class="note">Aktifkan JavaScript untuk mencoba kartu interaktif. Isi kartu tetap bisa dibaca di atas.</p></noscript>
+    <noscript><p class="note">{{ _("Turn on JavaScript to try the interactive cards. You can still read the cards above.") }}</p></noscript>
 
     <section class="latihan" id="latihan">
-      <h2>Proyek: kerjakan di Excel asli</h2>
+      <h2>{{ _("Project: do it in real Excel") }}</h2>
       <ol class="langkah-proyek">
-        <li><h3>Unduh soal</h3><p>Berisi data, {{ p.jumlah_soal }} soal, dan petunjuk.</p>
-          <a class="btn primary" href="/belajar/{{ p.modul }}/{{ p.slug }}/soal.xlsx" download>Unduh {{ p.slug }}-latihan.xlsx</a></li>
-        <li><h3>Kerjakan di Excel</h3><p>Buka di Excel 365 atau Excel for the web (gratis dengan akun Microsoft). Tulis rumus di sel kuning, lalu simpan.</p></li>
-        <li><h3>Unggah</h3><p>Jawabanmu dinilai otomatis dalam hitungan detik.</p></li>
+        <li><h3>{{ _("Download the tasks") }}</h3><p>{{ ngettext("Contains the data, %(num)d task, and instructions.", "Contains the data, %(num)d tasks, and instructions.", p.jumlah_soal) }}</p>
+          <a class="btn primary" href="{{ tautan('/learn/' ~ p.modul ~ '/' ~ p.slug ~ '/practice.xlsx') }}" download>{{ _("Download %(nama)s", nama=_("%(slug)s-practice.xlsx", slug=p.slug)) }}</a></li>
+        <li><h3>{{ _("Work in Excel") }}</h3><p>{{ _("Open it in Excel 365 or Excel for the web (free with a Microsoft account). Write formulas in the yellow cells, then save.") }}</p></li>
+        <li><h3>{{ _("Upload") }}</h3><p>{{ _("Your answers are graded automatically in seconds.") }}</p></li>
       </ol>
 
-      <form class="upload card" method="post" action="/belajar/{{ p.modul }}/{{ p.slug }}/nilai#hasil" enctype="multipart/form-data">
+      <form class="upload card" method="post" action="{{ tautan('/learn/' ~ p.modul ~ '/' ~ p.slug ~ '/grade') }}#hasil" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <label class="drop" for="jawaban">
-          <span class="drop-title">Pilih file jawaban (.xlsx)</span>
-          <span class="muted small" id="namaFile">Maks. 5 MB. File tidak disimpan setelah dinilai.</span>
+          <span class="drop-title">{{ _("Choose your answer file (.xlsx)") }}</span>
+          <span class="muted small" id="namaFile">{{ _("Max. 5 MB. The file isn't kept after grading.") }}</span>
           <input type="file" id="jawaban" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
         </label>
-        <button class="btn primary" type="submit">Nilai jawaban</button>
-        {% if not akun_email %}<p class="muted small">Progres tersimpan di browser ini.</p>
-        {% elif not pengguna %}<p class="muted small"><a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> supaya progresmu tersimpan.</p>{% endif %}
+        <button class="btn primary" type="submit">{{ _("Grade my answers") }}</button>
+        {% set url_masuk = tautan('/login') ~ '?next=' ~ tautan('/learn/' ~ p.modul ~ '/' ~ p.slug)|urlencode %}
+        {% if not akun_email %}<p class="muted small">{{ _("Your progress is saved in this browser.") }}</p>
+        {% elif not pengguna %}<p class="muted small">{{ _('<a href="%(url)s">Sign in</a> to save your progress.', url=url_masuk) }}</p>{% endif %}
       </form>
 
       {% if ditolak %}
-        <div class="fb bad show" id="hasil" role="alert"><b>File tidak bisa dinilai.</b> {{ ditolak }}</div>
+        <div class="fb bad show" id="hasil" role="alert"><b>{{ _("The file can't be graded.") }}</b> {{ ditolak }}</div>
       {% elif hasil %}
         <div class="hasil card" id="hasil" role="status">
           <div class="skor {% if hasil.lulus_semua %}ok{% endif %}">
             <span class="big">{{ hasil.skor }}</span>
-            <span>{% if hasil.lulus_semua %}Semua soal benar. Stasiun ini selesai.{% else %}soal benar. Perbaiki yang belum, lalu unggah lagi.{% endif %}</span>
+            <span>{% if hasil.lulus_semua %}{{ _("All tasks correct. This station is done.") }}{% else %}{{ _("tasks correct. Fix the rest, then upload again.") }}{% endif %}</span>
           </div>
           <ul class="per-soal">
             {% for s in hasil.soal %}
             <li class="{{ 'ok' if s.lulus else 'bad' }}">
-              <span class="ico" aria-hidden="true"></span><span class="sr">{{ "Lulus" if s.lulus else "Belum tepat" }}:</span>
+              <span class="ico" aria-hidden="true"></span><span class="sr">{{ _("Passed") if s.lulus else _("Not yet") }}:</span>
               <div><b>{{ s.lembar }}</b><p>{{ s.pesan }}</p></div>
             </li>
             {% endfor %}
           </ul>
-          {% if not pengguna %}<p class="muted small">Hasil ini tidak tersimpan.{% if akun_email %} <a href="/masuk?next=/belajar/{{ p.modul }}/{{ p.slug }}">Masuk</a> untuk menyimpan progres.{% endif %}</p>{% endif %}
+          {% if not pengguna %}<p class="muted small">{{ _("This result wasn't saved.") }}{% if akun_email %} {{ _('<a href="%(url)s">Sign in</a> to save your progress.', url=url_masuk) }}{% endif %}</p>{% endif %}
         </div>
       {% endif %}
 
       {% if laporan_terkirim %}
-        <div class="fb ok show" id="lapor" role="status"><b>Terima kasih, laporanmu sudah kami terima.</b> Kami akan memeriksanya untuk memperbaiki penilaian.</div>
+        <div class="fb ok show" id="lapor" role="status"><b>{{ _("Thanks, we've received your report.") }}</b> {{ _("We'll look into it to improve the grading.") }}</div>
       {% elif hasil or ditolak or galat_laporan %}
         <details class="lapor card" id="lapor" {% if galat_laporan %}open{% endif %}>
-          <summary>Nilainya terasa salah? Laporkan</summary>
-          <form method="post" action="/belajar/{{ p.modul }}/{{ p.slug }}/laporan#lapor" enctype="multipart/form-data">
+          <summary>{{ _("Does the grade look wrong? Report it") }}</summary>
+          <form method="post" action="{{ tautan('/learn/' ~ p.modul ~ '/' ~ p.slug ~ '/report') }}#lapor" enctype="multipart/form-data">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="ringkasan" value="{% if ditolak %}ditolak{% elif hasil %}{% for s in hasil.soal %}{{ s.lembar }}:{{ s.kode }}{% if not loop.last %} {% endif %}{% endfor %}{% else %}{{ ringkasan or '' }}{% endif %}">
             {% if galat_laporan %}<div class="fb bad show" role="alert">{{ galat_laporan }}</div>{% endif %}
-            <label for="komentarLapor">Apa yang salah?</label>
-            <textarea id="komentarLapor" name="komentar" rows="3" maxlength="1000" placeholder="Mis. Soal2 saya yakin benar, rumus saya =FILTER(...)">{{ komentar_laporan or '' }}</textarea>
-            <label for="fileLapor">Lampirkan file jawabanmu <span class="muted">(opsional, sangat membantu)</span></label>
+            <label for="komentarLapor">{{ _("What's wrong?") }}</label>
+            <textarea id="komentarLapor" name="komentar" rows="3" maxlength="1000" placeholder="{{ _('E.g. I\'m sure task 2 is right, my formula is =FILTER(...)') }}">{{ komentar_laporan or '' }}</textarea>
+            <label for="fileLapor">{{ _("Attach your answer file") }} <span class="muted">{{ _("(optional, very helpful)") }}</span></label>
             <input type="file" id="fileLapor" name="jawaban" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-            <p class="muted small">Pilih lagi file yang tadi diunggah. Bila dilampirkan, file disimpan supaya tim bisa memeriksa penilaiannya. Sebelum disimpan, nama penyusun dan lokasi folder di properti file dihapus. File dihapus otomatis setelah 90 hari dan hanya dibuka oleh tim kami.</p>
+            <p class="muted small">{{ _("Choose the file you uploaded again. If you attach it, we keep it so the team can check the grading. Before it's stored, the author name and folder location in the file properties are removed. The file is deleted automatically after 90 days and only opened by our team.") }}</p>
             {% if not (pengguna and pengguna.email) %}
-            <label for="emailLapor">Email <span class="muted">(opsional, bila ingin dikabari)</span></label>
+            <label for="emailLapor">Email <span class="muted">{{ _("(optional, if you'd like a reply)") }}</span></label>
             <input type="email" id="emailLapor" name="email" maxlength="254" value="{{ email_laporan or '' }}" autocomplete="email">
             {% endif %}
-            <button class="btn" type="submit">Kirim laporan</button>
+            <button class="btn" type="submit">{{ _("Send report") }}</button>
           </form>
         </details>
       {% endif %}
@@ -151,6 +153,7 @@
   </article>
 </div>
 <script type="application/json" id="data-kartu">{{ p.kartu_json|tojson }}</script>
+<script type="application/json" id="i18n">{{ {"bahasa": bahasa(), "angka": LOCALE_ANGKA[bahasa()], "pesan": kamus_js()}|tojson }}</script>
 {% endblock %}
 {% block scripts %}
 <script src="{{ aset('mesin-rumus.js') }}"></script>

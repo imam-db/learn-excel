@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from test_penilai import buat_jawaban, harap, semua_benar
 
-PEL = "/belajar/dynamic-arrays/filter"
+PEL = "/id/learn/dynamic-arrays/filter"
 
 
 ADMIN_TOKEN = "t" * 30
@@ -64,8 +64,8 @@ def csrf(c, path="/"):
     return c.cookies.get("csrf")
 
 
-def masuk(c, email="budi@contoh.com", next_="/progres"):
-    r = c.post("/masuk", data={"email": email, "next": next_, "csrf": csrf(c, "/masuk")})
+def masuk(c, email="budi@contoh.com", next_="/id/progress"):
+    r = c.post("/id/login", data={"email": email, "next": next_, "csrf": csrf(c, "/id/login")})
     assert r.status_code == 200
     tautan = re.search(r'id="tautanDev" href="([^"]+)"|href="([^"]+)" id="tautanDev"', r.text)
     url = (tautan.group(1) or tautan.group(2)).replace("&amp;", "&")
@@ -73,13 +73,13 @@ def masuk(c, email="budi@contoh.com", next_="/progres"):
 
 
 def unggah(c, data: bytes):
-    return c.post(f"{PEL}/nilai", data={"csrf": csrf(c, PEL)},
+    return c.post(f"{PEL}/grade", data={"csrf": csrf(c, PEL)},
                   files={"jawaban": ("jawaban.xlsx", data, "application/octet-stream")})
 
 
 # ---------- halaman publik ----------
 
-@pytest.mark.parametrize("path", ["/", "/belajar", PEL, "/referensi", "/referensi/FILTER", "/pro", "/masuk"])
+@pytest.mark.parametrize("path", ["/", "/id/learn", PEL, "/id/reference", "/id/reference/FILTER", "/pro", "/id/login"])
 def test_halaman_publik(client, path):
     r = client.get(path)
     assert r.status_code == 200
@@ -93,20 +93,20 @@ def test_pelajaran_belum_tersedia_404(client, monkeypatch):
     data = copy.deepcopy(konten.kurikulum())
     data[-1]["pelajaran"][-1]["tersedia"] = False
     monkeypatch.setattr(konten, "kurikulum", lambda: data)
-    konten.isi_pelajaran.cache_clear()
+    konten._isi_pelajaran.cache_clear()
     try:
-        assert client.get(f"/belajar/{data[-1]['slug']}/{data[-1]['pelajaran'][-1]['slug']}").status_code == 404
+        assert client.get(f"/id/learn/{data[-1]['slug']}/{data[-1]['pelajaran'][-1]['slug']}").status_code == 404
     finally:
-        konten.isi_pelajaran.cache_clear()
-    assert client.get("/belajar/tidak-ada/apa").status_code == 404
+        konten._isi_pelajaran.cache_clear()
+    assert client.get("/id/learn/tidak-ada/apa").status_code == 404
 
 
-@pytest.mark.parametrize("path", [PEL, "/belajar/dynamic-arrays/sort", "/belajar/dynamic-arrays/unique", "/belajar/dynamic-arrays/sequence", "/belajar/dynamic-arrays/spill", "/belajar/fondasi-365/xlookup", "/belajar/fondasi-365/table", "/belajar/fondasi-365/ifs-switch", "/belajar/fondasi-365/textjoin", "/belajar/migrasi-365/vlookup-ke-xlookup", "/belajar/migrasi-365/cse-ke-dynamic-array", "/belajar/migrasi-365/sumifs-unique-pivot"])
+@pytest.mark.parametrize("path", [PEL, "/id/learn/dynamic-arrays/sort", "/id/learn/dynamic-arrays/unique", "/id/learn/dynamic-arrays/sequence", "/id/learn/dynamic-arrays/spill", "/id/learn/foundations-365/xlookup", "/id/learn/foundations-365/table", "/id/learn/foundations-365/ifs-switch", "/id/learn/foundations-365/textjoin", "/id/learn/migrating-to-365/vlookup-ke-xlookup", "/id/learn/migrating-to-365/cse-ke-dynamic-array", "/id/learn/migrating-to-365/sumifs-unique-pivot"])
 def test_kartu_dirender_server(client, path):
     from app import konten
     r = client.get(path)
     assert r.status_code == 200
-    _, modul, slug = path.strip("/").split("/")
+    *_, modul, slug = path.strip("/").split("/")
     p = konten.isi_pelajaran(modul, slug)
     assert r.text.count('<section class="kartu k-') == p["jumlah_kartu"]
     for k in p["kartu"]:
@@ -119,7 +119,7 @@ def test_kartu_dirender_server(client, path):
 
 
 def test_unduh_soal_dan_kunci_tertutup(client):
-    r = client.get(f"{PEL}/soal.xlsx")
+    r = client.get(f"{PEL}/practice.xlsx")
     assert r.status_code == 200 and zipfile.is_zipfile(io.BytesIO(r.content))
     assert "filter-latihan.xlsx" in r.headers["content-disposition"]
     for p in (f"{PEL}/kunci.yaml", "/static/../content/modul-dynamic-arrays/02-filter/kunci.yaml", "/content/modul-dynamic-arrays/02-filter/kunci.yaml"):
@@ -127,36 +127,36 @@ def test_unduh_soal_dan_kunci_tertutup(client):
 
 
 def test_referensi_lengkap_dan_huruf_kecil_dialihkan(client):
-    r = client.get("/referensi")
+    r = client.get("/id/reference")
     for nama in ("XLOOKUP", "LET", "LAMBDA", "TEXTSPLIT", "GROUPBY", "REGEXTEST"):
-        assert f"/referensi/{nama}" in r.text
-    r = client.get("/referensi/xlookup", follow_redirects=False)
-    assert r.status_code == 301 and r.headers["location"] == "/referensi/XLOOKUP"
-    assert client.get("/referensi/TIDAKADA").status_code == 404
+        assert f"/id/reference/{nama}" in r.text
+    r = client.get("/id/reference/xlookup", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/id/reference/XLOOKUP"
+    assert client.get("/id/reference/TIDAKADA").status_code == 404
 
 
 def test_semua_halaman_fungsi_tanpa_tautan_mati(client):
     from app import konten
     for f in konten.referensi():
-        r = client.get(f"/referensi/{f['nama']}")
+        r = client.get(f"/id/reference/{f['nama']}")
         assert r.status_code == 200, f["nama"]
-        for t in re.findall(r'href="(/referensi/[A-Z]+)"', r.text):
+        for t in re.findall(r'href="(/id/reference/[A-Z]+)"', r.text):
             assert client.get(t).status_code == 200, (f["nama"], t)
 
 
 def test_sitemap_dan_robots(client):
     r = client.get("/sitemap.xml")
-    assert PEL in r.text and "/belajar/dynamic-arrays/sort" in r.text and "/referensi/FILTER" in r.text
-    assert "/belajar/dynamic-arrays/unique" in r.text and "/belajar/dynamic-arrays/sequence" in r.text
-    assert "/belajar/dynamic-arrays/spill" in r.text and "/belajar/fondasi-365/xlookup" in r.text
-    assert "/belajar/fondasi-365/table" in r.text and "/belajar/fondasi-365/ifs-switch" in r.text and "/belajar/fondasi-365/textjoin" in r.text and "/belajar/migrasi-365/vlookup-ke-xlookup" in r.text and "/belajar/migrasi-365/cse-ke-dynamic-array" in r.text and "/belajar/migrasi-365/sumifs-unique-pivot" in r.text
+    assert PEL in r.text and "/id/learn/dynamic-arrays/sort" in r.text and "/id/reference/FILTER" in r.text
+    assert "/id/learn/dynamic-arrays/unique" in r.text and "/id/learn/dynamic-arrays/sequence" in r.text
+    assert "/id/learn/dynamic-arrays/spill" in r.text and "/id/learn/foundations-365/xlookup" in r.text
+    assert "/id/learn/foundations-365/table" in r.text and "/id/learn/foundations-365/ifs-switch" in r.text and "/id/learn/foundations-365/textjoin" in r.text and "/id/learn/migrating-to-365/vlookup-ke-xlookup" in r.text and "/id/learn/migrating-to-365/cse-ke-dynamic-array" in r.text and "/id/learn/migrating-to-365/sumifs-unique-pivot" in r.text
     assert "Disallow: /admin/" in client.get("/robots.txt").text
 
 
 # ---------- penilaian ----------
 
 def test_unggah_tanpa_csrf_ditolak(client):
-    r = client.post(f"{PEL}/nilai", files={"jawaban": ("j.xlsx", b"x", "application/octet-stream")})
+    r = client.post(f"{PEL}/grade", files={"jawaban": ("j.xlsx", b"x", "application/octet-stream")})
     assert r.status_code == 403
 
 
@@ -167,7 +167,7 @@ def test_unggah_tanpa_login_disimpan_sebagai_anonim(client):
 
 
 def test_get_nilai_dialihkan(client):
-    r = client.get(f"{PEL}/nilai", follow_redirects=False)
+    r = client.get(f"{PEL}/grade", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == f"{PEL}#latihan"
 
 
@@ -186,18 +186,18 @@ def test_umpan_balik_salah_tampil(client):
 # ---------- akun & progres ----------
 
 def test_alur_login_progres(client):
-    assert client.get("/progres", follow_redirects=False).status_code == 303
+    assert client.get("/id/progress", follow_redirects=False).status_code == 303
     url = masuk(client)
     r = client.get(url, follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/progres" and client.cookies.get("sesi")
-    assert "Proyek belum" in client.get("/progres").text
+    assert r.status_code == 303 and r.headers["location"] == "/id/progress" and client.cookies.get("sesi")
+    assert "Proyek belum" in client.get("/id/progress").text
 
     j = semua_benar()
     j["Soal4"] = (j["Soal4"][0], [["#CALC!"]])
     unggah(client, buat_jawaban(j))
-    assert "3/4 soal" in client.get("/progres").text
+    assert "3/4 soal" in client.get("/id/progress").text
     unggah(client, buat_jawaban(semua_benar()))
-    r = client.get("/progres")
+    r = client.get("/id/progress")
     assert "Proyek selesai" in r.text and "4/4" in r.text
 
 
@@ -210,23 +210,23 @@ def test_token_sekali_pakai(client):
 
 
 def test_token_palsu_ditolak(client):
-    assert client.get("/masuk/verifikasi?token=palsu").status_code == 400
+    assert client.get("/id/login/verify?token=palsu").status_code == 400
 
 
 def test_next_eksternal_diabaikan(client):
     url = masuk(client, next_="//jahat.example/curi")
     r = client.get(url, follow_redirects=False)
-    assert r.headers["location"] == "/progres"
+    assert r.headers["location"] == "/progress"
 
 
 def test_email_tidak_valid(client):
-    r = client.post("/masuk", data={"email": "bukan-email", "csrf": csrf(client, "/masuk")})
+    r = client.post("/id/login", data={"email": "bukan-email", "csrf": csrf(client, "/id/login")})
     assert r.status_code == 400 and "belum benar" in r.text
 
 
 def test_cookie_sesi_palsu_diabaikan(client):
     client.cookies.set("sesi", "1")
-    assert client.get("/progres", follow_redirects=False).status_code == 303
+    assert client.get("/id/progress", follow_redirects=False).status_code == 303
 
 
 # ---------- Pro, analitik, admin ----------
@@ -279,7 +279,7 @@ def test_progres_kartu_tersimpan_dan_tidak_mundur(client):
     client.get(masuk(client))
     assert kirim_progres(client, 3).json() == {"ok": True, "sampai": 3}
     assert kirim_progres(client, 1).json()["sampai"] == 3
-    assert f"3/{n} kartu" in client.get("/progres").text
+    assert f"3/{n} kartu" in client.get("/id/progress").text
     assert 'data-sampai="3"' in client.get(PEL).text
     assert kirim_progres(client, n + 1).status_code == 400
     assert kirim_progres(client, 2, pelajaran="tidak/ada").status_code == 400
@@ -348,8 +348,8 @@ def test_produksi_lengkap_jalan_dengan_hsts_dan_cookie_secure(tmp_path, monkeypa
 
 
 def test_masuk_dibatasi_per_email(client):
-    token = csrf(client, "/masuk")
-    kode = [client.post("/masuk", data={"email": "budi@contoh.com", "csrf": token}).status_code for _ in range(6)]
+    token = csrf(client, "/id/login")
+    kode = [client.post("/id/login", data={"email": "budi@contoh.com", "csrf": token}).status_code for _ in range(6)]
     assert kode[:5] == [200] * 5 and kode[5] == 429
 
 
@@ -360,7 +360,7 @@ def test_smtp_gagal_tidak_jadi_galat_500(client, monkeypatch):
         raise OSError("SMTP mati")
 
     monkeypatch.setattr(auth, "kirim_tautan", gagal)
-    r = client.post("/masuk", data={"email": "budi@contoh.com", "csrf": csrf(client, "/masuk")})
+    r = client.post("/id/login", data={"email": "budi@contoh.com", "csrf": csrf(client, "/id/login")})
     assert r.status_code == 503 and "gagal dikirim" in r.text
 
 
@@ -384,7 +384,7 @@ def _dengan_nama_pribadi(data: bytes) -> bytes:
 
 def lapor(c, data: dict, berkas: bytes | None = None):
     files = {"jawaban": ("jawaban.xlsx", berkas, "application/octet-stream")} if berkas is not None else None
-    return c.post(f"{PEL}/laporan", data={"csrf": csrf(c, PEL), **data}, files=files)
+    return c.post(f"{PEL}/report", data={"csrf": csrf(c, PEL), **data}, files=files)
 
 
 def baris_laporan():
@@ -484,18 +484,18 @@ def jumlah(sql):
 
 
 def test_tanpa_akun_email_tidak_ada_halaman_masuk(anon):
-    for path in ("/masuk", "/masuk/verifikasi?token=x"):
+    for path in ("/id/login", "/id/login/verify?token=x"):
         assert anon.get(path).status_code == 404
-    assert anon.post("/masuk", data={"email": "a@b.co", "csrf": csrf(anon)}).status_code == 404
-    assert anon.post("/keluar", data={"csrf": csrf(anon)}).status_code == 404
+    assert anon.post("/id/login", data={"email": "a@b.co", "csrf": csrf(anon)}).status_code == 404
+    assert anon.post("/id/logout", data={"csrf": csrf(anon)}).status_code == 404
     r = anon.get("/")
-    assert 'href="/masuk' not in r.text and 'href="/progres"' in r.text
+    assert 'href="/id/login' not in r.text and 'href="/id/progress"' in r.text
     assert "Progres tersimpan di browser ini" in anon.get(PEL).text
 
 
 def test_progres_anonim_tersimpan_di_browser(anon):
     assert jumlah("select count(*) from pengguna") == 0
-    r = anon.get("/progres")
+    r = anon.get("/id/progress")
     assert r.status_code == 200 and "Progres tersimpan di browser ini" in r.text
     assert jumlah("select count(*) from pengguna") == 0  # melihat saja tidak membuat pengguna
 
@@ -504,12 +504,12 @@ def test_progres_anonim_tersimpan_di_browser(anon):
     unggah(anon, buat_jawaban(j))
     assert anon.cookies.get("sesi")
     assert jumlah("select count(*) from pengguna where email is null") == 1
-    assert "3/4 soal" in anon.get("/progres").text
+    assert "3/4 soal" in anon.get("/id/progress").text
 
     unggah(anon, buat_jawaban(semua_benar()))
     assert kirim_progres(anon, 2).json() == {"ok": True, "sampai": 2}
     assert jumlah("select count(*) from pengguna") == 1  # pengguna yang sama
-    assert "4/4" in anon.get("/progres").text
+    assert "4/4" in anon.get("/id/progress").text
     assert jumlah("select count(*) from peristiwa where nama='pengguna_anonim'") == 1
 
 
@@ -536,7 +536,7 @@ def test_login_dari_sesi_anonim_menempelkan_email(client):
     client.get(masuk(client, "ani@contoh.com"))
     assert jumlah("select count(*) from pengguna") == 1
     assert jumlah("select id from pengguna where email='ani@contoh.com'") == uid
-    assert "Masuk sebagai ani@contoh.com" in client.get("/progres").text and "4/4" in client.get("/progres").text
+    assert "Masuk sebagai ani@contoh.com" in client.get("/id/progress").text and "4/4" in client.get("/id/progress").text
 
 
 def test_admin_dengan_token(anon):

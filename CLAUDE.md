@@ -17,6 +17,7 @@ Platform belajar **Excel 365** berbahasa Indonesia, berbasis latihan yang dinila
 - Deploy: Cloudflare Containers + D1 + R2, lihat `docs/specs/cloudflare.md` dan ADR 0009 (VPS di `deploy.md` hanya cadangan). Jangan deploy, membuat akun/resource hosting, atau mengubah DNS tanpa persetujuan pemilik.
 - Worker (`cloudflare/`, `cloudflare.config.ts`): pakai CLI `cf`, bukan Wrangler (kecuali perintah yang belum didukung `cf`). Cek tipe: `npm run cek`.
 - Database: semua kode lewat `app.db.db()`; tiap pernyataan langsung tersimpan (D1 tanpa transaksi). Perubahan skema = berkas baru `migrations/000N_*.sql`.
+- Bahasa: rute halaman ber-awalan `/en/` atau `/id/` (`app/i18n.py`). Teks baru ditulis dalam bahasa Inggris lewat `_()` (template/Python) atau `tr()` (JS), lalu katalog diperbarui dan diterjemahkan sesuai `docs/terjemahan.md`; `tests/test_i18n.py` gagal bila ada teks tanpa terjemahan.
 - Login email mati secara bawaan (`AKUN_EMAIL`, ADR 0010); progres anonim per browser.
 - Pelajaran baru: buat skrip di `scripts/` (pakai `soal_umum.py`) yang menghasilkan `soal.xlsx` dan `kunci.yaml` sekaligus, tulis `kartu.yaml` (format di `docs/specs/format-kartu.md`, data harus sama dengan lembar Data), daftarkan di `content/kurikulum.yaml`, dan tambahkan rumus acuan proyek ke `RUMUS_PROYEK` di `tests/test_kartu.py`. Fungsi yang belum ada di `app/static/mesin-rumus.js` harus ditambahkan dulu.
 

@@ -20,10 +20,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+import grader.penilai
 from grader import FileDitolak, nilai
 from grader.penilai import MAKS_UKURAN, aplikasi_pembuat, bersihkan_metadata, periksa_file
 
-from . import auth, konten, lampiran
+from . import auth, i18n, konten, lampiran
+from .i18n import _, tautan
 from .batas import Pembatas
 from .db import catat, db, init
 
@@ -43,6 +45,13 @@ def aset(nama: str) -> str:
 
 
 templates.env.globals["aset"] = aset
+# Teks tampilan lewat gettext (docs/specs/i18n.md). newstyle: _("... %(n)s", n=1) dan variabel di-escape.
+templates.env.add_extension("jinja2.ext.i18n")
+templates.env.install_gettext_callables(i18n.gettext, i18n.ngettext, newstyle=True)
+templates.env.globals.update(tautan=tautan, bahasa=i18n.bahasa, BAHASA=i18n.BAHASA, BAHASA_BAWAAN=i18n.BAHASA_BAWAAN, NAMA_BAHASA=i18n.NAMA_BAHASA,
+                             LOCALE_HTML=i18n.LOCALE_HTML, LOCALE_ANGKA=i18n.LOCALE_ANGKA, kamus_js=i18n.kamus_js,
+                             base_url=auth.base_url, konten_tersedia=lambda: i18n.bahasa() in konten.BAHASA_KONTEN)
+grader.penilai.terjemah = i18n.gettext  # pesan penilai mengikuti bahasa permintaan
 
 
 @asynccontextmanager
@@ -58,6 +67,8 @@ async def lifespan(app_):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
+# Ditambahkan sebelum header_keamanan, jadi berada di dalamnya: pengalihan bahasa tetap mendapat header keamanan.
+app.add_middleware(i18n.MiddlewareBahasa, slug_modul=konten.slug_modul)
 
 # Skrip sebaris masih dipakai di beberapa template, jadi 'unsafe-inline' untuk script; semua sumber lain hanya situs sendiri.
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -131,13 +142,13 @@ def pastikan_pengguna(request: Request):
 
 def batasi(request: Request, kunci: str, batas: int, jendela: float) -> None:
     if not request.app.state.pembatas.boleh(kunci, batas, jendela):
-        raise HTTPException(429, "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.")
+        raise HTTPException(429, _("Too many requests. Wait a few minutes and try again."))
 
 
 def periksa_csrf(request: Request, token: str) -> None:
     cookie = request.cookies.get("csrf")
     if not cookie or not token or not secrets.compare_digest(cookie, token):
-        raise HTTPException(403, "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.")
+        raise HTTPException(403, _("This form has expired. Reload the page and try again."))
 
 
 def kartu_pengguna(uid: int | None) -> dict[str, int]:
@@ -179,32 +190,34 @@ def beranda(request: Request):
                   jumlah_fungsi=len(konten.referensi()))
 
 
-@app.get("/belajar", response_class=HTMLResponse)
+@app.get("/learn", response_class=HTMLResponse)
 def belajar(request: Request):
     u = pengguna_saat_ini(request)
     return render(request, "belajar.html", pengguna=u, progres=progres_pengguna(u["id"] if u else None))
 
 
-@app.get("/belajar/{modul}/{slug}", response_class=HTMLResponse)
+@app.get("/learn/{modul}/{slug}", response_class=HTMLResponse)
 def pelajaran(request: Request, modul: str, slug: str):
     p = ambil_pelajaran(modul, slug)
+    if modul != p["modul"]:  # slug modul lama (alias) -> URL kanonis
+        return RedirectResponse(tautan(f"/learn/{p['modul']}/{p['slug']}"), status_code=301)
     u = pengguna_saat_ini(request)
     uid = u["id"] if u else None
     return render(request, "pelajaran.html", p=p, pengguna=u, progres=progres_pengguna(uid),
                   kartu_sampai=kartu_pengguna(uid).get(p["id"], 0))
 
 
-@app.get("/belajar/{modul}/{slug}/soal.xlsx")
+@app.get("/learn/{modul}/{slug}/practice.xlsx")
 def unduh_soal(modul: str, slug: str):
     p = ambil_pelajaran(modul, slug)
     return FileResponse(
         p["_folder"] / "soal.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        filename=f"{slug}-latihan.xlsx",
+        filename=_("%(slug)s-practice.xlsx") % {"slug": slug},
     )
 
 
-@app.post("/belajar/{modul}/{slug}/nilai", response_class=HTMLResponse)
+@app.post("/learn/{modul}/{slug}/grade", response_class=HTMLResponse)
 async def nilai_jawaban(request: Request, modul: str, slug: str,
                         jawaban: UploadFile = File(...), csrf: str = Form("")):
     periksa_csrf(request, csrf)
@@ -251,7 +264,7 @@ async def nilai_jawaban(request: Request, modul: str, slug: str,
 UMUR_FILE_LAPORAN = 90 * 24 * 3600  # file lampiran laporan dihapus setelah 90 hari (ADR 0007)
 
 
-@app.post("/belajar/{modul}/{slug}/laporan", response_class=HTMLResponse)
+@app.post("/learn/{modul}/{slug}/report", response_class=HTMLResponse)
 async def lapor_nilai(request: Request, modul: str, slug: str, komentar: str = Form(""), ringkasan: str = Form(""),
                       email: str = Form(""), jawaban: UploadFile | None = File(None), csrf: str = Form("")):
     """Laporan "nilai terasa salah" (docs/specs/laporan-nilai.md). File hanya disimpan bila dilampirkan."""
@@ -274,9 +287,9 @@ async def lapor_nilai(request: Request, modul: str, slug: str, komentar: str = F
     if not u and email.strip():
         alamat = auth.normalisasi_email(email)
         if not alamat:
-            return gagal("Alamat email belum benar. Kosongkan saja bila tidak ingin dikabari.")
+            return gagal(_("That email address doesn't look right. Leave it empty if you don't want a reply."))
     if not komentar and not data:
-        return gagal("Tulis apa yang salah, atau lampirkan file jawabanmu.")
+        return gagal(_("Tell us what is wrong, or attach your answer file."))
     batasi(request, f"laporan:{ip_klien(request)}", 5, 3600)
 
     berkas = hasil = aplikasi = None
@@ -285,9 +298,9 @@ async def lapor_nilai(request: Request, modul: str, slug: str, komentar: str = F
             periksa_file(data)
             berkas = bersihkan_metadata(data)
         except FileDitolak as e:
-            return gagal(f"File tidak bisa dilampirkan. {e}")
+            return gagal(_("The file can't be attached. %(alasan)s") % {"alasan": e})
         except Exception:
-            return gagal("File tidak bisa dilampirkan. File .xlsx rusak atau tidak lengkap.")
+            return gagal(_("The file can't be attached. The .xlsx file is damaged or incomplete."))
         aplikasi = aplikasi_pembuat(berkas)
         try:  # dinilai ulang di server; ringkasan dari halaman hanya pelengkap
             h = nilai(berkas, p["kunci"])
@@ -351,10 +364,10 @@ async def progres_kartu(request: Request):
     return resp
 
 
-@app.get("/belajar/{modul}/{slug}/nilai")
+@app.get("/learn/{modul}/{slug}/grade")
 def nilai_get(modul: str, slug: str):
-    ambil_pelajaran(modul, slug)
-    return RedirectResponse(f"/belajar/{modul}/{slug}#latihan", status_code=303)
+    p = ambil_pelajaran(modul, slug)
+    return RedirectResponse(tautan(f"/learn/{p['modul']}/{p['slug']}") + "#latihan", status_code=303)
 
 
 def _cek_modul_selesai(c, uid: int, pelajaran_id: str) -> None:
@@ -366,9 +379,9 @@ def _cek_modul_selesai(c, uid: int, pelajaran_id: str) -> None:
         if lulus < jumlah:
             return
     sudah = c.execute("select 1 from peristiwa where nama='modul_selesai' and pengguna_id=? and data like ?",
-                      (uid, f'%"{m["slug"]}"%')).fetchone()
+                      (uid, f'%"{m["id"]}"%')).fetchone()
     if not sudah:
-        catat(c, "modul_selesai", uid, modul=m["slug"])
+        catat(c, "modul_selesai", uid, modul=m["id"])
 
 
 # ---------------- akun ----------------
@@ -378,44 +391,46 @@ def wajib_akun_email() -> None:
         raise HTTPException(404)
 
 
-@app.get("/masuk", response_class=HTMLResponse)
-def masuk(request: Request, next: str = "/progres"):
+@app.get("/login", response_class=HTMLResponse)
+def masuk(request: Request, next: str = ""):
     wajib_akun_email()
     return render(request, "masuk.html", next=auth.path_aman(next))
 
 
-@app.post("/masuk", response_class=HTMLResponse)
-def masuk_kirim(request: Request, email: str = Form(""), next: str = Form("/progres"), csrf: str = Form("")):
+@app.post("/login", response_class=HTMLResponse)
+def masuk_kirim(request: Request, email: str = Form(""), next: str = Form(""), csrf: str = Form("")):
     wajib_akun_email()
     periksa_csrf(request, csrf)
     alamat = auth.normalisasi_email(email)
     if not alamat:
-        return render(request, "masuk.html", status=400, next=auth.path_aman(next), galat="Alamat email belum benar.", email=email)
+        return render(request, "masuk.html", status=400, next=auth.path_aman(next), galat=_("That email address doesn't look right."), email=email)
     batasi(request, f"masuk-ip:{ip_klien(request)}", 10, 900)
     batasi(request, f"masuk-email:{alamat}", 5, 900)
-    tautan = f"{auth.base_url()}/masuk/verifikasi?token={auth.buat_token_masuk(alamat, next)}"
+    url = f"{auth.base_url()}{tautan('/login/verify')}?token={auth.buat_token_masuk(alamat, auth.path_aman(next))}"
     try:
-        terkirim = auth.kirim_tautan(alamat, tautan)
+        terkirim = auth.kirim_tautan(alamat, url)
     except Exception:  # SMTP mati/menolak: jangan tampilkan galat 500
         log.exception("Gagal mengirim email tautan masuk")
         return render(request, "masuk.html", status=503, next=auth.path_aman(next), email=email,
-                      galat="Email tautan masuk gagal dikirim. Coba lagi beberapa saat lagi.")
-    return render(request, "cek_email.html", email=alamat, tautan_dev=None if terkirim else (tautan if auth.mode_dev() else None))
+                      galat=_("We couldn't send the sign-in email. Try again in a moment."))
+    return render(request, "cek_email.html", email=alamat, tautan_dev=None if terkirim else (url if auth.mode_dev() else None))
 
 
-@app.get("/masuk/verifikasi")
+@app.get("/login/verify")
 def verifikasi(request: Request, token: str = ""):
     wajib_akun_email()
     data = auth.baca_token_masuk(token)
     if not data:
-        return render(request, "masuk.html", status=400, next="/progres", galat="Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru.")
+        return render(request, "masuk.html", status=400, next=auth.path_aman(None),
+                      galat=_("This sign-in link is invalid or has expired. Request a new one."))
     anon = pengguna_saat_ini(request)
     with db() as c:
         # Satu pernyataan atomik: token yang sama tidak bisa dipakai dua kali, juga di D1 tanpa transaksi.
         pakai = c.execute("insert into token_terpakai values (?,?) on conflict(jti) do nothing",
                           (data["j"], int(time.time())))
         if pakai.rowcount == 0:
-            return render(request, "masuk.html", status=400, next="/progres", galat="Tautan ini sudah dipakai. Minta tautan baru.")
+            return render(request, "masuk.html", status=400, next=auth.path_aman(None),
+                          galat=_("This link has already been used. Request a new one."))
         # jti yang tokennya sudah kedaluwarsa tidak perlu disimpan lagi
         c.execute("delete from token_terpakai where waktu < ?", (int(time.time()) - auth.UMUR_TOKEN - 60,))
         row = c.execute("select id from pengguna where email=?", (data["e"],)).fetchone()
@@ -436,20 +451,20 @@ def verifikasi(request: Request, token: str = ""):
     return resp
 
 
-@app.post("/keluar")
+@app.post("/logout")
 def keluar(request: Request, csrf: str = Form("")):
     wajib_akun_email()
     periksa_csrf(request, csrf)
-    resp = RedirectResponse("/", status_code=303)
+    resp = RedirectResponse(tautan("/"), status_code=303)
     resp.delete_cookie("sesi")
     return resp
 
 
-@app.get("/progres", response_class=HTMLResponse)
+@app.get("/progress", response_class=HTMLResponse)
 def progres(request: Request):
     u = pengguna_saat_ini(request)
     if not u and auth.akun_email_aktif():
-        return RedirectResponse("/masuk?next=/progres", status_code=303)
+        return RedirectResponse(f"{tautan('/login')}?next={tautan('/progress')}", status_code=303)
     uid = u["id"] if u else None
     jumlah = {p["id"]: konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_soal"]
               for p in konten.semua_pelajaran() if p["tersedia"]}
@@ -466,18 +481,18 @@ def progres(request: Request):
 
 # ---------------- referensi ----------------
 
-@app.get("/referensi", response_class=HTMLResponse)
+@app.get("/reference", response_class=HTMLResponse)
 def referensi(request: Request):
     return render(request, "referensi.html", kategori=konten.kategori_referensi())
 
 
-@app.get("/referensi/{nama}", response_class=HTMLResponse)
+@app.get("/reference/{nama}", response_class=HTMLResponse)
 def fungsi(request: Request, nama: str):
     f = konten.cari_fungsi(nama)
     if not f:
         raise HTTPException(404)
     if nama != f["nama"]:
-        return RedirectResponse(f"/referensi/{f['nama']}", status_code=301)
+        return RedirectResponse(tautan(f"/reference/{f['nama']}"), status_code=301)
     pel = None
     if f.get("pelajaran"):
         m, s = f["pelajaran"].split("/")
@@ -501,7 +516,7 @@ def pro_daftar(request: Request, email: str = Form(""), csrf: str = Form("")):
     periksa_csrf(request, csrf)
     alamat = auth.normalisasi_email(email)
     if not alamat:
-        return render(request, "pro.html", status=400, galat="Alamat email belum benar.", email=email)
+        return render(request, "pro.html", status=400, galat=_("That email address doesn't look right."), email=email)
     u = pengguna_saat_ini(request)
     with db() as c:
         baru = c.execute("insert or ignore into daftar_tunggu values (?,?)", (alamat, int(time.time()))).rowcount
@@ -533,7 +548,7 @@ def wajib_admin(request: Request) -> None:
             sandi = ""
         if secrets.compare_digest(sandi.encode(), token.encode()):
             return
-    raise HTTPException(401, "Masukkan sandi admin.", headers={"WWW-Authenticate": 'Basic realm="admin", charset="UTF-8"'})
+    raise HTTPException(401, _("Enter the admin password."), headers={"WWW-Authenticate": 'Basic realm="admin", charset="UTF-8"'})
 
 
 @app.get("/admin/laporan", response_class=HTMLResponse)
@@ -599,21 +614,28 @@ def robots():
 
 @app.get("/sitemap.xml")
 def sitemap():
+    """Setiap halaman di setiap bahasa, dengan pasangan hreflang (docs/specs/i18n.md)."""
     base = auth.base_url()
-    urls = ["/", "/belajar", "/referensi", "/pro"]
-    urls += [f"/belajar/{p['modul']}/{p['slug']}" for p in konten.semua_pelajaran() if p["tersedia"]]
-    urls += [f"/referensi/{f['nama']}" for f in konten.referensi()]
-    body = "".join(f"<url><loc>{escape(base + u)}</loc></url>" for u in urls)
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
+    urls = ["/", "/learn", "/reference", "/pro"]
+    urls += [f"/learn/{p['modul']}/{p['slug']}" for p in konten.semua_pelajaran() if p["tersedia"]]
+    urls += [f"/reference/{f['nama']}" for f in konten.referensi()]
+
+    def alternatif(u: str) -> str:
+        semua = [(k, base + tautan(u, k)) for k in i18n.BAHASA] + [("x-default", base + tautan(u, i18n.BAHASA_BAWAAN))]
+        return "".join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{escape(h)}"/>' for k, h in semua)
+
+    body = "".join(f"<url><loc>{escape(base + tautan(u, k))}</loc>{alternatif(u)}</url>" for u in urls for k in i18n.BAHASA)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+           f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>')
     return Response(xml, media_type="application/xml")
 
 
 @app.exception_handler(StarletteHTTPException)
 async def galat_http(request: Request, exc: StarletteHTTPException):
     if exc.status_code == 404:
-        return render(request, "galat.html", status=404, judul="Halaman tidak ditemukan",
-                      pesan="Halaman yang kamu cari tidak ada atau belum tersedia.")
-    resp = render(request, "galat.html", status=exc.status_code, judul="Ada masalah", pesan=str(exc.detail))
+        return render(request, "galat.html", status=404, judul=_("Page not found"),
+                      pesan=_("The page you are looking for doesn't exist or isn't available yet."))
+    resp = render(request, "galat.html", status=exc.status_code, judul=_("Something went wrong"), pesan=str(exc.detail))
     for k, v in (exc.headers or {}).items():
         resp.headers[k] = v
     return resp
