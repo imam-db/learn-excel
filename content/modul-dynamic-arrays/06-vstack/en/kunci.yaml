@@ -1,0 +1,68 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_vstack.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-06-vstack
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Alex", "Coffee", 40]
+      - ["Bella", "Tea", 25]
+      - ["Chloe", "Coffee", 30]
+      - ["David", "Sugar", 15]
+      - ["Emma", "Tea", 35]
+      - ["Felix", "Tea", 20]
+      - ["Grace", "Coffee", 45]
+      - ["Henry", "Sugar", 10]
+      - ["Isla", "Coffee", 25]
+      - ["Jack", "Tea", 30]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["VSTACK", "CHOOSECOLS"]   # dicek di teks rumus
+    pesan:
+      lulus: "One live list: change a number in either branch and it updates."
+      petunjuk: "Reorder the second branch with CHOOSECOLS first: VSTACK(Data!A2:C6, CHOOSECOLS(Data!E2:G6, 2, 1, 3))"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Alex", "Coffee", 40]
+      - ["Chloe", "Coffee", 30]
+      - ["Grace", "Coffee", 45]
+      - ["Isla", "Coffee", 25]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["VSTACK", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "FILTER doesn't care that the data came from two places."
+      petunjuk: "Stack the Product columns as well for the condition: FILTER(VSTACK(Data!A2:C6, CHOOSECOLS(Data!E2:G6, 2, 1, 3)), VSTACK(Data!B2:B6, Data!E2:E6)=\"Coffee\")"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Grace", "Coffee", 45]
+      - ["Alex", "Coffee", 40]
+      - ["Emma", "Tea", 35]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["VSTACK", "TAKE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Stack, sort, take: a leaderboard across branches in one formula."
+      petunjuk: "TAKE(SORT(VSTACK(Data!A2:C6, CHOOSECOLS(Data!E2:G6, 2, 1, 3)), 3, -1), 3)"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Alex", 40]
+      - ["Bella", 25]
+      - ["Chloe", 30]
+      - ["David", 15]
+      - ["Emma", 35]
+      - ["Felix", 20]
+      - ["Grace", 45]
+      - ["Henry", 10]
+      - ["Isla", 25]
+      - ["Jack", 30]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["HSTACK", "VSTACK"]   # dicek di teks rumus
+    pesan:
+      lulus: "VSTACK goes down, HSTACK goes across."
+      petunjuk: "Stack each column on its own, then put them side by side: HSTACK(VSTACK(Data!A2:A6, Data!F2:F6), VSTACK(Data!C2:C6, Data!G2:G6))"

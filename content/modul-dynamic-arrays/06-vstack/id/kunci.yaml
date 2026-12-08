@@ -1,0 +1,68 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_vstack.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: dynamic-arrays-06-vstack
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Andi", "Kopi", 40]
+      - ["Bunga", "Teh", 25]
+      - ["Citra", "Kopi", 30]
+      - ["Dedi", "Gula", 15]
+      - ["Eka", "Teh", 35]
+      - ["Fajar", "Teh", 20]
+      - ["Gita", "Kopi", 45]
+      - ["Hadi", "Gula", 10]
+      - ["Intan", "Kopi", 25]
+      - ["Joko", "Teh", 30]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["VSTACK", "CHOOSECOLS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu daftar yang hidup: ubah angka di cabang mana pun, daftarnya ikut berubah."
+      petunjuk: "Susun ulang kolom cabang kedua dengan CHOOSECOLS dulu: VSTACK(Data!A2:C6; CHOOSECOLS(Data!E2:G6; 2; 1; 3))"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Andi", "Kopi", 40]
+      - ["Citra", "Kopi", 30]
+      - ["Gita", "Kopi", 45]
+      - ["Intan", "Kopi", 25]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["VSTACK", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "FILTER tidak peduli datanya berasal dari dua tempat."
+      petunjuk: "Tumpuk juga kolom Produk untuk syaratnya: FILTER(VSTACK(Data!A2:C6; CHOOSECOLS(Data!E2:G6; 2; 1; 3)); VSTACK(Data!B2:B6; Data!E2:E6)=\"Kopi\")"
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Gita", "Kopi", 45]
+      - ["Andi", "Kopi", 40]
+      - ["Eka", "Teh", 35]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["VSTACK", "TAKE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tumpuk, urutkan, ambil: papan peringkat lintas cabang dalam satu rumus."
+      petunjuk: "TAKE(SORT(VSTACK(Data!A2:C6; CHOOSECOLS(Data!E2:G6; 2; 1; 3)); 3; -1); 3)"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Andi", 40]
+      - ["Bunga", 25]
+      - ["Citra", 30]
+      - ["Dedi", 15]
+      - ["Eka", 35]
+      - ["Fajar", 20]
+      - ["Gita", 45]
+      - ["Hadi", 10]
+      - ["Intan", 25]
+      - ["Joko", 30]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["HSTACK", "VSTACK"]   # dicek di teks rumus
+    pesan:
+      lulus: "VSTACK menumpuk ke bawah, HSTACK menyusun ke samping."
+      petunjuk: "Tumpuk tiap kolom sendiri-sendiri, lalu susun berdampingan: HSTACK(VSTACK(Data!A2:A6; Data!F2:F6); VSTACK(Data!C2:C6; Data!G2:G6))"

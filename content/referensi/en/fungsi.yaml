@@ -140,6 +140,7 @@ fungsi:
     contoh:
       - rumus: '=CHOOSECOLS(FILTER(A2:D11, B2:B11="West"), 1, 3)'
         hasil: Only the Product and Sales columns from the FILTER result.
+    pelajaran: dynamic-arrays/vstack
     terkait: [CHOOSEROWS, TAKE, FILTER]
 
   - nama: CHOOSEROWS
@@ -165,6 +166,7 @@ fungsi:
     contoh:
       - rumus: "=TAKE(SORT(A2:D11, 3, -1), 3)"
         hasil: The 3 largest sales.
+    pelajaran: dynamic-arrays/vstack
     terkait: [DROP, SORT, CHOOSEROWS]
 
   - nama: DROP
@@ -178,6 +180,7 @@ fungsi:
     contoh:
       - rumus: "=DROP(A1:D11, 1)"
         hasil: The data without the header row.
+    pelajaran: dynamic-arrays/vstack
     terkait: [TAKE, CHOOSEROWS]
 
   - nama: TRIMRANGE
@@ -204,6 +207,7 @@ fungsi:
     contoh:
       - rumus: "=VSTACK(Jan!A2:D50, Feb!A2:D50)"
         hasil: January and February data combined into one table.
+    pelajaran: dynamic-arrays/vstack
     terkait: [HSTACK, TOCOL]
 
   - nama: HSTACK
@@ -215,6 +219,7 @@ fungsi:
     contoh:
       - rumus: "=HSTACK(UNIQUE(B2:B11), SUMIFS(C2:C11, B2:B11, UNIQUE(B2:B11)))"
         hasil: A table of regions with their total sales.
+    pelajaran: dynamic-arrays/vstack
     terkait: [VSTACK, CHOOSECOLS]
 
   - nama: TOCOL

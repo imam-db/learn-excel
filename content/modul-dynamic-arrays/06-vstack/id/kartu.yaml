@@ -1,0 +1,211 @@
+judul: "VSTACK, HSTACK & CHOOSECOLS: menggabung dan menyusun ulang tabel"
+modul_label: "Modul 2 · Dynamic arrays · Pelajaran 6 dari 6"
+ringkas: "Belajar VSTACK, HSTACK, CHOOSECOLS, TAKE, dan DROP di Excel 365 lewat kartu interaktif: tumpuk laporan dua cabang menjadi satu daftar yang hidup, samakan urutan kolom yang berbeda, pertahankan satu baris judul, lalu olah hasil tumpukan dengan FILTER, SORT, dan TAKE. Ditutup proyek di Excel sungguhan."
+durasi: "± 14 menit"
+data:
+  - [Sales, Produk, Unit, null, Produk, Sales, Unit]
+  - [Andi, Kopi, 40, null, Teh, Fajar, 20]
+  - [Bunga, Teh, 25, null, Kopi, Gita, 45]
+  - [Citra, Kopi, 30, null, Gula, Hadi, 10]
+  - [Dedi, Gula, 15, null, Kopi, Intan, 25]
+  - [Eka, Teh, 35, null, Teh, Joko, 30]
+
+kartu:
+  - jenis: teks
+    judul: Laporan dua cabang
+    isi: |
+      Tiap minggu dua cabang mengirim data penjualan. Cabang pertama (kolom **A–C**) berisi Sales, Produk, Unit. Cabang kedua (kolom **E–G**) berasal dari sistem lain, jadi urutan kolomnya berbeda: Produk, Sales, Unit.
+
+      Biasanya semua disalin-tempel ke satu tabel secara manual, dan diulang tiap minggu. Di Excel 365 satu rumus bisa **menumpuk** kedua laporan menjadi satu daftar yang ikut berubah sendiri: **VSTACK**, dibantu **CHOOSECOLS** untuk menyamakan urutan kolom.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "`=VSTACK(A2:C6;E2:G6)` menumpuk cabang kedua tepat di bawah cabang pertama. Apa yang salah?"
+    pilihan:
+      - teks: "Separuh bawah berisi Produk di kolom yang seharusnya Sales"
+        benar: true
+        alasan: "Benar. VSTACK menumpuk kolom menurut **posisi**, bukan menurut judul. Cabang kedua diawali Produk, jadi nama produk masuk ke kolom Sales."
+      - teks: "Tidak ada, VSTACK mencocokkan judul kolom"
+        alasan: "VSTACK tidak membaca judul. Kolom pertama tiap rentang masuk ke kolom pertama hasil."
+      - teks: "#VALUE!, karena kolomnya berbeda"
+        alasan: "Tidak ada error. Kedua rentang sama-sama 3 kolom, jadi VSTACK menumpuknya tanpa protes, hanya urutannya salah."
+
+  - jenis: teks
+    judul: "VSTACK: satu di bawah yang lain"
+    isi: |
+      ```
+      =VSTACK(array1; [array2]; …)
+      ```
+
+      VSTACK menaruh tiap array **di bawah** array sebelumnya. Tinggi hasilnya jumlah tinggi semuanya, lebarnya selebar array yang paling lebar. Bila ada yang lebih sempit, celahnya diisi `#N/A`.
+
+      Di buku kerja sungguhan tiap cabang sering ada di lembar terpisah: `=VSTACK(Utara!A2:C6; Selatan!A2:C6)`. Untuk lembar yang berurutan bisa juga `=VSTACK(Jan:Mar!A2:C6)`. VSTACK, HSTACK, CHOOSECOLS, TAKE, dan DROP ada di Excel 365, Excel 2024, dan Excel for the web (tidak ada di Excel 2021).
+    lembar:
+      rumus: '=VSTACK(A2:C6;E2:G6)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Menumpuk dua cabang
+    langkah:
+      - teks: "Cabang pertama: **A2:C6**."
+        sorot: A2:C6
+      - teks: "Cabang kedua: **E2:G6**. Perhatikan urutan kolomnya: Produk, Sales, Unit."
+        sorot: E2:G6
+      - teks: "`VSTACK(A2:C6;E2:G6)`: sepuluh baris dalam satu daftar, tetapi di lima baris bawah, Produk dan Sales tertukar."
+        rumus: '=VSTACK(A2:C6;E2:G6)'
+
+  - jenis: teks
+    judul: "CHOOSECOLS: pilih dan urutkan ulang kolom"
+    isi: |
+      ```
+      =CHOOSECOLS(array; col_num1; [col_num2]; …)
+      ```
+
+      CHOOSECOLS hanya mengembalikan kolom yang Anda sebut, **dengan urutan yang Anda sebut**. Nomor kolom dihitung dari kiri array: `CHOOSECOLS(E2:G6;2;1;3)` memberi kolom 2 (Sales), lalu 1 (Produk), lalu 3 (Unit). Nomor negatif dihitung dari kanan: `-1` adalah kolom terakhir.
+    lembar:
+      rumus: '=CHOOSECOLS(E2:G6;2;1;3)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Sales, Produk, Unit", rumus: '=CHOOSECOLS(E2:G6;2;1;3)'}
+        - {label: "Sales dan Unit saja", rumus: '=CHOOSECOLS(E2:G6;2;3)'}
+        - {label: "Kolom terakhir", rumus: '=CHOOSECOLS(E2:G6;-1)'}
+
+  - jenis: langkah
+    judul: Samakan dulu, baru tumpuk
+    langkah:
+      - teks: "`CHOOSECOLS(E2:G6;2;1;3)` membuat urutan kolom cabang kedua sama dengan cabang pertama."
+        rumus: '=CHOOSECOLS(E2:G6;2;1;3)'
+      - teks: "Sekarang tumpuk cabang pertama dengan cabang kedua yang sudah diurutkan ulang. Semua kolom sejajar."
+        rumus: '=VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3))'
+
+  - jenis: ketik
+    judul: Giliran Anda mengetik
+    tanya: "Tulis rumus di I2 yang menumpuk **cabang kedua lebih dulu**, lalu cabang pertama, dengan kolom Sales, Produk, Unit."
+    jawaban: '=VSTACK(CHOOSECOLS(E2:G6;2;1;3);A2:C6)'
+    wajib_fungsi: [VSTACK, CHOOSECOLS]
+    petunjuk:
+      - "Urutan argumen VSTACK adalah urutan hasilnya."
+      - "`=VSTACK(CHOOSECOLS(E2:G6;2;1;3);A2:C6)`"
+    penjelasan: "Baris Fajar sekarang paling atas. Saat cabang mengirim angka baru, daftarnya ikut berubah sendiri."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di I2 ini menampilkan `#N/A` di kolom terakhir baris-baris bawah. Perbaiki supaya kedua cabang memberi Sales, Produk, Unit, lalu tekan **Periksa**."
+    awal: '=VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1))'
+    jawaban: '=VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3))'
+    wajib_fungsi: [VSTACK, CHOOSECOLS]
+    petunjuk:
+      - "Berapa kolom yang dikembalikan `CHOOSECOLS(E2:G6;2;1)`?"
+      - "Hanya dua. Tambahkan kolom 3 (Unit): `CHOOSECOLS(E2:G6;2;1;3)`."
+    penjelasan: "VSTACK membuat hasil selebar array yang paling lebar dan mengisi celahnya dengan `#N/A`. Kolom `#N/A` di tepi biasanya berarti ada array yang lebih sempit."
+
+  - jenis: teks
+    judul: "Satu baris judul: TAKE dan DROP"
+    isi: |
+      Untuk menyertakan judul, tumpuk **A1:C6** (judul plus data) dengan cabang kedua **tanpa** judulnya. **DROP** membuang baris dari awal, **TAKE** mengambilnya:
+
+      | Rumus | Hasil |
+      | --- | --- |
+      | `DROP(array; 1)` | Semua kecuali baris pertama |
+      | `TAKE(array; 3)` | Hanya 3 baris pertama |
+      | `TAKE(array; -2)` | Hanya 2 baris terakhir |
+
+      ```
+      =VSTACK(A1:C6; DROP(CHOOSECOLS(E1:G6;2;1;3); 1))
+      ```
+    lembar:
+      rumus: '=VSTACK(A1:C6;DROP(CHOOSECOLS(E1:G6;2;1;3);1))'
+      bisa_ubah: true
+
+  - jenis: teks
+    judul: "HSTACK: berdampingan"
+    isi: |
+      ```
+      =HSTACK(array1; [array2]; …)
+      ```
+
+      HSTACK adalah VSTACK yang diputar ke samping: array disusun **bersebelahan**. Pakai untuk membentuk tabel dari kolom-kolom terpisah, mis. nama sales satu cabang di samping unitnya:
+
+      ```
+      =HSTACK(A2:A6; C2:C6)
+      ```
+
+      Gabungkan keduanya: tumpuk tiap kolom dengan VSTACK, lalu susun hasil tumpukan berdampingan dengan HSTACK.
+    lembar:
+      rumus: '=HSTACK(A2:A6;C2:C6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Sales dan Unit, cabang pertama", rumus: '=HSTACK(A2:A6;C2:C6)'}
+        - {label: "Sales dan Unit, kedua cabang", rumus: '=HSTACK(VSTACK(A2:A6;F2:F6);VSTACK(C2:C6;G2:G6))'}
+
+  - jenis: ketik
+    judul: Produk dan unit
+    tanya: "Tulis rumus di I2 dengan dua kolom untuk **kedua** cabang: Produk dan Unit."
+    jawaban: '=HSTACK(VSTACK(B2:B6;E2:E6);VSTACK(C2:C6;G2:G6))'
+    wajib_fungsi: [HSTACK, VSTACK]
+    petunjuk:
+      - "Produk: `VSTACK(B2:B6;E2:E6)`. Unit: `VSTACK(C2:C6;G2:G6)`."
+      - "Susun kedua tumpukan berdampingan dengan `HSTACK(…;…)`."
+    penjelasan: "`CHOOSECOLS(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));2;3)` memberi hasil yang sama. Pilih yang menurut Anda lebih mudah dibaca."
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan nama **Sales** dari kedua cabang dalam satu kolom. Sebagian potongan adalah pengecoh."
+    potongan: ['=VSTACK(', 'A2:A6', ';', 'F2:F6', ')', 'E2:E6', 'HSTACK(']
+    jawaban: '=VSTACK(A2:A6;F2:F6)'
+    penjelasan: "Di cabang kedua, kolom Sales ada di **F**, bukan E. Selalu cek letak sebenarnya tiap kolom."
+
+  - jenis: teks
+    judul: Olah tumpukan seperti tabel biasa
+    isi: |
+      Hasil VSTACK adalah array biasa, jadi bisa langsung diberikan ke FILTER, SORT, UNIQUE, atau TAKE:
+
+      - tiga penjualan terbesar di kedua cabang: `TAKE(SORT(VSTACK(…);3;-1);3)`
+      - hanya Kopi: `FILTER(VSTACK(…); VSTACK(B2:B6;E2:E6)="Kopi")`
+
+      Untuk syarat FILTER, tumpuk juga kolom Produk supaya syaratnya setinggi daftarnya.
+    lembar:
+      rumus: '=TAKE(SORT(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));3;-1);3)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tiga teratas", rumus: '=TAKE(SORT(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));3;-1);3)'}
+        - {label: "Kopi saja", rumus: '=FILTER(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));VSTACK(B2:B6;E2:E6)="Kopi")'}
+
+  - jenis: ketik
+    judul: Penjualan teh
+    tanya: "Tulis rumus di I2 yang hanya menampilkan baris **Teh** dari kedua cabang, dengan kolom Sales, Produk, Unit."
+    jawaban: '=FILTER(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));VSTACK(B2:B6;E2:E6)="Teh")'
+    wajib_fungsi: [VSTACK, FILTER]
+    petunjuk:
+      - "Daftarnya: `VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3))`."
+      - "Syaratnya: `VSTACK(B2:B6;E2:E6)=\"Teh\"`. Masukkan keduanya ke FILTER."
+    penjelasan: "Empat penjualan Teh: Bunga, Eka, Fajar, dan Joko."
+
+  - jenis: teks
+    judul: "Lab bebas: menumpuk dan menyusun"
+    isi: |
+      Coba contoh di bawah, atau ketik rumus sendiri.
+
+      - `UNIQUE` pada kolom hasil tumpukan menampilkan sales atau produk dari kedua cabang sekali saja.
+      - `SUM` juga bisa dipakai pada tumpukan.
+      - `TAKE` dengan angka negatif mengambil baris dari akhir.
+    lembar:
+      rumus: '=VSTACK(A1:C6;DROP(CHOOSECOLS(E1:G6;2;1;3);1))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Gabungan, dengan judul", rumus: '=VSTACK(A1:C6;DROP(CHOOSECOLS(E1:G6;2;1;3);1))'}
+        - {label: "Produk di kedua cabang", rumus: '=SORT(UNIQUE(VSTACK(B2:B6;E2:E6)))'}
+        - {label: "Total unit", rumus: '=SUM(VSTACK(C2:C6;G2:G6))'}
+        - {label: "Dua baris terakhir", rumus: '=TAKE(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));-2)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `VSTACK(a; b; …)`: satu di bawah yang lain. `HSTACK(a; b; …)`: berdampingan.
+      - Kolom ditumpuk menurut **posisi**. Samakan dulu urutannya dengan `CHOOSECOLS(array; 2; 1; 3)`.
+      - `#N/A` di tepi tumpukan berarti ada array yang lebih sempit atau lebih pendek.
+      - `DROP(array; 1)` membuang baris judul; `TAKE(array; n)` mengambil n baris pertama (negatif: n baris terakhir).
+      - Tumpukan adalah array biasa: berikan ke FILTER, SORT, UNIQUE, TAKE, atau SUM.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

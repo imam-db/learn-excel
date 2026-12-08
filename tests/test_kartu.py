@@ -100,6 +100,12 @@ RUMUS_ID = {
         "Soal3": "=HSTACK(SEQUENCE(10);SORT(A2:C11;3;-1))",
         "Soal4": "=HSTACK(SEQUENCE(12);SEQUENCE(12;1;750000;750000))",
     },
+    "modul-dynamic-arrays/06-vstack": {
+        "Soal1": "=VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3))",
+        "Soal2": '=FILTER(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));VSTACK(B2:B6;E2:E6)="Kopi")',
+        "Soal3": "=TAKE(SORT(VSTACK(A2:C6;CHOOSECOLS(E2:G6;2;1;3));3;-1);3)",
+        "Soal4": "=HSTACK(VSTACK(A2:A6;F2:F6);VSTACK(C2:C6;G2:G6))",
+    },
     "modul-rumus-lanjutan/01-let-lambda": {
         "Soal1": "=LET(kotor;C2:C11*D2:D11;IF(kotor>=500000;kotor*90%;kotor))",
         "Soal2": "=LET(kotor;C2:C11*D2:D11;bersih;IF(kotor>=500000;kotor*90%;kotor);FILTER(HSTACK(A2:A11;bersih);bersih>=480000))",
@@ -169,6 +175,12 @@ RUMUS_EN = {
         "Task3": "=HSTACK(SEQUENCE(10),SORT(A2:C11,3,-1))",
         "Task4": "=HSTACK(SEQUENCE(12),SEQUENCE(12,1,250,250))",
     },
+    "modul-dynamic-arrays/06-vstack": {
+        "Task1": "=VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3))",
+        "Task2": '=FILTER(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),VSTACK(B2:B6,E2:E6)="Coffee")',
+        "Task3": "=TAKE(SORT(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),3,-1),3)",
+        "Task4": "=HSTACK(VSTACK(A2:A6,F2:F6),VSTACK(C2:C6,G2:G6))",
+    },
     "modul-migrasi-365/01-vlookup-ke-xlookup": {
         "Task1": '=XLOOKUP("B-102",A2:A11,D2:D11)',
         "Task2": '=XLOOKUP("Whole milk",B2:B11,A2:A11)',
@@ -222,7 +234,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)

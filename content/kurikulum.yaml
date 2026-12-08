@@ -34,6 +34,7 @@ modul:
       - {slug: sort, judul: "SORT & SORTBY", folder: 03-sort}
       - {slug: unique, judul: UNIQUE, folder: 04-unique}
       - {slug: sequence, judul: SEQUENCE, folder: 05-sequence}
+      - {slug: vstack, judul: "VSTACK, HSTACK & CHOOSECOLS", folder: 06-vstack}
 
   - id: migrasi-365
     slug: migrating-to-365

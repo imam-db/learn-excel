@@ -301,7 +301,7 @@ def test_modul_selesai_setelah_semua_proyek(client):
     from app import konten
     with db() as c:
         uid = c.execute("select id from pengguna where email='admin@contoh.com'").fetchone()[0]
-        for slug in ("spill", "sort", "unique", "sequence"):
+        for slug in ("spill", "sort", "unique", "sequence", "vstack"):
             from app.main import kunci_soal
             for nomor, _ in enumerate(konten.isi_pelajaran("dynamic-arrays", slug)["kunci"]["soal"], start=1):
                 c.execute("insert into soal_lulus values (?,?,?,0)", (uid, f"dynamic-arrays/{slug}", kunci_soal(nomor)))

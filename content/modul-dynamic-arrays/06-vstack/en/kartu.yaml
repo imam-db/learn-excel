@@ -1,0 +1,211 @@
+judul: "VSTACK, HSTACK & CHOOSECOLS: combine and reshape tables"
+modul_label: "Module 2 · Dynamic arrays · Lesson 6 of 6"
+ringkas: "Learn VSTACK, HSTACK, CHOOSECOLS, TAKE, and DROP in Excel 365 with interactive cards: stack two branch reports into one live list, line up columns that come in a different order, keep a single header row, and feed the combined list to FILTER, SORT, and TAKE. Ends with a project in real Excel."
+durasi: "About 14 min"
+data:
+  - [Rep, Product, Units, null, Product, Rep, Units]
+  - [Alex, Coffee, 40, null, Tea, Felix, 20]
+  - [Bella, Tea, 25, null, Coffee, Grace, 45]
+  - [Chloe, Coffee, 30, null, Sugar, Henry, 10]
+  - [David, Sugar, 15, null, Coffee, Isla, 25]
+  - [Emma, Tea, 35, null, Tea, Jack, 30]
+
+kartu:
+  - jenis: teks
+    judul: Two branch reports
+    isi: |
+      Every week two branches send their sales. The first (columns **A–C**) lists Rep, Product, Units. The second (columns **E–G**) comes from a different system, so its columns are in another order: Product, Rep, Units.
+
+      The usual fix is to copy and paste everything into one table by hand, and redo it every week. In Excel 365 one formula can **stack** the two reports into a single list that updates itself: **VSTACK**, with **CHOOSECOLS** to line up the columns.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "`=VSTACK(A2:C6,E2:G6)` stacks the second branch directly under the first. What goes wrong?"
+    pilihan:
+      - teks: "The bottom half has Product where Rep should be"
+        benar: true
+        alasan: "Right. VSTACK stacks columns by **position**, not by header. The second branch starts with Product, so products land in the Rep column."
+      - teks: "Nothing, VSTACK matches the headers"
+        alasan: "VSTACK doesn't read the headers. The first column of each range goes into the first column of the result."
+      - teks: "#VALUE!, because the columns differ"
+        alasan: "No error. Both ranges are 3 columns wide, so VSTACK stacks them without complaint, just in the wrong order."
+
+  - jenis: teks
+    judul: "VSTACK: one under the other"
+    isi: |
+      ```
+      =VSTACK(array1, [array2], …)
+      ```
+
+      VSTACK puts each array **under** the previous one. The result is as tall as all of them together and as wide as the widest one. If one is narrower, the gaps are filled with `#N/A`.
+
+      In a real workbook the branches are often on separate sheets: `=VSTACK(North!A2:C6, South!A2:C6)`. With sheets in a row you can even write `=VSTACK(Jan:Mar!A2:C6)`. VSTACK, HSTACK, CHOOSECOLS, TAKE, and DROP are available in Excel 365, Excel 2024, and Excel for the web (not Excel 2021).
+    lembar:
+      rumus: '=VSTACK(A2:C6,E2:G6)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Stacking the two branches
+    langkah:
+      - teks: "The first branch: **A2:C6**."
+        sorot: A2:C6
+      - teks: "The second branch: **E2:G6**. Look at the column order: Product, Rep, Units."
+        sorot: E2:G6
+      - teks: "`VSTACK(A2:C6,E2:G6)`: ten rows in one list, but in the bottom five, Product and Rep are swapped."
+        rumus: '=VSTACK(A2:C6,E2:G6)'
+
+  - jenis: teks
+    judul: "CHOOSECOLS: pick and reorder columns"
+    isi: |
+      ```
+      =CHOOSECOLS(array, col_num1, [col_num2], …)
+      ```
+
+      CHOOSECOLS returns only the columns you list, **in the order you list them**. Column numbers count from the left of the array: `CHOOSECOLS(E2:G6,2,1,3)` gives column 2 (Rep), then 1 (Product), then 3 (Units). A negative number counts from the right: `-1` is the last column.
+    lembar:
+      rumus: '=CHOOSECOLS(E2:G6,2,1,3)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Rep, Product, Units", rumus: '=CHOOSECOLS(E2:G6,2,1,3)'}
+        - {label: "Rep and Units only", rumus: '=CHOOSECOLS(E2:G6,2,3)'}
+        - {label: "Last column", rumus: '=CHOOSECOLS(E2:G6,-1)'}
+
+  - jenis: langkah
+    judul: Line up, then stack
+    langkah:
+      - teks: "`CHOOSECOLS(E2:G6,2,1,3)` puts the second branch in the same order as the first."
+        rumus: '=CHOOSECOLS(E2:G6,2,1,3)'
+      - teks: "Now stack the first branch with the reordered second branch. Every column lines up."
+        rumus: '=VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3))'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in I2 that stacks the **second branch first**, then the first branch, with the columns Rep, Product, Units."
+    jawaban: '=VSTACK(CHOOSECOLS(E2:G6,2,1,3),A2:C6)'
+    wajib_fungsi: [VSTACK, CHOOSECOLS]
+    petunjuk:
+      - "The order of the arguments in VSTACK is the order of the result."
+      - "`=VSTACK(CHOOSECOLS(E2:G6,2,1,3),A2:C6)`"
+    penjelasan: "Felix's rows now come first. When a branch sends new numbers, the list updates on its own."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula in I2 shows `#N/A` in the last column of the bottom rows. Fix it so both branches give Rep, Product, Units, then press **Check**."
+    awal: '=VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1))'
+    jawaban: '=VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3))'
+    wajib_fungsi: [VSTACK, CHOOSECOLS]
+    petunjuk:
+      - "How many columns does `CHOOSECOLS(E2:G6,2,1)` return?"
+      - "Only two. Add column 3 (Units): `CHOOSECOLS(E2:G6,2,1,3)`."
+    penjelasan: "VSTACK makes the result as wide as the widest array and fills the gaps with `#N/A`. An `#N/A` column at the edge usually means one array is narrower than the rest."
+
+  - jenis: teks
+    judul: "One header row: TAKE and DROP"
+    isi: |
+      To include the header, stack **A1:C6** (header plus data) with the second branch **without** its header. **DROP** removes rows from the start, **TAKE** keeps them:
+
+      | Formula | Result |
+      | --- | --- |
+      | `DROP(array, 1)` | Everything except the first row |
+      | `TAKE(array, 3)` | Only the first 3 rows |
+      | `TAKE(array, -2)` | Only the last 2 rows |
+
+      ```
+      =VSTACK(A1:C6, DROP(CHOOSECOLS(E1:G6,2,1,3), 1))
+      ```
+    lembar:
+      rumus: '=VSTACK(A1:C6,DROP(CHOOSECOLS(E1:G6,2,1,3),1))'
+      bisa_ubah: true
+
+  - jenis: teks
+    judul: "HSTACK: side by side"
+    isi: |
+      ```
+      =HSTACK(array1, [array2], …)
+      ```
+
+      HSTACK is VSTACK turned sideways: it puts arrays **next to** each other. Use it to build a table from separate columns, e.g. the names from one branch next to their units:
+
+      ```
+      =HSTACK(A2:A6, C2:C6)
+      ```
+
+      Combine the two: stack each column with VSTACK, then put the stacked columns side by side with HSTACK.
+    lembar:
+      rumus: '=HSTACK(A2:A6,C2:C6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Rep and Units, first branch", rumus: '=HSTACK(A2:A6,C2:C6)'}
+        - {label: "Rep and Units, both branches", rumus: '=HSTACK(VSTACK(A2:A6,F2:F6),VSTACK(C2:C6,G2:G6))'}
+
+  - jenis: ketik
+    judul: Products and units
+    tanya: "Write a formula in I2 with two columns for **both** branches: Product and Units."
+    jawaban: '=HSTACK(VSTACK(B2:B6,E2:E6),VSTACK(C2:C6,G2:G6))'
+    wajib_fungsi: [HSTACK, VSTACK]
+    petunjuk:
+      - "Products: `VSTACK(B2:B6,E2:E6)`. Units: `VSTACK(C2:C6,G2:G6)`."
+      - "Put the two stacks side by side with `HSTACK(…,…)`."
+    penjelasan: "`CHOOSECOLS(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),2,3)` gives the same result. Pick whichever reads better to you."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that lists the **Rep** names from both branches in one column. Some pieces are decoys."
+    potongan: ['=VSTACK(', 'A2:A6', ',', 'F2:F6', ')', 'E2:E6', 'HSTACK(']
+    jawaban: '=VSTACK(A2:A6,F2:F6)'
+    penjelasan: "In the second branch the Rep column is **F**, not E. Always check where each column actually is."
+
+  - jenis: teks
+    judul: Use the stack like any table
+    isi: |
+      The result of VSTACK is an array like any other, so you can hand it straight to FILTER, SORT, UNIQUE, or TAKE:
+
+      - the three biggest sales in both branches: `TAKE(SORT(VSTACK(…),3,-1),3)`
+      - only Coffee: `FILTER(VSTACK(…), VSTACK(B2:B6,E2:E6)="Coffee")`
+
+      For the FILTER condition, stack the Product columns too, so the condition is as tall as the list.
+    lembar:
+      rumus: '=TAKE(SORT(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),3,-1),3)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Top three", rumus: '=TAKE(SORT(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),3,-1),3)'}
+        - {label: "Coffee only", rumus: '=FILTER(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),VSTACK(B2:B6,E2:E6)="Coffee")'}
+
+  - jenis: ketik
+    judul: Tea sales
+    tanya: "Write a formula in I2 that shows only the **Tea** rows from both branches, as Rep, Product, Units."
+    jawaban: '=FILTER(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),VSTACK(B2:B6,E2:E6)="Tea")'
+    wajib_fungsi: [VSTACK, FILTER]
+    petunjuk:
+      - "The list: `VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3))`."
+      - "The condition: `VSTACK(B2:B6,E2:E6)=\"Tea\"`. Put both inside FILTER."
+    penjelasan: "Four Tea sales: Bella, Emma, Felix, and Jack."
+
+  - jenis: teks
+    judul: "Free lab: stacking and reshaping"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - `UNIQUE` on a stacked column lists the reps or products from both branches once.
+      - `SUM` works on a stack too.
+      - `TAKE` with a negative number keeps rows from the end.
+    lembar:
+      rumus: '=VSTACK(A1:C6,DROP(CHOOSECOLS(E1:G6,2,1,3),1))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Combined, with header", rumus: '=VSTACK(A1:C6,DROP(CHOOSECOLS(E1:G6,2,1,3),1))'}
+        - {label: "Products in both branches", rumus: '=SORT(UNIQUE(VSTACK(B2:B6,E2:E6)))'}
+        - {label: "Total units", rumus: '=SUM(VSTACK(C2:C6,G2:G6))'}
+        - {label: "Last two rows", rumus: '=TAKE(VSTACK(A2:C6,CHOOSECOLS(E2:G6,2,1,3)),-2)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `VSTACK(a, b, …)`: one under the other. `HSTACK(a, b, …)`: side by side.
+      - Columns are stacked by **position**. Line them up first with `CHOOSECOLS(array, 2, 1, 3)`.
+      - `#N/A` at the edge of a stack means one array is narrower or shorter than the rest.
+      - `DROP(array, 1)` removes a header row; `TAKE(array, n)` keeps the first n rows (negative: the last n).
+      - A stack is an ordinary array: pass it to FILTER, SORT, UNIQUE, TAKE, or SUM.
+
+      Next: prove it in real Excel with a 4-task project.
