@@ -141,6 +141,12 @@ export class Aplikasi extends DurableObject<Env> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.protocol === "http:") {
+      // Tanpa mengubah setelan zona (domain utama dipakai situs lain): alihkan sendiri ke HTTPS.
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     return env.APLIKASI.getByName(NAMA_INSTANCE).fetch(request);
   },
 } satisfies ExportedHandler<Env>;

@@ -1,6 +1,6 @@
 # Spesifikasi: produksi di Cloudflare (Containers + D1 + R2)
 
-> Status: **Kode selesai 2026-12-08, belum dideploy.** Akun email ditunda: [ADR 0010](../adr/0010-akun-email-ditunda-progres-anonim.md), jadi Email Service belum dipakai. Keputusan: [ADR 0009](../adr/0009-produksi-di-cloudflare-containers-d1.md), menggantikan [ADR 0006](../adr/0006-hosting-satu-kontainer-dengan-disk.md).
+> Status: **Hidup di https://learnexcel.vvizh.com sejak 2026-12-08.** Akun email ditunda: [ADR 0010](../adr/0010-akun-email-ditunda-progres-anonim.md), jadi Email Service belum dipakai. Keputusan: [ADR 0009](../adr/0009-produksi-di-cloudflare-containers-d1.md), menggantikan [ADR 0006](../adr/0006-hosting-satu-kontainer-dengan-disk.md).
 > Fakta platform di bawah dicek dari dokumentasi Cloudflare pada 2026-12-07. Harga dan batas bisa berubah; cek ulang sebelum deploy.
 
 ## Tujuan
@@ -97,7 +97,7 @@ Image dibangun di server Cloudflare dari repo GitHub privat, karena storage lapt
 
 1. Kode di-push ke repo GitHub privat (branch `main`).
 2. **Selesai 2026-12-08:** D1 `belajar-excel` (APAC, tanpa read replica, ID dikunci di `cloudflare.config.ts`) dengan migrasi `0001_awal.sql` terpasang, dan bucket R2 `belajar-excel-lampiran` (APAC). Migrasi berikutnya: `npx cf d1 migrations apply <ID-DATABASE> --dir migrations`.
-3. Di dashboard Cloudflare: **Workers & Pages → Create → Import a repository**, pilih repo ini. Nama Worker `belajar-excel`, build command `npm ci`, deploy command `npx cf deploy`, root directory `/`. Izin GitHub App harus diberikan pemilik sendiri.
+3. Di dashboard Cloudflare: **Workers & Pages → Create → Import a repository**, pilih repo ini. Nama Worker `belajar-excel`, build command `npx cf build` (bawaan import), deploy command `npx cf deploy --force` (repo menjadi sumber kebenaran; tanpa `--force` deploy dibatalkan bila setelan dashboard berbeda), root directory `/`. Izin GitHub App harus diberikan pemilik sendiri.
 4. Di Worker `belajar-excel` → **Settings → Variables and Secrets**: tambahkan secret `APP_SECRET` (≥ 32 karakter acak) dan `ADMIN_TOKEN` (≥ 24 karakter acak). Nilainya hanya diketahui pemilik.
 5. Setiap push ke `main` membangun dan men-deploy ulang. Custom domain `learnexcel.vvizh.com` dipasang otomatis dari `domains` di `cloudflare.config.ts`.
 6. Uji asap: `python scripts/uji_asap.py https://learnexcel.vvizh.com`.
@@ -134,7 +134,7 @@ Butuh Docker Desktop (atau mesin kompatibel Docker) yang menyala. Langkahnya sam
 - [ ] Tes Worker otomatis untuk kontrak `/query` dan penolakan kunci R2. Belum dibuat; kontraknya sekarang diuji lewat tiruan Python.
 - [ ] Worker dan kontainer berjalan di lingkungan pratinjau dengan D1, R2, dan Email Service sungguhan.
 - [ ] Data tetap ada setelah instance dihentikan paksa lalu dibangunkan.
-- [ ] Uji asap lulus di domain produksi.
+- [x] Uji asap di domain produksi: 13/15 pada deploy pertama; dua kegagalan (pengalihan http, pola skor di skrip) diperbaiki.
 - [ ] `deploy.md`, roadmap, CHANGELOG, dan README diperbarui.
 
 ## Yang dikerjakan pemilik (bukan Claude)

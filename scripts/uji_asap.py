@@ -95,9 +95,10 @@ def main(base: str) -> int:
         r = ambil(f"{PELAJARAN}/nilai", data=badan, method="POST", polos=True,
                   headers={"Content-Type": f"multipart/form-data; boundary={batas}", "Cookie": f"csrf={token}"})
         teks = r.read().decode("utf-8", "replace")
-        skor = re.search(r"(\d+) dari (\d+)", teks)
+        # skor tampil sebagai <span class="big">4/4</span>; "N dari M" juga dipakai label kartu, jadi jangan dipakai
+        skor = re.search(r'class="big">(\d+)/(\d+)<', teks)
         cek(r.status == 200 and bool(skor) and skor.group(1) == skor.group(2),
-            f"unggah jawaban Excel 365 dinilai lulus ({skor.group(0) if skor else 'skor tidak ditemukan'})")
+            f"unggah jawaban Excel 365 dinilai lulus ({skor.group(1) + '/' + skor.group(2) if skor else 'skor tidak ditemukan'})")
 
     gagal = sum(1 for ok, _ in hasil if not ok)
     print(f"\n{len(hasil) - gagal}/{len(hasil)} lolos.")

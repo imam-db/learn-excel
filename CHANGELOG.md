@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **Deploy pertama ke https://learnexcel.vvizh.com berhasil.** Worker mengalihkan http ke https; skrip uji asap membaca skor dengan benar; deploy command Workers Builds memakai `--force` | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Repo tersambung ke Workers Builds, secret `APP_SECRET` dan `ADMIN_TOKEN` terpasang; deploy pertama | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | D1 `belajar-excel` (skema terpasang) dan R2 `belajar-excel-lampiran` dibuat di APAC | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Domain produksi learnexcel.vvizh.com; deploy lewat Workers Builds (image dibangun di Cloudflare, tanpa Docker di laptop) | [cloudflare](docs/specs/cloudflare.md) |
@@ -30,6 +31,17 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — Deploy pertama
+
+Situs hidup di https://learnexcel.vvizh.com (build Workers Builds `fff5db6b`). Uji asap: 13/15 lolos. Dua yang gagal diperbaiki di sini.
+
+### Diperbaiki
+- Worker mengalihkan `http://` ke `https://` (301). Pengalihan ditangani Worker, bukan setelan zona, karena domain utama vvizh.com dipakai situs lain.
+- `scripts/uji_asap.py` membaca skor dari `class="big"`. Pola "N dari M" yang lama ikut menangkap label kartu ("Kartu 1 dari 12"), sehingga unggahan yang sebenarnya lulus 4/4 tercatat gagal.
+
+### Diubah
+- Deploy command Workers Builds menjadi `npx cf deploy --force`, supaya `cloudflare.config.ts` di repo menjadi sumber kebenaran. Pengisian secret lewat CLI sempat membuat setelan dashboard berbeda (compatibility date, observability), dan deploy tanpa `--force` dibatalkan.
 
 ## 2026-12-08 — Domain dan jalur deploy
 
