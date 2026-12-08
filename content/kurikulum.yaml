@@ -54,7 +54,8 @@ modul:
     judul: {en: Advanced formulas, id: Rumus lanjutan}
     folder: modul-rumus-lanjutan
     ringkas:
-      en: Name the steps of a long formula and build functions of your own.
-      id: Beri nama langkah rumus panjang dan buat fungsi sendiri.
+      en: Name the steps of a long formula, build functions of your own, and summarize data with one formula.
+      id: Beri nama langkah rumus panjang, buat fungsi sendiri, dan rekap data dengan satu rumus.
     pelajaran:
       - {slug: let-lambda, judul: "LET & LAMBDA", folder: 01-let-lambda}
+      - {slug: groupby, judul: "GROUPBY & PIVOTBY", folder: 02-groupby}

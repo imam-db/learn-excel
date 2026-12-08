@@ -508,6 +508,7 @@ fungsi:
         hasil: Total penjualan per wilayah, lengkap dengan baris total.
       - rumus: "=GROUPBY(B2:B11; C2:C11; SUM; ; ; -2)"
         hasil: Sama, diurutkan dari total terbesar.
+    pelajaran: rumus-lanjutan/groupby
     terkait: [PIVOTBY, UNIQUE, SUMIFS]
 
   - nama: PIVOTBY
@@ -522,4 +523,5 @@ fungsi:
     contoh:
       - rumus: "=PIVOTBY(B2:B11; D2:D11; C2:C11; SUM)"
         hasil: Total penjualan per wilayah (baris) dan per bulan (kolom).
+    pelajaran: rumus-lanjutan/groupby
     terkait: [GROUPBY]

@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_groupby.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: rumus-lanjutan-02-groupby
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["North", 370]
+      - ["South", 360]
+      - ["West", 465]
+      - ["Total", 1195]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "A summary that updates itself: no PivotTable to refresh."
+      petunjuk: "GROUPBY(Data!A2:A13, Data!D2:D13, SUM)"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["North", "Coffee", 260]
+      - ["North", "Tea", 110]
+      - ["South", "Coffee", 210]
+      - ["South", "Tea", 150]
+      - ["West", "Coffee", 280]
+      - ["West", "Tea", 185]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Two grouping columns: one row per combination."
+      petunjuk: "Select two columns as row_fields, and set total_depth to 0: GROUPBY(Data!A2:B13, Data!D2:D13, SUM, , 0)"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["West", 465]
+      - ["North", 370]
+      - ["South", 360]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Group, total, and sort in one formula."
+      petunjuk: "sort_order -2 sorts by the second column, descending: GROUPBY(Data!A2:A13, Data!D2:D13, SUM, , 0, -2)"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [null, "Q1", "Q2", "Total"]
+      - ["North", 170, 200, 370]
+      - ["South", 180, 180, 360]
+      - ["West", 220, 245, 465]
+      - ["Total", 570, 625, 1195]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["PIVOTBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "A cross table from one formula. Add a row of data and it grows on its own."
+      petunjuk: "PIVOTBY(Data!A2:A13, Data!C2:C13, Data!D2:D13, SUM)"

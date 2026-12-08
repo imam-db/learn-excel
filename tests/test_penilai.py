@@ -320,3 +320,12 @@ def test_let_lambda_map_dengan_awalan_excel():
     }
     res = nilai(buat_jawaban(jawab, folder=FOLDER_LAMBDA), KUNCI_LAMBDA)
     assert hasil_soal(res, "Task1")["lulus"] and hasil_soal(res, "Task4")["lulus"]
+
+
+def test_sel_kosong_sama_dengan_teks_kosong_dan_awalan_eta():
+    from grader.penilai import _area_sama, _fungsi_dipakai
+    # sel kiri atas PIVOTBY bisa tersimpan sebagai sel kosong atau teks kosong
+    assert _area_sama([[None, "Q1"]], [["", "Q1"]], 0.01, True)
+    assert _area_sama([["", "Q1"]], [[None, "Q1"]], 0.01, True)
+    assert not _area_sama([["x", "Q1"]], [[None, "Q1"]], 0.01, True)
+    assert _fungsi_dipakai("_xlfn.GROUPBY(Data!A2:A13,Data!D2:D13,_xleta.SUM)") == {"GROUPBY"}

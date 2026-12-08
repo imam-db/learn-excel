@@ -1,0 +1,221 @@
+judul: "GROUPBY & PIVOTBY: rekap tanpa PivotTable"
+modul_label: "Modul 4 · Rumus lanjutan · Pelajaran 2 dari 2"
+ringkas: "Belajar GROUPBY dan PIVOTBY di Excel 365 lewat kartu interaktif: total unit per kota dengan satu rumus, rata-rata atau jumlah transaksi sebagai ganti total, sembunyikan atau pindahkan baris Total, urutkan dari total terbesar, saring baris, dan buat tabel silang kota per kuartal. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+data:
+  - [Kota, Produk, Kuartal, Unit]
+  - [Jakarta, Kopi, Q1, 120]
+  - [Bandung, Teh, Q1, 80]
+  - [Surabaya, Kopi, Q2, 150]
+  - [Jakarta, Teh, Q2, 60]
+  - [Bandung, Kopi, Q1, 100]
+  - [Surabaya, Teh, Q1, 90]
+  - [Jakarta, Kopi, Q2, 140]
+  - [Bandung, Teh, Q2, 70]
+  - [Surabaya, Kopi, Q1, 130]
+  - [Jakarta, Teh, Q1, 50]
+  - [Bandung, Kopi, Q2, 110]
+  - [Surabaya, Teh, Q2, 95]
+
+kartu:
+  - jenis: teks
+    judul: Total per kota
+    isi: |
+      Atasan Anda minta total unit setiap kota. Jawaban yang biasa adalah **PivotTable**: sisipkan, seret field, dan jangan lupa menekan Refresh setiap kali data berubah. Atau daftar kota yang diketik manual di samping `SUMIFS`.
+
+      Excel 365 bisa mengerjakannya dengan satu rumus yang ikut berubah sendiri: **GROUPBY**. Pasangannya, **PIVOTBY**, membuat tabel silang, mis. kota per kuartal.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "`=GROUPBY(A2:A13;D2:D13;SUM)` mengelompokkan 12 baris menurut kota. Berapa baris hasilnya?"
+    pilihan:
+      - teks: "4: satu per kota, ditambah baris Total"
+        benar: true
+        alasan: "Benar. Tiga kota (Bandung, Jakarta, Surabaya) masing-masing dengan totalnya, dan baris **Total** di bawah secara bawaan."
+      - teks: "3: satu per kota"
+        alasan: "Hampir. GROUPBY menambahkan baris **Total** secara bawaan. Baris itu bisa dimatikan, nanti Anda lihat."
+      - teks: "12: satu per transaksi"
+        alasan: "Itu yang terjadi dengan rumus biasa. GROUPBY menggabungkan baris setiap kota menjadi satu."
+
+  - jenis: teks
+    judul: "GROUPBY: kelompokkan, lalu hitung"
+    isi: |
+      ```
+      =GROUPBY(row_fields; values; function)
+      ```
+
+      - **row_fields**: dasar pengelompokan, mis. kolom Kota.
+      - **values**: yang dihitung, mis. kolom Unit. Tingginya sama dengan row_fields.
+      - **function**: cara menghitung tiap kelompok, mis. `SUM`.
+
+      Kelompok diurutkan A sampai Z, dengan baris Total di bawah. GROUPBY dan PIVOTBY ada di Microsoft 365 (Current Channel) dan Excel for the web, **tidak** ada di Excel 2024 atau 2021.
+    lembar:
+      rumus: '=GROUPBY(A2:A13;D2:D13;SUM)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Langkah demi langkah
+    langkah:
+      - teks: "row_fields: **A2:A13**, nama kota. Setiap kota yang berbeda menjadi satu baris."
+        sorot: A2:A13
+      - teks: "values: **D2:D13**, jumlah unit. Tingginya sama dengan kolom kota."
+        sorot: D2:D13
+      - teks: "function: `SUM`. Bandung 360, Jakarta 370, Surabaya 465, Total 1.195."
+        rumus: '=GROUPBY(A2:A13;D2:D13;SUM)'
+
+  - jenis: teks
+    judul: "SUM tanpa kurung"
+    isi: |
+      Argumen ketiga adalah **nama fungsi tanpa kurung**: `SUM`, bukan `SUM(D2:D13)`. GROUPBY menyerahkan nilai setiap kelompok ke fungsi itu. Ini bentuk singkat LAMBDA: `SUM` berarti `LAMBDA(x; SUM(x))`.
+
+      Ganti dengan fungsi lain: `AVERAGE`, `COUNT`, `MAX`, `MIN`. Atau tulis LAMBDA sendiri, mis. selisih penjualan terbesar dan terkecil: `LAMBDA(x; MAX(x)-MIN(x))`.
+    lembar:
+      rumus: '=GROUPBY(A2:A13;D2:D13;MAX)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Penjualan terbesar", rumus: '=GROUPBY(A2:A13;D2:D13;MAX)'}
+        - {label: "Jumlah transaksi", rumus: '=GROUPBY(A2:A13;D2:D13;COUNT)'}
+        - {label: "LAMBDA sendiri", rumus: '=GROUPBY(A2:A13;D2:D13;LAMBDA(x;MAX(x)-MIN(x)))'}
+
+  - jenis: ketik
+    judul: Giliran Anda mengetik
+    tanya: "Tulis rumus di F2 yang menampilkan **rata-rata** unit untuk setiap **produk**."
+    jawaban: '=GROUPBY(B2:B13;D2:D13;AVERAGE)'
+    wajib_fungsi: [GROUPBY]
+    petunjuk:
+      - "Produk ada di kolom B. Fungsinya `AVERAGE`, tanpa kurung."
+      - "`=GROUPBY(B2:B13;D2:D13;AVERAGE)`"
+    penjelasan: "Baris Total adalah rata-rata dari 12 transaksi, bukan rata-rata dari dua rata-rata produk. GROUPBY selalu menghitung total dari baris aslinya."
+
+  - jenis: teks
+    judul: "Baris Total: total_depth"
+    isi: |
+      ```
+      =GROUPBY(row_fields; values; function; [field_headers]; [total_depth])
+      ```
+
+      | total_depth | Hasil |
+      | --- | --- |
+      | `1` (atau kosong) | Total di bawah |
+      | `0` | Tanpa total |
+      | `-1` | Total di atas |
+
+      Lewati argumen keempat (field_headers) dengan mengosongkannya: dua pemisah berturut-turut, `SUM;;0`.
+    lembar:
+      rumus: '=GROUPBY(A2:A13;D2:D13;SUM;;0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tanpa total", rumus: '=GROUPBY(A2:A13;D2:D13;SUM;;0)'}
+        - {label: "Total di atas", rumus: '=GROUPBY(A2:A13;D2:D13;SUM;;-1)'}
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di F2 ini menghasilkan `#VALUE!`. Perbaiki supaya menampilkan total unit per kota, lalu tekan **Periksa**."
+    awal: '=GROUPBY(A2:A13;D2:D12;SUM)'
+    jawaban: '=GROUPBY(A2:A13;D2:D13;SUM)'
+    wajib_fungsi: [GROUPBY]
+    petunjuk:
+      - "Hitung barisnya: A2:A13 ada 12, D2:D12 hanya 11."
+      - "Akhiri rentang nilai di baris 13: `D2:D13`."
+    penjelasan: "row_fields dan values harus sama tinggi, karena GROUPBY memasangkannya baris demi baris."
+
+  - jenis: teks
+    judul: Kelompokkan menurut dua kolom
+    isi: |
+      Pilih lebih dari satu kolom sebagai row_fields untuk mengelompokkan setiap kombinasi. `A2:B13` memberi satu baris per kota **dan** produk:
+
+      ```
+      =GROUPBY(A2:B13; D2:D13; SUM; ; 0)
+      ```
+
+      Baris judul juga bisa ikut: mulai dari baris 1 (`A1:A13`, `D1:D13`) dan GROUPBY menampilkan judul di atas hasilnya.
+    lembar:
+      rumus: '=GROUPBY(A2:B13;D2:D13;SUM;;0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Kota dan produk", rumus: '=GROUPBY(A2:B13;D2:D13;SUM;;0)'}
+        - {label: "Dengan judul", rumus: '=GROUPBY(A1:A13;D1:D13;SUM)'}
+
+  - jenis: teks
+    judul: "Urutkan dan saring: sort_order dan filter_array"
+    isi: |
+      ```
+      =GROUPBY(row_fields; values; function; [field_headers]; [total_depth]; [sort_order]; [filter_array])
+      ```
+
+      - **sort_order**: nomor kolom hasil yang dipakai untuk mengurutkan. Negatif berarti menurun. `-2` menaruh total terbesar di atas.
+      - **filter_array**: syarat TRUE/FALSE setinggi row_fields, seperti di FILTER. `B2:B13="Teh"` hanya menyisakan penjualan Teh.
+    lembar:
+      rumus: '=GROUPBY(A2:A13;D2:D13;SUM;;0;-2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Terbesar di atas", rumus: '=GROUPBY(A2:A13;D2:D13;SUM;;0;-2)'}
+        - {label: "Teh saja", rumus: '=GROUPBY(A2:A13;D2:D13;SUM;;;;B2:B13="Teh")'}
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan penjualan **terbesar** untuk setiap **produk**. Sebagian potongan adalah pengecoh."
+    potongan: ['=GROUPBY(', 'B2:B13;', 'D2:D13;', 'MAX)', 'A2:A13;', 'MAX(D2:D13))']
+    jawaban: '=GROUPBY(B2:B13;D2:D13;MAX)'
+    penjelasan: "Kopi 150, Teh 95. Fungsinya ditulis tanpa kurung: GROUPBY menyerahkan nilai setiap kelompok ke fungsi itu."
+
+  - jenis: teks
+    judul: "PIVOTBY: tabel silang"
+    isi: |
+      ```
+      =PIVOTBY(row_fields; col_fields; values; function)
+      ```
+
+      PIVOTBY adalah GROUPBY dengan arah kedua: **row_fields** ke bawah, **col_fields** ke samping. Setiap sel adalah hasil fungsi atas baris yang cocok dengan keduanya. Total muncul di kanan dan di bawah.
+    lembar:
+      rumus: '=PIVOTBY(A2:A13;C2:C13;D2:D13;SUM)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Membangun tabel silang
+    langkah:
+      - teks: "row_fields: **A2:A13**. Kota menjadi baris."
+        sorot: A2:A13
+      - teks: "col_fields: **C2:C13**. Kuartal menjadi kolom."
+        sorot: C2:C13
+      - teks: "values **D2:D13** dengan `SUM`: Jakarta menjual 170 di Q1 dan 200 di Q2."
+        rumus: '=PIVOTBY(A2:A13;C2:C13;D2:D13;SUM)'
+
+  - jenis: ketik
+    judul: Produk per kuartal
+    tanya: "Tulis rumus di F2 yang membuat tabel silang dengan **produk** ke bawah dan **kuartal** ke samping, berisi total unit."
+    jawaban: '=PIVOTBY(B2:B13;C2:C13;D2:D13;SUM)'
+    wajib_fungsi: [PIVOTBY]
+    petunjuk:
+      - "row_fields: produk (kolom B). col_fields: kuartal (kolom C)."
+      - "`=PIVOTBY(B2:B13;C2:C13;D2:D13;SUM)`"
+    penjelasan: "Kopi: 350 di Q1, 400 di Q2. Saat ada penjualan baru di dalam rentang, tabelnya ikut berubah tanpa Refresh."
+
+  - jenis: teks
+    judul: "Lab bebas: rekap"
+    isi: |
+      Coba contoh di bawah, atau ketik rumus sendiri.
+
+      - PIVOTBY menerima argumen opsional yang sama: total (`0` untuk menyembunyikan), urutan, dan saringan.
+      - Fungsi apa pun yang menghasilkan satu nilai bisa dipakai, termasuk LAMBDA sendiri.
+    lembar:
+      rumus: '=PIVOTBY(A2:A13;B2:B13;D2:D13;SUM)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Kota per produk", rumus: '=PIVOTBY(A2:A13;B2:B13;D2:D13;SUM)'}
+        - {label: "Jumlah transaksi", rumus: '=PIVOTBY(A2:A13;C2:C13;D2:D13;COUNT)'}
+        - {label: "Kopi saja", rumus: '=PIVOTBY(A2:A13;C2:C13;D2:D13;SUM;;;;;;B2:B13="Kopi")'}
+        - {label: "Unit per kuartal", rumus: '=GROUPBY(C2:C13;D2:D13;SUM)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `GROUPBY(row_fields; values; SUM)`: satu baris per kelompok, terurut, dengan baris Total.
+      - Fungsinya ditulis **tanpa kurung** (`SUM`, `AVERAGE`, `COUNT`, `MAX`, `MIN`) atau sebagai LAMBDA berparameter satu.
+      - total_depth `0` menyembunyikan total; sort_order `-2` mengurutkan menurut kolom kedua, terbesar di atas; filter_array menyaring baris.
+      - row_fields dan values harus sama tinggi.
+      - `PIVOTBY(row_fields; col_fields; values; SUM)`: tabel silang dengan total di dua sisi.
+      - Ada di Microsoft 365 dan Excel for the web, tidak ada di Excel 2024 atau 2021.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

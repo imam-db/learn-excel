@@ -112,6 +112,12 @@ RUMUS_ID = {
         "Soal3": '=LAMBDA(qty;IFS(qty>=40;"Grosir";qty>=20;"Besar";TRUE;"Standar"))(C2:C11)',
         "Soal4": '=MAP(C2:C11;D2:D11;LAMBDA(q;h;IF(AND(q>=20;h>=20000);"Prioritas";"Biasa")))',
     },
+    "modul-rumus-lanjutan/02-groupby": {
+        "Soal1": "=GROUPBY(A2:A13;D2:D13;SUM)",
+        "Soal2": "=GROUPBY(A2:B13;D2:D13;SUM;;0)",
+        "Soal3": "=GROUPBY(A2:A13;D2:D13;SUM;;0;-2)",
+        "Soal4": "=PIVOTBY(A2:A13;C2:C13;D2:D13;SUM)",
+    },
 }
 
 RUMUS_EN = {
@@ -205,6 +211,12 @@ RUMUS_EN = {
         "Task3": '=LAMBDA(qty,IFS(qty>=40,"Bulk",qty>=20,"Large",TRUE,"Standard"))(C2:C11)',
         "Task4": '=MAP(C2:C11,D2:D11,LAMBDA(q,p,IF(AND(q>=20,p>=20),"Priority","Normal")))',
     },
+    "modul-rumus-lanjutan/02-groupby": {
+        "Task1": "=GROUPBY(A2:A13,D2:D13,SUM)",
+        "Task2": "=GROUPBY(A2:B13,D2:D13,SUM,,0)",
+        "Task3": "=GROUPBY(A2:A13,D2:D13,SUM,,0,-2)",
+        "Task4": "=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM)",
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
@@ -234,7 +246,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)
@@ -381,3 +393,46 @@ def test_mesin_textsplit():
     assert out.returncode == 0, out.stderr
     for (rumus, harap), hasil in zip(KASUS_TEKS, json.loads(out.stdout)):
         assert hasil == harap, rumus
+
+
+KASUS_GROUPBY = [
+    ("=GROUPBY(A2:A13,D2:D13,SUM)", [["North", 370], ["South", 360], ["West", 465], ["Total", 1195]]),
+    ("=GROUPBY(A1:A13,D1:D13,MAX)", [["Region", "Units"], ["North", 140], ["South", 110], ["West", 150], ["Total", 150]]),  # judul terdeteksi
+    ("=GROUPBY(A2:A13,D2:D13,SUM,3,0)", [["North", 120], ["North", 250], ["South", 360], ["West", 465]]),  # baris pertama dipakai sebagai judul
+    ("=GROUPBY(B2:B13,D2:D13,AVERAGE,,-1)", [["Total", 1195 / 12], ["Coffee", 125], ["Tea", 445 / 6]]),  # total dari semua baris
+    ("=GROUPBY(A2:B13,D2:D13,SUM,,0,-3)", [["West", "Coffee", 280], ["North", "Coffee", 260], ["South", "Coffee", 210],
+                                           ["West", "Tea", 185], ["South", "Tea", 150], ["North", "Tea", 110]]),
+    ('=GROUPBY(A2:A13,D2:D13,COUNT,,0,,B2:B13="Tea")', [["North", 2], ["South", 2], ["West", 2]]),
+    ("=GROUPBY(A2:A13,D2:D13,LAMBDA(x,MAX(x)-MIN(x)),,0)", [["North", 90], ["South", 40], ["West", 60]]),
+    ("=GROUPBY(A2:A13,C2:D13,COUNTA,,0)", [["North", 4, 4], ["South", 4, 4], ["West", 4, 4]]),  # beberapa kolom nilai
+    ("=GROUPBY(A2:A13,D2:D12,SUM)", "#VALUE!"),
+    ("=GROUPBY(A2:A13,D2:D13,SUM(D2:D13))", "#VALUE!"),
+    ("=GROUPBY(A2:B13,D2:D13,SUM,,2)", "#VALUE!"),                      # subtotal belum didukung
+    ("=SUM", "#CALC!"),
+    ("=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM)", [["", "Q1", "Q2", "Total"], ["North", 170, 200, 370], ["South", 180, 180, 360],
+                                            ["West", 220, 245, 465], ["Total", 570, 625, 1195]]),
+    ("=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM,,0,-4,-1)", [["", "Total", "Q1", "Q2"], ["West", 465, 220, 245], ["North", 370, 170, 200],
+                                                    ["South", 360, 180, 180]]),
+    ('=PIVOTBY(A2:A13,B2:B13,D2:D13,SUM,,0,,0,,C2:C13="Q1")', [["", "Coffee", "Tea"], ["North", 120, 50], ["South", 100, 80],
+                                                              ["West", 130, 90]]),
+    ("=PIVOTBY(A1:A13,C1:C13,D1:D13,SUM)", "#VALUE!"),                  # judul di hasil PIVOTBY belum didukung
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_groupby():
+    data = yaml.safe_load((KONTEN / "modul-rumus-lanjutan" / "02-groupby" / "en" / "kartu.yaml").read_text(encoding="utf-8"))["data"]
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?h.err.code:h.res.d;})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "rumus": [r for r, _ in KASUS_GROUPBY]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap), hasil in zip(KASUS_GROUPBY, json.loads(out.stdout)):
+        if isinstance(harap, list):
+            assert len(hasil) == len(harap), rumus
+            for a, b in zip(hasil, harap):
+                assert a == pytest.approx(b), rumus
+        else:
+            assert hasil == harap, rumus

@@ -111,8 +111,9 @@ def _teks_rumus(v) -> str | None:
 
 
 def _bersihkan(rumus: str) -> str:
-    """Buang awalan internal Excel (_xlfn., _xlws., _xlpm.) supaya mudah dibaca."""
-    return re.sub(r"_xl(fn|ws|pm)\.", "", rumus)
+    """Buang awalan internal Excel (_xlfn., _xlws., _xlpm., _xleta.) supaya mudah dibaca.
+    _xleta. menandai nama fungsi yang dipakai sebagai LAMBDA, mis. GROUPBY(..., _xleta.SUM)."""
+    return re.sub(r"_xl(fn|ws|pm|eta)\.", "", rumus)
 
 
 def _fungsi_dipakai(rumus: str) -> set[str]:
@@ -193,6 +194,8 @@ def _galat_kaya(data: bytes, lembar: str, sel: str) -> str | None:
 
 
 def _norm(v, spasi_penting: bool = False):
+    if v is None or (isinstance(v, str) and not v.strip() and not spasi_penting):
+        return ("x", "")  # sel kosong = teks kosong (mis. sel kiri atas PIVOTBY)
     if isinstance(v, str):
         return ("s", (v if spasi_penting else v.strip()).casefold())
     if isinstance(v, bool):

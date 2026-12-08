@@ -1,0 +1,221 @@
+judul: "GROUPBY & PIVOTBY: summaries without a PivotTable"
+modul_label: "Module 4 · Advanced formulas · Lesson 2 of 2"
+ringkas: "Learn GROUPBY and PIVOTBY in Excel 365 with interactive cards: total units by region in one formula, average or count instead of sum, remove or move the Total row, sort by the biggest total, filter the rows, and build a cross table of regions by quarter. Ends with a project in real Excel."
+durasi: "About 15 min"
+data:
+  - [Region, Product, Quarter, Units]
+  - [North, Coffee, Q1, 120]
+  - [South, Tea, Q1, 80]
+  - [West, Coffee, Q2, 150]
+  - [North, Tea, Q2, 60]
+  - [South, Coffee, Q1, 100]
+  - [West, Tea, Q1, 90]
+  - [North, Coffee, Q2, 140]
+  - [South, Tea, Q2, 70]
+  - [West, Coffee, Q1, 130]
+  - [North, Tea, Q1, 50]
+  - [South, Coffee, Q2, 110]
+  - [West, Tea, Q2, 95]
+
+kartu:
+  - jenis: teks
+    judul: Total by region
+    isi: |
+      Your manager wants the total units for each region. The usual answer is a **PivotTable**: insert it, drag fields, and remember to press Refresh every time the data changes. Or a list of regions typed by hand next to `SUMIFS`.
+
+      Excel 365 can do it with one formula that updates on its own: **GROUPBY**. Its partner **PIVOTBY** builds a cross table, e.g. regions by quarter.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "`=GROUPBY(A2:A13,D2:D13,SUM)` groups the 12 rows by region. How many rows does the result have?"
+    pilihan:
+      - teks: "4: one per region, plus a Total row"
+        benar: true
+        alasan: "Right. Three regions (North, South, West), each with its total, and a **Total** row at the bottom by default."
+      - teks: "3: one per region"
+        alasan: "Close. GROUPBY adds a **Total** row by default. You can turn it off, as you'll see shortly."
+      - teks: "12: one per sale"
+        alasan: "That's what a plain formula would do. GROUPBY combines the rows of each region into one."
+
+  - jenis: teks
+    judul: "GROUPBY: group, then calculate"
+    isi: |
+      ```
+      =GROUPBY(row_fields, values, function)
+      ```
+
+      - **row_fields**: what to group by, e.g. the Region column.
+      - **values**: what to calculate, e.g. the Units column. Same height as row_fields.
+      - **function**: how to calculate each group, e.g. `SUM`.
+
+      The groups come out sorted A to Z, with a Total row at the bottom. GROUPBY and PIVOTBY are available in Microsoft 365 (Current Channel) and Excel for the web, **not** in Excel 2024 or 2021.
+    lembar:
+      rumus: '=GROUPBY(A2:A13,D2:D13,SUM)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Step by step
+    langkah:
+      - teks: "row_fields: **A2:A13**, the regions. Each distinct region becomes one row."
+        sorot: A2:A13
+      - teks: "values: **D2:D13**, the units. Same height as the regions."
+        sorot: D2:D13
+      - teks: "function: `SUM`. North 370, South 360, West 465, Total 1,195."
+        rumus: '=GROUPBY(A2:A13,D2:D13,SUM)'
+
+  - jenis: teks
+    judul: "SUM without brackets"
+    isi: |
+      The third argument is a **function name without brackets**: `SUM`, not `SUM(D2:D13)`. GROUPBY hands the values of each group to that function. It's a shortcut for a LAMBDA: `SUM` means `LAMBDA(x, SUM(x))`.
+
+      Swap it for another function: `AVERAGE`, `COUNT`, `MAX`, `MIN`. Or write your own LAMBDA, e.g. the gap between the largest and smallest sale: `LAMBDA(x, MAX(x)-MIN(x))`.
+    lembar:
+      rumus: '=GROUPBY(A2:A13,D2:D13,MAX)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Largest sale", rumus: '=GROUPBY(A2:A13,D2:D13,MAX)'}
+        - {label: "Number of sales", rumus: '=GROUPBY(A2:A13,D2:D13,COUNT)'}
+        - {label: "Own LAMBDA", rumus: '=GROUPBY(A2:A13,D2:D13,LAMBDA(x,MAX(x)-MIN(x)))'}
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in F2 that shows the **average** units for each **product**."
+    jawaban: '=GROUPBY(B2:B13,D2:D13,AVERAGE)'
+    wajib_fungsi: [GROUPBY]
+    petunjuk:
+      - "The products are in column B. The function is `AVERAGE`, without brackets."
+      - "`=GROUPBY(B2:B13,D2:D13,AVERAGE)`"
+    penjelasan: "The Total row is the average of all 12 sales, not the average of the two product averages. GROUPBY always calculates the total from the original rows."
+
+  - jenis: teks
+    judul: "The Total row: total_depth"
+    isi: |
+      ```
+      =GROUPBY(row_fields, values, function, [field_headers], [total_depth])
+      ```
+
+      | total_depth | Result |
+      | --- | --- |
+      | `1` (or empty) | Total at the bottom |
+      | `0` | No total |
+      | `-1` | Total at the top |
+
+      Skip the fourth argument (field_headers) by leaving it empty: two commas in a row, `SUM,,0`.
+    lembar:
+      rumus: '=GROUPBY(A2:A13,D2:D13,SUM,,0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "No total", rumus: '=GROUPBY(A2:A13,D2:D13,SUM,,0)'}
+        - {label: "Total at the top", rumus: '=GROUPBY(A2:A13,D2:D13,SUM,,-1)'}
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula in F2 returns `#VALUE!`. Fix it so it shows the total units per region, then press **Check**."
+    awal: '=GROUPBY(A2:A13,D2:D12,SUM)'
+    jawaban: '=GROUPBY(A2:A13,D2:D13,SUM)'
+    wajib_fungsi: [GROUPBY]
+    petunjuk:
+      - "Count the rows: A2:A13 has 12, D2:D12 has 11."
+      - "Make the values range end at row 13: `D2:D13`."
+    penjelasan: "row_fields and values must be the same height, because GROUPBY pairs them up row by row."
+
+  - jenis: teks
+    judul: Group by two columns
+    isi: |
+      Select more than one column as row_fields to group by each combination. `A2:B13` gives one row per region **and** product:
+
+      ```
+      =GROUPBY(A2:B13, D2:D13, SUM, , 0)
+      ```
+
+      The header row works too: start at row 1 (`A1:A13`, `D1:D13`) and GROUPBY shows the headers above the result.
+    lembar:
+      rumus: '=GROUPBY(A2:B13,D2:D13,SUM,,0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Region and product", rumus: '=GROUPBY(A2:B13,D2:D13,SUM,,0)'}
+        - {label: "With headers", rumus: '=GROUPBY(A1:A13,D1:D13,SUM)'}
+
+  - jenis: teks
+    judul: "Sort and filter: sort_order and filter_array"
+    isi: |
+      ```
+      =GROUPBY(row_fields, values, function, [field_headers], [total_depth], [sort_order], [filter_array])
+      ```
+
+      - **sort_order**: the number of the result column to sort by. Negative sorts descending. `-2` puts the largest total first.
+      - **filter_array**: a TRUE/FALSE condition as tall as row_fields, like in FILTER. `B2:B13="Tea"` keeps only the Tea sales.
+    lembar:
+      rumus: '=GROUPBY(A2:A13,D2:D13,SUM,,0,-2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Largest first", rumus: '=GROUPBY(A2:A13,D2:D13,SUM,,0,-2)'}
+        - {label: "Tea only", rumus: '=GROUPBY(A2:A13,D2:D13,SUM,,,,B2:B13="Tea")'}
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows the **largest** single sale for each **product**. Some pieces are decoys."
+    potongan: ['=GROUPBY(', 'B2:B13,', 'D2:D13,', 'MAX)', 'A2:A13,', 'MAX(D2:D13))']
+    jawaban: '=GROUPBY(B2:B13,D2:D13,MAX)'
+    penjelasan: "Coffee 150, Tea 95. The function goes in without brackets: GROUPBY passes each group's values to it."
+
+  - jenis: teks
+    judul: "PIVOTBY: a cross table"
+    isi: |
+      ```
+      =PIVOTBY(row_fields, col_fields, values, function)
+      ```
+
+      PIVOTBY is GROUPBY with a second direction: **row_fields** go down the side, **col_fields** go across the top. Each cell is the function applied to the rows that match both. Totals appear on the right and at the bottom.
+    lembar:
+      rumus: '=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM)'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Building the cross table
+    langkah:
+      - teks: "row_fields: **A2:A13**. The regions become the rows."
+        sorot: A2:A13
+      - teks: "col_fields: **C2:C13**. The quarters become the columns."
+        sorot: C2:C13
+      - teks: "values **D2:D13** with `SUM`: North sold 170 in Q1 and 200 in Q2."
+        rumus: '=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM)'
+
+  - jenis: ketik
+    judul: Products by quarter
+    tanya: "Write a formula in F2 that builds a cross table with **products** down the side and **quarters** across the top, showing total units."
+    jawaban: '=PIVOTBY(B2:B13,C2:C13,D2:D13,SUM)'
+    wajib_fungsi: [PIVOTBY]
+    petunjuk:
+      - "row_fields: the products (column B). col_fields: the quarters (column C)."
+      - "`=PIVOTBY(B2:B13,C2:C13,D2:D13,SUM)`"
+    penjelasan: "Coffee: 350 in Q1, 400 in Q2. When a new sale is added inside the ranges, the table updates with no Refresh."
+
+  - jenis: teks
+    judul: "Free lab: summaries"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - PIVOTBY takes the same optional arguments: totals (`0` to hide), sort order, and a filter.
+      - Any function that returns one value works, including your own LAMBDA.
+    lembar:
+      rumus: '=PIVOTBY(A2:A13,B2:B13,D2:D13,SUM)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Region by product", rumus: '=PIVOTBY(A2:A13,B2:B13,D2:D13,SUM)'}
+        - {label: "Number of sales", rumus: '=PIVOTBY(A2:A13,C2:C13,D2:D13,COUNT)'}
+        - {label: "Coffee only", rumus: '=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM,,,,,,B2:B13="Coffee")'}
+        - {label: "Units per quarter", rumus: '=GROUPBY(C2:C13,D2:D13,SUM)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `GROUPBY(row_fields, values, SUM)`: one row per group, sorted, with a Total row.
+      - The function goes in **without brackets** (`SUM`, `AVERAGE`, `COUNT`, `MAX`, `MIN`) or as a LAMBDA with one parameter.
+      - total_depth `0` hides the total; sort_order `-2` sorts by the second column, largest first; filter_array keeps matching rows.
+      - row_fields and values must be the same height.
+      - `PIVOTBY(row_fields, col_fields, values, SUM)`: a cross table with totals on both sides.
+      - Available in Microsoft 365 and Excel for the web, not in Excel 2024 or 2021.
+
+      Next: prove it in real Excel with a 4-task project.

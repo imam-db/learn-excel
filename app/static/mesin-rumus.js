@@ -423,7 +423,122 @@ const FN = {
       return h.d[0][0];
     });
   },
+  GROUPBY(args){ return groupby(args); },
+  PIVOTBY(args){ return pivotby(args); },
 };
+
+/* ---------- GROUPBY & PIVOTBY (docs/specs/pelajaran-groupby.md) ---------- */
+// Nama fungsi tanpa kurung yang boleh dipakai sebagai LAMBDA (eta lambda), mis. GROUPBY(..., SUM).
+const ETA = ["SUM","AVERAGE","COUNT","COUNTA","MAX","MIN"];
+const LABEL_TOTAL = trN("Total");
+const belum = (nama, apa) => new XErr("#VALUE!",tr("%(nama)s: %(apa)s", {nama, apa})+" "+tr(BELUM_DIDUKUNG));
+const kolom = (a,j) => ({r:a.r,c:1,d:a.d.map(row=>[row[j]])});
+function opsiAngka(a, nama, bawaan){ return a===null||a===undefined ? bawaan : num(scalar(a,nama)); }
+function cekLarik(nama, a, arg){
+  if(!a||a.lambda) throw new XErr("#VALUE!",tr("The %(arg)s argument of %(nama)s must be a range or array.", {arg, nama}));
+}
+function cekFungsi(nama, f){
+  if(!f||!f.lambda) throw new XErr("#VALUE!",tr("The function argument of %(nama)s must be a function name such as SUM, or a LAMBDA, e.g. LAMBDA(x, MAX(x)-MIN(x)).", {nama}));
+  if(f.n!==1) throw new XErr("#VALUE!",tr("The LAMBDA in %(nama)s must have exactly one parameter (the values of one group).", {nama}));
+}
+/** Hitung fungsi agregat atas sekumpulan nilai satu kolom; hasilnya harus satu nilai. */
+function agregat(nama, f, nilai){
+  const h=f.panggil([{r:Math.max(nilai.length,1),c:1,d:nilai.length?nilai.map(v=>[v]):[[null]]}]);
+  if(h.lambda||h.r!==1||h.c!==1) throw pesanSendiri(new XErr("#CALC!",tr("Inside %(nama)s, the function must return a single value for each group.", {nama})));
+  return h.d[0][0];
+}
+/** Mode judul: 0 tidak ada, 1 ada tapi disembunyikan, 3 ada dan ditampilkan. Kosong = deteksi otomatis. */
+function modeJudul(nama, a, nilai){
+  if(a===null||a===undefined){
+    const ada = nilai.r>1 && typeof nilai.d[0][0]==="string" && typeof nilai.d[1][0]==="number";
+    return ada?3:0;
+  }
+  const m=num(scalar(a,"field_headers"));
+  if(m===2) throw belum(nama, tr("field_headers 2 (generated headers)"));
+  if(![0,1,3].includes(m)) throw new XErr("#VALUE!",tr("field_headers must be 0, 1, 2, or 3."));
+  return m;
+}
+function barisTerpakai(nama, tinggi, filter, judul){
+  let idx=Array.from({length:tinggi},(_,i)=>i).slice(judul?1:0);
+  if(filter){
+    if(filter.c!==1||filter.r!==tinggi) throw new XErr("#VALUE!",tr("filter_array must be one column as tall as the row fields (%(n)s rows).", {n: tinggi}));
+    idx=idx.filter(i=>truthyIf(filter.d[i][0],nama));
+  }
+  if(!idx.length) throw pesanSendiri(new XErr("#CALC!",tr("%(nama)s found no rows to group (filter_array is FALSE everywhere).", {nama})));
+  return idx;
+}
+/** Kelompokkan indeks baris menurut kunci (array nilai), urutan kemunculan pertama. */
+function kelompokkan(idx, kunci){
+  const peta=new Map();
+  for(const i of idx){ const k=kunci(i), s=JSON.stringify(k); if(!peta.has(s)) peta.set(s,{k,idx:[]}); peta.get(s).idx.push(i); }
+  return [...peta.values()];
+}
+function bandingKunci(a,b){ for(let j=0;j < a.length;j++){ const k=compare(a[j],b[j]); if(k) return k; } return 0; }
+function urutkanBaris(nama, baris, urut, lebar){
+  baris.sort((x,y)=>bandingKunci(x.kunci,y.kunci));
+  if(urut===null) return;
+  const n=Math.trunc(urut);
+  if(!n||Math.abs(n)>lebar) throw new XErr("#VALUE!",tr("sort_order must be a column number of the result between 1 and %(n)s (negative for descending).", {n: lebar}));
+  const j=Math.abs(n)-1, arah=n>0?1:-1;
+  baris.sort((x,y)=>arah*compare(x.isi[j],y.isi[j]));  // sort stabil: seri tetap urut kunci
+}
+function groupby(args){
+  const N="GROUPBY";
+  if(args.length<3) throw new XErr("#ERR",tr("GROUPBY needs at least row_fields, values, and a function, e.g. GROUPBY(A2:A13, D2:D13, SUM)."));
+  if(args.length>7) throw belum(N, tr("the field_relationship argument"));
+  const [baris,nilai,f]=args;
+  cekLarik(N,baris,"row_fields"); cekLarik(N,nilai,"values"); cekFungsi(N,f);
+  if(baris.r!==nilai.r) throw new XErr("#VALUE!",tr("row_fields (%(a)s rows) and values (%(b)s rows) must be the same height.", {a: baris.r, b: nilai.r}));
+  const judul=modeJudul(N,args[3],nilai);
+  let total=opsiAngka(args[4],"total_depth",1);
+  if(![0,1,-1,2,-2].includes(total)) throw new XErr("#VALUE!",tr("total_depth must be 0, 1, 2, -1, or -2."));
+  if(Math.abs(total)===2){ if(baris.c>1) throw belum(N, tr("subtotals (total_depth 2)")); total=Math.sign(total); }
+  const urut=opsiAngka(args[5],"sort_order",null);
+  const idx=barisTerpakai(N,baris.r,args[6],judul);
+  const hitungKelompok = ii => Array.from({length:nilai.c},(_,j)=>agregat(N,f,ii.map(i=>nilai.d[i][j])));
+  const hasil=kelompokkan(idx,i=>baris.d[i].slice()).map(g=>({kunci:g.k, isi:[...g.k, ...hitungKelompok(g.idx)]}));
+  urutkanBaris(N,hasil,urut,baris.c+nilai.c);
+  const d=hasil.map(x=>x.isi);
+  if(total){
+    const t=[tr(LABEL_TOTAL), ...Array(baris.c-1).fill(""), ...hitungKelompok(idx)];
+    if(total>0) d.push(t); else d.unshift(t);
+  }
+  if(judul===3) d.unshift([...baris.d[0], ...nilai.d[0]]);
+  return {r:d.length,c:d[0].length,d};
+}
+function pivotby(args){
+  const N="PIVOTBY";
+  if(args.length<4) throw new XErr("#ERR",tr("PIVOTBY needs at least row_fields, col_fields, values, and a function, e.g. PIVOTBY(A2:A13, C2:C13, D2:D13, SUM)."));
+  if(args.length>10) throw belum(N, tr("the relative_to argument"));
+  const [baris,kol,nilai,f]=args;
+  cekLarik(N,baris,"row_fields"); cekLarik(N,kol,"col_fields"); cekLarik(N,nilai,"values"); cekFungsi(N,f);
+  if(baris.c>1||kol.c>1||nilai.c>1) throw belum(N, tr("more than one column in row_fields, col_fields, or values"));
+  if(baris.r!==kol.r||baris.r!==nilai.r) throw new XErr("#VALUE!",tr("row_fields, col_fields, and values must all be the same height."));
+  const judul=modeJudul(N,args[4],nilai);
+  if(judul===3) throw belum(N, tr("headers in the result. Select the data without its header row, e.g. A2:A13"));
+  const totB=opsiAngka(args[5],"row_total_depth",1), totK=opsiAngka(args[7],"col_total_depth",1);
+  for(const t of [totB,totK]) if(![0,1,-1].includes(t)) throw (Math.abs(t)===2 ? belum(N, tr("subtotals (total_depth 2)")) : new XErr("#VALUE!",tr("The total_depth arguments of PIVOTBY must be 0, 1, or -1.")));
+  const urutB=opsiAngka(args[6],"row_sort_order",null), urutK=opsiAngka(args[8],"col_sort_order",1);
+  if(![1,-1].includes(urutK)) throw belum(N, tr("col_sort_order other than 1 or -1"));
+  const idx=barisTerpakai(N,baris.r,args[9],judul);
+  const kelK=kelompokkan(idx,i=>[kol.d[i][0]]).sort((x,y)=>urutK*bandingKunci(x.k,y.k));
+  const sel=(ii)=>ii.length?agregat(N,f,ii.map(i=>nilai.d[i][0])):"";
+  const tambahTotal=(isi,t)=> totK>0 ? [...isi,t] : totK<0 ? [t,...isi] : isi;
+  const hasil=kelompokkan(idx,i=>[baris.d[i][0]]).map(g=>{
+    const ada=new Set(g.idx);
+    const isi=kelK.map(k=>sel(k.idx.filter(i=>ada.has(i))));
+    return {kunci:g.k, isi:[g.k[0], ...tambahTotal(isi, sel(g.idx))]};
+  });
+  const lebar=1+kelK.length+(totK?1:0);
+  urutkanBaris(N,hasil,urutB,lebar);
+  const d=hasil.map(x=>x.isi);
+  if(totB){
+    const t=[tr(LABEL_TOTAL), ...tambahTotal(kelK.map(k=>sel(k.idx)), sel(idx))];
+    if(totB>0) d.push(t); else d.unshift(t);
+  }
+  d.unshift(["", ...tambahTotal(kelK.map(k=>k.k[0]), tr(LABEL_TOTAL))]);
+  return {r:d.length,c:lebar,d};
+}
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Pemisah teks: satu nilai teks. Array konstanta {",",";"} belum didukung tokenizer. */
 function pemisahTunggal(nama,a){
@@ -526,7 +641,7 @@ function evaluate(src, grid){
         };
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:argumen(0)); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:argumen(args.length)); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","GROUPBY","BYROW","BYCOL","REDUCE","SCAN","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
+        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","PERCENTOF","BYROW","BYCOL","REDUCE","SCAN","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
         if(args[0]===null) throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
         try { return FN[t.v](args); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",tr("One of the %(x)s arguments is empty or incomplete.", {x: t.v})); }
@@ -534,6 +649,8 @@ function evaluate(src, grid){
       if(lingkup.has(t.v)) return lingkup.get(t.v);
       if(t.v==="TRUE") return S(true); if(t.v==="FALSE") return S(false);
       if(grid.tabel&&grid.tabel[t.v.toLowerCase()]){ const T=grid.tabel[t.v.toLowerCase()]; const d=[]; for(let r=T.r1;r<=T.r2;r++){ d.push(grid[r].slice(T.c1,T.c2+1)); } return {r:d.length,c:d[0].length,d}; }
+      // eta lambda: SUM tanpa kurung = LAMBDA(x, SUM(x))
+      if(ETA.includes(t.v)){ const nama=t.v; return {lambda:true, n:1, r:1, c:1, d:[["#CALC!"]], panggil:a=>{ if(a.length!==1) throw new XErr("#VALUE!",tr("This LAMBDA expects %(n)s value(s), but it was given %(m)s.", {n: 1, m: a.length})); return FN[nama](a); }}; }
       if(lingkup.size) throw new XErr("#NAME?",tr("\"%(x)s\" isn't one of the names defined in LET or LAMBDA (%(nama)s). Check the spelling; text must be in quotes.", {x: t.asli, nama: [...lingkup.keys()].map(k=>k.toLowerCase()).join(", ")}));
       throw new XErr("#NAME?",tr("\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\".", {x: t.v}));
     }
@@ -691,6 +808,8 @@ function rujukTabel(grid, t){
 
 /* ---------- utilitas pembanding & pemeriksa ---------- */
 function samaNilai(a,b){
+  const kosong = v => v===null||v===undefined||v==="";
+  if(kosong(a)&&kosong(b)) return true;  // sel kosong = teks kosong (mis. sel kiri atas PIVOTBY), sama seperti penilai
   if(typeof a==="number"&&typeof b==="number") return Math.abs(a-b)<1e-9;
   if(typeof a==="string"&&typeof b==="string") return a.trim().toLowerCase()===b.trim().toLowerCase();
   return a===b;
@@ -704,7 +823,7 @@ function samaHasil(a,b,urutanBebas){
   return a.d.every(row=>{ const k=sisa.findIndex(x=>samaBaris(row,x)); if(k<0) return false; sisa.splice(k,1); return true; });
 }
 function fungsiDipakai(rumus){
-  const tanpaTeks=String(rumus).replace(/_xl(fn|ws|pm)\./g,"").replace(/"[^"]*"/g,'""');
+  const tanpaTeks=String(rumus).replace(/_xl(fn|ws|pm|eta)\./g,"").replace(/"[^"]*"/g,'""');
   return new Set((tanpaTeks.match(/[A-Za-z][A-Za-z0-9.]*(?=\s*\()/g)||[]).map(x=>x.toUpperCase()));
 }
 /** Hitung tanpa melempar: {res} atau {err}. */

@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Pelajaran GROUPBY & PIVOTBY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Rumus lanjutan; GROUPBY, PIVOTBY, dan nama fungsi sebagai LAMBDA (`SUM`) di mesin rumus; penilai menyamakan sel kosong dengan teks kosong | [pelajaran-groupby](docs/specs/pelajaran-groupby.md) |
 | 2026-12-09 | — | Pelajaran VSTACK, HSTACK & CHOOSECOLS (16 kartu + proyek 4 soal, en dan id), pelajaran ke-6 Dynamic arrays; referensi VSTACK, HSTACK, CHOOSECOLS, TAKE, DROP menaut ke pelajaran ini | [pelajaran-vstack](docs/specs/pelajaran-vstack.md) |
 | 2026-12-09 | — | Referensi fungsi menautkan 16 fungsi ke pelajarannya (sebelumnya hanya FILTER) | [web-mvp](docs/specs/web-mvp.md) |
 | 2026-12-09 | — | Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER (16 kartu + proyek 4 soal, en dan id), pelajaran ke-5 Fondasi 365; ketiga fungsi di mesin rumus; lembar mini bergeser ke sel hasil | [pelajaran-textsplit](docs/specs/pelajaran-textsplit.md) |
@@ -48,6 +49,19 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Pelajaran GROUPBY & PIVOTBY
+
+### Ditambah
+- Pelajaran **GROUPBY & PIVOTBY** (`/learn/advanced-formulas/groupby`), pelajaran ke-2 modul Rumus lanjutan, 16 kartu dalam bahasa Inggris dan Indonesia. Kasus: 12 transaksi penjualan per wilayah/kota, produk, dan kuartal. Isinya: GROUPBY dengan `SUM`/`AVERAGE`/`COUNT`/`MAX`/`MIN` atau LAMBDA sendiri, baris Total (`total_depth`), beberapa kolom kelompok, judul kolom, `sort_order`, `filter_array`, dan tabel silang PIVOTBY.
+- Proyek 4 soal (`scripts/buat_soal_groupby.py`): total per wilayah, per wilayah dan produk, peringkat wilayah, dan tabel silang wilayah × kuartal.
+- Mesin rumus: GROUPBY dan PIVOTBY, serta nama fungsi tanpa kurung sebagai LAMBDA (*eta lambda*: `SUM`, `AVERAGE`, `COUNT`, `COUNTA`, `MAX`, `MIN`). Yang belum didukung (subtotal dengan beberapa kolom kelompok, `field_headers` 2, array urutan, `field_relationship`, judul di hasil PIVOTBY, `relative_to`/PERCENTOF) memberi pesan "belum didukung".
+- Referensi GROUPBY dan PIVOTBY menaut ke pelajaran ini.
+- Tes: rumus acuan proyek kedua bahasa, 16 kasus mesin GROUPBY/PIVOTBY, dan penilai.
+
+### Diubah
+- Penilai (dan pembanding mesin) menganggap sel kosong sama dengan teks kosong, karena sel kiri atas hasil PIVOTBY bisa tersimpan sebagai keduanya. Awalan `_xleta.` (nama fungsi sebagai LAMBDA di file Excel) ikut dibuang saat membaca rumus.
+- Label LET & LAMBDA menjadi "dari 2" / "of 2"; ringkasan modul Rumus lanjutan menyebut rekap data.
 
 ## 2026-12-09 — Pelajaran VSTACK, HSTACK & CHOOSECOLS
 

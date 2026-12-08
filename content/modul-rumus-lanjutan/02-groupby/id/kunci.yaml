@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_groupby.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: rumus-lanjutan-02-groupby
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung", 360]
+      - ["Jakarta", 370]
+      - ["Surabaya", 465]
+      - ["Total", 1195]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Rekap yang ikut berubah sendiri: tidak ada PivotTable yang harus di-refresh."
+      petunjuk: "GROUPBY(Data!A2:A13; Data!D2:D13; SUM)"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung", "Kopi", 210]
+      - ["Bandung", "Teh", 150]
+      - ["Jakarta", "Kopi", 260]
+      - ["Jakarta", "Teh", 110]
+      - ["Surabaya", "Kopi", 280]
+      - ["Surabaya", "Teh", 185]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Dua kolom kelompok: satu baris untuk setiap kombinasi."
+      petunjuk: "Pilih dua kolom sebagai row_fields, dan isi total_depth dengan 0: GROUPBY(Data!A2:B13; Data!D2:D13; SUM; ; 0)"
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Surabaya", 465]
+      - ["Jakarta", 370]
+      - ["Bandung", 360]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Kelompokkan, jumlahkan, dan urutkan dalam satu rumus."
+      petunjuk: "sort_order -2 mengurutkan menurut kolom kedua, menurun: GROUPBY(Data!A2:A13; Data!D2:D13; SUM; ; 0; -2)"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [null, "Q1", "Q2", "Total"]
+      - ["Bandung", 180, 180, 360]
+      - ["Jakarta", 170, 200, 370]
+      - ["Surabaya", 220, 245, 465]
+      - ["Total", 570, 625, 1195]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["PIVOTBY"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tabel silang dari satu rumus. Tambah satu baris data, tabelnya ikut membesar."
+      petunjuk: "PIVOTBY(Data!A2:A13; Data!C2:C13; Data!D2:D13; SUM)"

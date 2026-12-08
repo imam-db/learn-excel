@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 01:14+0700\n"
+"POT-Creation-Date: 2026-12-09 01:54+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,29 +214,29 @@ msgstr ""
 msgid "%(sel)s contains the formula %(rumus)s. Refer to its whole result with %(sel)s#"
 msgstr ""
 
-#: app/static/lembar-mini.js:111 app/static/mesin-rumus.js:728
+#: app/static/lembar-mini.js:121 app/static/mesin-rumus.js:847
 msgid "The result goes past the edge of the sheet."
 msgstr ""
 
-#: app/static/lembar-mini.js:112 app/static/mesin-rumus.js:729
+#: app/static/lembar-mini.js:122 app/static/mesin-rumus.js:848
 #, python-format
 msgid "Cell %(sel)s already contains data."
 msgstr ""
 
-#: app/static/lembar-mini.js:119
+#: app/static/lembar-mini.js:129
 msgid "Type a formula and press Enter."
 msgstr ""
 
-#: app/static/lembar-mini.js:120
+#: app/static/lembar-mini.js:130
 msgid "The formula isn't right yet:"
 msgstr ""
 
-#: app/static/lembar-mini.js:121
+#: app/static/lembar-mini.js:131
 #, python-format
 msgid "The result spills into <b>%(area)s</b> (%(b)s rows × %(k)s columns). Refer to the whole result with <code>%(sel)s#</code>."
 msgstr ""
 
-#: app/static/lembar-mini.js:121
+#: app/static/lembar-mini.js:131
 #, python-format
 msgid "Result: <b>%(x)s</b>"
 msgstr ""
@@ -303,12 +303,12 @@ msgstr ""
 msgid "%(name)s needs %(n)s arguments; you gave %(diberi)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:100 app/static/mesin-rumus.js:464
+#: app/static/mesin-rumus.js:100 app/static/mesin-rumus.js:579
 #, python-format
 msgid "There is a %(v)s in the data being calculated."
 msgstr ""
 
-#: app/static/mesin-rumus.js:114 app/static/mesin-rumus.js:460
+#: app/static/mesin-rumus.js:114 app/static/mesin-rumus.js:575
 #, python-format
 msgid "One of the %(nama)s arguments is empty."
 msgstr ""
@@ -532,179 +532,280 @@ msgstr ""
 msgid "Inside MAP, the LAMBDA must return a single value for each cell."
 msgstr ""
 
-#: app/static/mesin-rumus.js:430
-#, python-format
-msgid "In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \"."
+#: app/static/mesin-rumus.js:433
+msgid "Total"
 msgstr ""
 
-#: app/static/mesin-rumus.js:436
+#: app/static/mesin-rumus.js:434
 #, python-format
-msgid "The %(nama)s delimiter can't be empty. Use quotes, e.g. \" \" for a space."
+msgid "%(nama)s: %(apa)s"
+msgstr ""
+
+#: app/static/mesin-rumus.js:438
+#, python-format
+msgid "The %(arg)s argument of %(nama)s must be a range or array."
 msgstr ""
 
 #: app/static/mesin-rumus.js:441
 #, python-format
+msgid "The function argument of %(nama)s must be a function name such as SUM, or a LAMBDA, e.g. LAMBDA(x, MAX(x)-MIN(x))."
+msgstr ""
+
+#: app/static/mesin-rumus.js:442
+#, python-format
+msgid "The LAMBDA in %(nama)s must have exactly one parameter (the values of one group)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:447
+#, python-format
+msgid "Inside %(nama)s, the function must return a single value for each group."
+msgstr ""
+
+#: app/static/mesin-rumus.js:457
+msgid "field_headers 2 (generated headers)"
+msgstr ""
+
+#: app/static/mesin-rumus.js:458
+msgid "field_headers must be 0, 1, 2, or 3."
+msgstr ""
+
+#: app/static/mesin-rumus.js:464
+#, python-format
+msgid "filter_array must be one column as tall as the row fields (%(n)s rows)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:467
+#, python-format
+msgid "%(nama)s found no rows to group (filter_array is FALSE everywhere)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:481
+#, python-format
+msgid "sort_order must be a column number of the result between 1 and %(n)s (negative for descending)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:487
+msgid "GROUPBY needs at least row_fields, values, and a function, e.g. GROUPBY(A2:A13, D2:D13, SUM)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:488
+msgid "the field_relationship argument"
+msgstr ""
+
+#: app/static/mesin-rumus.js:491
+#, python-format
+msgid "row_fields (%(a)s rows) and values (%(b)s rows) must be the same height."
+msgstr ""
+
+#: app/static/mesin-rumus.js:494
+msgid "total_depth must be 0, 1, 2, -1, or -2."
+msgstr ""
+
+#: app/static/mesin-rumus.js:495 app/static/mesin-rumus.js:520
+msgid "subtotals (total_depth 2)"
+msgstr ""
+
+#: app/static/mesin-rumus.js:511
+msgid "PIVOTBY needs at least row_fields, col_fields, values, and a function, e.g. PIVOTBY(A2:A13, C2:C13, D2:D13, SUM)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:512
+msgid "the relative_to argument"
+msgstr ""
+
+#: app/static/mesin-rumus.js:515
+msgid "more than one column in row_fields, col_fields, or values"
+msgstr ""
+
+#: app/static/mesin-rumus.js:516
+msgid "row_fields, col_fields, and values must all be the same height."
+msgstr ""
+
+#: app/static/mesin-rumus.js:518
+msgid "headers in the result. Select the data without its header row, e.g. A2:A13"
+msgstr ""
+
+#: app/static/mesin-rumus.js:520
+msgid "The total_depth arguments of PIVOTBY must be 0, 1, or -1."
+msgstr ""
+
+#: app/static/mesin-rumus.js:522
+msgid "col_sort_order other than 1 or -1"
+msgstr ""
+
+#: app/static/mesin-rumus.js:545
+#, python-format
+msgid "In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:551
+#, python-format
+msgid "The %(nama)s delimiter can't be empty. Use quotes, e.g. \" \" for a space."
+msgstr ""
+
+#: app/static/mesin-rumus.js:556
+#, python-format
 msgid "%(nama)s instance_num can't be 0: use 1 for the first match, or -1 to count from the end."
 msgstr ""
 
-#: app/static/mesin-rumus.js:466
+#: app/static/mesin-rumus.js:581
 #, python-format
 msgid "%(nama)s needs TRUE/FALSE values, not the text \"%(x)s\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:468
+#: app/static/mesin-rumus.js:583
 #, python-format
 msgid "%(nama)s found no TRUE/FALSE values."
 msgstr ""
 
-#: app/static/mesin-rumus.js:479
+#: app/static/mesin-rumus.js:594
 #, python-format
 msgid "Expected \"%(x)s\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:479 app/static/mesin-rumus.js:585
+#: app/static/mesin-rumus.js:594 app/static/mesin-rumus.js:702
 msgid "A closing bracket ) is missing."
 msgstr ""
 
-#: app/static/mesin-rumus.js:485
+#: app/static/mesin-rumus.js:600
 msgid "Division by zero."
 msgstr ""
 
-#: app/static/mesin-rumus.js:493
+#: app/static/mesin-rumus.js:608
 #, python-format
 msgid "@%(x)s doesn't intersect the formula cell's row. The @ operator takes one cell from the same row."
 msgstr ""
 
-#: app/static/mesin-rumus.js:501
+#: app/static/mesin-rumus.js:616
 msgid "The formula is incomplete."
 msgstr ""
 
-#: app/static/mesin-rumus.js:505
+#: app/static/mesin-rumus.js:620
 #, python-format
 msgid "%(sel)s isn't a formula cell with a spilled result, so %(x)s doesn't refer to anything."
 msgstr ""
 
-#: app/static/mesin-rumus.js:529
+#: app/static/mesin-rumus.js:644
 #, python-format
 msgid "Unknown function \"%(x)s\".%(lanjut)s"
 msgstr ""
 
-#: app/static/mesin-rumus.js:530
+#: app/static/mesin-rumus.js:645
 #, python-format
 msgid "The first %(x)s argument can't be empty."
 msgstr ""
 
-#: app/static/mesin-rumus.js:532
+#: app/static/mesin-rumus.js:647
 #, python-format
 msgid "One of the %(x)s arguments is empty or incomplete."
 msgstr ""
 
-#: app/static/mesin-rumus.js:537
-#, python-format
-msgid "\"%(x)s\" isn't one of the names defined in LET or LAMBDA (%(nama)s). Check the spelling; text must be in quotes."
-msgstr ""
-
-#: app/static/mesin-rumus.js:538
-#, python-format
-msgid "\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\"."
-msgstr ""
-
-#: app/static/mesin-rumus.js:540
-#, python-format
-msgid "Unexpected \"%(x)s\" here."
-msgstr ""
-
-#: app/static/mesin-rumus.js:543
-#, python-format
-msgid "Names in LET and LAMBDA can't look like a cell address (%(x)s). Use a name such as rate or tax_rate."
-msgstr ""
-
-#: app/static/mesin-rumus.js:554
-#, python-format
-msgid "The name %(x)s in LET has no value."
-msgstr ""
-
-#: app/static/mesin-rumus.js:556
-msgid "LET needs a final calculation after the last name and value."
-msgstr ""
-
-#: app/static/mesin-rumus.js:559
-msgid "LET needs at least one name,value pair, then a calculation, e.g. LET(x, 5, x*2)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:568
-msgid "One of the values passed to the LAMBDA is empty."
-msgstr ""
-
-#: app/static/mesin-rumus.js:583
-msgid "LAMBDA parameters must be names, e.g. LAMBDA(qty, price, qty*price)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:586
-msgid "LAMBDA needs a calculation as its last argument, e.g. LAMBDA(x, x*2)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:592
+#: app/static/mesin-rumus.js:653 app/static/mesin-rumus.js:709
 #, python-format
 msgid "This LAMBDA expects %(n)s value(s), but it was given %(m)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:598 app/static/mesin-rumus.js:606
-msgid "There is something left over at the end of the formula. Check the brackets and argument separators."
-msgstr ""
-
-#: app/static/mesin-rumus.js:606
-msgid "There is an extra closing bracket )."
-msgstr ""
-
-#: app/static/mesin-rumus.js:607
-msgid "A LAMBDA on its own returns #CALC!. Call it by adding the values in brackets, e.g. =LAMBDA(x, x*2)(C2:C11)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:612
-msgid "FILTER found no matching data, and the third argument (if_empty) is empty. Add some text, e.g. ,\"No data\"."
-msgstr ""
-
-#: app/static/mesin-rumus.js:613
-msgid "The spill range is blocked by cells that already contain data. Move the formula to a cell with empty space to the right and below."
-msgstr ""
-
-#: app/static/mesin-rumus.js:616
-msgid "For XLOOKUP, fill in the fourth argument (if_not_found), e.g. ,\"Not found\"."
-msgstr ""
-
-#: app/static/mesin-rumus.js:632
-msgid "A square bracket ] isn't closed in the table reference."
-msgstr ""
-
-#: app/static/mesin-rumus.js:651
+#: app/static/mesin-rumus.js:654
 #, python-format
-msgid "There is no table named \"%(x)s\"."
+msgid "\"%(x)s\" isn't one of the names defined in LET or LAMBDA (%(nama)s). Check the spelling; text must be in quotes."
 msgstr ""
 
-#: app/static/mesin-rumus.js:652
-msgid "A [@…] reference only works inside a Table."
+#: app/static/mesin-rumus.js:655
+#, python-format
+msgid "\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:657
+#, python-format
+msgid "Unexpected \"%(x)s\" here."
+msgstr ""
+
+#: app/static/mesin-rumus.js:660
+#, python-format
+msgid "Names in LET and LAMBDA can't look like a cell address (%(x)s). Use a name such as rate or tax_rate."
 msgstr ""
 
 #: app/static/mesin-rumus.js:671
 #, python-format
+msgid "The name %(x)s in LET has no value."
+msgstr ""
+
+#: app/static/mesin-rumus.js:673
+msgid "LET needs a final calculation after the last name and value."
+msgstr ""
+
+#: app/static/mesin-rumus.js:676
+msgid "LET needs at least one name,value pair, then a calculation, e.g. LET(x, 5, x*2)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:685
+msgid "One of the values passed to the LAMBDA is empty."
+msgstr ""
+
+#: app/static/mesin-rumus.js:700
+msgid "LAMBDA parameters must be names, e.g. LAMBDA(qty, price, qty*price)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:703
+msgid "LAMBDA needs a calculation as its last argument, e.g. LAMBDA(x, x*2)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:715 app/static/mesin-rumus.js:723
+msgid "There is something left over at the end of the formula. Check the brackets and argument separators."
+msgstr ""
+
+#: app/static/mesin-rumus.js:723
+msgid "There is an extra closing bracket )."
+msgstr ""
+
+#: app/static/mesin-rumus.js:724
+msgid "A LAMBDA on its own returns #CALC!. Call it by adding the values in brackets, e.g. =LAMBDA(x, x*2)(C2:C11)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:729
+msgid "FILTER found no matching data, and the third argument (if_empty) is empty. Add some text, e.g. ,\"No data\"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:730
+msgid "The spill range is blocked by cells that already contain data. Move the formula to a cell with empty space to the right and below."
+msgstr ""
+
+#: app/static/mesin-rumus.js:733
+msgid "For XLOOKUP, fill in the fourth argument (if_not_found), e.g. ,\"Not found\"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:749
+msgid "A square bracket ] isn't closed in the table reference."
+msgstr ""
+
+#: app/static/mesin-rumus.js:768
+#, python-format
+msgid "There is no table named \"%(x)s\"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:769
+msgid "A [@…] reference only works inside a Table."
+msgstr ""
+
+#: app/static/mesin-rumus.js:788
+#, python-format
 msgid "Table %(x)s has no totals row."
 msgstr ""
 
-#: app/static/mesin-rumus.js:675
+#: app/static/mesin-rumus.js:792
 #, python-format
 msgid "There is no column \"%(x)s\" in Table %(tabel)s. Its columns are: %(kolom)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:681
+#: app/static/mesin-rumus.js:798
 msgid "For several columns, write [[Column1]:[Column2]]."
 msgstr ""
 
-#: app/static/mesin-rumus.js:685
+#: app/static/mesin-rumus.js:802
 msgid "[@Column] means \"this row\": the formula must be on the same row as one of the Table's rows."
 msgstr ""
 
-#: app/static/mesin-rumus.js:713
+#: app/static/mesin-rumus.js:832
 msgid "The formula can't be read yet."
 msgstr ""
 
@@ -1386,81 +1487,81 @@ msgstr ""
 msgid "This file format isn't supported. Save it as an Excel Workbook (.xlsx)."
 msgstr ""
 
-#: grader/penilai.py:231
+#: grader/penilai.py:234
 #, python-format
 msgid "Hint: %(petunjuk)s"
 msgstr ""
 
-#: grader/penilai.py:235
+#: grader/penilai.py:238
 #, python-format
 msgid "Sheet \"%(lembar)s\" was not found. Don't rename or delete the task sheets."
 msgstr ""
 
-#: grader/penilai.py:243
+#: grader/penilai.py:246
 #, python-format
 msgid "Cell %(sel)s is still empty. Write your formula in the yellow cell %(sel)s."
 msgstr ""
 
-#: grader/penilai.py:244
+#: grader/penilai.py:247
 #, python-format
 msgid "Cell %(sel)s contains a typed value, not a formula. Write a formula that starts with =."
 msgstr ""
 
-#: grader/penilai.py:251
+#: grader/penilai.py:254
 #, python-format
 msgid "Your formula returns %(kode)s."
 msgstr ""
 
-#: grader/penilai.py:253
+#: grader/penilai.py:256
 msgid "The formula is there but its result wasn't saved. Open the file in Excel 365 or Excel for the web, make sure the result shows, save, and upload again."
 msgstr ""
 
-#: grader/penilai.py:263
+#: grader/penilai.py:266
 #, python-format
 msgid "Your result has %(a)s columns; it should have %(d)s. Check the first argument (array)."
 msgstr ""
 
-#: grader/penilai.py:265
+#: grader/penilai.py:268
 #, python-format
 msgid "Your result has %(a)s rows; it should have %(d)s. Check the condition again."
 msgstr ""
 
-#: grader/penilai.py:271
+#: grader/penilai.py:274
 #, python-format
 msgid "Some cells in your result contain %(kode)s."
 msgstr ""
 
-#: grader/penilai.py:277
+#: grader/penilai.py:280
 msgid "Almost right, but some text has extra spaces at the start or end (invisible, but they count). Clean them up with TRIM."
 msgstr ""
 
-#: grader/penilai.py:279
+#: grader/penilai.py:282
 msgid "The values are right, but the order isn't what the task asks for."
 msgstr ""
 
-#: grader/penilai.py:280
+#: grader/penilai.py:283
 msgid "The number of rows and columns is right, but the values don't match yet. Check the values you compare."
 msgstr ""
 
-#: grader/penilai.py:286
+#: grader/penilai.py:289
 msgid "The result is right, but this task must use a table reference (e.g. TableName[Column]), not cell addresses."
 msgstr ""
 
-#: grader/penilai.py:288
+#: grader/penilai.py:291
 #, python-format
 msgid "The result is right, but this task must refer to the spilled result with the # operator (e.g. %(sel)s#)."
 msgstr ""
 
-#: grader/penilai.py:290
+#: grader/penilai.py:293
 #, python-format
 msgid "The result is right, but this task must use %(fungsi)s."
 msgstr ""
 
-#: grader/penilai.py:292
+#: grader/penilai.py:295
 msgid "Correct!"
 msgstr ""
 
-#: grader/penilai.py:340
+#: grader/penilai.py:343
 msgid "The file can't be opened as an Excel workbook."
 msgstr ""
 
