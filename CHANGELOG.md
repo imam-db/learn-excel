@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 3, modul 3:** konten bahasa Inggris untuk ketiga pelajaran Migrasi ke 365 (VLOOKUP → XLOOKUP, rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable); semua pelajaran kini tersedia dalam bahasa Inggris | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 2:** konten bahasa Inggris untuk kelima pelajaran Dynamic arrays (Spill, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE) | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 1:** konten bahasa Inggris untuk keempat pelajaran Fondasi 365 (kartu, file latihan, kunci); kasus global dengan USD | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 2:** konten pelajaran dan referensi per bahasa (`id/`, nanti `en/`) dengan cadangan dua arah, judul kurikulum per bahasa, `--bahasa` di skrip pembuat soal, progres soal menurut urutan | [i18n](docs/specs/i18n.md), [0012](docs/adr/0012-kunci-progres-soal-menurut-urutan.md) |
@@ -37,6 +38,16 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 3, modul 3: Migrasi ke 365 dalam bahasa Inggris
+
+Kedua belas pelajaran kini tersedia dalam bahasa Inggris. Yang masih memakai konten Indonesia di `/en/` tinggal referensi fungsi.
+
+### Ditambah
+- `en/` untuk VLOOKUP → XLOOKUP, rumus CSE → dynamic array, dan SUMIFS + UNIQUE vs PivotTable: `kartu.yaml` ditulis ulang dalam bahasa Inggris, `soal.xlsx` dan `kunci.yaml` dibuat dengan `--bahasa en`, nilai uang dalam USD.
+- Kode barang versi Inggris memakai huruf yang urutannya sama dengan versi Indonesia (B<K<M menjadi B<C<D), supaya contoh jebakan VLOOKUP tanpa `FALSE` pada kode tidak urut memberi hasil yang sama.
+- Judul dan ringkasan modul "Migrating to 365" dan judul pelajaran "CSE formulas → dynamic arrays" di `content/kurikulum.yaml`.
+- `RUMUS_PROYEK["en"]` untuk ketiga pelajaran.
 
 ## 2026-12-08 — i18n fase 3, modul 2: Dynamic arrays dalam bahasa Inggris
 

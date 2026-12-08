@@ -48,7 +48,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Sudah deploy; uji dengan pengguna belum mulai |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
-| Bahasa Inggris sebagai sumber, Indonesia sebagai terjemahan (i18n) | 1 | [specs/i18n.md](specs/i18n.md) | Fase 1 (infrastruktur, antarmuka Inggris + terjemahan Indonesia) dan fase 2 (konten per bahasa) selesai; fase 3 (konten Inggris) berjalan: modul Fondasi 365 dan Dynamic arrays selesai, Migrasi ke 365 dan referensi berikutnya |
+| Bahasa Inggris sebagai sumber, Indonesia sebagai terjemahan (i18n) | 1 | [specs/i18n.md](specs/i18n.md) | Fase 1 (infrastruktur, antarmuka Inggris + terjemahan Indonesia) dan fase 2 (konten per bahasa) selesai; fase 3 (konten Inggris) berjalan: ketiga modul selesai, referensi fungsi berikutnya |
 | Office Add-in | 2 | — | Belum mulai |
 | Jalur per peran | 2 | — | Belum mulai |
 | Pembayaran & sertifikat | 2 | — | Belum mulai |

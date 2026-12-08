@@ -151,6 +151,24 @@ RUMUS_EN = {
         "Task3": "=HSTACK(SEQUENCE(10),SORT(A2:C11,3,-1))",
         "Task4": "=HSTACK(SEQUENCE(12),SEQUENCE(12,1,250,250))",
     },
+    "modul-migrasi-365/01-vlookup-ke-xlookup": {
+        "Task1": '=XLOOKUP("B-102",A2:A11,D2:D11)',
+        "Task2": '=XLOOKUP("Whole milk",B2:B11,A2:A11)',
+        "Task3": '=XLOOKUP("D-299",A2:A11,B2:B11,"Not found")',
+        "Task4": "=XLOOKUP(60,F2:F5,G2:G5,,-1)",
+    },
+    "modul-migrasi-365/02-cse-ke-dynamic-array": {
+        "Task1": "=SUM(C2:C11*D2:D11)",
+        "Task2": '=MAX(FILTER(C2:C11*D2:D11,B2:B11="Midwest"))',
+        "Task3": "=ROWS(UNIQUE(A2:A11))",
+        "Task4": '=FILTER(A2:D11,B2:B11="West")',
+    },
+    "modul-migrasi-365/03-sumifs-unique-pivot": {
+        "Task1": "=HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13)))",
+        "Task2": "=SORT(HSTACK(UNIQUE(B2:B13),SUMIFS(D2:D13,B2:B13,UNIQUE(B2:B13))),2,-1)",
+        "Task3": '=HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13),C2:C13,"Feb"))',
+        "Task4": "=SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13),C2:C13,TRANSPOSE(UNIQUE(C2:C13)))",
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 

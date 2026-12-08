@@ -36,11 +36,12 @@ modul:
   - id: migrasi-365
     slug: migrating-to-365
     alias: [migrasi-365]
-    judul: {id: Migrasi ke 365}
+    judul: {en: Migrating to 365, id: Migrasi ke 365}
     folder: modul-migrasi-365
     ringkas:
+      en: Swap old habits for the 365 way, shorter and sturdier when data changes.
       id: Ganti kebiasaan lama dengan cara 365 yang lebih singkat dan tahan perubahan.
     pelajaran:
       - {slug: vlookup-ke-xlookup, judul: "VLOOKUP → XLOOKUP", folder: 01-vlookup-ke-xlookup}
-      - {slug: cse-ke-dynamic-array, judul: {id: "Rumus CSE → dynamic array"}, folder: 02-cse-ke-dynamic-array}
+      - {slug: cse-ke-dynamic-array, judul: {en: "CSE formulas → dynamic arrays", id: "Rumus CSE → dynamic array"}, folder: 02-cse-ke-dynamic-array}
       - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable", folder: 03-sumifs-unique-pivot}

@@ -1,0 +1,179 @@
+judul: "VLOOKUP → XLOOKUP: updating old lookup formulas"
+modul_label: "Module 3 · Migrating to 365 · Lesson 1 of 3"
+ringkas: "Move from VLOOKUP to XLOOKUP with interactive cards: reading inherited VLOOKUP formulas, the danger of leaving out the fourth argument, column numbers that break when a column is inserted, INDEX/MATCH for looking left, IFERROR hiding mistakes, and a tiered discount table. Ends with a project in real Excel."
+durasi: "About 14 min"
+data:
+  - [Code, Item, Category, Price, null, Min spend, Discount %]
+  - [B-104, Rice 10 lb, Basics, 18, null, 0, 0]
+  - [B-101, Cooking oil 2 qt, Basics, 9, null, 25, 5]
+  - [D-203, Ground coffee, Drinks, 8, null, 50, 10]
+  - [B-102, Sugar 4 lb, Basics, 4, null, 100, 15]
+  - [D-201, Tea bags, Drinks, 3, null, null, null]
+  - [C-301, Bar soap, Cleaning, 2, null, null, null]
+  - [D-202, Whole milk, Drinks, 5, null, null, null]
+  - [C-302, Laundry detergent, Cleaning, 12, null, null, null]
+  - [B-103, Flour 5 lb, Basics, 6, null, null, null]
+  - [C-303, Toothpaste, Cleaning, 7, null, null, null]
+
+kartu:
+  - jenis: teks
+    judul: An inherited file full of VLOOKUP
+    isi: |
+      You've inherited a store price file from a coworker. It's full of `VLOOKUP`, `INDEX/MATCH`, and `IFERROR`. The formulas work, but they're fragile: some of them quietly return the wrong price.
+
+      In this lesson you'll learn to **read** those old formulas, **spot** their traps, and **rewrite** them with XLOOKUP. Left: the item list (codes not in order). Right (F:G): the spend discount table.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Read the old formula
+    tanya: "What does `=VLOOKUP(\"C-302\",A2:D11,3,FALSE)` return?"
+    lembar: {}
+    pilihan:
+      - teks: Cleaning
+        benar: true
+        alasan: "Right. The `3` means the 3rd column of the table `A2:D11`, counted from column A: Code (1), Item (2), Category (3)."
+      - teks: Laundry detergent
+        alasan: "That's column 2 (Item). Count from the table's first column: A=1, B=2, C=3."
+      - teks: "12"
+        alasan: "That's column 4 (Price)."
+
+  - jenis: langkah
+    judul: VLOOKUP and its XLOOKUP equivalent
+    langkah:
+      - teks: "VLOOKUP takes the **whole table** `A2:D11` and always searches its **first** column."
+        sorot: A2:D11
+      - teks: "It looks for `\"C-302\"` in the Code column."
+        uji: {rumus: 'A2:A11="C-302"', di: A2:A11}
+      - teks: "Then it counts **3 columns** from A: the Category column."
+        sorot: C2:C11
+        pilih_baris: {rentang: A2:D11, syarat: 'A2:A11="C-302"'}
+      - teks: "The result is **Cleaning**."
+        rumus: '=VLOOKUP("C-302",A2:D11,3,FALSE)'
+      - teks: "XLOOKUP points at the search column and the return column **directly**, no counting: `=XLOOKUP(\"C-302\",A2:A11,C2:C11)`. Same result."
+        rumus: '=XLOOKUP("C-302",A2:A11,C2:C11)'
+
+  - jenis: teks
+    judul: A translation dictionary
+    isi: |
+      | Old formula | 365 formula |
+      | --- | --- |
+      | `VLOOKUP(x,A2:D11,4,FALSE)` | `XLOOKUP(x,A2:A11,D2:D11)` |
+      | `IFERROR(VLOOKUP(…),"Not found")` | `XLOOKUP(x,…,…,"Not found")` |
+      | `VLOOKUP(x,F2:G5,2,TRUE)` | `XLOOKUP(x,F2:F5,G2:G5,,-1)` |
+      | `INDEX(A2:A11,MATCH(x,B2:B11,0))` | `XLOOKUP(x,B2:B11,A2:A11)` |
+      | `HLOOKUP(x,A1:K4,3,FALSE)` | `XLOOKUP(x,A1:K1,A3:K3)` |
+
+      The pattern: the table's first column becomes **lookup_array**, and column n becomes **return_array**.
+
+      **Requirements:** XLOOKUP is in Excel 365, Excel 2021 and later, and Excel for the web. If the file still has to open in Excel 2019 or older, XLOOKUP shows up there as `#NAME?`; hold off migrating that file.
+
+  - jenis: langkah
+    judul: "The trap: leaving out the fourth argument"
+    isi: Many inherited formulas write VLOOKUP without `FALSE` at the end. See what happens for sugar (**B-102**, price $4).
+    langkah:
+      - teks: "With `FALSE` (exact match), the result is right: **4**."
+        rumus: '=VLOOKUP("B-102",A2:D11,4,FALSE)'
+      - teks: "Leave out the fourth argument. The default is **TRUE**: an approximate match that assumes the Code column is **already sorted**. It isn't."
+        sorot: A2:A11
+      - teks: "The result is **9**, the price of cooking oil, with no error at all. Mistakes like this slip into reports easily."
+        rumus: '=VLOOKUP("B-102",A2:D11,4)'
+      - teks: "XLOOKUP defaults to **exact match**. With no extra arguments, the result is right: **4**."
+        rumus: '=XLOOKUP("B-102",A2:A11,D2:D11)'
+
+  - jenis: ketik
+    judul: Fix the inherited formula
+    tanya: "The formula in I2 shows the price of **bar soap (C-301)** as $9, but it's $2. Replace it with XLOOKUP, then press **Check**."
+    awal: '=VLOOKUP("C-301",A2:D11,4)'
+    jawaban: '=XLOOKUP("C-301",A2:A11,D2:D11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "The cause is VLOOKUP's empty fourth argument (approximate match on unsorted data)."
+      - "Search column: Code `A2:A11`. Return column: Price (column 4) `D2:D11`."
+    penjelasan: "Adding `FALSE` also fixes the VLOOKUP. But XLOOKUP gets rid of the fragile column number at the same time."
+
+  - jenis: pilihan
+    judul: A new column is inserted
+    tanya: "Someone inserts a **Unit** column between Item and Category. The table becomes A:E and the formula becomes `=VLOOKUP(\"B-101\",A2:E11,4,FALSE)`. What does it return now?"
+    pilihan:
+      - teks: Category, not Price
+        benar: true
+        alasan: "Right. The number `4` doesn't shift, but Price is now column 5. The formula doesn't error, it's just wrong. XLOOKUP points at `D2:D11`, and that reference shifts to `E2:E11`."
+      - teks: Price, because Excel adjusts it
+        alasan: "Excel adjusts the range `A2:D11` to `A2:E11`, but the `4` stays. Column 4 is now Category."
+      - teks: "#REF!"
+        alasan: "No error, and that's exactly the danger: the result is text from the wrong column."
+
+  - jenis: ketik
+    judul: Translate this formula
+    tanya: "Rewrite `=VLOOKUP(\"D-203\",A2:D11,2,FALSE)` with XLOOKUP in I2."
+    jawaban: '=XLOOKUP("D-203",A2:A11,B2:B11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "The table's first column (`A2:A11`) becomes lookup_array."
+      - "Column 2 (`B2:B11`) becomes return_array. `FALSE` isn't needed, because XLOOKUP defaults to exact match."
+    penjelasan: "The result is *Ground coffee*. This is the translation pattern you'll use most."
+
+  - jenis: ketik
+    judul: "Goodbye INDEX/MATCH"
+    tanya: "VLOOKUP can't return a column to the **left** of the search column, so people used `=INDEX(A2:A11,MATCH(\"Tea bags\",B2:B11,0))`. Rewrite it with XLOOKUP in I2: show the **code** for Tea bags."
+    jawaban: '=XLOOKUP("Tea bags",B2:B11,A2:A11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "Search the Item column `B2:B11`."
+      - "Return from the Code column `A2:A11`, which is to its left."
+    penjelasan: "The result is *D-201*. MATCH's arguments (`\"Tea bags\",B2:B11`) become XLOOKUP's first two arguments, and the INDEX range becomes return_array."
+
+  - jenis: langkah
+    judul: "IFERROR hides too much"
+    isi: "`IFERROR(VLOOKUP(…),\"Not found\")` was used so `#N/A` wouldn't show. The problem is that IFERROR swallows **every** error."
+    langkah:
+      - teks: "Code **D-299** doesn't exist yet. IFERROR shows *Not found*. So far, so good."
+        rumus: '=IFERROR(VLOOKUP("D-299",A2:D11,2,FALSE),"Not found")'
+      - teks: "Now code **B-101**, which clearly exists, but with a typo in the column number (`5`, while the table has only 4 columns). It should be `#REF!`, but IFERROR still shows *Not found*. A formula mistake is disguised as \"the data isn't there\"."
+        rumus: '=IFERROR(VLOOKUP("B-101",A2:D11,5,FALSE),"Not found")'
+      - teks: "XLOOKUP has an **if_not_found** argument: only the \"not found\" case is replaced. Other mistakes stay visible."
+        rumus: '=XLOOKUP("D-299",A2:A11,B2:B11,"Not found")'
+
+  - jenis: susun
+    judul: A tiered discount table
+    tanya: "The old formula `=VLOOKUP(60,F2:G5,2,TRUE)` looks up the discount for a $60 purchase. Build its XLOOKUP equivalent. Some pieces are decoys."
+    potongan: ['=XLOOKUP(', '60', ',', 'F2:F5', ',', 'G2:G5', ',', ',', '-1', ')', 'TRUE', '2']
+    jawaban: '=XLOOKUP(60,F2:F5,G2:G5,,-1)'
+    penjelasan: "`TRUE` in VLOOKUP is the same as match_mode **-1** in XLOOKUP: exact or the next smaller value. The result is 10%. The difference: XLOOKUP doesn't need the table to be sorted."
+
+  - jenis: ketik
+    judul: Three VLOOKUPs become one
+    tanya: "The inherited file uses three cells: `VLOOKUP(\"C-302\",A2:D11,2,FALSE)`, then `…,3,…`, then `…,4,…`. Replace them with **one** XLOOKUP in I2 that shows Item, Category, and Price at once."
+    jawaban: '=XLOOKUP("C-302",A2:A11,B2:D11)'
+    wajib_fungsi: [XLOOKUP]
+    petunjuk:
+      - "return_array can be several columns."
+      - "Return columns B through D: `B2:D11`."
+    penjelasan: "One formula, and the result spills across three columns. Fewer formulas means fewer places to go wrong."
+
+  - jenis: teks
+    judul: "Lab: old vs new"
+    isi: |
+      Compare the old formulas with their equivalents. Try changing them yourself too.
+
+      **When is it fine to leave VLOOKUP alone?** When the file has to keep opening in older Excel versions, or when the formula already uses `FALSE` and the table won't change. For files still in active use in 365, migrating reduces the risk.
+    lembar:
+      rumus: '=VLOOKUP("B-103",A2:D11,4)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Old: VLOOKUP without FALSE (B-103)", rumus: '=VLOOKUP("B-103",A2:D11,4)'}
+        - {label: "New: XLOOKUP (B-103)", rumus: '=XLOOKUP("B-103",A2:A11,D2:D11)'}
+        - {label: "Old: price for every code, one by one", rumus: '=VLOOKUP(A2:A11,A2:D11,4,FALSE)'}
+        - {label: "New: discount for several spend amounts", rumus: '=XLOOKUP(D2:D11*10,F2:F5,G2:G5,,-1)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - VLOOKUP counts columns from the table's first column; XLOOKUP points at columns directly.
+      - VLOOKUP without the fourth argument uses an **approximate** match: on unsorted data, the result can be wrong with no error.
+      - VLOOKUP's column number doesn't shift when a column is inserted.
+      - `INDEX/MATCH` to look left → one XLOOKUP.
+      - `IFERROR(VLOOKUP(…))` → the if_not_found argument, which doesn't hide other mistakes.
+      - `VLOOKUP(…,TRUE)` → `XLOOKUP(…,,-1)`.
+
+      Next: migrate four inherited formulas in real Excel with a project.

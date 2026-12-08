@@ -1,0 +1,47 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_cse.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: migrasi-365-02-cse-ke-dynamic-array
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1692]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SUM"]   # dicek di teks rumus
+    pesan:
+      lulus: "In Excel 365, every formula can calculate arrays without Ctrl+Shift+Enter."
+      petunjuk: "You don't type the curly braces. Just =SUM(Data!C2:C11*Data!D2:D11) and Enter."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [270]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MAX", "FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "MAX(IF(...)) without Ctrl+Shift+Enter, and easier to read."
+      petunjuk: "Filter the values first, then take the maximum: MAX(FILTER(Data!C2:C11*Data!D2:D11,Data!B2:B11=\"Midwest\"))."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [4]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Anyone who reads this formula understands it right away."
+      petunjuk: "Get the unique list, then count its rows: ROWS(UNIQUE(Data!A2:A11))."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Tom", "West", 5, 30]
+      - ["Alex", "West", 10, 15]
+      - ["Sara", "West", 11, 12]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "One short formula replaces dozens of copies of a long one."
+      petunjuk: "FILTER(Data!A2:D11,Data!B2:B11=\"West\"). The result spills by itself, no copying."

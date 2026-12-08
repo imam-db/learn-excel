@@ -1,0 +1,170 @@
+judul: "SUMIFS + UNIQUE vs PivotTable: summary reports that update themselves"
+modul_label: "Module 3 · Migrating to 365 · Lesson 3 of 3"
+ringkas: "Build summary reports with formulas in Excel 365 using interactive cards: lists with UNIQUE, SUMIFS with array criteria that spill, two conditions, COUNTIFS, a region × month cross table with TRANSPOSE, and when a PivotTable is still the right choice. Ends with a project in real Excel."
+durasi: "About 14 min"
+data:
+  - [Region, Product, Month, Value]
+  - [Northeast, Coffee, Jan, 450]
+  - [Midwest, Tea, Jan, 210]
+  - [West, Coffee, Jan, 320]
+  - [Northeast, Sugar, Jan, 180]
+  - [Midwest, Coffee, Jan, 390]
+  - [West, Tea, Jan, 150]
+  - [Northeast, Tea, Feb, 240]
+  - [Midwest, Sugar, Feb, 200]
+  - [West, Coffee, Feb, 360]
+  - [Northeast, Coffee, Feb, 510]
+  - [Midwest, Tea, Feb, 230]
+  - [West, Sugar, Feb, 120]
+
+kartu:
+  - jenis: teks
+    judul: A monthly report that's always behind
+    isi: |
+      At the start of every month, the sales admin builds a summary of **total per region**. There used to be two ways:
+
+      1. **PivotTable**: quick to build, but it has to be *refreshed* every time the data changes. Forget once, and the report's numbers are stale.
+      2. **SUMIF** with a region list **typed by hand**: a new region never shows up until someone adds it.
+
+      In Excel 365, a summary can be built with **one formula** whose list and numbers always follow the data.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "Work it out by hand: what's the total Value for the **West** region?"
+    lembar: {}
+    pilihan:
+      - teks: "950"
+        benar: true
+        alasan: "Exactly: 320 + 150 + 360 + 120. Doing this for every region and every month gets tiring fast; let a formula do the work."
+      - teks: "680"
+        alasan: "That's just the Coffee rows. The West has four rows."
+      - teks: "470"
+        alasan: "That's the West total for Jan only."
+
+  - jenis: langkah
+    judul: Building a summary with formulas
+    langkah:
+      - teks: "**Step 1:** the list of regions with no duplicates. `UNIQUE` replaces the PivotTable's row field."
+        rumus: '=UNIQUE(A2:A13)'
+      - teks: "**Step 2:** the total for one region. `SUMIFS(sum_range, criteria_range, criteria)`."
+        pilih_baris: {rentang: A2:D13, syarat: 'A2:A13="Northeast"'}
+        rumus: '=SUMIFS(D2:D13,A2:A13,"Northeast")'
+      - teks: "**Step 3:** replace the criteria with the whole list `UNIQUE(A2:A13)`. SUMIFS calculates one total **per region**, and the result spills."
+        rumus: '=SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13))'
+      - teks: "**Step 4:** join the list and its totals with `HSTACK`. That's a simple PivotTable report, in one formula."
+        rumus: '=HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13)))'
+
+  - jenis: teks
+    judul: How to write SUMIFS
+    isi: |
+      ```
+      =SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], …)
+      ```
+
+      | Argument | Meaning |
+      | --- | --- |
+      | `sum_range` | What gets added up, e.g. the Value column `D2:D13`. **Always first** |
+      | `criteria_range, criteria` | A condition pair, e.g. `A2:A13,"West"`. Up to 127 pairs |
+
+      - Criteria can use operators in quotes: `">300"`, `"<>Tea"`.
+      - Criteria can be an **array** (e.g. `UNIQUE(…)`): the result is one total per value, spilled.
+      - Same family: `COUNTIFS` (counts rows) and `AVERAGEIFS` (averages).
+
+      **Requirements:** array criteria that spill need dynamic arrays: Excel 365, Excel 2021 and later, or Excel for the web.
+
+  - jenis: ketik
+    judul: Total per product
+    tanya: "Write a formula in F2 that shows the **list of products** (no duplicates) and the **total Value** for each product, in two columns."
+    jawaban: '=HSTACK(UNIQUE(B2:B13),SUMIFS(D2:D13,B2:B13,UNIQUE(B2:B13)))'
+    wajib_fungsi: [SUMIFS, UNIQUE]
+    petunjuk:
+      - "Same pattern as regions, just column B (Product)."
+      - "`=HSTACK(UNIQUE(B2:B13),SUMIFS(D2:D13,B2:B13,UNIQUE(B2:B13)))`"
+    penjelasan: "Coffee 2,030, Tea 830, Sugar 500. A new product in the data shows up straight away as a new row."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "The formula in F2 should show the total Value per region, but every result is zero. Fix it, then press **Check**."
+    awal: '=SUMIFS(A2:A13,D2:D13,UNIQUE(A2:A13))'
+    jawaban: '=SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13))'
+    wajib_fungsi: [SUMIFS]
+    petunjuk:
+      - "A habit from SUMIF: there, the range to add up comes **last**. In SUMIFS?"
+      - "Swap the first two arguments: the value range `D2:D13` first, then the criteria range `A2:A13`."
+    penjelasan: "SUMIF: `SUMIF(range, criteria, sum_range)`. SUMIFS: `SUMIFS(sum_range, range, criteria, …)`. When migrating, use SUMIFS for one condition or many, so the order is always the same."
+
+  - jenis: pilihan
+    judul: The data changes
+    tanya: "The first row's value (Northeast, Coffee, Jan) is corrected from 450 to 500. Which report changes **right away**?"
+    pilihan:
+      - teks: "The SUMIFS + UNIQUE formula report"
+        benar: true
+        alasan: "Right. Formulas recalculate automatically. The PivotTable only changes after a Refresh (Data → Refresh All)."
+      - teks: The PivotTable
+        alasan: "A PivotTable keeps a copy of the data (a cache) and only updates when refreshed."
+      - teks: Both change right away
+        alasan: "Not the PivotTable, unless it's refreshed. That's where stale report numbers come from."
+
+  - jenis: susun
+    judul: Two conditions
+    tanya: "Build a formula for the total Value **in Feb** for each region (in the order of `UNIQUE(A2:A13)`). Some pieces are decoys."
+    potongan: ['=SUMIFS(', 'D2:D13', ',', 'A2:A13', ',', 'UNIQUE(A2:A13)', ',', 'C2:C13', ',', '"Feb"', ')', 'SUMIF(', 'B2:B13']
+    jawaban: '=SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13),C2:C13,"Feb")'
+    penjelasan: "The second pair `C2:C13,\"Feb\"` adds the month condition. The result: Northeast 750, Midwest 430, West 480."
+
+  - jenis: langkah
+    judul: A cross table without a PivotTable
+    isi: A PivotTable's main strength is the cross table, e.g. region × month. Formulas can do it too.
+    langkah:
+      - teks: "The month list from `UNIQUE` runs **vertically**."
+        rumus: '=UNIQUE(C2:C13)'
+      - teks: "`TRANSPOSE` makes it **horizontal**: Jan and Feb become column headings."
+        rumus: '=TRANSPOSE(UNIQUE(C2:C13))'
+      - teks: "SUMIFS with **vertical** region criteria and **horizontal** month criteria calculates every pair: the result is 3 rows × 2 columns."
+        rumus: '=SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13),C2:C13,TRANSPOSE(UNIQUE(C2:C13)))'
+
+  - jenis: ketik
+    judul: Count the large orders
+    tanya: "Write a formula in F2 that shows the list of regions and the **number of orders** worth **more than 300** in each region."
+    jawaban: '=HSTACK(UNIQUE(A2:A13),COUNTIFS(A2:A13,UNIQUE(A2:A13),D2:D13,">300"))'
+    wajib_fungsi: [COUNTIFS, UNIQUE]
+    petunjuk:
+      - "COUNTIFS has no value range; it goes straight to condition pairs."
+      - "Second condition: `D2:D13,\">300\"`. The operator goes inside the quotes."
+    penjelasan: "Northeast 2, Midwest 1, West 2. With a PivotTable, this needs an extra value filter; with formulas, one condition pair is enough."
+
+  - jenis: teks
+    judul: "When to stick with a PivotTable"
+    isi: |
+      Formulas don't replace PivotTables for everything.
+
+      | Use formulas (SUMIFS + UNIQUE) | Use a PivotTable |
+      | --- | --- |
+      | Routine reports with a fixed shape | Quick exploration: dragging fields around |
+      | Must always be up to date without Refresh | Very large data, or Power Pivot/Data Model |
+      | The results feed other formulas | Report readers who don't read formulas |
+
+      Recent versions of Excel 365 also have **GROUPBY** and **PIVOTBY**, which build summaries like this with one function. They aren't available on every update channel yet; they're covered in a later module.
+
+      Try the examples below, or type your own formula.
+    lembar:
+      rumus: '=SORT(HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13))),2,-1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Regions, largest total first", rumus: '=SORT(HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13))),2,-1)'}
+        - {label: "Average value per product", rumus: '=HSTACK(UNIQUE(B2:B13),AVERAGEIFS(D2:D13,B2:B13,UNIQUE(B2:B13)))'}
+        - {label: "With a Total row", rumus: '=VSTACK(HSTACK(UNIQUE(A2:A13),SUMIFS(D2:D13,A2:A13,UNIQUE(A2:A13))),HSTACK("Total",SUM(D2:D13)))'}
+        - {label: "Product × month", rumus: '=SUMIFS(D2:D13,B2:B13,UNIQUE(B2:B13),C2:C13,TRANSPOSE(UNIQUE(C2:C13)))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `UNIQUE` builds the list (replacing the PivotTable's rows or a hand-typed list).
+      - `SUMIFS(values, range, UNIQUE(range))` calculates one total per item, spilled.
+      - `HSTACK` joins the list and its totals; `SORT` orders them.
+      - Add condition pairs to filter (`C2:C13,"Feb"`); `COUNTIFS` and `AVERAGEIFS` work the same way.
+      - Vertical criteria × horizontal criteria (`TRANSPOSE`) makes a cross table.
+      - Formula reports are always up to date; PivotTables still win for exploration and large data.
+
+      Next: rebuild four PivotTable reports with formulas in real Excel with a project.

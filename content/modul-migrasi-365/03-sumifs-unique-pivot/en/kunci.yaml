@@ -1,0 +1,53 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_sumifs_unique.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: migrasi-365-03-sumifs-unique-pivot
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Northeast", 1380]
+      - ["Midwest", 1030]
+      - ["West", 950]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "SUMIFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Change one number in Data: this report changes right away, no Refresh."
+      petunjuk: "HSTACK(UNIQUE(Data!A2:A13),SUMIFS(Data!D2:D13,Data!A2:A13,UNIQUE(Data!A2:A13)))."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Coffee", 2030]
+      - ["Tea", 830]
+      - ["Sugar", 500]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SUMIFS", "SORT"]   # dicek di teks rumus
+    pesan:
+      lulus: "A product ranking that's always up to date."
+      petunjuk: "Wrap the two-column table in SORT and sort column 2 descending: SORT(HSTACK(UNIQUE(...),SUMIFS(...)),2,-1)."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Northeast", 750]
+      - ["Midwest", 430]
+      - ["West", 480]
+    urutan_penting: false
+    toleransi: 0.01
+    wajib_fungsi: ["UNIQUE", "SUMIFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "Two conditions at once, still one formula."
+      petunjuk: "Add a second criteria pair: SUMIFS(Data!D2:D13,Data!A2:A13,UNIQUE(Data!A2:A13),Data!C2:C13,\"Feb\")."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [630, 750]
+      - [600, 430]
+      - [470, 480]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SUMIFS"]   # dicek di teks rumus
+    pesan:
+      lulus: "A cross table from one formula: the formula version of a PivotTable."
+      petunjuk: "Region criteria vertical (UNIQUE), month criteria horizontal (TRANSPOSE(UNIQUE(...))): SUMIFS(Data!D2:D13,Data!A2:A13,UNIQUE(Data!A2:A13),Data!C2:C13,TRANSPOSE(UNIQUE(Data!C2:C13)))."

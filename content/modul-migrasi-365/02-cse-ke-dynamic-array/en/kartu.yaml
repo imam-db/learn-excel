@@ -1,0 +1,183 @@
+judul: "CSE formulas → dynamic arrays: leave Ctrl+Shift+Enter behind"
+modul_label: "Module 3 · Migrating to 365 · Lesson 2 of 3"
+ringkas: "Move from old array formulas (Ctrl+Shift+Enter, curly braces { }) to Excel 365 dynamic arrays with interactive cards: row-by-row SUM, MAX(IF) becoming MAX(FILTER), SUM(1/COUNTIF) becoming ROWS(UNIQUE), INDEX/SMALL/IF/ROW becoming FILTER, and what the @ operator means in old files. Ends with a project in real Excel."
+durasi: "About 14 min"
+data:
+  - [Rep, Region, Qty, Price]
+  - [Alex, Northeast, 12, 15]
+  - [Ben, Midwest, 8, 20]
+  - [Sara, Northeast, 15, 12]
+  - [Tom, West, 5, 30]
+  - [Alex, West, 10, 15]
+  - [Ben, Northeast, 7, 20]
+  - [Sara, Midwest, 20, 12]
+  - [Tom, Midwest, 9, 30]
+  - [Alex, Midwest, 6, 15]
+  - [Sara, West, 11, 12]
+
+kartu:
+  - jenis: teks
+    judul: "Formulas in curly braces"
+    isi: |
+      An inherited sales report contains formulas like `{=SUM(C2:C11*D2:D11)}`. The curly braces mark an **old array formula**: in Excel 2019 and earlier, a formula that calculated many values at once had to be finished with **Ctrl+Shift+Enter** (CSE). Forget once, and the result is wrong or `#VALUE!`.
+
+      In Excel 365, **every** formula can calculate arrays. This lesson teaches you to read CSE formulas and replace them with shorter dynamic arrays.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Do you type the curly braces?
+    tanya: "An old file shows `{=SUM(C2:C11*D2:D11)}`. Where do the curly braces `{ }` come from?"
+    pilihan:
+      - teks: "Excel adds them when the formula is finished with Ctrl+Shift+Enter"
+        benar: true
+        alasan: "Right. The braces are a marker, not something you type. If you type them yourself, Excel treats the cell as plain text."
+      - teks: Typed by hand before the = sign
+        alasan: "If you type them by hand, the cell becomes text, not a formula."
+      - teks: A sign that the formula has an error
+        alasan: "No. The formula works; the braces only mark an old array formula."
+
+  - jenis: langkah
+    judul: "Row-by-row SUM: CSE used to be required"
+    isi: "Total sales = the sum of Qty × Price for every row."
+    langkah:
+      - teks: "The formula multiplies the **Qty** column by the **Price** column."
+        sorot: C2:D11
+      - teks: "The in-between result is ten values, one per row. In Excel 365 you can see this in-between result yourself because it spills. It used to be hidden inside the CSE formula."
+        rumus: '=C2:C11*D2:D11'
+      - teks: "SUM adds up the ten values: **1,692**. In Excel 365, just type it and press **Enter**, no Ctrl+Shift+Enter and no `{ }`."
+        rumus: '=SUM(C2:C11*D2:D11)'
+      - teks: "There was also the `SUMPRODUCT` shortcut to avoid CSE. Same result; in 365 a plain `SUM` is enough and easier to read."
+        rumus: '=SUMPRODUCT(C2:C11,D2:D11)'
+
+  - jenis: teks
+    judul: Old pattern → 365 dictionary
+    isi: |
+      | Old formula (CSE) | 365 formula (just Enter) |
+      | --- | --- |
+      | `{=SUM(C2:C11*D2:D11)}` | `=SUM(C2:C11*D2:D11)` |
+      | `{=MAX(IF(B2:B11="West",C2:C11))}` | `=MAX(FILTER(C2:C11,B2:B11="West"))` |
+      | `{=SUM(1/COUNTIF(A2:A11,A2:A11))}` | `=ROWS(UNIQUE(A2:A11))` |
+      | `INDEX/SMALL/IF/ROW` copied down | `=FILTER(A2:D11,B2:B11="West")` |
+      | `{=C2:C11*D2:D11}` in a range selected first | `=C2:C11*D2:D11` in one cell, spills by itself |
+
+      **Requirements:** dynamic arrays are in Excel 365, Excel 2021 and later, and Excel for the web. A 365 file opened in Excel 2019 shows spilled formulas as old fixed-size CSE formulas, and FILTER/UNIQUE don't work there.
+
+  - jenis: ketik
+    judul: Total for one region
+    tanya: "Old formula: `{=SUM(IF(B2:B11=\"Northeast\",C2:C11*D2:D11))}`. Rewrite it the 365 way in F2: total sales (Qty × Price) for the **Northeast** region."
+    jawaban: '=SUM(FILTER(C2:C11*D2:D11,B2:B11="Northeast"))'
+    petunjuk:
+      - "Replace `IF(condition,value)` with `FILTER(value,condition)`. Notice the order is reversed."
+      - "`=SUM(FILTER(C2:C11*D2:D11,B2:B11=\"Northeast\"))`"
+    penjelasan: "The result is 500. Another correct way: `=SUM((B2:B11=\"Northeast\")*C2:C11*D2:D11)`. Both just need Enter."
+
+  - jenis: langkah
+    judul: "MAX(IF) becomes MAX(FILTER)"
+    isi: "The largest order in the **Midwest**. The old formula is `{=MAX(IF(B2:B11=\"Midwest\",C2:C11*D2:D11))}`."
+    langkah:
+      - teks: "The condition is the Midwest region."
+        uji: {rumus: 'B2:B11="Midwest"', di: B2:B11}
+      - teks: "FILTER takes the order values (Qty × Price) that meet the condition: four values."
+        pilih_baris: {rentang: A2:D11, syarat: 'B2:B11="Midwest"'}
+        rumus: '=FILTER(C2:C11*D2:D11,B2:B11="Midwest")'
+      - teks: "MAX takes the largest: **270** (Tom). One formula, just Enter."
+        rumus: '=MAX(FILTER(C2:C11*D2:D11,B2:B11="Midwest"))'
+
+  - jenis: ketik
+    judul: Your turn
+    tanya: "Old formula: `{=MIN(IF(B2:B11=\"West\",C2:C11*D2:D11))}`. Rewrite it in F2: the **smallest** order value in the **West**."
+    jawaban: '=MIN(FILTER(C2:C11*D2:D11,B2:B11="West"))'
+    wajib_fungsi: [MIN, FILTER]
+    petunjuk:
+      - "Same pattern as the previous card, just MAX becomes MIN."
+      - "`=MIN(FILTER(C2:C11*D2:D11,B2:B11=\"West\"))`"
+    penjelasan: "The result is 132 (Sara). Excel 365 also has `MINIFS`/`MAXIFS`, but they can't calculate Qty × Price inside the formula; FILTER can."
+
+  - jenis: langkah
+    judul: "Taking SUM(1/COUNTIF) apart"
+    isi: "The old formula `{=SUM(1/COUNTIF(A2:A11,A2:A11))}` counts how many **different** reps there are. Why does it work?"
+    langkah:
+      - teks: "`COUNTIF(A2:A11,A2:A11)`: each row counts how many times that rep's name appears. Alex 3 times, Ben twice."
+        rumus: '=COUNTIF(A2:A11,A2:A11)'
+      - teks: "`1/…`: Alex gets 1/3 on each of their rows (three rows), Ben 1/2 (two rows). Each person adds up to exactly **1**."
+        rumus: '=1/COUNTIF(A2:A11,A2:A11)'
+      - teks: "SUM adds them all: **4** reps. Clever, but hard to read."
+        rumus: '=SUM(1/COUNTIF(A2:A11,A2:A11))'
+      - teks: "The 365 way: get the unique list, then count its rows. The intent reads straight away."
+        rumus: '=ROWS(UNIQUE(A2:A11))'
+
+  - jenis: pilihan
+    judul: Count the regions
+    tanya: "You want to know how many **different regions** there are. Which formula fits best in Excel 365?"
+    pilihan:
+      - teks: '`=ROWS(UNIQUE(B2:B11))`'
+        benar: true
+        alasan: "Right: 3 regions. Easy to read, and it just needs Enter."
+      - teks: '`=SUM(1/COUNTIF(B2:B11,B2:B11))`'
+        alasan: "That also gives 3, but it's an old trick the next reader will struggle with. When migrating, replace it with UNIQUE."
+      - teks: '`=COUNTA(B2:B11)`'
+        alasan: "COUNTA counts every non-empty cell: 10, duplicates included."
+
+  - jenis: teks
+    judul: "The giant INDEX/SMALL/IF/ROW formula"
+    isi: |
+      To list the orders that meet a condition, old files usually used a formula like this, entered with CSE and then **copied** right and down for as many rows as *might* be needed:
+
+      ```
+      {=IFERROR(INDEX(A$2:A$11,SMALL(IF($B$2:$B$11="West",ROW($B$2:$B$11)-1),ROW(1:1))),"")}
+      ```
+
+      If the data grows and there aren't enough copies, some results disappear with no warning. In Excel 365, all of it is replaced by **one** formula that spills to fit the number of results:
+
+      ```
+      =FILTER(A2:D11,B2:B11="West")
+      ```
+    lembar:
+      rumus: '=FILTER(A2:D11,B2:B11="West")'
+      bisa_ubah: true
+
+  - jenis: susun
+    judul: Build the replacement
+    tanya: "Build **one** formula that replaces the INDEX/SMALL/IF/ROW formula for **Midwest** orders, sorted from the largest Qty. Some pieces are decoys."
+    potongan: ['=SORT(', 'FILTER(', 'A2:D11', ',', 'B2:B11="Midwest"', ')', ',', '3', ',', '-1', ')', 'SMALL(', 'ROW(1:1)']
+    jawaban: '=SORT(FILTER(A2:D11,B2:B11="Midwest"),3,-1)'
+    penjelasan: "FILTER picks the rows, SORT orders column 3 (Qty) from largest to smallest. SMALL and ROW(1:1) are only needed the old way."
+
+  - jenis: teks
+    judul: "The @ sign in old files"
+    isi: |
+      When you open an old file in Excel 365, you may see formulas like `=@C2:C11`. Old Excel quietly took **one** cell from a range: the cell in the **same row** as the formula (*implicit intersection*). Excel 365 writes that behavior as the `@` operator, so the result stays the same as before.
+
+      - `=@C2:C11` in row 2 → only C2.
+      - `=C2:C11` (no @) → all ten values, spilled.
+
+      Don't delete `@` carelessly: the formula can turn into a spill and run into the data below it (`#SPILL!`). Remove it only when you really want results for every row. The formula cell on this sheet is in row 2.
+    lembar:
+      rumus: '=@C2:C11'
+      bisa_ubah: true
+      contoh:
+        - {label: "With @: one value", rumus: '=@C2:C11'}
+        - {label: "Without @: spills", rumus: '=C2:C11'}
+        - {label: "With @: Qty × Price for row 2", rumus: '=@C2:C11*@D2:D11'}
+
+  - jenis: ketik
+    judul: Fix the converted formula
+    tanya: "The formula in F2 comes from an old file and shows only one value. What's wanted: the order value (Qty × Price) for **every** row. Fix it, then press **Check**."
+    awal: '=@C2:C11*@D2:D11'
+    jawaban: '=C2:C11*D2:D11'
+    petunjuk:
+      - "The `@` operator takes one cell from the same row."
+      - "Remove both `@` signs."
+    penjelasan: "Without `@`, the formula multiplies the whole columns and the result spills ten rows. Make sure the area below is empty."
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - Curly braces `{ }` mark an old CSE formula; in Excel 365 you don't type them, just press **Enter**.
+      - `{=SUM(C*D)}` → `=SUM(C*D)`; `SUMPRODUCT` is no longer required.
+      - `MAX(IF(…))`, `MIN(IF(…))`, `SUM(IF(…))` → the same function with `FILTER(value,condition)` inside.
+      - `SUM(1/COUNTIF(…))` → `ROWS(UNIQUE(…))`.
+      - Copied INDEX/SMALL/IF/ROW → one `FILTER` (plus `SORT` if needed).
+      - `@` in old files means "one cell from the same row"; remove it only when you want a spilled result.
+
+      Next: migrate four CSE formulas in real Excel with a project.

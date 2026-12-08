@@ -1,0 +1,45 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_vlookup_xlookup.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: migrasi-365-01-vlookup-ke-xlookup
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [4]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "No column number: insert a new column in Data and this formula stays correct."
+      petunjuk: "Replace column number 4 with the column itself: XLOOKUP(\"B-102\",Data!A2:A11,Data!D2:D11)."
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["D-202"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "One function replaces the INDEX/MATCH pair."
+      petunjuk: "Search the Item column, return from the Code column: XLOOKUP(\"Whole milk\",Data!B2:B11,Data!A2:A11)."
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Not found"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "if_not_found only catches \"not found\", not every error like IFERROR does."
+      petunjuk: "Use XLOOKUP's fourth argument (if_not_found): XLOOKUP(\"D-299\",Data!A2:A11,Data!B2:B11,\"Not found\")."
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [10]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["XLOOKUP"]   # dicek di teks rumus
+    pesan:
+      lulus: "With match_mode -1, the discount table doesn't have to be sorted."
+      petunjuk: "TRUE in VLOOKUP means approximate match. In XLOOKUP: match_mode -1 (exact or next smaller): XLOOKUP(60,Data!F2:F5,Data!G2:G5,,-1)."
