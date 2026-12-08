@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Daftar uji proyek di Excel 365 sungguhan (`docs/uji-excel.md`) untuk LET & LAMBDA, TEXTSPLIT, VSTACK, dan GROUPBY & PIVOTBY, dibuat otomatis dari rumus acuan tes | [roadmap](docs/roadmap.md) |
 | 2026-12-09 | — | Pelajaran GROUPBY & PIVOTBY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Rumus lanjutan; GROUPBY, PIVOTBY, dan nama fungsi sebagai LAMBDA (`SUM`) di mesin rumus; penilai menyamakan sel kosong dengan teks kosong | [pelajaran-groupby](docs/specs/pelajaran-groupby.md) |
 | 2026-12-09 | — | Pelajaran VSTACK, HSTACK & CHOOSECOLS (16 kartu + proyek 4 soal, en dan id), pelajaran ke-6 Dynamic arrays; referensi VSTACK, HSTACK, CHOOSECOLS, TAKE, DROP menaut ke pelajaran ini | [pelajaran-vstack](docs/specs/pelajaran-vstack.md) |
 | 2026-12-09 | — | Referensi fungsi menautkan 16 fungsi ke pelajarannya (sebelumnya hanya FILTER) | [web-mvp](docs/specs/web-mvp.md) |
@@ -49,6 +50,16 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Daftar uji Excel 365 sungguhan
+
+### Ditambah
+- `docs/uji-excel.md`: rumus siap tempel (versi Indonesia `;` dan Inggris `,`) untuk 16 soal proyek yang belum pernah diuji di Excel 365 asli, dengan ringkasan hasil yang diharapkan, cara menguji, dan hal yang paling perlu diperhatikan per pelajaran (mis. LAMBDA dari Name Manager, label Total, sel kiri atas PIVOTBY).
+- `scripts/buat_daftar_uji.py` membuat dokumen itu dari `RUMUS_PROYEK` (tests/test_kartu.py) dan `kunci.yaml`, dengan awalan `Data!` pada rujukan sel. Daftar pelajaran yang diuji ada di `UJI`.
+- Tes `test_daftar_uji_excel_mutakhir` gagal bila dokumen tidak sama dengan keluaran skrip.
+
+### Diubah
+- Roadmap menautkan keempat pelajaran yang belum diuji ke daftar uji. CLAUDE.md: pelajaran baru ditambahkan ke `UJI`.
 
 ## 2026-12-09 — Pelajaran GROUPBY & PIVOTBY
 

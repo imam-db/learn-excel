@@ -1,0 +1,146 @@
+"""Membuat docs/uji-excel.md: daftar uji proyek di Excel 365 sungguhan.
+
+Jalankan dari akar repo:
+    python scripts/buat_daftar_uji.py          # tulis ulang docs/uji-excel.md
+    python scripts/buat_daftar_uji.py --cek    # hanya periksa file itu masih sama
+
+Rumus diambil dari RUMUS_PROYEK di tests/test_kartu.py (rumus yang sama yang diperiksa mesin terhadap
+kunci.yaml), lalu rujukan selnya diberi awalan Data! supaya bisa ditempel langsung di lembar soal.
+Hasil yang diharapkan diringkas dari kunci.yaml. Daftar pelajaran yang diuji ada di UJI; keluarkan
+pelajaran dari daftar setelah pemilik mengujinya dan mencatat hasilnya di docs/roadmap.md.
+tests/test_kartu.py memastikan file ini sama dengan keluaran skrip.
+"""
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+AKAR = Path(__file__).resolve().parent.parent
+KONTEN = AKAR / "content"
+TUJUAN = AKAR / "docs" / "uji-excel.md"
+sys.path.insert(0, str(AKAR / "tests"))
+from test_kartu import RUMUS_PROYEK  # noqa: E402
+
+# Pelajaran yang proyeknya belum pernah diuji di Excel 365 sungguhan.
+UJI = [
+    "modul-rumus-lanjutan/01-let-lambda",
+    "modul-fondasi-365/05-textsplit",
+    "modul-dynamic-arrays/06-vstack",
+    "modul-rumus-lanjutan/02-groupby",
+]
+
+# Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
+PERHATIKAN = {
+    "modul-rumus-lanjutan/01-let-lambda": [
+        "Soal 3: coba juga cara kedua. Di Formulas > Name Manager > New, buat nama `Kelas` dengan Refers to "
+        "berisi bagian `=LAMBDA(...)` dari rumus soal 3 (tanpa `(Data!C2:C11)` di ujungnya), lalu tulis "
+        "`=Kelas(Data!C2:C11)` di A5. Penilai harus tetap meluluskannya.",
+    ],
+    "modul-fondasi-365/05-textsplit": [
+        "Soal 2: nomor kartu harus tetap teks dengan nol di depan (mis. `0153`), bukan angka 153.",
+    ],
+    "modul-dynamic-arrays/06-vstack": [],
+    "modul-rumus-lanjutan/02-groupby": [
+        "Label baris dan kolom total harus `Total`. Di Excel berbahasa Indonesia, cek apakah labelnya tetap `Total`.",
+        "Soal 4: sel kiri atas hasil PIVOTBY (A5) harus kosong.",
+        "Di file yang tersimpan, `SUM` tanpa kurung menjadi `_xleta.SUM`. Penilai sudah membuangnya; cek tidak ada "
+        "pesan fungsi wajib yang hilang.",
+    ],
+}
+
+SEL_REF = re.compile(r"(?<![A-Za-z0-9_.!$])(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)(?![A-Za-z0-9_(])")
+
+
+def awalan_data(rumus: str) -> str:
+    """Tambahkan Data! ke setiap rujukan sel di luar teks berkutip."""
+    bagian = re.split(r'("[^"]*")', rumus)
+    return "".join(b if b.startswith('"') else SEL_REF.sub(r"Data!\1", b) for b in bagian)
+
+
+def kurikulum() -> dict[str, tuple[str, str, str]]:
+    """folder pelajaran -> (slug modul, slug pelajaran, judul)."""
+    data = yaml.safe_load((KONTEN / "kurikulum.yaml").read_text(encoding="utf-8"))
+    hasil = {}
+    for m in data["modul"]:
+        for p in m["pelajaran"]:
+            judul = p["judul"] if isinstance(p["judul"], str) else p["judul"]["id"]
+            hasil[f"{m['folder']}/{p['folder']}"] = (m["slug"], p["slug"], judul)
+    return hasil
+
+
+def nilai_md(v) -> str:
+    if v is None:
+        return "(kosong)"
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    if isinstance(v, float):
+        return f"{v:.4g}"
+    return str(v)
+
+
+def ringkas_hasil(hasil: list[list]) -> str:
+    baris, kolom = len(hasil), len(hasil[0]) if hasil else 0
+    pertama = ", ".join(nilai_md(v) for v in hasil[0]) if hasil else ""
+    return f"{baris} × {kolom}; baris pertama: {pertama}"
+
+
+def buat() -> str:
+    kur = kurikulum()
+    out = [
+        "# Daftar uji proyek di Excel 365",
+        "",
+        "> Dibuat oleh `scripts/buat_daftar_uji.py` dari `RUMUS_PROYEK` (tests/test_kartu.py) dan `kunci.yaml`. "
+        "Jangan diedit manual; jalankan ulang skripnya.",
+        "",
+        "Proyek di bawah ini sudah diperiksa mesin rumus situs, tetapi **belum pernah dikerjakan di Excel 365 sungguhan**. "
+        "Penilai membaca nilai yang disimpan Excel, jadi perbedaan kecil (label, sel kosong, teks vs angka) baru terlihat di sini.",
+        "",
+        "## Cara menguji satu pelajaran",
+        "",
+        "1. Buka halaman pelajaran, unduh `soal.xlsx`, dan buka di Excel 365 (desktop atau web).",
+        "2. Di setiap lembar soal, klik sel kuning **A5** lalu tempel rumusnya.",
+        "3. Simpan (Ctrl+S) dan tutup filenya, supaya Excel menyimpan hasil hitungannya.",
+        "4. Unggah file itu di halaman pelajaran yang sama. Semua soal harus lulus.",
+        "5. Bila ada soal yang gagal, catat pesan dari situs dan apa yang tampil di Excel, lalu laporkan.",
+        "",
+        "Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai rumus versi Inggris "
+        "(pemisah `,`) bila Excel Anda memakai koma, dan versi Indonesia (pemisah `;`) bila memakai titik koma. "
+        "File soal versi Indonesia diunduh dari halaman `/id/`, versi Inggris dari `/en/`.",
+        "",
+        "| Pelajaran | Halaman | Hasil uji |",
+        "| --- | --- | --- |",
+    ]
+    for folder in UJI:
+        mod, slug, judul = kur[folder]
+        out.append(f"| {judul} | `/id/learn/{mod}/{slug}`, `/en/learn/{mod}/{slug}` | Belum diuji |")
+    for folder in UJI:
+        mod, slug, judul = kur[folder]
+        out += ["", f"## {judul}", ""]
+        for catatan in PERHATIKAN.get(folder, []):
+            out.append(f"- Perhatikan: {catatan}")
+        if PERHATIKAN.get(folder):
+            out.append("")
+        for bahasa, nama in (("id", "Indonesia"), ("en", "Inggris")):
+            kunci = yaml.safe_load((KONTEN / folder / bahasa / "kunci.yaml").read_text(encoding="utf-8"))
+            rumus = RUMUS_PROYEK[bahasa][folder]
+            out += [f"### Versi {nama} (`/{bahasa}/learn/{mod}/{slug}`)", ""]
+            for soal in kunci["soal"]:
+                lembar = soal["lembar"]
+                out += [
+                    f"- **{lembar}**, sel {soal.get('sel', 'A5')}. Hasil: {ringkas_hasil(soal['hasil_diharapkan'])}",
+                    "",
+                    "  ```",
+                    f"  {awalan_data(rumus[lembar])}",
+                    "  ```",
+                ]
+            out.append("")
+    return "\n".join(out).rstrip() + "\n"
+
+
+if __name__ == "__main__":
+    isi = buat()
+    if "--cek" in sys.argv:  # dipakai tests/test_kartu.py
+        sys.exit(0 if TUJUAN.read_text(encoding="utf-8") == isi else "docs/uji-excel.md usang: jalankan python scripts/buat_daftar_uji.py")
+    TUJUAN.write_text(isi, encoding="utf-8")
+    print(f"OK: {TUJUAN}")

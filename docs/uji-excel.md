@@ -1,0 +1,225 @@
+# Daftar uji proyek di Excel 365
+
+> Dibuat oleh `scripts/buat_daftar_uji.py` dari `RUMUS_PROYEK` (tests/test_kartu.py) dan `kunci.yaml`. Jangan diedit manual; jalankan ulang skripnya.
+
+Proyek di bawah ini sudah diperiksa mesin rumus situs, tetapi **belum pernah dikerjakan di Excel 365 sungguhan**. Penilai membaca nilai yang disimpan Excel, jadi perbedaan kecil (label, sel kosong, teks vs angka) baru terlihat di sini.
+
+## Cara menguji satu pelajaran
+
+1. Buka halaman pelajaran, unduh `soal.xlsx`, dan buka di Excel 365 (desktop atau web).
+2. Di setiap lembar soal, klik sel kuning **A5** lalu tempel rumusnya.
+3. Simpan (Ctrl+S) dan tutup filenya, supaya Excel menyimpan hasil hitungannya.
+4. Unggah file itu di halaman pelajaran yang sama. Semua soal harus lulus.
+5. Bila ada soal yang gagal, catat pesan dari situs dan apa yang tampil di Excel, lalu laporkan.
+
+Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai rumus versi Inggris (pemisah `,`) bila Excel Anda memakai koma, dan versi Indonesia (pemisah `;`) bila memakai titik koma. File soal versi Indonesia diunduh dari halaman `/id/`, versi Inggris dari `/en/`.
+
+| Pelajaran | Halaman | Hasil uji |
+| --- | --- | --- |
+| LET & LAMBDA | `/id/learn/advanced-formulas/let-lambda`, `/en/learn/advanced-formulas/let-lambda` | Belum diuji |
+| TEXTSPLIT, TEXTBEFORE & TEXTAFTER | `/id/learn/foundations-365/textsplit`, `/en/learn/foundations-365/textsplit` | Belum diuji |
+| VSTACK, HSTACK & CHOOSECOLS | `/id/learn/dynamic-arrays/vstack`, `/en/learn/dynamic-arrays/vstack` | Belum diuji |
+| GROUPBY & PIVOTBY | `/id/learn/advanced-formulas/groupby`, `/en/learn/advanced-formulas/groupby` | Belum diuji |
+
+## LET & LAMBDA
+
+- Perhatikan: Soal 3: coba juga cara kedua. Di Formulas > Name Manager > New, buat nama `Kelas` dengan Refers to berisi bagian `=LAMBDA(...)` dari rumus soal 3 (tanpa `(Data!C2:C11)` di ujungnya), lalu tulis `=Kelas(Data!C2:C11)` di A5. Penilai harus tetap meluluskannya.
+
+### Versi Indonesia (`/id/learn/advanced-formulas/let-lambda`)
+
+- **Soal1**, sel A5. Hasil: 10 × 1; baris pertama: 300000
+
+  ```
+  =LET(kotor;Data!C2:C11*Data!D2:D11;IF(kotor>=500000;kotor*90%;kotor))
+  ```
+- **Soal2**, sel A5. Hasil: 4 × 2; baris pertama: ORD-102, 486000
+
+  ```
+  =LET(kotor;Data!C2:C11*Data!D2:D11;bersih;IF(kotor>=500000;kotor*90%;kotor);FILTER(HSTACK(Data!A2:A11;bersih);bersih>=480000))
+  ```
+- **Soal3**, sel A5. Hasil: 10 × 1; baris pertama: Standar
+
+  ```
+  =LAMBDA(qty;IFS(qty>=40;"Grosir";qty>=20;"Besar";TRUE;"Standar"))(Data!C2:C11)
+  ```
+- **Soal4**, sel A5. Hasil: 10 × 1; baris pertama: Biasa
+
+  ```
+  =MAP(Data!C2:C11;Data!D2:D11;LAMBDA(q;h;IF(AND(q>=20;h>=20000);"Prioritas";"Biasa")))
+  ```
+
+### Versi Inggris (`/en/learn/advanced-formulas/let-lambda`)
+
+- **Task1**, sel A5. Hasil: 10 × 1; baris pertama: 300
+
+  ```
+  =LET(gross,Data!C2:C11*Data!D2:D11,IF(gross>=500,gross*90%,gross))
+  ```
+- **Task2**, sel A5. Hasil: 4 × 2; baris pertama: ORD-102, 486
+
+  ```
+  =LET(gross,Data!C2:C11*Data!D2:D11,net,IF(gross>=500,gross*90%,gross),FILTER(HSTACK(Data!A2:A11,net),net>=480))
+  ```
+- **Task3**, sel A5. Hasil: 10 × 1; baris pertama: Standard
+
+  ```
+  =LAMBDA(qty,IFS(qty>=40,"Bulk",qty>=20,"Large",TRUE,"Standard"))(Data!C2:C11)
+  ```
+- **Task4**, sel A5. Hasil: 10 × 1; baris pertama: Normal
+
+  ```
+  =MAP(Data!C2:C11,Data!D2:D11,LAMBDA(q,p,IF(AND(q>=20,p>=20),"Priority","Normal")))
+  ```
+
+
+## TEXTSPLIT, TEXTBEFORE & TEXTAFTER
+
+- Perhatikan: Soal 2: nomor kartu harus tetap teks dengan nol di depan (mis. `0153`), bukan angka 153.
+
+### Versi Indonesia (`/id/learn/foundations-365/textsplit`)
+
+- **Soal1**, sel A5. Hasil: 10 × 1; baris pertama: Andi
+
+  ```
+  =TEXTBEFORE(Data!A2:A11;" ")
+  ```
+- **Soal2**, sel A5. Hasil: 10 × 1; baris pertama: 0042
+
+  ```
+  =TEXTAFTER(Data!D2:D11;"-";-1)
+  ```
+- **Soal3**, sel A5. Hasil: 1 × 3; baris pertama: Excel, Power BI, SQL
+
+  ```
+  =TEXTSPLIT(XLOOKUP("Citra Wulandari";Data!A2:A11;Data!C2:C11);", ")
+  ```
+- **Soal4**, sel A5. Hasil: 4 × 1; baris pertama: Excel
+
+  ```
+  =SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ";TRUE;Data!C2:C11);;", ")))
+  ```
+
+### Versi Inggris (`/en/learn/foundations-365/textsplit`)
+
+- **Task1**, sel A5. Hasil: 10 × 1; baris pertama: Alex
+
+  ```
+  =TEXTBEFORE(Data!A2:A11," ")
+  ```
+- **Task2**, sel A5. Hasil: 10 × 1; baris pertama: 0042
+
+  ```
+  =TEXTAFTER(Data!D2:D11,"-",-1)
+  ```
+- **Task3**, sel A5. Hasil: 1 × 3; baris pertama: Excel, Power BI, SQL
+
+  ```
+  =TEXTSPLIT(XLOOKUP("Chloe Park",Data!A2:A11,Data!C2:C11),", ")
+  ```
+- **Task4**, sel A5. Hasil: 4 × 1; baris pertama: Excel
+
+  ```
+  =SORT(UNIQUE(TEXTSPLIT(TEXTJOIN(", ",TRUE,Data!C2:C11),,", ")))
+  ```
+
+
+## VSTACK, HSTACK & CHOOSECOLS
+
+### Versi Indonesia (`/id/learn/dynamic-arrays/vstack`)
+
+- **Soal1**, sel A5. Hasil: 10 × 3; baris pertama: Andi, Kopi, 40
+
+  ```
+  =VSTACK(Data!A2:C6;CHOOSECOLS(Data!E2:G6;2;1;3))
+  ```
+- **Soal2**, sel A5. Hasil: 4 × 3; baris pertama: Andi, Kopi, 40
+
+  ```
+  =FILTER(VSTACK(Data!A2:C6;CHOOSECOLS(Data!E2:G6;2;1;3));VSTACK(Data!B2:B6;Data!E2:E6)="Kopi")
+  ```
+- **Soal3**, sel A5. Hasil: 3 × 3; baris pertama: Gita, Kopi, 45
+
+  ```
+  =TAKE(SORT(VSTACK(Data!A2:C6;CHOOSECOLS(Data!E2:G6;2;1;3));3;-1);3)
+  ```
+- **Soal4**, sel A5. Hasil: 10 × 2; baris pertama: Andi, 40
+
+  ```
+  =HSTACK(VSTACK(Data!A2:A6;Data!F2:F6);VSTACK(Data!C2:C6;Data!G2:G6))
+  ```
+
+### Versi Inggris (`/en/learn/dynamic-arrays/vstack`)
+
+- **Task1**, sel A5. Hasil: 10 × 3; baris pertama: Alex, Coffee, 40
+
+  ```
+  =VSTACK(Data!A2:C6,CHOOSECOLS(Data!E2:G6,2,1,3))
+  ```
+- **Task2**, sel A5. Hasil: 4 × 3; baris pertama: Alex, Coffee, 40
+
+  ```
+  =FILTER(VSTACK(Data!A2:C6,CHOOSECOLS(Data!E2:G6,2,1,3)),VSTACK(Data!B2:B6,Data!E2:E6)="Coffee")
+  ```
+- **Task3**, sel A5. Hasil: 3 × 3; baris pertama: Grace, Coffee, 45
+
+  ```
+  =TAKE(SORT(VSTACK(Data!A2:C6,CHOOSECOLS(Data!E2:G6,2,1,3)),3,-1),3)
+  ```
+- **Task4**, sel A5. Hasil: 10 × 2; baris pertama: Alex, 40
+
+  ```
+  =HSTACK(VSTACK(Data!A2:A6,Data!F2:F6),VSTACK(Data!C2:C6,Data!G2:G6))
+  ```
+
+
+## GROUPBY & PIVOTBY
+
+- Perhatikan: Label baris dan kolom total harus `Total`. Di Excel berbahasa Indonesia, cek apakah labelnya tetap `Total`.
+- Perhatikan: Soal 4: sel kiri atas hasil PIVOTBY (A5) harus kosong.
+- Perhatikan: Di file yang tersimpan, `SUM` tanpa kurung menjadi `_xleta.SUM`. Penilai sudah membuangnya; cek tidak ada pesan fungsi wajib yang hilang.
+
+### Versi Indonesia (`/id/learn/advanced-formulas/groupby`)
+
+- **Soal1**, sel A5. Hasil: 4 × 2; baris pertama: Bandung, 360
+
+  ```
+  =GROUPBY(Data!A2:A13;Data!D2:D13;SUM)
+  ```
+- **Soal2**, sel A5. Hasil: 6 × 3; baris pertama: Bandung, Kopi, 210
+
+  ```
+  =GROUPBY(Data!A2:B13;Data!D2:D13;SUM;;0)
+  ```
+- **Soal3**, sel A5. Hasil: 3 × 2; baris pertama: Surabaya, 465
+
+  ```
+  =GROUPBY(Data!A2:A13;Data!D2:D13;SUM;;0;-2)
+  ```
+- **Soal4**, sel A5. Hasil: 5 × 4; baris pertama: (kosong), Q1, Q2, Total
+
+  ```
+  =PIVOTBY(Data!A2:A13;Data!C2:C13;Data!D2:D13;SUM)
+  ```
+
+### Versi Inggris (`/en/learn/advanced-formulas/groupby`)
+
+- **Task1**, sel A5. Hasil: 4 × 2; baris pertama: North, 370
+
+  ```
+  =GROUPBY(Data!A2:A13,Data!D2:D13,SUM)
+  ```
+- **Task2**, sel A5. Hasil: 6 × 3; baris pertama: North, Coffee, 260
+
+  ```
+  =GROUPBY(Data!A2:B13,Data!D2:D13,SUM,,0)
+  ```
+- **Task3**, sel A5. Hasil: 3 × 2; baris pertama: West, 465
+
+  ```
+  =GROUPBY(Data!A2:A13,Data!D2:D13,SUM,,0,-2)
+  ```
+- **Task4**, sel A5. Hasil: 5 × 4; baris pertama: (kosong), Q1, Q2, Total
+
+  ```
+  =PIVOTBY(Data!A2:A13,Data!C2:C13,Data!D2:D13,SUM)
+  ```

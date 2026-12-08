@@ -436,3 +436,11 @@ def test_mesin_groupby():
                 assert a == pytest.approx(b), rumus
         else:
             assert hasil == harap, rumus
+
+
+def test_daftar_uji_excel_mutakhir():
+    """docs/uji-excel.md dibuat dari RUMUS_PROYEK; harus ikut diperbarui bila rumus atau kunci berubah."""
+    import sys
+    out = subprocess.run([sys.executable, str(AKAR / "scripts" / "buat_daftar_uji.py"), "--cek"],
+                         capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=AKAR)
+    assert out.returncode == 0, out.stderr or out.stdout

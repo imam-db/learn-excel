@@ -8,6 +8,7 @@
 | [../DESIGN.md](../DESIGN.md), [../PRODUCT.md](../PRODUCT.md) | Sistem desain "Peta Jalur Komuter" (token, komponen, aturan) dan konteks produk untuk desain |
 | [adr/](adr/README.md) | Catatan keputusan besar (kenapa) |
 | [terjemahan.md](terjemahan.md) | Cara menyunting terjemahan Indonesia (`locales/`) |
+| [uji-excel.md](uji-excel.md) | Daftar uji proyek di Excel 365 sungguhan: rumus siap tempel per soal untuk pelajaran yang belum diuji (dibuat `scripts/buat_daftar_uji.py`) |
 | [../CHANGELOG.md](../CHANGELOG.md) | Apa yang berubah, terbaru di atas |
 
 ## Alur kerja
