@@ -26,6 +26,8 @@ Platform belajar **Excel 365** berbahasa Indonesia, berbasis latihan yang dinila
 
 ## Prinsip konten
 
+- Bahasa Inggris adalah bahasa sumber, bahasa Indonesia terjemahannya (ADR 0011, `docs/specs/i18n.md`). Sampai migrasi i18n selesai, konten yang ada masih berbahasa Indonesia; pelajaran baru ditulis mengikuti spesifikasi itu.
+
 - Ajarkan cara Excel 365 (dynamic arrays, XLOOKUP, LET/LAMBDA, Power Query). Cara lama hanya di modul "Migrasi ke 365".
-- Pakai kasus kerja Indonesia. Cantumkan prasyarat versi/kanal untuk fungsi baru.
+- Kasus kerja mengikuti bahasa: global di versi Inggris, Indonesia di versi Indonesia. Cantumkan prasyarat versi/kanal untuk fungsi baru.
 - Jangan memakai logo atau tampilan Microsoft; produk tidak boleh terkesan resmi.

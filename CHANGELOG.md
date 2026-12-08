@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | Keputusan: bahasa Inggris jadi bahasa sumber, bahasa Indonesia jadi terjemahan; spesifikasi i18n bertahap (belum dikerjakan) | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | **Deploy pertama ke https://learnexcel.vvizh.com berhasil.** Worker mengalihkan http ke https; skrip uji asap membaca skor dengan benar; deploy command Workers Builds memakai `--force` | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Repo tersambung ke Workers Builds, secret `APP_SECRET` dan `ADMIN_TOKEN` terpasang; deploy pertama | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | D1 `belajar-excel` (skema terpasang) dan R2 `belajar-excel-lampiran` dibuat di APAC | [cloudflare](docs/specs/cloudflare.md) |
@@ -31,6 +32,15 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — Keputusan i18n: bahasa Inggris sebagai sumber
+
+### Ditambah
+- ADR 0011: bahasa Inggris menjadi bahasa sumber, bahasa Indonesia menjadi terjemahan. URL ber-awalan `/en/` dan `/id/`, gettext (Babel) untuk teks tampilan, konten per bahasa. Menggantikan ADR 0001.
+- `docs/specs/i18n.md`: desain dan lima fase migrasi (infrastruktur, konten per bahasa, konten Inggris, Inggris jadi bawaan, perbaikan terjemahan).
+
+### Diubah
+- ADR 0001 berstatus "Digantikan oleh 0011". Prinsip konten di CLAUDE.md menyebut bahasa sumber dan kasus kerja per bahasa.
 
 ## 2026-12-08 — Deploy pertama
 

@@ -1,6 +1,6 @@
 # 0001. Fokus khusus Excel 365, berbahasa Indonesia, berbasis latihan
 
-- Status: Diterima
+- Status: Digantikan oleh 0011
 - Tanggal: 2026-12-05
 
 ## Konteks
