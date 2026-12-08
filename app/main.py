@@ -367,6 +367,45 @@ async def lapor_nilai(request: Request, modul: str, slug: str, komentar: str = F
     return tampil(laporan_terkirim=True)
 
 
+MAKS_KOMENTAR_UMPAN = 500
+
+
+@app.get("/learn/{modul}/{slug}/feedback")
+def umpan_balik_get(modul: str, slug: str):
+    p = ambil_pelajaran(modul, slug)
+    return RedirectResponse(tautan(f"/learn/{p['modul']}/{p['slug']}") + "#umpan-balik", status_code=303)
+
+
+@app.post("/learn/{modul}/{slug}/feedback", response_class=HTMLResponse)
+def umpan_balik(request: Request, modul: str, slug: str, nilai: str = Form(""), komentar: str = Form(""),
+                csrf: str = Form("")):
+    """Umpan balik kejelasan pelajaran (docs/specs/uji-pengguna.md, ADR 0014): disimpan sebagai peristiwa."""
+    periksa_csrf(request, csrf)
+    p = ambil_pelajaran(modul, slug)
+    komentar = komentar.strip()[:MAKS_KOMENTAR_UMPAN]
+    try:
+        angka = int(nilai)
+    except ValueError:
+        angka = 0
+    if not 1 <= angka <= 5:
+        u = pengguna_saat_ini(request)
+        uid = u["id"] if u else None
+        return render(request, "pelajaran.html", status=400, p=p, pengguna=u, progres=progres_pengguna(uid),
+                      kartu_sampai=kartu_pengguna(uid).get(p["id"], 0),
+                      galat_umpan=_("Choose a rating from 1 to 5."), komentar_umpan=komentar)
+    batasi(request, f"umpan:{ip_klien(request)}", 10, 3600)
+    u, uid_baru = pastikan_pengguna(request)
+    uid = u["id"] if u else None
+    data = {"pelajaran": p["id"], "nilai": angka, **({"komentar": komentar} if komentar else {})}
+    with db() as c:
+        catat(c, "umpan_balik", uid, **data)
+    resp = render(request, "pelajaran.html", p=p, pengguna=u, progres=progres_pengguna(uid),
+                  kartu_sampai=kartu_pengguna(uid).get(p["id"], 0), umpan_terkirim=True)
+    if uid_baru:
+        pasang_sesi(resp, uid_baru)
+    return resp
+
+
 def hapus_lampiran_lama(c, now: int) -> None:
     """File lampiran dihapus 90 hari setelah laporan masuk; teks laporannya tetap (ADR 0007)."""
     for r in c.execute("select id, file_kunci from laporan where file_kunci is not null and waktu < ?",
@@ -641,7 +680,61 @@ def metrik(request: Request):
             "pengguna": c.execute("select count(*) from pengguna").fetchone()[0],
             "daftar_tunggu": c.execute("select count(*) from daftar_tunggu").fetchone()[0],
         }
-    return render(request, "metrik.html", per=per, tot=tot, aplikasi=aplikasi)
+        pelajaran, komentar = laporan_pelajaran(c)
+    return render(request, "metrik.html", per=per, tot=tot, aplikasi=aplikasi, pelajaran=pelajaran, komentar=komentar)
+
+
+def laporan_pelajaran(c) -> tuple[list[dict], list[dict]]:
+    """Untuk uji pengguna (docs/specs/uji-pengguna.md): per pelajaran, titik berhenti di kartu, soal yang paling
+    sering gagal, dan kejelasan menurut umpan balik; plus komentar terbaru. Diolah di Python karena datanya JSON."""
+    from collections import Counter
+    daftar = [p for p in konten.semua_pelajaran() if p["tersedia"]]
+    judul = {p["id"]: p["judul"] for p in daftar}
+
+    nilai: dict[str, dict] = {}  # pelajaran -> {pengguna: nilai terakhir}; peristiwa urut id = urut waktu
+    komentar = []
+    for r in c.execute("select id, pengguna_id, data, waktu from peristiwa where nama = 'umpan_balik' order by id").fetchall():
+        try:
+            d = json.loads(r["data"] or "{}")
+            n = int(d["nilai"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        kunci = r["pengguna_id"] if r["pengguna_id"] is not None else f"anon-{r['id']}"
+        nilai.setdefault(d.get("pelajaran"), {})[kunci] = n
+        if d.get("komentar"):
+            komentar.append({"waktu": r["waktu"], "pelajaran": judul.get(d.get("pelajaran"), d.get("pelajaran")),
+                             "nilai": n, "komentar": d["komentar"]})
+    komentar = komentar[::-1][:50]
+
+    hasil = []
+    for p in daftar:
+        jumlah = konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_kartu"]
+        sampai = [r[0] for r in c.execute("select sampai from kartu_progres where pelajaran = ? and sampai >= 1",
+                                          (p["id"],)).fetchall()]
+        berhenti = Counter(s for s in sampai if s < jumlah).most_common(3)
+        unggah = c.execute("select count(distinct pengguna_id) n, "
+                           "count(distinct case when lulus_semua = 1 then pengguna_id end) lulus "
+                           "from percobaan where pelajaran = ?", (p["id"],)).fetchone()
+        gagal, coba = Counter(), Counter()
+        for r in c.execute("select detail from percobaan where pelajaran = ? order by id desc limit 500", (p["id"],)).fetchall():
+            try:
+                soal = json.loads(r["detail"])["soal"]
+            except (ValueError, KeyError, TypeError):
+                continue
+            for i, s in enumerate(soal, start=1):  # menurut urutan: lembar Task1/Soal1 beda nama per bahasa (ADR 0012)
+                coba[i] += 1
+                gagal[i] += 0 if s.get("lulus") else 1
+        sulit = max(coba, key=lambda i: (gagal[i] / coba[i], coba[i]), default=None)
+        n_nilai = list(nilai.get(p["id"], {}).values())
+        hasil.append({
+            "judul": p["judul"], "id": p["id"], "jumlah_kartu": jumlah,
+            "mulai": len(sampai), "selesai": sum(1 for s in sampai if s >= jumlah),
+            "berhenti": berhenti, "unggah": unggah["n"], "lulus": unggah["lulus"],
+            "sulit": ({"soal": sulit, "persen": round(100 * gagal[sulit] / coba[sulit]), "dari": coba[sulit]}
+                      if sulit is not None and gagal[sulit] else None),
+            "kejelasan": round(sum(n_nilai) / len(n_nilai), 1) if n_nilai else None, "n_nilai": len(n_nilai),
+        })
+    return hasil, komentar
 
 
 @app.get("/healthz")

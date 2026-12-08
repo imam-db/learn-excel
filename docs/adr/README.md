@@ -17,3 +17,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0011](0011-bahasa-sumber-inggris-terjemahan-indonesia.md) | Bahasa Inggris jadi bahasa sumber, bahasa Indonesia jadi terjemahan (menggantikan 0001) | Diterima | 2026-12-08 |
 | [0012](0012-kunci-progres-soal-menurut-urutan.md) | Kunci progres soal menurut urutan, bukan nama lembar | Diterima | 2026-12-08 |
 | [0013](0013-slug-pelajaran-terpisah-dari-kunci-progres.md) | Slug URL pelajaran terpisah dari kunci progres | Diterima | 2026-12-08 |
+| [0014](0014-umpan-balik-sebagai-peristiwa.md) | Umpan balik pelajaran disimpan sebagai peristiwa, tanpa analitik pihak ketiga | Diterima | 2026-12-09 |

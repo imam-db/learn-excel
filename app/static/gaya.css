@@ -236,8 +236,8 @@ li.bad .ico::after, .tanda.salah::after{content:""; position:absolute; left:-6px
 /* ---------- formulir ---------- */
 .form{display:flex; flex-direction:column; gap:10px}
 .form label{font-weight:700; font-size:15px}
-.form input[type=email], .lapor textarea, .lapor input[type=email]{font:17px/1.4 var(--sans); padding:11px 13px; border:2px solid var(--garis-2); border-radius:var(--r); background:var(--kertas); color:var(--tinta); width:100%}
-.form input:focus, .lapor textarea:focus, .lapor input[type=email]:focus{outline:none; border-color:var(--tinta); box-shadow:0 0 0 3px #ffe08a}
+.form input[type=email], .lapor textarea, .lapor input[type=email], .umpan textarea{font:17px/1.4 var(--sans); padding:11px 13px; border:2px solid var(--garis-2); border-radius:var(--r); background:var(--kertas); color:var(--tinta); width:100%}
+.form input:focus, .lapor textarea:focus, .lapor input[type=email]:focus, .umpan textarea:focus{outline:none; border-color:var(--tinta); box-shadow:0 0 0 3px #ffe08a}
 ::placeholder{color:#6b717c}
 .inline-form{flex-direction:row; margin-top:22px}
 .inline-form input{flex:1}
@@ -412,6 +412,24 @@ table.grid td.tbl-baru{animation:pop .4s ease both; box-shadow:inset 0 0 0 2px v
 .lapor p{margin:2px 0 4px}
 .lapor .btn{align-self:flex-start; margin-top:8px}
 .lapor .fb{margin:0 0 4px}
+/* ---------- umpan balik pelajaran (docs/specs/uji-pengguna.md) ---------- */
+.umpan{margin-top:40px; padding-top:28px; border-top:1px solid var(--garis)}
+.umpan form{display:flex; flex-direction:column; gap:6px; max-width:640px}
+.umpan label{font-weight:700; font-size:15px; margin-top:8px}
+.umpan p{margin:2px 0 4px}
+.umpan .btn{align-self:flex-start; margin-top:8px}
+.umpan .fb{margin:0 0 4px}
+.skala{border:0; margin:0; padding:0; min-width:0}
+.skala-pilih{display:flex; gap:8px}
+.skala-pilih label{margin:0; position:relative}
+.skala-pilih input{position:absolute; inset:0; opacity:0; margin:0; cursor:pointer}
+.skala-pilih span{display:flex; align-items:center; justify-content:center; width:48px; height:48px; border:2px solid var(--garis-2); border-radius:var(--r); background:var(--kertas); font-weight:800; font-size:18px}
+.skala-pilih label:hover span{border-color:var(--tinta)}
+.skala-pilih input:checked + span{background:var(--tinta); border-color:var(--tinta); color:var(--kertas)}
+.skala-pilih input:focus-visible + span{box-shadow:0 0 0 3px #ffe08a}
+.skala-ujung{display:flex; justify-content:space-between; width:272px; margin-top:4px}
+.tabel-gulir{overflow-x:auto}
+.metrik-pelajaran td{vertical-align:top; font-size:15px}
 .laporan-admin td{vertical-align:top; font-size:15px}
 .laporan-admin td.komentar{max-width:320px; white-space:pre-wrap}
 

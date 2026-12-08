@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 01:54+0700\n"
+"POT-Creation-Date: 2026-12-09 02:18+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "This form has expired. Reload the page and try again."
 msgstr ""
 
-#: app/main.py:259 app/templates/pelajaran.html:92
+#: app/main.py:259 app/templates/pelajaran.html:93
 #, python-format
 msgid "%(slug)s-practice.xlsx"
 msgstr ""
@@ -63,35 +63,39 @@ msgstr ""
 msgid "The file can't be attached. The .xlsx file is damaged or incomplete."
 msgstr ""
 
-#: app/main.py:450 app/main.py:564
+#: app/main.py:395
+msgid "Choose a rating from 1 to 5."
+msgstr ""
+
+#: app/main.py:489 app/main.py:603
 msgid "That email address doesn't look right."
 msgstr ""
 
-#: app/main.py:459
+#: app/main.py:498
 msgid "We couldn't send the sign-in email. Try again in a moment."
 msgstr ""
 
-#: app/main.py:469
+#: app/main.py:508
 msgid "This sign-in link is invalid or has expired. Request a new one."
 msgstr ""
 
-#: app/main.py:477
+#: app/main.py:516
 msgid "This link has already been used. Request a new one."
 msgstr ""
 
-#: app/main.py:596
+#: app/main.py:635
 msgid "Enter the admin password."
 msgstr ""
 
-#: app/main.py:681
+#: app/main.py:774
 msgid "Page not found"
 msgstr ""
 
-#: app/main.py:682
+#: app/main.py:775
 msgid "The page you are looking for doesn't exist or isn't available yet."
 msgstr ""
 
-#: app/main.py:683
+#: app/main.py:776
 msgid "Something went wrong"
 msgstr ""
 
@@ -1151,137 +1155,181 @@ msgstr ""
 msgid "One more step: prove it in real Excel with a %(n)s-task project."
 msgstr ""
 
-#: app/templates/pelajaran.html:80
+#: app/templates/pelajaran.html:79
+msgid "Tell us how clear this lesson was"
+msgstr ""
+
+#: app/templates/pelajaran.html:81
 msgid "Repeat the cards"
 msgstr ""
 
-#: app/templates/pelajaran.html:82
+#: app/templates/pelajaran.html:83
 msgid "Do the project"
 msgstr ""
 
-#: app/templates/pelajaran.html:86
+#: app/templates/pelajaran.html:87
 msgid "Turn on JavaScript to try the interactive cards. You can still read the cards above."
 msgstr ""
 
-#: app/templates/pelajaran.html:89
+#: app/templates/pelajaran.html:90
 msgid "Project: do it in real Excel"
 msgstr ""
 
-#: app/templates/pelajaran.html:91
+#: app/templates/pelajaran.html:92
 msgid "Download the tasks"
 msgstr ""
 
-#: app/templates/pelajaran.html:91
+#: app/templates/pelajaran.html:92
 #, python-format
 msgid "Contains the data, %(num)d task, and instructions."
 msgid_plural "Contains the data, %(num)d tasks, and instructions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/templates/pelajaran.html:92
+#: app/templates/pelajaran.html:93
 #, python-format
 msgid "Download %(nama)s"
 msgstr ""
 
-#: app/templates/pelajaran.html:93
+#: app/templates/pelajaran.html:94
 msgid "Work in Excel"
 msgstr ""
 
-#: app/templates/pelajaran.html:93
+#: app/templates/pelajaran.html:94
 msgid "Open it in Excel 365 or Excel for the web (free with a Microsoft account). Write formulas in the yellow cells, then save."
 msgstr ""
 
-#: app/templates/pelajaran.html:94
+#: app/templates/pelajaran.html:95
 msgid "Upload"
 msgstr ""
 
-#: app/templates/pelajaran.html:94
+#: app/templates/pelajaran.html:95
 msgid "Your answers are graded automatically in seconds."
 msgstr ""
 
-#: app/templates/pelajaran.html:100
+#: app/templates/pelajaran.html:101
 msgid "Choose your answer file (.xlsx)"
 msgstr ""
 
-#: app/templates/pelajaran.html:101
+#: app/templates/pelajaran.html:102
 msgid "Max. 5 MB. The file isn't kept after grading."
 msgstr ""
 
-#: app/templates/pelajaran.html:104
+#: app/templates/pelajaran.html:105
 msgid "Grade my answers"
 msgstr ""
 
-#: app/templates/pelajaran.html:106
+#: app/templates/pelajaran.html:107
 msgid "Your progress is saved in this browser."
 msgstr ""
 
-#: app/templates/pelajaran.html:107 app/templates/pelajaran.html:126
+#: app/templates/pelajaran.html:108 app/templates/pelajaran.html:127
 #, python-format
 msgid "<a href=\"%(url)s\">Sign in</a> to save your progress."
 msgstr ""
 
-#: app/templates/pelajaran.html:111
+#: app/templates/pelajaran.html:112
 msgid "The file can't be graded."
 msgstr ""
 
-#: app/templates/pelajaran.html:116
+#: app/templates/pelajaran.html:117
 msgid "All tasks correct. This station is done."
 msgstr ""
 
-#: app/templates/pelajaran.html:116
+#: app/templates/pelajaran.html:117
 msgid "tasks correct. Fix the rest, then upload again."
 msgstr ""
 
-#: app/templates/pelajaran.html:121
+#: app/templates/pelajaran.html:122
 msgid "Passed"
 msgstr ""
 
-#: app/templates/pelajaran.html:121
+#: app/templates/pelajaran.html:122
 msgid "Not yet"
 msgstr ""
 
-#: app/templates/pelajaran.html:126
+#: app/templates/pelajaran.html:127
 msgid "This result wasn't saved."
 msgstr ""
 
-#: app/templates/pelajaran.html:131
+#: app/templates/pelajaran.html:132
 msgid "Thanks, we've received your report."
 msgstr ""
 
-#: app/templates/pelajaran.html:131
+#: app/templates/pelajaran.html:132
 msgid "We'll look into it to improve the grading."
 msgstr ""
 
-#: app/templates/pelajaran.html:134
+#: app/templates/pelajaran.html:135
 msgid "Does the grade look wrong? Report it"
 msgstr ""
 
-#: app/templates/pelajaran.html:139
+#: app/templates/pelajaran.html:140
 msgid "What's wrong?"
 msgstr ""
 
-#: app/templates/pelajaran.html:140
+#: app/templates/pelajaran.html:141
 msgid "E.g. I'm sure task 2 is right, my formula is =FILTER(...)"
 msgstr ""
 
-#: app/templates/pelajaran.html:141
+#: app/templates/pelajaran.html:142
 msgid "Attach your answer file"
 msgstr ""
 
-#: app/templates/pelajaran.html:141
+#: app/templates/pelajaran.html:142
 msgid "(optional, very helpful)"
 msgstr ""
 
-#: app/templates/pelajaran.html:143
+#: app/templates/pelajaran.html:144
 msgid "Choose the file you uploaded again. If you attach it, we keep it so the team can check the grading. Before it's stored, the author name and folder location in the file properties are removed. The file is deleted automatically after 90 days and only opened by our team."
 msgstr ""
 
-#: app/templates/pelajaran.html:145
+#: app/templates/pelajaran.html:146
 msgid "(optional, if you'd like a reply)"
 msgstr ""
 
-#: app/templates/pelajaran.html:148
+#: app/templates/pelajaran.html:149
 msgid "Send report"
+msgstr ""
+
+#: app/templates/pelajaran.html:156
+msgid "How clear was this lesson?"
+msgstr ""
+
+#: app/templates/pelajaran.html:158
+msgid "Thanks for your feedback."
+msgstr ""
+
+#: app/templates/pelajaran.html:158
+msgid "It helps us make the lessons clearer."
+msgstr ""
+
+#: app/templates/pelajaran.html:164
+msgid "Rating from 1 (confusing) to 5 (very clear)"
+msgstr ""
+
+#: app/templates/pelajaran.html:170
+msgid "Confusing"
+msgstr ""
+
+#: app/templates/pelajaran.html:170
+msgid "Very clear"
+msgstr ""
+
+#: app/templates/pelajaran.html:172
+msgid "What was confusing or missing?"
+msgstr ""
+
+#: app/templates/pelajaran.html:172
+msgid "(optional)"
+msgstr ""
+
+#: app/templates/pelajaran.html:174
+msgid "Our team reads every comment. Please don't include personal details such as your name or email."
+msgstr ""
+
+#: app/templates/pelajaran.html:175
+msgid "Send feedback"
 msgstr ""
 
 #: app/templates/pro.html:6

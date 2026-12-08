@@ -45,7 +45,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Persiapan deploy (Docker, Caddy, pengaman produksi, cadangan) | 1 | [specs/deploy.md](specs/deploy.md) | Selesai; image belum dibangun dengan Docker sungguhan |
 | Produksi di Cloudflare (Containers + D1 + R2) | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Kode selesai; domain learnexcel.vvizh.com; Hidup di https://learnexcel.vvizh.com (2026-12-08) |
 | Progres anonim per browser (akun email ditunda) | 1 | [specs/progres-anonim.md](specs/progres-anonim.md) | Selesai |
-| Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Sudah deploy; uji dengan pengguna belum mulai |
+| Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md), [specs/uji-pengguna.md](specs/uji-pengguna.md) | Sudah deploy; umpan balik pelajaran dan laporan per pelajaran di `/admin/metrik` siap; uji dengan pengguna belum mulai |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
 | Pelajaran LET & LAMBDA (modul Rumus lanjutan) | 1 | [specs/pelajaran-let-lambda.md](specs/pelajaran-let-lambda.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |

@@ -5,8 +5,37 @@
   <h1>Metrik</h1>
   <p><a href="/admin/laporan">Laporan nilai salah →</a></p>
   <p>Pengguna: <b>{{ tot.pengguna }}</b> · Daftar tunggu: <b>{{ tot.daftar_tunggu }}</b></p>
+
+  <h2>Per pelajaran</h2>
+  <p>Untuk uji pengguna (<code>docs/specs/uji-pengguna.md</code>). "Berhenti setelah kartu N": pengguna yang belum menyelesaikan kartu, menurut kartu terjauh yang dicapai. "Soal paling sering gagal" dihitung dari 500 unggahan terakhir. Kejelasan memakai nilai terakhir setiap pengguna (1–5).</p>
+  <div class="tabel-gulir">
+  <table class="tabel metrik-pelajaran">
+    <tr><th>Pelajaran</th><th>Mulai kartu</th><th>Selesai kartu</th><th>Paling sering berhenti</th><th>Mengunggah</th><th>Lulus semua</th><th>Soal paling sering gagal</th><th>Kejelasan</th></tr>
+    {% for r in pelajaran %}
+    <tr>
+      <td>{{ r.judul }}<br><span class="muted small">{{ r.id }} · {{ r.jumlah_kartu }} kartu</span></td>
+      <td>{{ r.mulai }}</td>
+      <td>{{ r.selesai }}</td>
+      <td>{% for s, n in r.berhenti %}setelah kartu {{ s }} ({{ n }} orang){% if not loop.last %}<br>{% endif %}{% else %}<span class="muted">—</span>{% endfor %}</td>
+      <td>{{ r.unggah }}</td>
+      <td>{{ r.lulus }}</td>
+      <td>{% if r.sulit %}Soal {{ r.sulit.soal }} · {{ r.sulit.persen }}% gagal dari {{ r.sulit.dari }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{% if r.kejelasan is not none %}{{ r.kejelasan }} <span class="muted small">({{ r.n_nilai }})</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+
+  <h2>Komentar terbaru</h2>
+  <table class="tabel laporan-admin">
+    <tr><th>Waktu</th><th>Pelajaran</th><th>Nilai</th><th>Komentar</th></tr>
+    {% for k in komentar %}<tr><td class="waktu" data-t="{{ k.waktu }}"></td><td>{{ k.pelajaran }}</td><td>{{ k.nilai }}</td><td class="komentar">{{ k.komentar }}</td></tr>
+    {% else %}<tr><td colspan="4">Belum ada komentar.</td></tr>{% endfor %}
+  </table>
+
+  <h2>Peristiwa</h2>
   <table class="tabel">
-    <tr><th>Peristiwa</th><th>Jumlah</th><th>Pengguna unik (login)</th></tr>
+    <tr><th>Peristiwa</th><th>Jumlah</th><th>Pengguna unik</th></tr>
     {% for r in per %}<tr><td>{{ r.nama }}</td><td>{{ r.n }}</td><td>{{ r.orang }}</td></tr>{% endfor %}
   </table>
 
@@ -19,3 +48,4 @@
   </table>
 </div>
 {% endblock %}
+{% block scripts %}<script>document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString("id-ID"));</script>{% endblock %}

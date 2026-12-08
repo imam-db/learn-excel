@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Persiapan uji pengguna: formulir umpan balik kejelasan (1–5 + komentar) di akhir setiap pelajaran; `/admin/metrik` menampilkan per pelajaran titik berhenti di kartu, soal paling sering gagal, dan kejelasan | [uji-pengguna](docs/specs/uji-pengguna.md), [ADR 0014](docs/adr/0014-umpan-balik-sebagai-peristiwa.md) |
 | 2026-12-09 | — | Daftar uji proyek di Excel 365 sungguhan (`docs/uji-excel.md`) untuk LET & LAMBDA, TEXTSPLIT, VSTACK, dan GROUPBY & PIVOTBY, dibuat otomatis dari rumus acuan tes | [roadmap](docs/roadmap.md) |
 | 2026-12-09 | — | Pelajaran GROUPBY & PIVOTBY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Rumus lanjutan; GROUPBY, PIVOTBY, dan nama fungsi sebagai LAMBDA (`SUM`) di mesin rumus; penilai menyamakan sel kosong dengan teks kosong | [pelajaran-groupby](docs/specs/pelajaran-groupby.md) |
 | 2026-12-09 | — | Pelajaran VSTACK, HSTACK & CHOOSECOLS (16 kartu + proyek 4 soal, en dan id), pelajaran ke-6 Dynamic arrays; referensi VSTACK, HSTACK, CHOOSECOLS, TAKE, DROP menaut ke pelajaran ini | [pelajaran-vstack](docs/specs/pelajaran-vstack.md) |
@@ -50,6 +51,14 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Persiapan uji pengguna
+
+### Ditambah
+- Bagian **"How clear was this lesson?"** di akhir setiap halaman pelajaran: skala 1–5 dan komentar opsional (≤ 500 karakter), dengan pengingat agar tidak menulis data pribadi. Formulir HTML biasa (`POST /learn/{modul}/{slug}/feedback`, CSRF, 10 kiriman per IP per jam), berfungsi tanpa JavaScript. Kartu "All cards done" menautkan ke bagian ini.
+- Umpan balik disimpan sebagai peristiwa `umpan_balik` (ADR 0014), tanpa tabel atau migrasi D1 baru, diikat ke pengguna anonim yang sama dengan progres.
+- `/admin/metrik`: tabel **Per pelajaran** (mulai dan selesai kartu, tiga titik berhenti terbanyak, pengguna yang mengunggah dan lulus semua, soal paling sering gagal dari 500 unggahan terakhir, rata-rata kejelasan dari kiriman terakhir tiap pengguna) dan **Komentar terbaru** (50 terakhir).
+- ADR 0014 dan spesifikasi `docs/specs/uji-pengguna.md`. Tes formulir, validasi, dan laporan admin.
 
 ## 2026-12-09 — Daftar uji Excel 365 sungguhan
 

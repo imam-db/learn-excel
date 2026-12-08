@@ -76,6 +76,7 @@
         <div class="selesai-ikon" aria-hidden="true"></div>
         <h2>{{ _("All cards done") }}</h2>
         <p class="muted">{{ _("One more step: prove it in real Excel with a %(n)s-task project.", n=p.jumlah_soal) }}</p>
+        <p class="small"><a href="#umpan-balik">{{ _("Tell us how clear this lesson was") }}</a></p>
         <div class="k-aksi">
           <button type="button" class="btn k-ulang">{{ _("Repeat the cards") }}</button>
           <span class="sp"></span>
@@ -148,6 +149,31 @@
             <button class="btn" type="submit">{{ _("Send report") }}</button>
           </form>
         </details>
+      {% endif %}
+    </section>
+
+    <section class="umpan" id="umpan-balik" aria-labelledby="judulUmpan">
+      <h2 id="judulUmpan">{{ _("How clear was this lesson?") }}</h2>
+      {% if umpan_terkirim %}
+        <div class="fb ok show" role="status"><b>{{ _("Thanks for your feedback.") }}</b> {{ _("It helps us make the lessons clearer.") }}</div>
+      {% else %}
+        <form method="post" action="{{ tautan('/learn/' ~ p.modul ~ '/' ~ p.slug ~ '/feedback') }}#umpan-balik">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          {% if galat_umpan %}<div class="fb bad show" role="alert">{{ galat_umpan }}</div>{% endif %}
+          <fieldset class="skala">
+            <legend class="sr">{{ _("Rating from 1 (confusing) to 5 (very clear)") }}</legend>
+            <div class="skala-pilih">
+              {% for n in range(1, 6) %}
+              <label><input type="radio" name="nilai" value="{{ n }}" required><span>{{ n }}</span></label>
+              {% endfor %}
+            </div>
+            <div class="skala-ujung muted small" aria-hidden="true"><span>{{ _("Confusing") }}</span><span>{{ _("Very clear") }}</span></div>
+          </fieldset>
+          <label for="komentarUmpan">{{ _("What was confusing or missing?") }} <span class="muted">{{ _("(optional)") }}</span></label>
+          <textarea id="komentarUmpan" name="komentar" rows="3" maxlength="500">{{ komentar_umpan or '' }}</textarea>
+          <p class="muted small">{{ _("Our team reads every comment. Please don't include personal details such as your name or email.") }}</p>
+          <button class="btn" type="submit">{{ _("Send feedback") }}</button>
+        </form>
       {% endif %}
     </section>
   </article>

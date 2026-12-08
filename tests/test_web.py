@@ -655,3 +655,75 @@ def test_head_tidak_mencatat_klik_pro_dan_tidak_memakai_token_masuk(client):
     tautan = masuk(client)
     assert client.head(tautan, follow_redirects=False).status_code == 405
     assert client.get(tautan, follow_redirects=False).status_code in (302, 303)
+
+
+# ---------------- umpan balik & laporan uji pengguna (docs/specs/uji-pengguna.md, ADR 0014) ----------------
+
+def kirim_umpan(c, data: dict, dengan_csrf=True):
+    token = csrf(c, PEL)
+    return c.post(f"{PEL}/feedback", data={**({"csrf": token} if dengan_csrf else {}), **data})
+
+
+def umpan_tersimpan():
+    import json
+    from app.db import db
+    with db() as c:
+        return [(r["pengguna_id"], json.loads(r["data"]))
+                for r in c.execute("select pengguna_id, data from peristiwa where nama = 'umpan_balik' order by id").fetchall()]
+
+
+def test_formulir_umpan_balik_tampil(anon):
+    r = anon.get(PEL)
+    assert 'id="umpan-balik"' in r.text and f'action="{PEL}/feedback#umpan-balik"' in r.text
+    assert r.text.count('name="nilai"') == 5
+    assert 'href="#umpan-balik"' in r.text  # tautan dari kartu "selesai"
+
+
+def test_umpan_balik_tersimpan_sebagai_peristiwa(anon):
+    r = kirim_umpan(anon, {"nilai": "4", "komentar": "  Kartu 3 membingungkan " + "x" * 600})
+    assert r.status_code == 200 and "fb ok show" in r.text
+    assert f'action="{PEL}/feedback' not in r.text  # formulir diganti ucapan terima kasih
+    assert anon.cookies.get("sesi")  # pengirim baru jadi pengguna anonim, sama seperti progres
+    [(uid, data)] = umpan_tersimpan()
+    assert uid is not None and data["pelajaran"] == "dynamic-arrays/filter" and data["nilai"] == 4
+    assert data["komentar"].startswith("Kartu 3 membingungkan") and len(data["komentar"]) == 500
+    kirim_umpan(anon, {"nilai": "5"})
+    assert "komentar" not in umpan_tersimpan()[1][1]
+
+
+def test_umpan_balik_tidak_valid_ditolak(anon):
+    assert kirim_umpan(anon, {"nilai": "3"}, dengan_csrf=False).status_code == 403
+    for nilai in ("", "0", "6", "lima"):
+        r = kirim_umpan(anon, {"nilai": nilai, "komentar": "tetap ada"})
+        assert r.status_code == 400 and 'role="alert"' in r.text and ">tetap ada</textarea>" in r.text, nilai
+    assert umpan_tersimpan() == []
+    r = anon.get(f"{PEL}/feedback", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].endswith(f"{PEL}#umpan-balik")
+
+
+def test_admin_metrik_per_pelajaran(client):
+    import json
+    from app import konten
+    from app.db import catat, db
+    n = konten.isi_pelajaran("dynamic-arrays", "filter")["jumlah_kartu"]
+    pid = "dynamic-arrays/filter"
+    with db() as c:
+        uid = [c.execute("insert into pengguna(email, dibuat) values (null, 0)").lastrowid for _ in range(4)]
+        for u, sampai in zip(uid, (3, 3, 5, n)):
+            c.execute("insert into kartu_progres values (?,?,?,0)", (u, pid, sampai))
+        for u, lulus in ((uid[0], [True, False, True, True]), (uid[1], [False, False, True, True]),
+                         (uid[2], [True, True, True, True])):
+            detail = json.dumps({"skor": "x", "soal": [{"lembar": f"Soal{i}", "lulus": x} for i, x in enumerate(lulus, 1)]})
+            c.execute("insert into percobaan(pengguna_id, pelajaran, skor, lulus_semua, detail, waktu) values (?,?,?,?,?,0)",
+                      (u, pid, "x", int(all(lulus)), detail))
+        catat(c, "umpan_balik", uid[0], pelajaran=pid, nilai=2)
+        catat(c, "umpan_balik", uid[0], pelajaran=pid, nilai=4)  # kiriman terakhir yang dipakai
+        catat(c, "umpan_balik", uid[1], pelajaran=pid, nilai=5, komentar="Contoh <b>FILTER</b> jelas")
+    client.get(masuk(client, "admin@contoh.com"))
+    r = client.get("/admin/metrik")
+    assert r.status_code == 200
+    baris = re.search(r"<td>FILTER<br>.*?</tr>", r.text, re.S).group(0)
+    sel = [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<td>(.*?)</td>", baris, re.S)]
+    assert sel[1:] == ["4", "1", "setelah kartu 3 (2 orang)setelah kartu 5 (1 orang)", "3", "1",
+                       "Soal 2 · 67% gagal dari 3", "4.5 (2)"]
+    assert "Contoh &lt;b&gt;FILTER&lt;/b&gt; jelas" in r.text  # komentar di-escape
