@@ -134,7 +134,7 @@ Butuh Docker Desktop (atau mesin kompatibel Docker) yang menyala. Langkahnya sam
 - [ ] Tes Worker otomatis untuk kontrak `/query` dan penolakan kunci R2. Belum dibuat; kontraknya sekarang diuji lewat tiruan Python.
 - [ ] Worker dan kontainer berjalan di lingkungan pratinjau dengan D1, R2, dan Email Service sungguhan.
 - [ ] Data tetap ada setelah instance dihentikan paksa lalu dibangunkan.
-- [x] Uji asap di domain produksi: 13/15 pada deploy pertama; dua kegagalan (pengalihan http, pola skor di skrip) diperbaiki.
+- [x] Uji asap di domain produksi: 13/15 pada deploy pertama; dua kegagalan (pengalihan http, pola skor di skrip) diperbaiki; 15/15 setelah build `9bad4e1e`.
 - [ ] `deploy.md`, roadmap, CHANGELOG, dan README diperbarui.
 
 ## Yang dikerjakan pemilik (bukan Claude)

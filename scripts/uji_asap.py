@@ -72,7 +72,8 @@ def main(base: str) -> int:
 
     if base.startswith("https://"):
         try:
-            urllib.request.build_opener(TanpaAlih).open("http://" + base[len("https://"):] + "/", timeout=30)
+            urllib.request.build_opener(TanpaAlih).open(urllib.request.Request(
+                "http://" + base[len("https://"):] + "/", headers={"User-Agent": "uji-asap"}), timeout=30)
             cek(False, "http:// dialihkan ke https://")
         except urllib.error.HTTPError as e:
             cek(e.code in (301, 302, 307, 308) and (e.headers.get("Location") or "").startswith("https://"),
