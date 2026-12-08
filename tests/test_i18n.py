@@ -159,6 +159,17 @@ def test_referensi_sama_antarbahasa():
     assert len(set(peta_kategori.values())) == len(peta_kategori)
 
 
+def test_tautan_pelajaran_referensi_menuju_pelajaran_yang_ada():
+    """`pelajaran:` di referensi (<id modul>/<id pelajaran>) harus menuju pelajaran yang tersedia."""
+    from app import konten
+    fungsi = yaml.safe_load((AKAR / "content" / "referensi" / "en" / "fungsi.yaml").read_text(encoding="utf-8"))["fungsi"]
+    tautan = {f["nama"]: f["pelajaran"] for f in fungsi if f.get("pelajaran")}
+    assert {"FILTER", "XLOOKUP", "TEXTSPLIT", "LAMBDA"} <= set(tautan)
+    for nama, t in tautan.items():
+        p = konten.cari_pelajaran(*t.split("/"))
+        assert p and p["tersedia"], f"{nama}: {t}"
+
+
 def test_bahasa_tidak_dikenal_404(web):
     assert web.get("/fr/learn").status_code == 404
 

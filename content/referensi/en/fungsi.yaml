@@ -1,6 +1,7 @@
 # Excel 365 function reference. Examples use the "," separator (English regional settings).
 # Example data: the sales table A1:D11 (Product, Region, Sales, Month) from the FILTER lesson.
 # Fields: nama, kategori, ringkas, sintaks, argumen [[name, meaning]], contoh [{rumus, hasil}], catatan, pelajaran, terkait.
+# pelajaran: <module id>/<lesson id> (fixed IDs from content/kurikulum.yaml, not URL slugs).
 fungsi:
   # ---------------- Dynamic arrays ----------------
   - nama: FILTER
@@ -31,6 +32,7 @@ fungsi:
     contoh:
       - rumus: "=SORT(A2:D11, 3, -1)"
         hasil: The table sorted from the largest sale.
+    pelajaran: dynamic-arrays/sort
     terkait: [SORTBY, FILTER, TAKE]
 
   - nama: SORTBY
@@ -44,6 +46,7 @@ fungsi:
     contoh:
       - rumus: "=SORTBY(A2:D11, B2:B11, 1, C2:C11, -1)"
         hasil: Sorted by region, then by the largest sale within each region.
+    pelajaran: dynamic-arrays/sort
     terkait: [SORT, FILTER]
 
   - nama: UNIQUE
@@ -59,6 +62,7 @@ fungsi:
         hasil: "The list of regions: Northeast, Midwest, West."
       - rumus: "=SORT(UNIQUE(A2:A11))"
         hasil: The unique products, sorted A to Z.
+    pelajaran: dynamic-arrays/unique
     terkait: [SORT, FILTER, GROUPBY]
 
   - nama: SEQUENCE
@@ -75,6 +79,7 @@ fungsi:
         hasil: The numbers 1 to 10 going down, handy for row numbers.
       - rumus: '=TEXT(DATE(2026, SEQUENCE(12), 1), "mmmm")'
         hasil: The names of the 12 months.
+    pelajaran: dynamic-arrays/sequence
     terkait: [RANDARRAY, EXPAND]
 
   - nama: RANDARRAY
@@ -108,6 +113,7 @@ fungsi:
         hasil: Sales from the first Wild Honey row.
       - rumus: '=XLOOKUP("Wild Honey", A2:A11, C2:C11, , 0, -1)'
         hasil: Searches from the bottom, so it returns the last match.
+    pelajaran: fondasi-365/xlookup
     terkait: [XMATCH, FILTER, CHOOSECOLS]
 
   - nama: XMATCH
@@ -288,6 +294,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTSPLIT("Alex Parker, Chicago", ", ")'
         hasil: "Two cells: Alex Parker | Chicago."
+    pelajaran: fondasi-365/textsplit
     terkait: [TEXTBEFORE, TEXTAFTER, TEXTJOIN]
 
   - nama: TEXTBEFORE
@@ -302,6 +309,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTBEFORE("alex@example.com", "@")'
         hasil: alex
+    pelajaran: fondasi-365/textsplit
     terkait: [TEXTAFTER, TEXTSPLIT]
 
   - nama: TEXTAFTER
@@ -315,6 +323,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTAFTER("INV/2026/0123", "/", -1)'
         hasil: "0123 (the part after the last slash)."
+    pelajaran: fondasi-365/textsplit
     terkait: [TEXTBEFORE, TEXTSPLIT]
 
   - nama: TEXTJOIN
@@ -328,6 +337,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTJOIN(", ", TRUE, UNIQUE(B2:B11))'
         hasil: "Northeast, Midwest, West"
+    pelajaran: fondasi-365/textjoin
     terkait: [TEXTSPLIT, CONCAT]
 
   - nama: CONCAT
@@ -339,6 +349,7 @@ fungsi:
     contoh:
       - rumus: '=CONCAT(A2, " - ", B2)'
         hasil: Arabica Coffee - Northeast
+    pelajaran: fondasi-365/textjoin
     terkait: [TEXTJOIN]
 
   - nama: REGEXTEST
@@ -393,6 +404,7 @@ fungsi:
     contoh:
       - rumus: '=IFS(C2>=7000, "High", C2>=4000, "Medium", TRUE, "Low")'
         hasil: A sales category. The TRUE at the end works as "anything else".
+    pelajaran: fondasi-365/ifs-switch
     terkait: [SWITCH, LET]
 
   - nama: SWITCH
@@ -406,6 +418,7 @@ fungsi:
     contoh:
       - rumus: '=SWITCH(D2, "Jan", "Q1", "Feb", "Q1", "Mar", "Q1", "Other")'
         hasil: Turns a month into a quarter.
+    pelajaran: fondasi-365/ifs-switch
     terkait: [IFS, XLOOKUP]
 
   - nama: LET
@@ -419,6 +432,7 @@ fungsi:
     contoh:
       - rumus: '=LET(ne, FILTER(A2:D11, B2:B11="Northeast"), SORT(ne, 3, -1))'
         hasil: The FILTER result is named ne, then sorted.
+    pelajaran: rumus-lanjutan/let-lambda
     terkait: [LAMBDA, FILTER]
 
   - nama: LAMBDA
@@ -432,6 +446,7 @@ fungsi:
       - rumus: "=LAMBDA(price, price*1.1)(C2)"
         hasil: "The price including 10% sales tax. Save it in Name Manager, e.g. as PlusTax, then use =PlusTax(C2)."
     catatan: "The example uses a decimal point (1.1). In regional settings with a decimal comma, such as Indonesian, write 1,1 and separate arguments with ;."
+    pelajaran: rumus-lanjutan/let-lambda
     terkait: [LET, MAP, BYROW, REDUCE]
 
   - nama: MAP
@@ -444,6 +459,7 @@ fungsi:
     contoh:
       - rumus: '=MAP(C2:C11, LAMBDA(x, IF(x>5000, "Target", "-")))'
         hasil: A Target marker for every sale above 5,000.
+    pelajaran: rumus-lanjutan/let-lambda
     terkait: [LAMBDA, BYROW, REDUCE]
 
   - nama: BYROW

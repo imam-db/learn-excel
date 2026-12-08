@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Referensi fungsi menautkan 16 fungsi ke pelajarannya (sebelumnya hanya FILTER) | [web-mvp](docs/specs/web-mvp.md) |
 | 2026-12-09 | — | Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER (16 kartu + proyek 4 soal, en dan id), pelajaran ke-5 Fondasi 365; ketiga fungsi di mesin rumus; lembar mini bergeser ke sel hasil | [pelajaran-textsplit](docs/specs/pelajaran-textsplit.md) |
 | 2026-12-09 | — | Permintaan HEAD dijawab seperti GET tanpa badan (sebelumnya 405 di semua halaman), kecuali tautan masuk sekali pakai | [deploy](docs/specs/deploy.md) |
 | 2026-12-09 | — | Pelajaran LET & LAMBDA (16 kartu + proyek 4 soal, en dan id) di modul baru Rumus lanjutan; LET, LAMBDA, MAP, AND, OR di mesin rumus; penilai menerima LAMBDA dari Name Manager | [pelajaran-let-lambda](docs/specs/pelajaran-let-lambda.md) |
@@ -46,6 +47,12 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Referensi fungsi menautkan ke pelajaran
+
+### Diubah
+- Halaman referensi fungsi menampilkan kartu "Go deeper / Pelajari lebih dalam" untuk setiap fungsi yang punya pelajaran. Sebelumnya hanya FILTER. Sekarang ada 16 fungsi: FILTER, SORT, SORTBY, UNIQUE, SEQUENCE, XLOOKUP, TEXTSPLIT, TEXTBEFORE, TEXTAFTER, TEXTJOIN, CONCAT, IFS, SWITCH, LET, LAMBDA, dan MAP, di kedua bahasa. Tautan memakai ID tetap `<id modul>/<id pelajaran>`, jadi tetap benar bila slug URL berganti.
+- Tes: setiap tautan pelajaran di referensi menuju pelajaran yang tersedia.
 
 ## 2026-12-09 — Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER
 

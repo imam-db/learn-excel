@@ -1,6 +1,7 @@
 # Referensi fungsi Excel 365. Contoh memakai pemisah ";" (pengaturan wilayah Indonesia).
 # Data contoh: tabel penjualan A1:D11 (Produk, Wilayah, Penjualan, Bulan) seperti di pelajaran FILTER.
 # Field: nama, kategori, ringkas, sintaks, argumen [[nama, arti]], contoh [{rumus, hasil}], catatan, pelajaran, terkait.
+# pelajaran: <id modul>/<id pelajaran> (ID tetap dari content/kurikulum.yaml, bukan slug URL).
 fungsi:
   # ---------------- Dynamic arrays ----------------
   - nama: FILTER
@@ -31,6 +32,7 @@ fungsi:
     contoh:
       - rumus: "=SORT(A2:D11; 3; -1)"
         hasil: Tabel diurutkan dari penjualan terbesar.
+    pelajaran: dynamic-arrays/sort
     terkait: [SORTBY, FILTER, TAKE]
 
   - nama: SORTBY
@@ -44,6 +46,7 @@ fungsi:
     contoh:
       - rumus: "=SORTBY(A2:D11; B2:B11; 1; C2:C11; -1)"
         hasil: Urut per wilayah, lalu penjualan terbesar di tiap wilayah.
+    pelajaran: dynamic-arrays/sort
     terkait: [SORT, FILTER]
 
   - nama: UNIQUE
@@ -59,6 +62,7 @@ fungsi:
         hasil: "Daftar wilayah: Jawa Barat, Jawa Timur, Bali."
       - rumus: "=SORT(UNIQUE(A2:A11))"
         hasil: Daftar produk unik, urut abjad.
+    pelajaran: dynamic-arrays/unique
     terkait: [SORT, FILTER, GROUPBY]
 
   - nama: SEQUENCE
@@ -75,6 +79,7 @@ fungsi:
         hasil: Angka 1 sampai 10 ke bawah, cocok untuk nomor urut.
       - rumus: '=TEXT(DATE(2026; SEQUENCE(12); 1); "mmmm")'
         hasil: Nama 12 bulan.
+    pelajaran: dynamic-arrays/sequence
     terkait: [RANDARRAY, EXPAND]
 
   - nama: RANDARRAY
@@ -108,6 +113,7 @@ fungsi:
         hasil: Penjualan baris Madu Hutan pertama.
       - rumus: '=XLOOKUP("Madu Hutan"; A2:A11; C2:C11; ; 0; -1)'
         hasil: Mencari dari bawah, jadi mengambil kemunculan terakhir.
+    pelajaran: fondasi-365/xlookup
     terkait: [XMATCH, FILTER, CHOOSECOLS]
 
   - nama: XMATCH
@@ -288,6 +294,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTSPLIT("Budi Santoso, Jakarta"; ", ")'
         hasil: "Dua sel: Budi Santoso | Jakarta."
+    pelajaran: fondasi-365/textsplit
     terkait: [TEXTBEFORE, TEXTAFTER, TEXTJOIN]
 
   - nama: TEXTBEFORE
@@ -302,6 +309,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTBEFORE("budi@contoh.co.id"; "@")'
         hasil: budi
+    pelajaran: fondasi-365/textsplit
     terkait: [TEXTAFTER, TEXTSPLIT]
 
   - nama: TEXTAFTER
@@ -315,6 +323,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTAFTER("INV/2026/0123"; "/"; -1)'
         hasil: "0123 (bagian setelah garis miring terakhir)."
+    pelajaran: fondasi-365/textsplit
     terkait: [TEXTBEFORE, TEXTSPLIT]
 
   - nama: TEXTJOIN
@@ -328,6 +337,7 @@ fungsi:
     contoh:
       - rumus: '=TEXTJOIN(", "; TRUE; UNIQUE(B2:B11))'
         hasil: "Jawa Barat, Jawa Timur, Bali"
+    pelajaran: fondasi-365/textjoin
     terkait: [TEXTSPLIT, CONCAT]
 
   - nama: CONCAT
@@ -339,6 +349,7 @@ fungsi:
     contoh:
       - rumus: '=CONCAT(A2; " - "; B2)'
         hasil: Kopi Arabika - Jawa Barat
+    pelajaran: fondasi-365/textjoin
     terkait: [TEXTJOIN]
 
   - nama: REGEXTEST
@@ -393,6 +404,7 @@ fungsi:
     contoh:
       - rumus: '=IFS(C2>=7000000; "Tinggi"; C2>=4000000; "Sedang"; TRUE; "Rendah")'
         hasil: Kategori penjualan. TRUE di akhir berfungsi sebagai "selain itu".
+    pelajaran: fondasi-365/ifs-switch
     terkait: [SWITCH, LET]
 
   - nama: SWITCH
@@ -406,6 +418,7 @@ fungsi:
     contoh:
       - rumus: '=SWITCH(D2; "Jan"; "Q1"; "Feb"; "Q1"; "Mar"; "Q1"; "Lainnya")'
         hasil: Mengubah bulan menjadi kuartal.
+    pelajaran: fondasi-365/ifs-switch
     terkait: [IFS, XLOOKUP]
 
   - nama: LET
@@ -419,6 +432,7 @@ fungsi:
     contoh:
       - rumus: '=LET(jb; FILTER(A2:D11; B2:B11="Jawa Barat"); SORT(jb; 3; -1))'
         hasil: Hasil FILTER diberi nama jb, lalu diurutkan.
+    pelajaran: rumus-lanjutan/let-lambda
     terkait: [LAMBDA, FILTER]
 
   - nama: LAMBDA
@@ -432,6 +446,7 @@ fungsi:
       - rumus: "=LAMBDA(harga; harga*1,11)(C2)"
         hasil: "Harga termasuk PPN 11%. Simpan di Name Manager, mis. dengan nama PlusPPN, lalu pakai =PlusPPN(C2)."
     catatan: "Contoh memakai koma desimal (1,11) sesuai pengaturan Indonesia; di pengaturan Inggris tulis 1.11."
+    pelajaran: rumus-lanjutan/let-lambda
     terkait: [LET, MAP, BYROW, REDUCE]
 
   - nama: MAP
@@ -444,6 +459,7 @@ fungsi:
     contoh:
       - rumus: '=MAP(C2:C11; LAMBDA(x; IF(x>5000000; "Target"; "-")))'
         hasil: Penanda Target untuk setiap penjualan di atas 5 juta.
+    pelajaran: rumus-lanjutan/let-lambda
     terkait: [LAMBDA, BYROW, REDUCE]
 
   - nama: BYROW
