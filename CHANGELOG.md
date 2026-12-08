@@ -34,7 +34,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 ## 2026-12-08 — Deploy pertama
 
-Situs hidup di https://learnexcel.vvizh.com (build Workers Builds `fff5db6b`). Uji asap: 13/15 lolos. Dua yang gagal diperbaiki di sini; setelah build `9bad4e1e` uji asap 15/15 lolos. Pemeriksaan pengalihan http di skrip kini mengirim User-Agent, karena Cloudflare menolak User-Agent bawaan Python dengan 403.
+Situs hidup di https://learnexcel.vvizh.com (build Workers Builds `fff5db6b`). Uji asap: 13/15 lolos. Dua yang gagal diperbaiki di sini; setelah build `9bad4e1e` uji asap 15/15 lolos. Pemeriksaan pengalihan http di skrip kini mengirim User-Agent, karena Cloudflare menolak User-Agent bawaan Python dengan 403. Akses aplikasi GitHub Cloudflare ke repo sudah dibetulkan pemilik supaya push ke `main` memicu build otomatis.
 
 ### Diperbaiki
 - Worker mengalihkan `http://` ke `https://` (301). Pengalihan ditangani Worker, bukan setelan zona, karena domain utama vvizh.com dipakai situs lain.
