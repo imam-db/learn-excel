@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 3 selesai:** referensi 37 fungsi dalam bahasa Inggris; `/en/` kini seluruhnya berbahasa Inggris | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 3:** konten bahasa Inggris untuk ketiga pelajaran Migrasi ke 365 (VLOOKUP → XLOOKUP, rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable); semua pelajaran kini tersedia dalam bahasa Inggris | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 2:** konten bahasa Inggris untuk kelima pelajaran Dynamic arrays (Spill, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE) | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 1:** konten bahasa Inggris untuk keempat pelajaran Fondasi 365 (kartu, file latihan, kunci); kasus global dengan USD | [i18n](docs/specs/i18n.md) |
@@ -38,6 +39,17 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 3 selesai: referensi fungsi dalam bahasa Inggris
+
+Dengan referensi ini, `/en/` tidak lagi menampilkan konten Indonesia di mana pun. Fase 3 selesai dan menunggu tinjauan pemilik; berikutnya fase 4 (bahasa Inggris jadi bawaan).
+
+### Ditambah
+- `content/referensi/en/fungsi.yaml`: 37 fungsi yang sama dengan versi Indonesia, dengan pemisah `,`, contoh memakai data pelajaran FILTER versi Inggris, dan kasus global (nomor telepon gaya AS, pajak penjualan 10% di contoh LAMBDA).
+- Tes `test_referensi_sama_antarbahasa`: kedua versi memuat fungsi yang sama dalam urutan yang sama, kategori yang sepadan satu-satu, tautan `terkait`/`pelajaran` yang sama, jumlah argumen dan contoh yang sama, dan versi Inggris tanpa pemisah `;`.
+
+### Diubah
+- `test_referensi_belum_diterjemahkan_memakai_versi_inggris` menyiapkan sendiri keadaan foldernya (menghapus `id/` di salinan konten), karena `en/` kini sudah ada.
 
 ## 2026-12-08 — i18n fase 3, modul 3: Migrasi ke 365 dalam bahasa Inggris
 

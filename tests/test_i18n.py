@@ -127,11 +127,26 @@ def test_pelajaran_belum_diterjemahkan_memakai_versi_inggris(konten_sementara, w
 
 
 def test_referensi_belum_diterjemahkan_memakai_versi_inggris(konten_sementara, web):
-    ref = konten_sementara / "referensi"
-    (ref / "id").rename(ref / "en")
+    shutil.rmtree(konten_sementara / "referensi" / "id")  # hanya ada versi Inggris
     assert "belum diterjemahkan ke bahasa Indonesia" in web.get("/id/reference").text
     assert "belum diterjemahkan ke bahasa Indonesia" in web.get("/id/reference/FILTER").text
     assert "not been translated" not in web.get("/en/reference").text
+
+
+def test_referensi_sama_antarbahasa():
+    """Versi Inggris dan Indonesia memuat fungsi yang sama, urutan dan kategori yang sepadan, dan tautan yang sama."""
+    def muat(b):
+        return yaml.safe_load((AKAR / "content" / "referensi" / b / "fungsi.yaml").read_text(encoding="utf-8"))["fungsi"]
+    en, idn = muat("en"), muat("id")
+    assert [f["nama"] for f in en] == [f["nama"] for f in idn]
+    peta_kategori = {}
+    for e, i in zip(en, idn):
+        assert peta_kategori.setdefault(i["kategori"], e["kategori"]) == e["kategori"], e["nama"]
+        assert e.get("terkait") == i.get("terkait") and e.get("pelajaran") == i.get("pelajaran"), e["nama"]
+        assert len(e["argumen"]) == len(i["argumen"]) and len(e["contoh"]) == len(i["contoh"]), e["nama"]
+        assert bool(e.get("catatan")) == bool(i.get("catatan")), e["nama"]
+        assert ";" not in e["sintaks"] and all(";" not in c["rumus"] for c in e["contoh"]), e["nama"]
+    assert len(set(peta_kategori.values())) == len(peta_kategori)
 
 
 def test_bahasa_tidak_dikenal_404(web):

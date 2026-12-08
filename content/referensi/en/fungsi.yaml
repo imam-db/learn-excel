@@ -1,0 +1,504 @@
+# Excel 365 function reference. Examples use the "," separator (English regional settings).
+# Example data: the sales table A1:D11 (Product, Region, Sales, Month) from the FILTER lesson.
+# Fields: nama, kategori, ringkas, sintaks, argumen [[name, meaning]], contoh [{rumus, hasil}], catatan, pelajaran, terkait.
+fungsi:
+  # ---------------- Dynamic arrays ----------------
+  - nama: FILTER
+    kategori: Dynamic arrays
+    ringkas: Returns the rows or columns that meet a condition.
+    sintaks: "=FILTER(array, include, [if_empty])"
+    argumen:
+      - [array, The data to filter.]
+      - [include, "A run of TRUE/FALSE as tall (or as wide) as array, e.g. B2:B11=\"West\"."]
+      - ["[if_empty]", "The value to return when nothing matches. Without it the result is #CALC!."]
+    contoh:
+      - rumus: '=FILTER(A2:D11, B2:B11="Northeast")'
+        hasil: Every sales row for the Northeast region.
+      - rumus: '=FILTER(A2:D11, (B2:B11="West")*(C2:C11>5000), "None")'
+        hasil: "West sales above 5,000; * means AND."
+    pelajaran: dynamic-arrays/filter
+    terkait: [SORT, UNIQUE, XLOOKUP, CHOOSECOLS]
+
+  - nama: SORT
+    kategori: Dynamic arrays
+    ringkas: Sorts the contents of a range or array.
+    sintaks: "=SORT(array, [sort_index], [sort_order], [by_col])"
+    argumen:
+      - [array, The data to sort.]
+      - ["[sort_index]", "The number of the column (or row) to sort by. Default 1."]
+      - ["[sort_order]", "1 = ascending (default), -1 = descending."]
+      - ["[by_col]", "TRUE to sort by column. Default FALSE (by row)."]
+    contoh:
+      - rumus: "=SORT(A2:D11, 3, -1)"
+        hasil: The table sorted from the largest sale.
+    terkait: [SORTBY, FILTER, TAKE]
+
+  - nama: SORTBY
+    kategori: Dynamic arrays
+    ringkas: Sorts an array by another range, with one or more keys.
+    sintaks: "=SORTBY(array, by_array1, [sort_order1], [by_array2, sort_order2], …)"
+    argumen:
+      - [array, The data to sort.]
+      - [by_array1, The range to sort by (as tall as array).]
+      - ["[sort_order1]", "1 = ascending, -1 = descending."]
+    contoh:
+      - rumus: "=SORTBY(A2:D11, B2:B11, 1, C2:C11, -1)"
+        hasil: Sorted by region, then by the largest sale within each region.
+    terkait: [SORT, FILTER]
+
+  - nama: UNIQUE
+    kategori: Dynamic arrays
+    ringkas: Returns a list of unique values (no duplicates).
+    sintaks: "=UNIQUE(array, [by_col], [exactly_once])"
+    argumen:
+      - [array, The source data.]
+      - ["[by_col]", "TRUE to compare by column. Default FALSE."]
+      - ["[exactly_once]", "TRUE to return only values that appear exactly once."]
+    contoh:
+      - rumus: "=UNIQUE(B2:B11)"
+        hasil: "The list of regions: Northeast, Midwest, West."
+      - rumus: "=SORT(UNIQUE(A2:A11))"
+        hasil: The unique products, sorted A to Z.
+    terkait: [SORT, FILTER, GROUPBY]
+
+  - nama: SEQUENCE
+    kategori: Dynamic arrays
+    ringkas: Creates a series of numbers.
+    sintaks: "=SEQUENCE(rows, [columns], [start], [step])"
+    argumen:
+      - [rows, The number of rows.]
+      - ["[columns]", The number of columns. Default 1.]
+      - ["[start]", The first number. Default 1.]
+      - ["[step]", The difference between numbers. Default 1.]
+    contoh:
+      - rumus: "=SEQUENCE(10)"
+        hasil: The numbers 1 to 10 going down, handy for row numbers.
+      - rumus: '=TEXT(DATE(2026, SEQUENCE(12), 1), "mmmm")'
+        hasil: The names of the 12 months.
+    terkait: [RANDARRAY, EXPAND]
+
+  - nama: RANDARRAY
+    kategori: Dynamic arrays
+    ringkas: Creates an array of random numbers.
+    sintaks: "=RANDARRAY([rows], [columns], [min], [max], [integer])"
+    argumen:
+      - ["[rows], [columns]", The size of the result. Default 1.]
+      - ["[min], [max]", The range of values. Default 0 to 1.]
+      - ["[integer]", "TRUE for whole numbers."]
+    contoh:
+      - rumus: "=RANDARRAY(5, 1, 1, 100, TRUE)"
+        hasil: 5 random whole numbers between 1 and 100.
+    catatan: The values change every time the sheet recalculates.
+    terkait: [SEQUENCE, SORTBY]
+
+  # ---------------- Lookup & select ----------------
+  - nama: XLOOKUP
+    kategori: Lookup & select
+    ringkas: Looks up a value and returns a result from any column. Replaces VLOOKUP/HLOOKUP.
+    sintaks: "=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])"
+    argumen:
+      - [lookup_value, The value to look for.]
+      - [lookup_array, The range to search.]
+      - [return_array, "The range to return from (it can be left of lookup_array, and can be several columns)."]
+      - ["[if_not_found]", "The value when nothing is found (replaces IFERROR)."]
+      - ["[match_mode]", "0 = exact match (default), -1/1 = next smaller/larger, 2 = wildcard."]
+      - ["[search_mode]", "1 = from the top (default), -1 = from the bottom."]
+    contoh:
+      - rumus: '=XLOOKUP("Wild Honey", A2:A11, C2:C11, "None")'
+        hasil: Sales from the first Wild Honey row.
+      - rumus: '=XLOOKUP("Wild Honey", A2:A11, C2:C11, , 0, -1)'
+        hasil: Searches from the bottom, so it returns the last match.
+    terkait: [XMATCH, FILTER, CHOOSECOLS]
+
+  - nama: XMATCH
+    kategori: Lookup & select
+    ringkas: Returns the position of a value in a range. The modern version of MATCH.
+    sintaks: "=XMATCH(lookup_value, lookup_array, [match_mode], [search_mode])"
+    argumen:
+      - [lookup_value, The value to look for.]
+      - [lookup_array, The range to search.]
+      - ["[match_mode]", "0 = exact match (default), -1/1 = nearest, 2 = wildcard."]
+      - ["[search_mode]", "1 = from the start, -1 = from the end."]
+    contoh:
+      - rumus: '=XMATCH("Sales", A1:D1)'
+        hasil: "3, because Sales is the 3rd column."
+    terkait: [XLOOKUP, CHOOSECOLS]
+
+  - nama: CHOOSECOLS
+    kategori: Lookup & select
+    ringkas: Returns specific columns from an array.
+    sintaks: "=CHOOSECOLS(array, col_num1, [col_num2], …)"
+    argumen:
+      - [array, The source data.]
+      - [col_num1, "The number of a column to return; negative numbers count from the right."]
+    contoh:
+      - rumus: '=CHOOSECOLS(FILTER(A2:D11, B2:B11="West"), 1, 3)'
+        hasil: Only the Product and Sales columns from the FILTER result.
+    terkait: [CHOOSEROWS, TAKE, FILTER]
+
+  - nama: CHOOSEROWS
+    kategori: Lookup & select
+    ringkas: Returns specific rows from an array.
+    sintaks: "=CHOOSEROWS(array, row_num1, [row_num2], …)"
+    argumen:
+      - [array, The source data.]
+      - [row_num1, "The number of a row to return; negative numbers count from the bottom."]
+    contoh:
+      - rumus: "=CHOOSEROWS(A2:D11, 1, -1)"
+        hasil: The first and last rows of the data.
+    terkait: [CHOOSECOLS, TAKE, DROP]
+
+  - nama: TAKE
+    kategori: Lookup & select
+    ringkas: Returns a number of rows or columns from the start or end of an array.
+    sintaks: "=TAKE(array, rows, [columns])"
+    argumen:
+      - [array, The source data.]
+      - [rows, "The number of rows; negative means from the bottom."]
+      - ["[columns]", "The number of columns; negative means from the right."]
+    contoh:
+      - rumus: "=TAKE(SORT(A2:D11, 3, -1), 3)"
+        hasil: The 3 largest sales.
+    terkait: [DROP, SORT, CHOOSEROWS]
+
+  - nama: DROP
+    kategori: Lookup & select
+    ringkas: Removes a number of rows or columns from the start or end of an array.
+    sintaks: "=DROP(array, rows, [columns])"
+    argumen:
+      - [array, The source data.]
+      - [rows, "The number of rows to remove; negative means from the bottom."]
+      - ["[columns]", "The number of columns to remove."]
+    contoh:
+      - rumus: "=DROP(A1:D11, 1)"
+        hasil: The data without the header row.
+    terkait: [TAKE, CHOOSEROWS]
+
+  - nama: TRIMRANGE
+    kategori: Lookup & select
+    ringkas: Removes empty rows and columns at the edges of a range, so the range fits the data.
+    sintaks: "=TRIMRANGE(range, [trim_rows], [trim_cols])"
+    argumen:
+      - [range, The range to trim.]
+      - ["[trim_rows]", "0 = none, 1 = leading blanks, 2 = trailing blanks, 3 = both (default)."]
+      - ["[trim_cols]", Same as trim_rows, for columns.]
+    contoh:
+      - rumus: '=FILTER(TRIMRANGE(A2:D1000), TRIMRANGE(B2:B1000)="West")'
+        hasil: "A large range ready for new data, without carrying the empty rows along."
+    catatan: A new function; make sure your Microsoft 365 has the latest updates.
+    terkait: [FILTER, TAKE, DROP]
+
+  # ---------------- Reshape arrays ----------------
+  - nama: VSTACK
+    kategori: Reshape arrays
+    ringkas: Stacks several arrays vertically (top to bottom).
+    sintaks: "=VSTACK(array1, [array2], …)"
+    argumen:
+      - ["array1, array2, …", "The arrays to stack, in order."]
+    contoh:
+      - rumus: "=VSTACK(Jan!A2:D50, Feb!A2:D50)"
+        hasil: January and February data combined into one table.
+    terkait: [HSTACK, TOCOL]
+
+  - nama: HSTACK
+    kategori: Reshape arrays
+    ringkas: Places several arrays side by side (left to right).
+    sintaks: "=HSTACK(array1, [array2], …)"
+    argumen:
+      - ["array1, array2, …", "The arrays to place side by side, in order."]
+    contoh:
+      - rumus: "=HSTACK(UNIQUE(B2:B11), SUMIFS(C2:C11, B2:B11, UNIQUE(B2:B11)))"
+        hasil: A table of regions with their total sales.
+    terkait: [VSTACK, CHOOSECOLS]
+
+  - nama: TOCOL
+    kategori: Reshape arrays
+    ringkas: Turns an array into a single column.
+    sintaks: "=TOCOL(array, [ignore], [scan_by_column])"
+    argumen:
+      - [array, The source data.]
+      - ["[ignore]", "0 = keep everything, 1 = skip blanks, 2 = skip errors, 3 = both."]
+      - ["[scan_by_column]", "TRUE to read column by column."]
+    contoh:
+      - rumus: "=UNIQUE(TOCOL(F2:H20, 1))"
+        hasil: Every name from several columns as one unique list.
+    terkait: [TOROW, WRAPROWS]
+
+  - nama: TOROW
+    kategori: Reshape arrays
+    ringkas: Turns an array into a single row.
+    sintaks: "=TOROW(array, [ignore], [scan_by_column])"
+    argumen:
+      - [array, The source data.]
+      - ["[ignore]", "0 = keep everything, 1 = skip blanks, 2 = skip errors, 3 = both."]
+    contoh:
+      - rumus: "=TOROW(UNIQUE(B2:B11))"
+        hasil: The list of regions running to the right, handy as column headings.
+    terkait: [TOCOL, WRAPCOLS]
+
+  - nama: WRAPROWS
+    kategori: Reshape arrays
+    ringkas: Wraps a single row or column into several rows of a fixed width.
+    sintaks: "=WRAPROWS(vector, wrap_count, [pad_with])"
+    argumen:
+      - [vector, A single row or column of data.]
+      - [wrap_count, The number of values per row.]
+      - ["[pad_with]", "What to fill leftover cells with. Without it they contain #N/A."]
+    contoh:
+      - rumus: '=WRAPROWS(A2:A13, 3, "")'
+        hasil: 12 names arranged as 4 rows × 3 columns.
+    terkait: [WRAPCOLS, TOCOL]
+
+  - nama: WRAPCOLS
+    kategori: Reshape arrays
+    ringkas: Wraps a single row or column into several columns of a fixed height.
+    sintaks: "=WRAPCOLS(vector, wrap_count, [pad_with])"
+    argumen:
+      - [vector, A single row or column of data.]
+      - [wrap_count, The number of values per column.]
+      - ["[pad_with]", What to fill leftover cells with.]
+    contoh:
+      - rumus: '=WRAPCOLS(A2:A13, 4, "")'
+        hasil: 12 names arranged as 3 columns of 4 names.
+    terkait: [WRAPROWS, TOROW]
+
+  - nama: EXPAND
+    kategori: Reshape arrays
+    ringkas: Expands an array to a given size.
+    sintaks: "=EXPAND(array, rows, [columns], [pad_with])"
+    argumen:
+      - [array, The source data.]
+      - ["rows, [columns]", The final size.]
+      - ["[pad_with]", "What to fill the extra cells with. Without it they contain #N/A."]
+    contoh:
+      - rumus: '=EXPAND(UNIQUE(B2:B11), 5, , "-")'
+        hasil: The list of regions is always 5 rows; the rest is filled with a dash.
+    terkait: [VSTACK, TAKE]
+
+  # ---------------- Text ----------------
+  - nama: TEXTSPLIT
+    kategori: Text
+    ringkas: Splits text into columns or rows at a delimiter.
+    sintaks: "=TEXTSPLIT(text, col_delimiter, [row_delimiter], [ignore_empty], [match_mode], [pad_with])"
+    argumen:
+      - [text, The text to split.]
+      - [col_delimiter, The delimiter between columns.]
+      - ["[row_delimiter]", The delimiter between rows.]
+      - ["[ignore_empty]", "TRUE to skip empty parts."]
+    contoh:
+      - rumus: '=TEXTSPLIT("Alex Parker, Chicago", ", ")'
+        hasil: "Two cells: Alex Parker | Chicago."
+    terkait: [TEXTBEFORE, TEXTAFTER, TEXTJOIN]
+
+  - nama: TEXTBEFORE
+    kategori: Text
+    ringkas: Returns the text before a given delimiter.
+    sintaks: "=TEXTBEFORE(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])"
+    argumen:
+      - [text, The source text.]
+      - [delimiter, The delimiter.]
+      - ["[instance_num]", "Which delimiter; negative counts from the end."]
+      - ["[if_not_found]", The value when the delimiter isn't there.]
+    contoh:
+      - rumus: '=TEXTBEFORE("alex@example.com", "@")'
+        hasil: alex
+    terkait: [TEXTAFTER, TEXTSPLIT]
+
+  - nama: TEXTAFTER
+    kategori: Text
+    ringkas: Returns the text after a given delimiter.
+    sintaks: "=TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])"
+    argumen:
+      - [text, The source text.]
+      - [delimiter, The delimiter.]
+      - ["[instance_num]", "Which delimiter; negative counts from the end."]
+    contoh:
+      - rumus: '=TEXTAFTER("INV/2026/0123", "/", -1)'
+        hasil: "0123 (the part after the last slash)."
+    terkait: [TEXTBEFORE, TEXTSPLIT]
+
+  - nama: TEXTJOIN
+    kategori: Text
+    ringkas: Joins many pieces of text with a delimiter.
+    sintaks: "=TEXTJOIN(delimiter, ignore_empty, text1, [text2], …)"
+    argumen:
+      - [delimiter, "The delimiter, e.g. \", \"."]
+      - [ignore_empty, "TRUE to skip empty cells."]
+      - ["text1, …", The text or ranges to join.]
+    contoh:
+      - rumus: '=TEXTJOIN(", ", TRUE, UNIQUE(B2:B11))'
+        hasil: "Northeast, Midwest, West"
+    terkait: [TEXTSPLIT, CONCAT]
+
+  - nama: CONCAT
+    kategori: Text
+    ringkas: Joins text from cells or ranges. Replaces CONCATENATE.
+    sintaks: "=CONCAT(text1, [text2], …)"
+    argumen:
+      - ["text1, …", The text or ranges to join, with no delimiter.]
+    contoh:
+      - rumus: '=CONCAT(A2, " - ", B2)'
+        hasil: Arabica Coffee - Northeast
+    terkait: [TEXTJOIN]
+
+  - nama: REGEXTEST
+    kategori: Text
+    ringkas: Checks whether text matches a regex pattern.
+    sintaks: "=REGEXTEST(text, pattern, [case_sensitivity])"
+    argumen:
+      - [text, The text to check.]
+      - [pattern, A regular expression pattern.]
+      - ["[case_sensitivity]", "0 = case-sensitive (default), 1 = not."]
+    contoh:
+      - rumus: '=REGEXTEST(E2, "^\d{3}-\d{3}-\d{4}$")'
+        hasil: "TRUE when E2 is a phone number in the form 555-123-4567."
+    catatan: The REGEX functions are fairly new; make sure your Microsoft 365 is up to date.
+    terkait: [REGEXEXTRACT, REGEXREPLACE]
+
+  - nama: REGEXEXTRACT
+    kategori: Text
+    ringkas: Returns the part of the text that matches a regex pattern.
+    sintaks: "=REGEXEXTRACT(text, pattern, [return_mode], [case_sensitivity])"
+    argumen:
+      - [text, The source text.]
+      - [pattern, A regular expression pattern.]
+      - ["[return_mode]", "0 = first match (default), 1 = all matches, 2 = capture groups."]
+    contoh:
+      - rumus: '=REGEXEXTRACT("Order INV-2026-0042 paid", "INV-\d{4}-\d{4}")'
+        hasil: INV-2026-0042
+    terkait: [REGEXTEST, REGEXREPLACE, TEXTAFTER]
+
+  - nama: REGEXREPLACE
+    kategori: Text
+    ringkas: Replaces the parts of the text that match a regex pattern.
+    sintaks: "=REGEXREPLACE(text, pattern, replacement, [occurrence], [case_sensitivity])"
+    argumen:
+      - [text, The source text.]
+      - [pattern, A regular expression pattern.]
+      - [replacement, The replacement text.]
+      - ["[occurrence]", "0 = all (default), n = the nth match."]
+    contoh:
+      - rumus: '=REGEXREPLACE("(555) 123-4567", "\D", "")'
+        hasil: "5551234567 (every character that isn't a digit is removed)."
+    terkait: [REGEXTEST, REGEXEXTRACT, SUBSTITUTE]
+
+  # ---------------- Logic & advanced formulas ----------------
+  - nama: IFS
+    kategori: Logic & advanced formulas
+    ringkas: Checks several conditions in order without nesting IF.
+    sintaks: "=IFS(logical_test1, value_if_true1, [logical_test2, value_if_true2], …)"
+    argumen:
+      - [logical_test1, The first condition.]
+      - [value_if_true1, The result when the first condition is TRUE.]
+    contoh:
+      - rumus: '=IFS(C2>=7000, "High", C2>=4000, "Medium", TRUE, "Low")'
+        hasil: A sales category. The TRUE at the end works as "anything else".
+    terkait: [SWITCH, LET]
+
+  - nama: SWITCH
+    kategori: Logic & advanced formulas
+    ringkas: Matches one value against a list of options.
+    sintaks: "=SWITCH(expression, value1, result1, [value2, result2], …, [default])"
+    argumen:
+      - [expression, The value to match.]
+      - ["value1, result1", A value and its result.]
+      - ["[default]", The result when nothing matches.]
+    contoh:
+      - rumus: '=SWITCH(D2, "Jan", "Q1", "Feb", "Q1", "Mar", "Q1", "Other")'
+        hasil: Turns a month into a quarter.
+    terkait: [IFS, XLOOKUP]
+
+  - nama: LET
+    kategori: Logic & advanced formulas
+    ringkas: Names values inside a formula so it's tidier and faster.
+    sintaks: "=LET(name1, name_value1, [name2, name_value2, …], calculation)"
+    argumen:
+      - [name1, "A variable name (letters, no spaces)."]
+      - [name_value1, The value or formula for that name.]
+      - [calculation, The final formula that uses those names.]
+    contoh:
+      - rumus: '=LET(ne, FILTER(A2:D11, B2:B11="Northeast"), SORT(ne, 3, -1))'
+        hasil: The FILTER result is named ne, then sorted.
+    terkait: [LAMBDA, FILTER]
+
+  - nama: LAMBDA
+    kategori: Logic & advanced formulas
+    ringkas: Creates your own reusable function.
+    sintaks: "=LAMBDA([parameter1, parameter2, …], calculation)"
+    argumen:
+      - ["[parameter1], …", The names of the function's inputs.]
+      - [calculation, The formula that uses the parameters.]
+    contoh:
+      - rumus: "=LAMBDA(price, price*1.1)(C2)"
+        hasil: "The price including 10% sales tax. Save it in Name Manager, e.g. as PlusTax, then use =PlusTax(C2)."
+    catatan: "The example uses a decimal point (1.1). In regional settings with a decimal comma, such as Indonesian, write 1,1 and separate arguments with ;."
+    terkait: [LET, MAP, BYROW, REDUCE]
+
+  - nama: MAP
+    kategori: Logic & advanced formulas
+    ringkas: Runs a LAMBDA on every value in an array.
+    sintaks: "=MAP(array1, [array2], …, lambda)"
+    argumen:
+      - [array1, The data to process value by value.]
+      - [lambda, "A LAMBDA with as many parameters as there are arrays."]
+    contoh:
+      - rumus: '=MAP(C2:C11, LAMBDA(x, IF(x>5000, "Target", "-")))'
+        hasil: A Target marker for every sale above 5,000.
+    terkait: [LAMBDA, BYROW, REDUCE]
+
+  - nama: BYROW
+    kategori: Logic & advanced formulas
+    ringkas: Runs a LAMBDA on every row and returns one result per row.
+    sintaks: "=BYROW(array, lambda)"
+    argumen:
+      - [array, The data to process row by row.]
+      - [lambda, A LAMBDA with one parameter (the row).]
+    contoh:
+      - rumus: "=BYROW(E2:G11, LAMBDA(r, SUM(r)))"
+        hasil: A total for each row in one formula.
+    terkait: [BYCOL, MAP, LAMBDA]
+
+  - nama: REDUCE
+    kategori: Logic & advanced formulas
+    ringkas: Boils an array down to one final result using an accumulator.
+    sintaks: "=REDUCE([initial_value], array, lambda)"
+    argumen:
+      - ["[initial_value]", The starting value of the accumulator.]
+      - [array, The data to process.]
+      - [lambda, "A LAMBDA(accumulator, value) that returns the new accumulator."]
+    contoh:
+      - rumus: "=REDUCE(0, C2:C11, LAMBDA(total, x, IF(x>5000, total+x, total)))"
+        hasil: The sum of only the sales above 5,000.
+    terkait: [SCAN, MAP, LAMBDA]
+
+  # ---------------- Summarize data ----------------
+  - nama: GROUPBY
+    kategori: Summarize data
+    ringkas: Summarizes data by group with one formula, like a PivotTable that updates itself.
+    sintaks: "=GROUPBY(row_fields, values, function, [field_headers], [total_depth], [sort_order], [filter_array], [field_relationship])"
+    argumen:
+      - [row_fields, The column to group by (e.g. Region).]
+      - [values, The column to summarize (e.g. Sales).]
+      - [function, "The summary function: SUM, AVERAGE, COUNT, MAX, etc. (without parentheses)."]
+      - ["[sort_order]", "The number of the column to sort by; negative means descending."]
+      - ["[filter_array]", A TRUE/FALSE condition that filters rows before summarizing.]
+    contoh:
+      - rumus: "=GROUPBY(B2:B11, C2:C11, SUM)"
+        hasil: Total sales per region, complete with a total row.
+      - rumus: "=GROUPBY(B2:B11, C2:C11, SUM, , , -2)"
+        hasil: The same, sorted from the largest total.
+    terkait: [PIVOTBY, UNIQUE, SUMIFS]
+
+  - nama: PIVOTBY
+    kategori: Summarize data
+    ringkas: Builds a two-way summary table (rows × columns) with one formula.
+    sintaks: "=PIVOTBY(row_fields, col_fields, values, function, [field_headers], [row_total_depth], [row_sort_order], [col_total_depth], [col_sort_order], [filter_array], [relative_to])"
+    argumen:
+      - [row_fields, The groups in the rows.]
+      - [col_fields, The groups in the columns.]
+      - [values, The column to summarize.]
+      - [function, "The summary function, e.g. SUM."]
+    contoh:
+      - rumus: "=PIVOTBY(B2:B11, D2:D11, C2:C11, SUM)"
+        hasil: Total sales per region (rows) and per month (columns).
+    terkait: [GROUPBY]
