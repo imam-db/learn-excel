@@ -18,7 +18,7 @@ from babel.messages.pofile import read_po
 from . import auth
 
 BAHASA = ("en", "id")
-BAHASA_BAWAAN = "id"  # jadi "en" di fase 4 (docs/specs/i18n.md)
+BAHASA_BAWAAN = "en"  # sejak fase 4 (docs/specs/i18n.md); sebelumnya "id"
 NAMA_BAHASA = {"en": "English", "id": "Bahasa Indonesia"}
 LOCALE_HTML = {"en": "en", "id": "id"}
 LOCALE_ANGKA = {"en": "en-US", "id": "id-ID"}  # untuk toLocaleString di browser

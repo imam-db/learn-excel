@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | **i18n fase 4:** bahasa Inggris jadi bahasa bawaan untuk pengunjung tanpa preferensi; `x-default` menunjuk versi Inggris | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | **i18n fase 3 selesai:** referensi 37 fungsi dalam bahasa Inggris; `/en/` kini seluruhnya berbahasa Inggris | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 3:** konten bahasa Inggris untuk ketiga pelajaran Migrasi ke 365 (VLOOKUP → XLOOKUP, rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable); semua pelajaran kini tersedia dalam bahasa Inggris | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 2:** konten bahasa Inggris untuk kelima pelajaran Dynamic arrays (Spill, FILTER, SORT & SORTBY, UNIQUE, SEQUENCE) | [i18n](docs/specs/i18n.md) |
@@ -39,6 +40,13 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — i18n fase 4: bahasa Inggris jadi bawaan
+
+### Diubah
+- `BAHASA_BAWAAN` di `app/i18n.py` menjadi `"en"`. Pengunjung tanpa cookie `bahasa` yang browsernya tidak meminta `en` maupun `id` kini diarahkan ke `/en/`. Browser berbahasa Indonesia, cookie yang sudah ada, dan URL lama sebelum i18n tetap ke `/id/`.
+- `hreflang="x-default"` di halaman dan sitemap menunjuk versi Inggris.
+- Tes pemilihan bahasa diperbarui untuk bawaan baru, ditambah kasus `Accept-Language: id-ID`. Tes halaman publik dan daftar tunggu kini membuka `/id/...` langsung.
 
 ## 2026-12-08 — i18n fase 3 selesai: referensi fungsi dalam bahasa Inggris
 

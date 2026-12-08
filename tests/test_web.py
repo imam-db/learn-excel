@@ -79,7 +79,7 @@ def unggah(c, data: bytes):
 
 # ---------- halaman publik ----------
 
-@pytest.mark.parametrize("path", ["/", "/id/learn", PEL, "/id/reference", "/id/reference/FILTER", "/pro", "/id/login"])
+@pytest.mark.parametrize("path", ["/id/", "/id/learn", PEL, "/id/reference", "/id/reference/FILTER", "/id/pro", "/id/login"])
 def test_halaman_publik(client, path):
     r = client.get(path)
     assert r.status_code == 200
@@ -237,10 +237,10 @@ def test_cookie_sesi_palsu_diabaikan(client):
 # ---------- Pro, analitik, admin ----------
 
 def test_daftar_tunggu(client):
-    token = csrf(client, "/pro")
-    r = client.post("/pro", data={"email": "Ani@Contoh.com", "csrf": token})
+    token = csrf(client, "/id/pro")
+    r = client.post("/id/pro", data={"email": "Ani@Contoh.com", "csrf": token})
     assert "sudah masuk daftar tunggu" in r.text
-    client.post("/pro", data={"email": "ani@contoh.com", "csrf": token})  # duplikat aman
+    client.post("/id/pro", data={"email": "ani@contoh.com", "csrf": token})  # duplikat aman
     from app.db import db
     with db() as c:
         assert c.execute("select count(*) from daftar_tunggu").fetchone()[0] == 1

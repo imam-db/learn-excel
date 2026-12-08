@@ -34,17 +34,19 @@ def lokasi(c, path, **kw):
 # ---------- pemilihan bahasa ----------
 
 def test_akar_dialihkan_sesuai_bahasa(web):
-    assert lokasi(web, "/") == (302, "/id/")  # bawaan fase 1
+    assert lokasi(web, "/") == (302, "/en/")  # bawaan sejak fase 4
     assert lokasi(web, "/", headers={"Accept-Language": "en-US,en;q=0.9"}) == (302, "/en/")
     assert lokasi(web, "/", headers={"Accept-Language": "fr-FR, id;q=0.5, en;q=0.8"}) == (302, "/en/")
-    assert lokasi(web, "/", headers={"Accept-Language": "fr-FR"}) == (302, "/id/")
+    assert lokasi(web, "/", headers={"Accept-Language": "fr-FR"}) == (302, "/en/")
+    assert lokasi(web, "/", headers={"Accept-Language": "id-ID,id;q=0.9,en;q=0.8"}) == (302, "/id/")
     web.cookies.set("bahasa", "en")
     assert lokasi(web, "/", headers={"Accept-Language": "id"}) == (302, "/en/")
 
 
 def test_halaman_tanpa_awalan_dialihkan_ke_bahasa_pilihan(web):
     assert lokasi(web, "/learn", headers={"Accept-Language": "en"}) == (302, "/en/learn")
-    assert lokasi(web, "/pro") == (302, "/id/pro")
+    assert lokasi(web, "/pro") == (302, "/en/pro")
+    assert lokasi(web, "/pro", headers={"Accept-Language": "id"}) == (302, "/id/pro")
 
 
 def test_kunjungan_berawalan_mengingat_bahasa(web):
@@ -64,7 +66,7 @@ def test_antarmuka_mengikuti_bahasa(web):
     # tautan ganti bahasa dan hreflang
     assert 'hreflang="id" lang="id" aria-label="Bahasa Indonesia"><span class="panjang">Bahasa Indonesia</span>' in en
     assert 'rel="alternate" hreflang="en" href="http://localhost:8000/en/learn"' in idn
-    assert 'hreflang="x-default" href="http://localhost:8000/id/learn"' in idn
+    assert 'hreflang="x-default" href="http://localhost:8000/en/learn"' in idn
 
 
 def test_konten_indonesia_di_halaman_inggris_diberi_tahu(konten_sementara, web):
@@ -183,7 +185,7 @@ def test_sitemap_memuat_kedua_bahasa(web):
     x = web.get("/sitemap.xml").text
     assert "<loc>http://localhost:8000/en/learn/foundations-365/xlookup</loc>" in x
     assert "<loc>http://localhost:8000/id/learn/foundations-365/xlookup</loc>" in x
-    assert 'hreflang="x-default" href="http://localhost:8000/id/reference/FILTER"' in x
+    assert 'hreflang="x-default" href="http://localhost:8000/en/reference/FILTER"' in x
     assert "/belajar" not in x
 
 
