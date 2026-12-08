@@ -43,7 +43,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Pelajaran SUMIFS + UNIQUE vs PivotTable | 1 | [specs/format-kartu.md](specs/format-kartu.md) | Selesai (semua 12 pelajaran MVP tersedia) |
 | Tombol "Laporkan nilai salah" + halaman admin laporan | 1 | [specs/laporan-nilai.md](specs/laporan-nilai.md) | Selesai |
 | Persiapan deploy (Docker, Caddy, pengaman produksi, cadangan) | 1 | [specs/deploy.md](specs/deploy.md) | Selesai; image belum dibangun dengan Docker sungguhan |
-| Produksi di Cloudflare (Containers + D1 + R2) | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Kode selesai; domain learnexcel.vvizh.com; D1 dan R2 sudah dibuat; menunggu sambungan Workers Builds dan secret |
+| Produksi di Cloudflare (Containers + D1 + R2) | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Kode selesai; domain learnexcel.vvizh.com; D1, R2, Workers Builds, dan secret siap; deploy pertama berjalan |
 | Progres anonim per browser (akun email ditunda) | 1 | [specs/progres-anonim.md](specs/progres-anonim.md) | Selesai |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Menunggu deploy oleh pemilik |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |

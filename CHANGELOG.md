@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | Repo tersambung ke Workers Builds, secret `APP_SECRET` dan `ADMIN_TOKEN` terpasang; deploy pertama | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | D1 `belajar-excel` (skema terpasang) dan R2 `belajar-excel-lampiran` dibuat di APAC | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Domain produksi learnexcel.vvizh.com; deploy lewat Workers Builds (image dibangun di Cloudflare, tanpa Docker di laptop) | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | Siap deploy ke Cloudflare: penggerak D1, lampiran ke R2, Worker + kontainer; login email ditunda, progres anonim per browser, admin dengan `ADMIN_TOKEN` | [cloudflare](docs/specs/cloudflare.md), [progres-anonim](docs/specs/progres-anonim.md), [0009](docs/adr/0009-produksi-di-cloudflare-containers-d1.md), [0010](docs/adr/0010-akun-email-ditunda-progres-anonim.md) |
