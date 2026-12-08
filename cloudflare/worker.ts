@@ -76,6 +76,7 @@ export class R2Gudang extends WorkerEntrypoint<Env> {
 /** Durable Object pemilik kontainer aplikasi. */
 export class Aplikasi extends DurableObject<Env> {
   private menyala: Promise<void> | undefined;
+  private imageDicek = false;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -102,6 +103,17 @@ export class Aplikasi extends DurableObject<Env> {
 
   private async nyalakan(): Promise<void> {
     const kontainer = this.ctx.container!;
+    if (!this.imageDicek) {
+      // Kebijakan "durable-object": deploy tidak mengganti kontainer yang sedang jalan. Deploy me-restart
+      // Durable Object, jadi pemeriksaan sekali per umur objek cukup: bila image berbeda dari image terbaru,
+      // hentikan kontainer lama supaya dinyalakan ulang dengan image baru di bawah.
+      // inspect() memberi image "" saat kontainer sedang menyala; kasus itu dilewati.
+      const info = await kontainer.inspect();
+      if (info && info.image !== "" && info.image !== kontainer.images.base) {
+        await kontainer.destroy();
+      }
+      this.imageDicek = true;
+    }
     if (!kontainer.running) {
       // Pencegatan berlaku sampai kontainer berhenti, jadi dipasang setiap kali kontainer dinyalakan.
       await kontainer.interceptOutboundHttp("d1.internal", this.ctx.exports.D1Gudang({ props: {} }));

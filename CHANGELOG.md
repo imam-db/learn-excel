@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | Worker mengganti kontainer yang masih memakai image lama setelah deploy (sebelumnya image baru baru terpakai setelah kontainer tidur) | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-08 | — | **i18n fase 1:** URL ber-awalan `/en/` dan `/id/`, teks tampilan bahasa Inggris dengan terjemahan Indonesia (gettext/Babel), URL lama dialihkan 301, tautan ganti bahasa | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | Keputusan: bahasa Inggris jadi bahasa sumber, bahasa Indonesia jadi terjemahan; spesifikasi i18n bertahap (belum dikerjakan) | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | **Deploy pertama ke https://learnexcel.vvizh.com berhasil.** Worker mengalihkan http ke https; skrip uji asap membaca skor dengan benar; deploy command Workers Builds memakai `--force` | [cloudflare](docs/specs/cloudflare.md) |
@@ -33,6 +34,11 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — Kontainer diganti saat image berubah
+
+### Diperbaiki
+- Deploy i18n fase 1 berhasil dibangun, tetapi situs tetap melayani image lama, karena dengan kebijakan `durable-object` kontainer yang sedang jalan tidak diganti otomatis. `cloudflare/worker.ts` kini memeriksa image kontainer sekali per umur Durable Object (`inspect()`), lalu menghentikan dan menyalakan ulang kontainer bila image-nya bukan `images.base`.
 
 ## 2026-12-08 — i18n fase 1: infrastruktur bahasa
 
