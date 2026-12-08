@@ -33,7 +33,7 @@ Menjalankan web MVP di internet dengan HTTPS, email tautan masuk sungguhan, dan 
   Tanpa penjaga ini, `APP_SECRET` yang lupa diisi akan diam-diam membuat aplikasi berjalan dalam mode dev. Di mode dev, tautan masuk tampil di halaman dan cookie tidak `Secure`.
 - **Header keamanan** di setiap respons:
   - `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`;
-  - `Content-Security-Policy`: sumber hanya situs sendiri, tanpa frame. Skrip sebaris masih diizinkan karena dipakai template;
+  - `Content-Security-Policy`: sumber hanya situs sendiri, tanpa frame. Skrip sebaris masih diizinkan karena dipakai template. Pengecualiannya Cloudflare Web Analytics: skrip dari `https://static.cloudflareinsights.com` (disisipkan otomatis oleh Cloudflare) dan pengiriman data ke `https://cloudflareinsights.com`;
   - `Strict-Transport-Security` saat bukan mode dev.
 - **Batas laju** di memori ([app/batas.py](../../app/batas.py)). Bila terlampaui, aplikasi membalas 429 dengan pesan berbahasa Indonesia.
 

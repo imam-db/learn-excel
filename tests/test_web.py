@@ -327,7 +327,12 @@ def test_healthz_dan_header_keamanan(client):
     h = client.get("/").headers
     assert h["x-content-type-options"] == "nosniff"
     assert h["x-frame-options"] == "DENY"
-    assert "frame-ancestors 'none'" in h["content-security-policy"]
+    csp = h["content-security-policy"]
+    assert "frame-ancestors 'none'" in csp
+    # Cloudflare Web Analytics (disisipkan Cloudflare di produksi): skrip dan pengiriman datanya diizinkan, tidak lebih
+    arahan = dict(a.strip().split(" ", 1) for a in csp.split(";"))
+    assert arahan["script-src"] == "'self' 'unsafe-inline' https://static.cloudflareinsights.com"
+    assert arahan["connect-src"] == "'self' https://cloudflareinsights.com"
     assert "strict-transport-security" not in h  # HSTS hanya bila bukan mode dev
 
 

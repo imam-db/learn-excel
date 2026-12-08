@@ -70,9 +70,14 @@ app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
 # Ditambahkan sebelum header_keamanan, jadi berada di dalamnya: pengalihan bahasa tetap mendapat header keamanan.
 app.add_middleware(i18n.MiddlewareBahasa, slug_modul=konten.slug_modul, slug_pelajaran=konten.slug_pelajaran)
 
-# Skrip sebaris masih dipakai di beberapa template, jadi 'unsafe-inline' untuk script; semua sumber lain hanya situs sendiri.
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-       "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+# Skrip sebaris masih dipakai di beberapa template, jadi 'unsafe-inline' untuk script. Selain situs sendiri, hanya
+# Cloudflare Web Analytics yang diizinkan: skripnya disisipkan Cloudflare di produksi dan mengirim data ke
+# cloudflareinsights.com (docs/specs/deploy.md).
+ANALITIK_SKRIP = "https://static.cloudflareinsights.com"
+ANALITIK_KIRIM = "https://cloudflareinsights.com"
+CSP = (f"default-src 'self'; script-src 'self' 'unsafe-inline' {ANALITIK_SKRIP}; style-src 'self' 'unsafe-inline'; "
+       f"img-src 'self' data:; font-src 'self'; connect-src 'self' {ANALITIK_KIRIM}; object-src 'none'; base-uri 'self'; "
+       "form-action 'self'; frame-ancestors 'none'")
 
 
 @app.middleware("http")

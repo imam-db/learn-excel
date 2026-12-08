@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | CSP mengizinkan Cloudflare Web Analytics, yang sebelumnya diblokir di setiap halaman | [deploy](docs/specs/deploy.md) |
 | 2026-12-08 | — | Slug URL pelajaran migrasi berbahasa Inggris (`vlookup-to-xlookup`, `cse-to-dynamic-arrays`); slug lama dialihkan 301, progres tetap | [i18n](docs/specs/i18n.md), [0013](docs/adr/0013-slug-pelajaran-terpisah-dari-kunci-progres.md) |
 | 2026-12-08 | — | **i18n fase 4:** bahasa Inggris jadi bahasa bawaan untuk pengunjung tanpa preferensi; `x-default` menunjuk versi Inggris | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | **i18n fase 3 selesai:** referensi 37 fungsi dalam bahasa Inggris; `/en/` kini seluruhnya berbahasa Inggris | [i18n](docs/specs/i18n.md) |
@@ -41,6 +42,11 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — CSP mengizinkan Cloudflare Web Analytics
+
+### Diperbaiki
+- Cloudflare menyisipkan skrip Web Analytics (`static.cloudflareinsights.com/beacon.min.js`) di setiap halaman produksi, tetapi CSP hanya mengizinkan skrip dari situs sendiri. Akibatnya skrip itu diblokir, analitik Cloudflare tidak menerima data, dan console browser menampilkan error di setiap halaman. CSP kini mengizinkan skrip dari `https://static.cloudflareinsights.com` dan pengiriman data ke `https://cloudflareinsights.com`, tidak lebih. Tes header keamanan memeriksa kedua arahan itu persis.
 
 ## 2026-12-08 — Slug URL pelajaran migrasi dalam bahasa Inggris
 
