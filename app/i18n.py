@@ -128,8 +128,9 @@ LAMA = {"belajar": "learn", "referensi": "reference", "progres": "progress", "ma
 AKHIRAN_LAMA = {"soal.xlsx": "practice.xlsx", "nilai": "grade", "laporan": "report", "verifikasi": "verify"}
 
 
-def alihkan_lama(path: str, slug_modul) -> str | None:
-    """URL baru untuk URL lama, atau None. slug_modul(lama) -> slug modul baru (alias di kurikulum.yaml)."""
+def alihkan_lama(path: str, slug_modul, slug_pelajaran=lambda m, s: s) -> str | None:
+    """URL baru untuk URL lama, atau None. slug_modul(lama) -> slug modul baru, slug_pelajaran(modul, lama) ->
+    slug pelajaran baru (keduanya dari alias di kurikulum.yaml), supaya pengalihannya cukup sekali."""
     bagian = path.strip("/").split("/")
     if not bagian or bagian[0] not in LAMA:
         return None
@@ -137,6 +138,8 @@ def alihkan_lama(path: str, slug_modul) -> str | None:
     sisa = bagian[1:]
     if baru[0] == "learn" and sisa:
         sisa[0] = slug_modul(sisa[0])
+        if len(sisa) > 1:
+            sisa[1] = slug_pelajaran(sisa[0], sisa[1])
     sisa = [AKHIRAN_LAMA.get(s, s) if i == len(sisa) - 1 else s for i, s in enumerate(sisa)]
     return "/id/" + "/".join(baru + sisa)
 
@@ -144,9 +147,10 @@ def alihkan_lama(path: str, slug_modul) -> str | None:
 class MiddlewareBahasa:
     """ASGI: lepas awalan /en|/id dari path sebelum routing, isi contextvar bahasa, ingat pilihan di cookie."""
 
-    def __init__(self, app, slug_modul=lambda s: s):
+    def __init__(self, app, slug_modul=lambda s: s, slug_pelajaran=lambda m, s: s):
         self.app = app
         self.slug_modul = slug_modul
+        self.slug_pelajaran = slug_pelajaran
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -174,7 +178,7 @@ class MiddlewareBahasa:
             finally:
                 _bahasa.reset(token)
 
-        lama = alihkan_lama(path, self.slug_modul)
+        lama = alihkan_lama(path, self.slug_modul, self.slug_pelajaran)
         if lama:
             return await _alihkan(scope, send, lama, 301 if scope["method"] in ("GET", "HEAD") else 308)
         if path == "/" or segmen in HALAMAN:

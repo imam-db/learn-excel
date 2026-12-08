@@ -2,8 +2,9 @@
 # (en/, id/), masing-masing berisi kartu.yaml, soal.xlsx, dan kunci.yaml (docs/specs/format-kartu.md).
 # Pelajaran tersedia bila setidaknya satu bahasa lengkap; bahasa yang belum ada memakai cadangan.
 # `judul` dan `ringkas` boleh string (sama di semua bahasa) atau peta per bahasa {en: ..., id: ...}.
-# `id` modul tetap selamanya (ID pelajaran = <id modul>/<slug pelajaran>, dipakai tabel progres);
-# `slug` dipakai di URL dan boleh berganti asal slug lamanya dicatat di `alias` (docs/specs/i18n.md).
+# `id` modul tetap selamanya. ID pelajaran = <id modul>/<id pelajaran>, dipakai tabel progres; `id` pelajaran
+# bawaannya sama dengan slug-nya. `slug` (modul maupun pelajaran) dipakai di URL dan boleh berganti, asal
+# `id` lama ditulis eksplisit dan slug lamanya dicatat di `alias` (ADR 0013, docs/specs/i18n.md).
 modul:
   - id: fondasi-365        # ID tetap: kunci progres di database, jangan diubah
     slug: foundations-365
@@ -42,6 +43,6 @@ modul:
       en: Swap old habits for the 365 way, shorter and sturdier when data changes.
       id: Ganti kebiasaan lama dengan cara 365 yang lebih singkat dan tahan perubahan.
     pelajaran:
-      - {slug: vlookup-ke-xlookup, judul: "VLOOKUP → XLOOKUP", folder: 01-vlookup-ke-xlookup}
-      - {slug: cse-ke-dynamic-array, judul: {en: "CSE formulas → dynamic arrays", id: "Rumus CSE → dynamic array"}, folder: 02-cse-ke-dynamic-array}
+      - {slug: vlookup-to-xlookup, id: vlookup-ke-xlookup, alias: [vlookup-ke-xlookup], judul: "VLOOKUP → XLOOKUP", folder: 01-vlookup-ke-xlookup}
+      - {slug: cse-to-dynamic-arrays, id: cse-ke-dynamic-array, alias: [cse-ke-dynamic-array], judul: {en: "CSE formulas → dynamic arrays", id: "Rumus CSE → dynamic array"}, folder: 02-cse-ke-dynamic-array}
       - {slug: sumifs-unique-pivot, judul: "SUMIFS + UNIQUE vs PivotTable", folder: 03-sumifs-unique-pivot}

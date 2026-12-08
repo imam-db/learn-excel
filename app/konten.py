@@ -39,7 +39,9 @@ def _dasar() -> list[dict]:
         m.setdefault("id", m["slug"])
         m.setdefault("alias", [])
         for p in m["pelajaran"]:
-            p["id"] = f"{m['id']}/{p['slug']}"  # tetap walau slug URL modul berganti (kunci progres)
+            # kunci progres: tetap walau slug URL modul atau pelajaran berganti (ADR 0013)
+            p["id"] = f"{m['id']}/{p.get('id', p['slug'])}"
+            p.setdefault("alias", [])
             p["modul"] = m["slug"]
             p["jalur"] = m["jalur"]
             folder = KONTEN / m.get("folder", "") / p["folder"] if p.get("folder") else None
@@ -88,8 +90,18 @@ def slug_modul(modul: str) -> str:
 
 
 def cari_pelajaran(modul: str, slug: str) -> dict | None:
+    """Pelajaran dari slug URL, ID tetap (bagian setelah "/" di p["id"]), atau slug lama (alias)."""
     m = cari_modul(modul)
-    return next((p for p in m["pelajaran"] if p["slug"] == slug), None) if m else None
+    if not m:
+        return None
+    return next((p for p in m["pelajaran"]
+                 if slug == p["slug"] or slug == p["id"].split("/", 1)[1] or slug in p["alias"]), None)
+
+
+def slug_pelajaran(modul: str, slug: str) -> str:
+    """Slug URL terkini untuk slug pelajaran lama/ID; tidak dikenal -> apa adanya."""
+    p = cari_pelajaran(modul, slug)
+    return p["slug"] if p else slug
 
 
 JENIS_KARTU = {"teks", "langkah", "pilihan", "ketik", "susun"}

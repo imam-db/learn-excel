@@ -101,7 +101,7 @@ def test_pelajaran_belum_tersedia_404(client, monkeypatch):
     assert client.get("/id/learn/tidak-ada/apa").status_code == 404
 
 
-@pytest.mark.parametrize("path", [PEL, "/id/learn/dynamic-arrays/sort", "/id/learn/dynamic-arrays/unique", "/id/learn/dynamic-arrays/sequence", "/id/learn/dynamic-arrays/spill", "/id/learn/foundations-365/xlookup", "/id/learn/foundations-365/table", "/id/learn/foundations-365/ifs-switch", "/id/learn/foundations-365/textjoin", "/id/learn/migrating-to-365/vlookup-ke-xlookup", "/id/learn/migrating-to-365/cse-ke-dynamic-array", "/id/learn/migrating-to-365/sumifs-unique-pivot"])
+@pytest.mark.parametrize("path", [PEL, "/id/learn/dynamic-arrays/sort", "/id/learn/dynamic-arrays/unique", "/id/learn/dynamic-arrays/sequence", "/id/learn/dynamic-arrays/spill", "/id/learn/foundations-365/xlookup", "/id/learn/foundations-365/table", "/id/learn/foundations-365/ifs-switch", "/id/learn/foundations-365/textjoin", "/id/learn/migrating-to-365/vlookup-to-xlookup", "/id/learn/migrating-to-365/cse-to-dynamic-arrays", "/id/learn/migrating-to-365/sumifs-unique-pivot"])
 def test_kartu_dirender_server(client, path):
     from app import konten
     r = client.get(path)
@@ -154,7 +154,7 @@ def test_sitemap_dan_robots(client):
     assert PEL in r.text and "/id/learn/dynamic-arrays/sort" in r.text and "/id/reference/FILTER" in r.text
     assert "/id/learn/dynamic-arrays/unique" in r.text and "/id/learn/dynamic-arrays/sequence" in r.text
     assert "/id/learn/dynamic-arrays/spill" in r.text and "/id/learn/foundations-365/xlookup" in r.text
-    assert "/id/learn/foundations-365/table" in r.text and "/id/learn/foundations-365/ifs-switch" in r.text and "/id/learn/foundations-365/textjoin" in r.text and "/id/learn/migrating-to-365/vlookup-ke-xlookup" in r.text and "/id/learn/migrating-to-365/cse-ke-dynamic-array" in r.text and "/id/learn/migrating-to-365/sumifs-unique-pivot" in r.text
+    assert "/id/learn/foundations-365/table" in r.text and "/id/learn/foundations-365/ifs-switch" in r.text and "/id/learn/foundations-365/textjoin" in r.text and "/id/learn/migrating-to-365/vlookup-to-xlookup" in r.text and "/id/learn/migrating-to-365/cse-to-dynamic-arrays" in r.text and "/id/learn/migrating-to-365/sumifs-unique-pivot" in r.text
     assert "Disallow: /admin/" in client.get("/robots.txt").text
 
 

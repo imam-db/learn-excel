@@ -68,7 +68,7 @@ async def lifespan(app_):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
 # Ditambahkan sebelum header_keamanan, jadi berada di dalamnya: pengalihan bahasa tetap mendapat header keamanan.
-app.add_middleware(i18n.MiddlewareBahasa, slug_modul=konten.slug_modul)
+app.add_middleware(i18n.MiddlewareBahasa, slug_modul=konten.slug_modul, slug_pelajaran=konten.slug_pelajaran)
 
 # Skrip sebaris masih dipakai di beberapa template, jadi 'unsafe-inline' untuk script; semua sumber lain hanya situs sendiri.
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -205,7 +205,7 @@ def belajar(request: Request):
 @app.get("/learn/{modul}/{slug}", response_class=HTMLResponse)
 def pelajaran(request: Request, modul: str, slug: str):
     p = ambil_pelajaran(modul, slug)
-    if modul != p["modul"]:  # slug modul lama (alias) -> URL kanonis
+    if modul != p["modul"] or slug != p["slug"]:  # slug modul/pelajaran lama (alias) -> URL kanonis
         return RedirectResponse(tautan(f"/learn/{p['modul']}/{p['slug']}"), status_code=301)
     u = pengguna_saat_ini(request)
     uid = u["id"] if u else None
@@ -219,7 +219,7 @@ def unduh_soal(modul: str, slug: str):
     return FileResponse(
         p["folder_konten"] / "soal.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        filename=_("%(slug)s-practice.xlsx") % {"slug": slug},
+        filename=_("%(slug)s-practice.xlsx") % {"slug": p["slug"]},
     )
 
 

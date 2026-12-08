@@ -161,7 +161,7 @@ def test_bahasa_tidak_dikenal_404(web):
     ("/belajar", "/id/learn"),
     ("/belajar/dynamic-arrays/filter", "/id/learn/dynamic-arrays/filter"),
     ("/belajar/fondasi-365/xlookup", "/id/learn/foundations-365/xlookup"),
-    ("/belajar/migrasi-365/vlookup-ke-xlookup", "/id/learn/migrating-to-365/vlookup-ke-xlookup"),
+    ("/belajar/migrasi-365/vlookup-ke-xlookup", "/id/learn/migrating-to-365/vlookup-to-xlookup"),
     ("/belajar/fondasi-365/xlookup/soal.xlsx", "/id/learn/foundations-365/xlookup/practice.xlsx"),
     ("/referensi", "/id/reference"),
     ("/referensi/FILTER", "/id/reference/FILTER"),
@@ -179,6 +179,24 @@ def test_post_url_lama_mempertahankan_metode(web):
 
 def test_slug_modul_lama_dialihkan_ke_url_kanonis(web):
     assert lokasi(web, "/en/learn/fondasi-365/xlookup") == (301, "/en/learn/foundations-365/xlookup")
+
+
+def test_slug_pelajaran_lama_dialihkan_dan_progres_tetap(web):
+    """Slug pelajaran berganti (ADR 0013): URL lama dialihkan sekali, kunci progres tetap ID lama."""
+    assert lokasi(web, "/en/learn/migrating-to-365/vlookup-ke-xlookup") == (301, "/en/learn/migrating-to-365/vlookup-to-xlookup")
+    assert lokasi(web, "/id/learn/migrasi-365/cse-ke-dynamic-array") == (301, "/id/learn/migrating-to-365/cse-to-dynamic-arrays")
+    assert lokasi(web, "/belajar/migrasi-365/cse-ke-dynamic-array/soal.xlsx") == (301, "/id/learn/migrating-to-365/cse-to-dynamic-arrays/practice.xlsx")
+    assert web.get("/en/learn/migrating-to-365/vlookup-ke-xlookup/practice.xlsx").status_code == 200
+    from app import konten
+    assert {p["id"] for p in konten.semua_pelajaran() if p["modul"] == "migrating-to-365"} == {
+        "migrasi-365/vlookup-ke-xlookup", "migrasi-365/cse-ke-dynamic-array", "migrasi-365/sumifs-unique-pivot"}
+    halaman = web.get("/en/learn/migrating-to-365/vlookup-to-xlookup").text
+    assert 'data-pelajaran="migrasi-365/vlookup-ke-xlookup"' in halaman
+    # progres kartu dikirim dengan ID tetap dan tetap dikenali
+    web.get("/en/learn/migrating-to-365/vlookup-to-xlookup")
+    r = web.post("/api/progres-kartu", json={"pelajaran": "migrasi-365/vlookup-ke-xlookup", "sampai": 3},
+                 headers={"X-CSRF": web.cookies.get("csrf")})
+    assert r.status_code == 200 and r.json()["ok"]
 
 
 def test_sitemap_memuat_kedua_bahasa(web):

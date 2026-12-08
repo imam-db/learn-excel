@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-08 | — | Slug URL pelajaran migrasi berbahasa Inggris (`vlookup-to-xlookup`, `cse-to-dynamic-arrays`); slug lama dialihkan 301, progres tetap | [i18n](docs/specs/i18n.md), [0013](docs/adr/0013-slug-pelajaran-terpisah-dari-kunci-progres.md) |
 | 2026-12-08 | — | **i18n fase 4:** bahasa Inggris jadi bahasa bawaan untuk pengunjung tanpa preferensi; `x-default` menunjuk versi Inggris | [i18n](docs/specs/i18n.md), [0011](docs/adr/0011-bahasa-sumber-inggris-terjemahan-indonesia.md) |
 | 2026-12-08 | — | **i18n fase 3 selesai:** referensi 37 fungsi dalam bahasa Inggris; `/en/` kini seluruhnya berbahasa Inggris | [i18n](docs/specs/i18n.md) |
 | 2026-12-08 | — | **i18n fase 3, modul 3:** konten bahasa Inggris untuk ketiga pelajaran Migrasi ke 365 (VLOOKUP → XLOOKUP, rumus CSE → dynamic array, SUMIFS + UNIQUE vs PivotTable); semua pelajaran kini tersedia dalam bahasa Inggris | [i18n](docs/specs/i18n.md) |
@@ -40,6 +41,16 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-08 — Slug URL pelajaran migrasi dalam bahasa Inggris
+
+### Diubah
+- `/learn/migrating-to-365/vlookup-ke-xlookup` menjadi `/learn/migrating-to-365/vlookup-to-xlookup`, dan `cse-ke-dynamic-array` menjadi `cse-to-dynamic-arrays`, di kedua bahasa. Nama berkas unduhan ikut slug baru.
+
+### Ditambah
+- `id` dan `alias` untuk pelajaran di `content/kurikulum.yaml`, seperti yang sudah ada untuk modul. ID pelajaran (kunci progres di database dan `localStorage`) tetap `migrasi-365/vlookup-ke-xlookup` dan `migrasi-365/cse-ke-dynamic-array`, jadi progres yang ada tidak hilang (ADR 0013).
+- Pengalihan 301 dari slug pelajaran lama ke slug baru, termasuk dari URL sebelum i18n (`/belajar/migrasi-365/...`) dalam sekali pengalihan.
+- Tes: pengalihan slug lama, unduhan lewat slug lama, ID pelajaran tetap, dan progres kartu dengan ID lama.
 
 ## 2026-12-08 — i18n fase 4: bahasa Inggris jadi bawaan
 
