@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Spesifikasi modul Tanggal & waktu dan ADR 0015 (tanggal sebagai nomor seri Excel), keduanya diusulkan | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
 | 2026-12-09 | — | Pelajaran REGEXTEST, REGEXEXTRACT & REGEXREPLACE (15 kartu + proyek 4 soal, en dan id), pelajaran ke-4 Rumus lanjutan; ketiga fungsi dan IFNA di mesin rumus | [pelajaran-regex](docs/specs/pelajaran-regex.md) |
 | 2026-12-09 | — | Mesin rumus: konstanta array `{…}`, INDEX, TEXTSPLIT dengan beberapa pemisah | — |
 | 2026-12-09 | — | Mesin rumus: XMATCH, CHOOSEROWS, MAKEARRAY, PERCENTOF; referensi MAKEARRAY dan PERCENTOF | — |
@@ -55,6 +56,12 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Spesifikasi modul Tanggal & waktu
+
+### Ditambah
+- Spesifikasi `docs/specs/modul-tanggal.md` (diusulkan): modul ke-5 dengan 4 pelajaran (tanggal adalah angka, EOMONTH/EDATE dan deret tanggal, hari kerja dan hari libur, jam dan durasi), fondasi teknis untuk data kartu, penilai, dan mesin rumus, serta 4 pertanyaan terbuka untuk pemilik.
+- ADR 0015 (diusulkan): tanggal disimpan sebagai nomor seri Excel di semua lapisan, tampilan diatur terpisah, penilai membandingkan nomor seri, TODAY/NOW tidak dipakai di soal yang dinilai.
 
 ## 2026-12-09 — Pelajaran REGEXTEST, REGEXEXTRACT & REGEXREPLACE
 
