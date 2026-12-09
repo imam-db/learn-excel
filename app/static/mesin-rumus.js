@@ -202,6 +202,13 @@ const FN = {
     const d=a.d.map(r=>cols.map(k=> r[k>0?k-1:a.c+k]));
     return {r:a.r,c:cols.length,d};
   },
+  CHOOSEROWS(args){
+    if(args.length<2) throw new XErr("#ERR",tr("CHOOSEROWS needs at least 2 arguments."));
+    const a=args[0], rows=args.slice(1).flatMap(x=>x.d.flat().map(num));
+    for(const k of rows) if(k===0||Math.abs(k)>a.r) throw new XErr("#VALUE!",tr("Row number %(k)s is beyond the number of rows (%(n)s).", {k, n: a.r}));
+    const d=rows.map(k=>a.d[k>0?k-1:a.r+k].slice());
+    return {r:d.length,c:a.c,d};
+  },
   UNIQUE(args){
     nargs("UNIQUE",args,1,3);
     const byCol=args[1]?truthy(scalar(args[1],"by_col")):false, sekali=args[2]?truthy(scalar(args[2],"exactly_once")):false;
@@ -288,6 +295,15 @@ const FN = {
     // nilai yang dicari berupa array: satu hasil per nilai, ikut tumpah
     if((tegak ? ambil.c : ambil.r)!==1) throw new XErr("#VALUE!",tr("When you look up several values at once, return_array must be a single column (or row)."));
     return mapA(nilai, v=>{ const i=posisi(v); if(i===undefined) return gagal ? gagal.d[0][0] : "#N/A"; return tegak ? ambil.d[i][0] : ambil.d[0][i]; });
+  },
+  // XMATCH = posisi hasil XLOOKUP: cari di lookup_array, kembalikan nomor urutnya (1, 2, …).
+  XMATCH(args){
+    nargs("XMATCH",args,2,4);
+    const cari=args[1];
+    if(cari.c!==1&&cari.r!==1) throw new XErr("#VALUE!",tr("lookup_array must be a single column or a single row."));
+    const n=Math.max(cari.r,cari.c), urut=[...Array(n).keys()].map(i=>i+1);
+    const nomor = cari.c===1 ? {r:n,c:1,d:urut.map(i=>[i])} : {r:1,c:n,d:[urut]};
+    return FN.XLOOKUP([args[0],cari,nomor,null,args[2]||null,args[3]||null]);
   },
   IF(args){
     nargs("IF",args,2,3);
@@ -422,6 +438,28 @@ const FN = {
       if(h.lambda||h.r!==1||h.c!==1) throw pesanSendiri(new XErr("#CALC!",tr("Inside MAP, the LAMBDA must return a single value for each cell.")));
       return h.d[0][0];
     });
+  },
+  MAKEARRAY(args){
+    const contoh=contohRumus("MAKEARRAY(3, 4, LAMBDA(r, c, r*c))");
+    if(args.length!==3) throw new XErr("#ERR",tr("%(nama)s needs a row count, a column count, and a LAMBDA, e.g. %(contoh)s.", {nama: "MAKEARRAY", contoh}));
+    const R=Math.trunc(num(scalar(args[0],"rows"))), C=Math.trunc(num(scalar(args[1],"cols")));
+    cekLambda("MAKEARRAY",args[2],2,contoh);
+    if(R < 1||C < 1) throw new XErr("#VALUE!",tr("The MAKEARRAY row and column counts must be at least 1."));
+    if(R*C>10000) throw new XErr("#ERR",tr("In this exercise MAKEARRAY is limited to 10,000 cells."));
+    const d=[];
+    for(let i=1;i<=R;i++){ const row=[]; for(let j=1;j<=C;j++){
+      const h=args[2].panggil([S(i),S(j)]);
+      if(h.lambda||h.r!==1||h.c!==1) throw pesanSendiri(new XErr("#CALC!",tr("Inside MAKEARRAY, the LAMBDA must return a single value for each cell.")));
+      row.push(h.d[0][0]);
+    } d.push(row); }
+    return {r:R,c:C,d};
+  },
+  // PERCENTOF(subset, semua) = SUM(subset) / SUM(semua)
+  PERCENTOF(args){
+    nargs("PERCENTOF",args,2,2);
+    const semua=FN.SUM([args[1]]).d[0][0];
+    if(semua===0) throw new XErr("#DIV/0!",tr("The PERCENTOF total (data_all) is 0."));
+    return S(FN.SUM([args[0]]).d[0][0]/semua);
   },
   BYROW(args){ return perBarisKolom("BYROW",args,true); },
   BYCOL(args){ return perBarisKolom("BYCOL",args,false); },
@@ -688,7 +726,7 @@ function evaluate(src, grid){
         };
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:argumen(0)); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:argumen(args.length)); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","PERCENTOF","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
+        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: " "+tr(CEK_EJAAN)}));
         // initial_value SCAN/REDUCE boleh kosong
         if(args[0]===null && t.v!=="SCAN" && t.v!=="REDUCE") throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
         try { return FN[t.v](args); }

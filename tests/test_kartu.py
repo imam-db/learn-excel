@@ -492,3 +492,37 @@ def test_mesin_byrow_scan_reduce():
     assert out.returncode == 0, out.stderr
     for (rumus, harap), hasil in zip(KASUS_BYROW, json.loads(out.stdout)):
         assert hasil == harap, rumus
+
+
+KASUS_FUNGSI_TAMBAHAN = [
+    ('=XMATCH("Chloe",A2:A9)', [[3]]),
+    ('=XMATCH("chl*",A2:A9,2)', [[3]]),                    # wildcard
+    ("=XMATCH(40,B2:B9,1)", [[1]]),                        # persis atau berikutnya yang lebih besar (42)
+    ("=XMATCH(40,B2:B9,-1)", [[2]]),                       # persis atau berikutnya yang lebih kecil (35)
+    ('=XMATCH("Apr",A1:E1)', [[5]]),                       # baris
+    ("=XMATCH(A3:A4,A2:A9)", [[2], [3]]),                  # beberapa nilai sekaligus
+    ('=XMATCH("Zed",A2:A9)', "#N/A"),
+    ("=CHOOSEROWS(A2:E9,1,-1)", [["Alex", 42, 38, 51, 47], ["Henry", 25, 30, 28, 35]]),
+    ("=CHOOSEROWS(A2:B9,SEQUENCE(2))", [["Alex", 42], ["Bella", 35]]),
+    ("=CHOOSEROWS(A2:E9,9)", "#VALUE!"),
+    ("=MAKEARRAY(2,3,LAMBDA(r,c,r*c))", [[1, 2, 3], [2, 4, 6]]),
+    ("=MAKEARRAY(2,2,LAMBDA(r,c,SEQUENCE(2)))", "#CALC!"),
+    ("=MAKEARRAY(2,2,LAMBDA(r,r))", "#VALUE!"),
+    ("=MAKEARRAY(0,2,LAMBDA(r,c,1))", "#VALUE!"),
+    ("=PERCENTOF(B2:B3,B2:B3)", [[1]]),
+    ("=PERCENTOF(B2,0)", "#DIV/0!"),
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_xmatch_chooserows_makearray_percentof():
+    data = yaml.safe_load((KONTEN / "modul-rumus-lanjutan" / "03-byrow" / "en" / "kartu.yaml").read_text(encoding="utf-8"))["data"]
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?h.err.code:h.res.d;})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "rumus": [r for r, _ in KASUS_FUNGSI_TAMBAHAN]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap), hasil in zip(KASUS_FUNGSI_TAMBAHAN, json.loads(out.stdout)):
+        assert hasil == harap, rumus

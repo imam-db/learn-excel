@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Mesin rumus: XMATCH, CHOOSEROWS, MAKEARRAY, PERCENTOF; referensi MAKEARRAY dan PERCENTOF | — |
 | 2026-12-09 | — | Pelajaran BYROW, BYCOL, REDUCE & SCAN (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Rumus lanjutan; keempat fungsi di mesin rumus; referensi BYCOL dan SCAN | [pelajaran-byrow](docs/specs/pelajaran-byrow.md) |
 | 2026-12-09 | — | Persiapan uji pengguna: formulir umpan balik kejelasan (1–5 + komentar) di akhir setiap pelajaran; `/admin/metrik` menampilkan per pelajaran titik berhenti di kartu, soal paling sering gagal, dan kejelasan | [uji-pengguna](docs/specs/uji-pengguna.md), [ADR 0014](docs/adr/0014-umpan-balik-sebagai-peristiwa.md) |
 | 2026-12-09 | — | Daftar uji proyek di Excel 365 sungguhan (`docs/uji-excel.md`) untuk LET & LAMBDA, TEXTSPLIT, VSTACK, dan GROUPBY & PIVOTBY, dibuat otomatis dari rumus acuan tes | [roadmap](docs/roadmap.md) |
@@ -52,6 +53,16 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — XMATCH, CHOOSEROWS, MAKEARRAY & PERCENTOF di mesin rumus
+
+### Ditambah
+- Mesin rumus lembar latihan sekarang menghitung **XMATCH** (semua `match_mode` dan `search_mode` seperti XLOOKUP, termasuk wildcard dan beberapa nilai sekaligus), **CHOOSEROWS** (nomor negatif dari bawah; nomor boleh berupa array mis. `SEQUENCE(3)`), **MAKEARRAY** (dibatasi 10.000 sel), dan **PERCENTOF**. Sebelumnya keempatnya ditolak dengan pesan "belum didukung".
+- Referensi fungsi: entri MAKEARRAY dan PERCENTOF.
+- Tes: 16 kasus mesin untuk keempat fungsi.
+
+### Catatan
+- Konstanta array (`{1,3}`) dan INDEX masih belum dikenal mesin.
 
 ## 2026-12-09 — Pelajaran BYROW, BYCOL, REDUCE & SCAN
 

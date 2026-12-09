@@ -521,6 +521,19 @@ fungsi:
     pelajaran: rumus-lanjutan/byrow
     terkait: [REDUCE, BYROW, LAMBDA]
 
+  - nama: MAKEARRAY
+    kategori: Logic & advanced formulas
+    ringkas: Builds an array of a given size; a LAMBDA computes each cell from its row and column number.
+    sintaks: "=MAKEARRAY(rows, cols, lambda)"
+    argumen:
+      - [rows, The number of rows.]
+      - [cols, The number of columns.]
+      - [lambda, "A LAMBDA(row, col) that returns one value per cell."]
+    contoh:
+      - rumus: "=MAKEARRAY(3, 4, LAMBDA(r, c, r*c))"
+        hasil: A 3 × 4 multiplication table.
+    terkait: [SEQUENCE, MAP, LAMBDA]
+
   # ---------------- Summarize data ----------------
   - nama: GROUPBY
     kategori: Summarize data
@@ -554,3 +567,16 @@ fungsi:
         hasil: Total sales per region (rows) and per month (columns).
     pelajaran: rumus-lanjutan/groupby
     terkait: [GROUPBY]
+
+
+  - nama: PERCENTOF
+    kategori: Summarize data
+    ringkas: The share of a subset in a total, as a fraction (format it as %).
+    sintaks: "=PERCENTOF(data_subset, data_all)"
+    argumen:
+      - [data_subset, The values in the subset.]
+      - [data_all, All the values.]
+    contoh:
+      - rumus: "=PERCENTOF(C2:C4, C2:C11)"
+        hasil: The share of the first three rows in the total.
+    terkait: [GROUPBY, PIVOTBY, SUM]
