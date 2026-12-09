@@ -423,9 +423,56 @@ const FN = {
       return h.d[0][0];
     });
   },
+  BYROW(args){ return perBarisKolom("BYROW",args,true); },
+  BYCOL(args){ return perBarisKolom("BYCOL",args,false); },
+  SCAN(args){ return akumulasi("SCAN",args,true); },
+  REDUCE(args){ return akumulasi("REDUCE",args,false); },
   GROUPBY(args){ return groupby(args); },
   PIVOTBY(args){ return pivotby(args); },
 };
+
+/* ---------- BYROW, BYCOL, SCAN, REDUCE (docs/specs/pelajaran-byrow.md) ---------- */
+// Contoh rumus di dalam pesan memakai pemisah sesuai bahasa halaman (Indonesia: titik koma).
+const contohRumus = r => I18N.bahasa==="id" ? r.replace(/, /g,"; ") : r;
+const SATU_PER_BARIS = trN("Inside BYROW, the LAMBDA must return a single value for each row, e.g. SUM(r) or MAX(r).");
+const SATU_PER_KOLOM = trN("Inside BYCOL, the LAMBDA must return a single value for each column, e.g. SUM(c) or MAX(c).");
+function cekLambda(nama, f, n, contoh){
+  if(!f||!f.lambda) throw new XErr("#VALUE!",tr("The last %(nama)s argument must be a LAMBDA, e.g. %(contoh)s.", {nama, contoh}));
+  if(f.n!==n) throw new XErr("#VALUE!",tr("The LAMBDA in %(nama)s must have %(n)s parameter(s), but it has %(m)s.", {nama, n, m: f.n}));
+}
+function perBarisKolom(nama, args, perBaris){
+  const contoh = contohRumus(perBaris ? "BYROW(B2:E9, LAMBDA(r, SUM(r)))" : "BYCOL(B2:E9, LAMBDA(c, SUM(c)))");
+  if(args.length!==2) throw new XErr("#ERR",tr("%(nama)s needs an array and a LAMBDA, e.g. %(contoh)s.", {nama, contoh}));
+  const [a,f]=args;
+  if(!a||a.lambda) throw new XErr("#VALUE!",tr("The first %(nama)s argument must be a range or array.", {nama}));
+  cekLambda(nama,f,1,contoh);
+  const n = perBaris ? a.r : a.c;
+  const hasil=[];
+  for(let i=0;i < n;i++){
+    const bagian = perBaris ? {r:1,c:a.c,d:[a.d[i].slice()]} : {r:a.r,c:1,d:a.d.map(row=>[row[i]])};
+    const h=f.panggil([bagian]);
+    if(h.lambda||h.r!==1||h.c!==1) throw pesanSendiri(new XErr("#CALC!",tr(perBaris ? SATU_PER_BARIS : SATU_PER_KOLOM)));
+    hasil.push(h.d[0][0]);
+  }
+  return perBaris ? {r:n,c:1,d:hasil.map(v=>[v])} : {r:1,c:n,d:[hasil]};
+}
+function akumulasi(nama, args, simpanSemua){
+  const contoh = contohRumus(simpanSemua ? "SCAN(0, B2:E2, LAMBDA(a, v, a+v))" : "REDUCE(0, B2:E2, LAMBDA(a, v, a+v))");
+  if(args.length!==3) throw new XErr("#ERR",tr("%(nama)s needs a starting value, an array, and a LAMBDA, e.g. %(contoh)s.", {nama, contoh}));
+  const [awal,a,f]=args;
+  if(!a||a.lambda) throw new XErr("#VALUE!",tr("The second %(nama)s argument must be a range or array.", {nama}));
+  cekLambda(nama,f,2,contoh);
+  if(awal&&awal.lambda) throw new XErr("#VALUE!",tr("The starting value of %(nama)s can't be a LAMBDA.", {nama}));
+  let acc = awal===null||awal===undefined ? S(null) : awal;
+  if(simpanSemua&&(acc.r!==1||acc.c!==1)) throw new XErr("#VALUE!",tr("The starting value of SCAN must be a single value."));
+  const d=a.d.map(row=>row.map(v=>{
+    acc=f.panggil([acc,S(v)]);
+    if(acc.lambda) throw pesanSendiri(new XErr("#CALC!",tr("Inside %(nama)s, the LAMBDA can't return another LAMBDA.", {nama})));
+    if(simpanSemua&&(acc.r!==1||acc.c!==1)) throw pesanSendiri(new XErr("#CALC!",tr("Inside SCAN, the LAMBDA must return a single value at each step.")));
+    return simpanSemua?acc.d[0][0]:null;
+  }));
+  return simpanSemua ? {r:a.r,c:a.c,d} : acc;
+}
 
 /* ---------- GROUPBY & PIVOTBY (docs/specs/pelajaran-groupby.md) ---------- */
 // Nama fungsi tanpa kurung yang boleh dipakai sebagai LAMBDA (eta lambda), mis. GROUPBY(..., SUM).
@@ -641,8 +688,9 @@ function evaluate(src, grid){
         };
         if(!(peek()&&peek().t===")")){ args.push(kosong()?null:argumen(0)); while(peek()&&peek().t===","){ next(); args.push(kosong()?null:argumen(args.length)); } }
         expect(")");
-        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","PERCENTOF","BYROW","BYCOL","REDUCE","SCAN","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
-        if(args[0]===null) throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
+        if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: ["XMATCH","CHOOSEROWS","PERCENTOF","MAKEARRAY"].includes(t.v) ? " "+tr(BELUM_DIDUKUNG) : " "+tr(CEK_EJAAN)}));
+        // initial_value SCAN/REDUCE boleh kosong
+        if(args[0]===null && t.v!=="SCAN" && t.v!=="REDUCE") throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
         try { return FN[t.v](args); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",tr("One of the %(x)s arguments is empty or incomplete.", {x: t.v})); }
       }

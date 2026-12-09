@@ -28,6 +28,7 @@ UJI = [
     "modul-fondasi-365/05-textsplit",
     "modul-dynamic-arrays/06-vstack",
     "modul-rumus-lanjutan/02-groupby",
+    "modul-rumus-lanjutan/03-byrow",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -41,6 +42,9 @@ PERHATIKAN = {
         "Soal 2: nomor kartu harus tetap teks dengan nol di depan (mis. `0153`), bukan angka 153.",
     ],
     "modul-dynamic-arrays/06-vstack": [],
+    "modul-rumus-lanjutan/03-byrow": [
+        "Soal 2: `--` mengubah TRUE/FALSE menjadi 1/0. Cek hasilnya angka 0–4, bukan #VALUE!.",
+    ],
     "modul-rumus-lanjutan/02-groupby": [
         "Label baris dan kolom total harus `Total`. Di Excel berbahasa Indonesia, cek apakah labelnya tetap `Total`.",
         "Soal 4: sel kiri atas hasil PIVOTBY (A5) harus kosong.",

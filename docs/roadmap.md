@@ -52,6 +52,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER (Fondasi 365, pelajaran 5) | 1 | [specs/pelajaran-textsplit.md](specs/pelajaran-textsplit.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |
 | Pelajaran VSTACK, HSTACK & CHOOSECOLS (Dynamic arrays, pelajaran 6) | 1 | [specs/pelajaran-vstack.md](specs/pelajaran-vstack.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |
 | Pelajaran GROUPBY & PIVOTBY (Rumus lanjutan, pelajaran 2) | 1 | [specs/pelajaran-groupby.md](specs/pelajaran-groupby.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) (cek label Total, sel kiri atas PIVOTBY, deteksi judul) |
+| Pelajaran BYROW, BYCOL, REDUCE & SCAN (Rumus lanjutan, pelajaran 3) | 1 | [specs/pelajaran-byrow.md](specs/pelajaran-byrow.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |
 | Bahasa Inggris sebagai sumber, Indonesia sebagai terjemahan (i18n) | 1 | [specs/i18n.md](specs/i18n.md) | Fase 1 (infrastruktur, antarmuka Inggris + terjemahan Indonesia) dan fase 2 (konten per bahasa) selesai; fase 3 (konten Inggris: 12 pelajaran dan referensi) selesai, menunggu tinjauan pemilik; fase 4 (Inggris jadi bawaan) selesai; fase 5 (perbaikan terjemahan oleh pemilik) berikutnya |
 | Office Add-in | 2 | — | Belum mulai |
 | Jalur per peran | 2 | — | Belum mulai |

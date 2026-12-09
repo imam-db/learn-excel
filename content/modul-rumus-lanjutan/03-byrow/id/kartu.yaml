@@ -1,0 +1,208 @@
+judul: "BYROW, BYCOL, REDUCE & SCAN: satu rumus untuk setiap baris"
+modul_label: "Modul 4 · Rumus lanjutan · Pelajaran 3 dari 3"
+ringkas: "Belajar BYROW, BYCOL, SCAN, dan REDUCE di Excel 365 lewat kartu interaktif: total atau bulan terbaik setiap sales dengan satu rumus, total per bulan, total berjalan tanpa kolom bantu, dan satu hasil akhir dari banyak nilai. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+data:
+  - [Sales, Jan, Feb, Mar, Apr]
+  - [Andi, 42, 38, 51, 47]
+  - [Bunga, 35, 40, 33, 45]
+  - [Citra, 50, 55, 48, 60]
+  - [Dedi, 28, 31, 36, 30]
+  - [Eka, 44, 39, 41, 52]
+  - [Fajar, 33, 37, 45, 40]
+  - [Gita, 58, 49, 53, 57]
+  - [Hadi, 25, 30, 28, 35]
+
+kartu:
+  - jenis: teks
+    judul: Unit per sales, per bulan
+    isi: |
+      Lembar ini berisi unit terjual delapan sales dari Januari sampai April. Anda perlu total setiap sales, total setiap bulan, dan total berjalan tim.
+
+      Cara biasa: `SUM` di baris pertama lalu disalin ke bawah; satu lagi disalin ke samping; dan kolom bantu untuk total berjalan. Setiap ada sales baru, rumus disalin lagi. Excel 365 punya **BYROW**, **BYCOL**, **SCAN**, dan **REDUCE**: masing-masing satu rumus, dan hasilnya tumpah.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "Anda ingin total setiap sales di G2. Apa hasil `=SUM(B2:E9)`?"
+    pilihan:
+      - teks: "Satu angka: 1.335, total seluruh tabel"
+        benar: true
+        alasan: "Benar. SUM menjumlahkan semua yang diberikan menjadi **satu** nilai. Untuk satu total **per baris**, Excel harus diminta mengulang SUM untuk setiap baris. Itulah BYROW."
+      - teks: "Delapan total, satu per sales"
+        alasan: "SUM tidak tumpah. Hasilnya selalu satu nilai, sebesar apa pun rentangnya."
+      - teks: "#SPILL!"
+        alasan: "Tidak ada error: satu nilai muat di satu sel. Hanya saja bukan itu yang Anda perlukan."
+
+  - jenis: teks
+    judul: "BYROW: hitungan untuk setiap baris"
+    isi: |
+      ```
+      =BYROW(array; LAMBDA(baris; hitungan))
+      ```
+
+      BYROW mengambil array satu baris demi satu baris dan menyerahkan setiap baris ke LAMBDA. Parameter LAMBDA (di sini `r`) **adalah baris itu**. Apa pun hasil hitungannya menjadi satu sel hasil.
+
+      `=BYROW(B2:E9; LAMBDA(r; SUM(r)))` memberi delapan total. BYROW, BYCOL, SCAN, dan REDUCE ada di Microsoft 365, Excel 2024, dan Excel for the web (tidak ada di Excel 2021).
+    lembar:
+      rumus: '=BYROW(B2:E9;LAMBDA(r;SUM(r)))'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Baris demi baris
+    langkah:
+      - teks: "Pertama, `r` adalah baris Andi, **B2:E2**. `SUM(r)` = 178."
+        sorot: B2:E2
+      - teks: "Lalu `r` adalah baris Bunga, **B3:E3**. `SUM(r)` = 153."
+        sorot: B3:E3
+      - teks: "BYROW mengulangnya untuk kedelapan baris dan menumpahkan hasilnya ke bawah."
+        rumus: '=BYROW(B2:E9;LAMBDA(r;SUM(r)))'
+
+  - jenis: ketik
+    judul: Giliran Anda mengetik
+    tanya: "Tulis rumus di G2 yang menampilkan **bulan terbaik** setiap sales (angka terbesar di barisnya)."
+    jawaban: '=BYROW(B2:E9;LAMBDA(r;MAX(r)))'
+    wajib_fungsi: [BYROW]
+    petunjuk:
+      - "Sama seperti total, tetapi dengan `MAX` sebagai ganti `SUM`."
+      - "`=BYROW(B2:E9;LAMBDA(r;MAX(r)))`"
+    penjelasan: "Bulan terbaik Citra 60, Hadi 35. Bentuk singkat `=BYROW(B2:E9;MAX)` juga bisa, seperti di GROUPBY."
+
+  - jenis: pilihan
+    judul: Satu nilai per baris
+    tanya: "Apa hasil `=BYROW(B2:E9;LAMBDA(r;r*2))`?"
+    pilihan:
+      - teks: "#CALC!"
+        benar: true
+        alasan: "Benar. `r*2` menghasilkan empat nilai untuk setiap baris, padahal BYROW butuh **satu** nilai per baris. Untuk menggandakan setiap sel tidak perlu BYROW: `=B2:E9*2` sudah tumpah."
+      - teks: "Seluruh tabel, dikali dua"
+        alasan: "Itu hasil `=B2:E9*2`. BYROW mengharapkan satu nilai per baris."
+      - teks: "Kolom pertama, dikali dua"
+        alasan: "BYROW tidak memilih kolom. LAMBDA harus mengubah setiap baris utuh menjadi satu nilai."
+
+  - jenis: teks
+    judul: "BYCOL: hitungan untuk setiap kolom"
+    isi: |
+      ```
+      =BYCOL(array; LAMBDA(kolom; hitungan))
+      ```
+
+      BYCOL adalah BYROW yang diputar ke samping: parameternya satu **kolom** setiap kali, dan hasilnya tumpah ke samping. `=BYCOL(B2:E9; LAMBDA(c; SUM(c)))` memberi total setiap bulan.
+    lembar:
+      rumus: '=BYCOL(B2:E9;LAMBDA(c;SUM(c)))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Total per bulan", rumus: '=BYCOL(B2:E9;LAMBDA(c;SUM(c)))'}
+        - {label: "Rata-rata per bulan", rumus: '=BYCOL(B2:E9;LAMBDA(c;AVERAGE(c)))'}
+
+  - jenis: ketik
+    judul: Bulan terlemah
+    tanya: "Tulis rumus di G2 yang menampilkan angka **terkecil** di setiap bulan."
+    jawaban: '=BYCOL(B2:E9;LAMBDA(c;MIN(c)))'
+    wajib_fungsi: [BYCOL]
+    petunjuk:
+      - "Satu hasil per kolom: BYCOL. Hitungannya: `MIN`."
+      - "`=BYCOL(B2:E9;LAMBDA(c;MIN(c)))`"
+    penjelasan: "25, 30, 28, 30. Hasilnya tumpah ke samping, satu per bulan."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus di G2 ini menampilkan 1.335 untuk setiap sales. Perbaiki supaya setiap baris menampilkan total sales itu sendiri, lalu tekan **Periksa**."
+    awal: '=BYROW(B2:E9;LAMBDA(r;SUM(B2:E9)))'
+    jawaban: '=BYROW(B2:E9;LAMBDA(r;SUM(r)))'
+    wajib_fungsi: [BYROW]
+    petunjuk:
+      - "Di dalam LAMBDA, apa yang dijumlahkan `SUM(B2:E9)`?"
+      - "Seluruh tabel, setiap kali. Pakai parameternya: `SUM(r)`."
+    penjelasan: "Di dalam LAMBDA, pakai parameternya (`r`), bukan rentang aslinya. Parameter itulah baris yang sedang dihitung."
+
+  - jenis: teks
+    judul: Nama di samping hasil
+    isi: |
+      BYROW hanya mengembalikan angkanya. Taruh nama di sampingnya dengan **HSTACK**, lalu urutkan bila perlu:
+
+      ```
+      =HSTACK(A2:A9; BYROW(B2:E9; LAMBDA(r; SUM(r))))
+      =SORT(HSTACK(A2:A9; BYROW(B2:E9; LAMBDA(r; SUM(r)))); 2; -1)
+      ```
+    lembar:
+      rumus: '=HSTACK(A2:A9;BYROW(B2:E9;LAMBDA(r;SUM(r))))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama dan total", rumus: '=HSTACK(A2:A9;BYROW(B2:E9;LAMBDA(r;SUM(r))))'}
+        - {label: "Urut, terbesar di atas", rumus: '=SORT(HSTACK(A2:A9;BYROW(B2:E9;LAMBDA(r;SUM(r))));2;-1)'}
+
+  - jenis: teks
+    judul: "SCAN: total berjalan"
+    isi: |
+      ```
+      =SCAN(initial_value; array; LAMBDA(acc; nilai; hitungan))
+      ```
+
+      SCAN menelusuri array satu sel demi satu sel. LAMBDA-nya punya **dua** parameter: `acc`, hasil sejauh ini (dimulai dari initial_value), dan `nilai`, sel yang sedang dihitung. Hasil LAMBDA menjadi `acc` yang baru, dan SCAN menyimpan **setiap langkah**.
+
+      `=SCAN(0; B2:E2; LAMBDA(a; v; a+v))` adalah total berjalan Andi: 42, 80, 131, 178.
+    lembar:
+      rumus: '=SCAN(0;B2:E2;LAMBDA(a;v;a+v))'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Langkah demi langkah
+    langkah:
+      - teks: "`a` dimulai dari 0. Nilai pertama Jan, 42: `0+42` = 42."
+        sorot: B2
+      - teks: "Sekarang `a` = 42. Nilai berikutnya Feb, 38: `42+38` = 80. Lalu 131, lalu 178."
+        sorot: B2:E2
+      - teks: "SCAN menampilkan keempat langkahnya."
+        rumus: '=SCAN(0;B2:E2;LAMBDA(a;v;a+v))'
+
+  - jenis: teks
+    judul: "REDUCE: hanya hasil akhir"
+    isi: |
+      ```
+      =REDUCE(initial_value; array; LAMBDA(acc; nilai; hitungan))
+      ```
+
+      REDUCE bekerja seperti SCAN, tetapi hanya mengembalikan langkah **terakhir**. `=REDUCE(0; B2:E2; LAMBDA(a; v; a+v))` memberi 178.
+
+      Untuk total biasa, SUM lebih sederhana. REDUCE dipakai untuk aturan yang tidak bisa ditulis dengan SUM, mis. menghitung bulan dengan penjualan 50 atau lebih di seluruh tim: tambah 1 bila nilainya lolos, bila tidak pertahankan `a`. (COUNTIF juga bisa untuk yang ini; REDUCE menunjukkan caranya.)
+    lembar:
+      rumus: '=REDUCE(0;B2:E9;LAMBDA(a;v;IF(v>=50;a+1;a)))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Bulan dengan 50+", rumus: '=REDUCE(0;B2:E9;LAMBDA(a;v;IF(v>=50;a+1;a)))'}
+        - {label: "Total Andi", rumus: '=REDUCE(0;B2:E2;LAMBDA(a;v;a+v))'}
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan total berjalan **Citra** dari Januari sampai April. Sebagian potongan adalah pengecoh."
+    potongan: ['=SCAN(0;', 'B4:E4;', 'LAMBDA(a;v;a+v))', '=REDUCE(0;', 'B3:E3;', 'LAMBDA(r;SUM(r)))']
+    jawaban: '=SCAN(0;B4:E4;LAMBDA(a;v;a+v))'
+    penjelasan: "50, 105, 153, 213. Citra ada di baris 4, dan SCAN menyimpan setiap langkah (REDUCE hanya memberi 213)."
+
+  - jenis: teks
+    judul: "Lab bebas: baris demi baris"
+    isi: |
+      Coba contoh di bawah, atau ketik rumus sendiri.
+
+      - Hitungan apa pun yang menghasilkan satu nilai bisa dipakai di BYROW dan BYCOL.
+      - SCAN bisa dijalankan atas hasil BYCOL: total berjalan tim per bulan.
+    lembar:
+      rumus: '=SCAN(0;BYCOL(B2:E9;LAMBDA(c;SUM(c)));LAMBDA(a;v;a+v))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Total berjalan tim", rumus: '=SCAN(0;BYCOL(B2:E9;LAMBDA(c;SUM(c)));LAMBDA(a;v;a+v))'}
+        - {label: "Bulan sesuai target (40+)", rumus: '=HSTACK(A2:A9;BYROW(B2:E9;LAMBDA(r;SUM(--(r>=40)))))'}
+        - {label: "Kenaikan Jan ke Apr", rumus: '=HSTACK(A2:A9;BYROW(B2:E9;LAMBDA(r;TAKE(r;;-1)-TAKE(r;;1))))'}
+        - {label: "Bulan terbaik per sales", rumus: '=HSTACK(A2:A9;BYROW(B2:E9;MAX))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `BYROW(array; LAMBDA(r; …))`: satu hasil per baris, tumpah ke bawah. `BYCOL(array; LAMBDA(c; …))`: satu per kolom, tumpah ke samping.
+      - LAMBDA harus menghasilkan **satu nilai**; pakai parameternya (`r`, `c`), bukan rentang aslinya.
+      - `SCAN(0; array; LAMBDA(a; v; a+v))`: setiap langkah, mis. total berjalan. `REDUCE(…)`: hanya langkah terakhir.
+      - `HSTACK(nama; BYROW(…))` menaruh label di samping hasil.
+      - Ada di Microsoft 365, Excel 2024, dan Excel for the web, tidak ada di Excel 2021.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

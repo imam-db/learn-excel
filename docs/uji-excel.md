@@ -20,6 +20,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | TEXTSPLIT, TEXTBEFORE & TEXTAFTER | `/id/learn/foundations-365/textsplit`, `/en/learn/foundations-365/textsplit` | Belum diuji |
 | VSTACK, HSTACK & CHOOSECOLS | `/id/learn/dynamic-arrays/vstack`, `/en/learn/dynamic-arrays/vstack` | Belum diuji |
 | GROUPBY & PIVOTBY | `/id/learn/advanced-formulas/groupby`, `/en/learn/advanced-formulas/groupby` | Belum diuji |
+| BYROW, BYCOL, REDUCE & SCAN | `/id/learn/advanced-formulas/byrow`, `/en/learn/advanced-formulas/byrow` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -222,4 +223,55 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =PIVOTBY(Data!A2:A13,Data!C2:C13,Data!D2:D13,SUM)
+  ```
+
+
+## BYROW, BYCOL, REDUCE & SCAN
+
+- Perhatikan: Soal 2: `--` mengubah TRUE/FALSE menjadi 1/0. Cek hasilnya angka 0–4, bukan #VALUE!.
+
+### Versi Indonesia (`/id/learn/advanced-formulas/byrow`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: 178
+
+  ```
+  =BYROW(Data!B2:E9;LAMBDA(r;SUM(r)))
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: 3
+
+  ```
+  =BYROW(Data!B2:E9;LAMBDA(r;SUM(--(r>=40))))
+  ```
+- **Soal3**, sel A5. Hasil: 1 × 4; baris pertama: 315, 319, 335, 366
+
+  ```
+  =BYCOL(Data!B2:E9;LAMBDA(c;SUM(c)))
+  ```
+- **Soal4**, sel A5. Hasil: 1 × 4; baris pertama: 315, 634, 969, 1335
+
+  ```
+  =SCAN(0;BYCOL(Data!B2:E9;LAMBDA(c;SUM(c)));LAMBDA(a;v;a+v))
+  ```
+
+### Versi Inggris (`/en/learn/advanced-formulas/byrow`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: 178
+
+  ```
+  =BYROW(Data!B2:E9,LAMBDA(r,SUM(r)))
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: 3
+
+  ```
+  =BYROW(Data!B2:E9,LAMBDA(r,SUM(--(r>=40))))
+  ```
+- **Task3**, sel A5. Hasil: 1 × 4; baris pertama: 315, 319, 335, 366
+
+  ```
+  =BYCOL(Data!B2:E9,LAMBDA(c,SUM(c)))
+  ```
+- **Task4**, sel A5. Hasil: 1 × 4; baris pertama: 315, 634, 969, 1335
+
+  ```
+  =SCAN(0,BYCOL(Data!B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))
   ```

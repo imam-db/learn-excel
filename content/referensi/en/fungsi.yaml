@@ -477,7 +477,21 @@ fungsi:
     contoh:
       - rumus: "=BYROW(E2:G11, LAMBDA(r, SUM(r)))"
         hasil: A total for each row in one formula.
+    pelajaran: rumus-lanjutan/byrow
     terkait: [BYCOL, MAP, LAMBDA]
+
+  - nama: BYCOL
+    kategori: Logic & advanced formulas
+    ringkas: Runs a LAMBDA on every column and returns one result per column.
+    sintaks: "=BYCOL(array, lambda)"
+    argumen:
+      - [array, The data to process column by column.]
+      - [lambda, A LAMBDA with one parameter (the column).]
+    contoh:
+      - rumus: "=BYCOL(B2:E9, LAMBDA(c, SUM(c)))"
+        hasil: A total for each column, spilling across.
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [BYROW, MAP, LAMBDA]
 
   - nama: REDUCE
     kategori: Logic & advanced formulas
@@ -490,7 +504,22 @@ fungsi:
     contoh:
       - rumus: "=REDUCE(0, C2:C11, LAMBDA(total, x, IF(x>5000, total+x, total)))"
         hasil: The sum of only the sales above 5,000.
+    pelajaran: rumus-lanjutan/byrow
     terkait: [SCAN, MAP, LAMBDA]
+
+  - nama: SCAN
+    kategori: Logic & advanced formulas
+    ringkas: Like REDUCE, but returns every intermediate result, e.g. a running total.
+    sintaks: "=SCAN([initial_value], array, lambda)"
+    argumen:
+      - ["[initial_value]", The starting value of the accumulator.]
+      - [array, The data to process.]
+      - [lambda, "A LAMBDA(accumulator, value) that returns the new accumulator."]
+    contoh:
+      - rumus: "=SCAN(0, B2:E2, LAMBDA(a, v, a+v))"
+        hasil: A running total across the row.
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [REDUCE, BYROW, LAMBDA]
 
   # ---------------- Summarize data ----------------
   - nama: GROUPBY

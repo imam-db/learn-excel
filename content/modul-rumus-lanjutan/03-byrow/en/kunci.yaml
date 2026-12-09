@@ -1,0 +1,59 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_byrow.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: rumus-lanjutan-03-byrow
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [178]
+      - [153]
+      - [213]
+      - [125]
+      - [176]
+      - [155]
+      - [217]
+      - [118]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["BYROW"]   # dicek di teks rumus
+    pesan:
+      lulus: "One formula for every row: no copying down."
+      petunjuk: "BYROW(Data!B2:E9, LAMBDA(r, SUM(r)))"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [3]
+      - [2]
+      - [4]
+      - [0]
+      - [3]
+      - [2]
+      - [4]
+      - [0]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["BYROW"]   # dicek di teks rumus
+    pesan:
+      lulus: "Any calculation that returns one value per row works inside BYROW."
+      petunjuk: "Inside the LAMBDA, r>=40 gives TRUE/FALSE for each month; -- turns them into 1/0: BYROW(Data!B2:E9, LAMBDA(r, SUM(--(r>=40))))"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [315, 319, 335, 366]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["BYCOL"]   # dicek di teks rumus
+    pesan:
+      lulus: "BYCOL is BYROW turned sideways."
+      petunjuk: "BYCOL(Data!B2:E9, LAMBDA(c, SUM(c)))"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [315, 634, 969, 1335]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["SCAN", "BYCOL"]   # dicek di teks rumus
+    pesan:
+      lulus: "A running total without a helper column."
+      petunjuk: "SCAN adds up step by step. Feed it the monthly totals: SCAN(0, BYCOL(Data!B2:E9, LAMBDA(c, SUM(c))), LAMBDA(a, v, a+v))"

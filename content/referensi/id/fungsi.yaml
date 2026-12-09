@@ -477,7 +477,21 @@ fungsi:
     contoh:
       - rumus: "=BYROW(E2:G11; LAMBDA(b; SUM(b)))"
         hasil: Total per baris dalam satu rumus.
+    pelajaran: rumus-lanjutan/byrow
     terkait: [BYCOL, MAP, LAMBDA]
+
+  - nama: BYCOL
+    kategori: Logika & rumus lanjut
+    ringkas: Menjalankan LAMBDA untuk setiap kolom dan mengembalikan satu hasil per kolom.
+    sintaks: "=BYCOL(array; lambda)"
+    argumen:
+      - [array, Data yang diproses per kolom.]
+      - [lambda, LAMBDA dengan satu parameter (kolom).]
+    contoh:
+      - rumus: "=BYCOL(B2:E9; LAMBDA(k; SUM(k)))"
+        hasil: Total per kolom, tumpah ke samping.
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [BYROW, MAP, LAMBDA]
 
   - nama: REDUCE
     kategori: Logika & rumus lanjut
@@ -490,7 +504,22 @@ fungsi:
     contoh:
       - rumus: "=REDUCE(0; C2:C11; LAMBDA(total; x; IF(x>5000000; total+x; total)))"
         hasil: Jumlah penjualan yang di atas 5 juta saja.
+    pelajaran: rumus-lanjutan/byrow
     terkait: [SCAN, MAP, LAMBDA]
+
+  - nama: SCAN
+    kategori: Logika & rumus lanjut
+    ringkas: Seperti REDUCE, tetapi mengembalikan setiap hasil antara, mis. total berjalan.
+    sintaks: "=SCAN([initial_value]; array; lambda)"
+    argumen:
+      - ["[initial_value]", Nilai awal akumulator.]
+      - [array, Data yang diproses.]
+      - [lambda, "LAMBDA(akumulator; nilai) yang menghasilkan akumulator baru."]
+    contoh:
+      - rumus: "=SCAN(0; B2:E2; LAMBDA(a; v; a+v))"
+        hasil: Total berjalan sepanjang baris.
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [REDUCE, BYROW, LAMBDA]
 
   # ---------------- Ringkas data ----------------
   - nama: GROUPBY

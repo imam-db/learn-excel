@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Pelajaran BYROW, BYCOL, REDUCE & SCAN (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Rumus lanjutan; keempat fungsi di mesin rumus; referensi BYCOL dan SCAN | [pelajaran-byrow](docs/specs/pelajaran-byrow.md) |
 | 2026-12-09 | — | Persiapan uji pengguna: formulir umpan balik kejelasan (1–5 + komentar) di akhir setiap pelajaran; `/admin/metrik` menampilkan per pelajaran titik berhenti di kartu, soal paling sering gagal, dan kejelasan | [uji-pengguna](docs/specs/uji-pengguna.md), [ADR 0014](docs/adr/0014-umpan-balik-sebagai-peristiwa.md) |
 | 2026-12-09 | — | Daftar uji proyek di Excel 365 sungguhan (`docs/uji-excel.md`) untuk LET & LAMBDA, TEXTSPLIT, VSTACK, dan GROUPBY & PIVOTBY, dibuat otomatis dari rumus acuan tes | [roadmap](docs/roadmap.md) |
 | 2026-12-09 | — | Pelajaran GROUPBY & PIVOTBY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Rumus lanjutan; GROUPBY, PIVOTBY, dan nama fungsi sebagai LAMBDA (`SUM`) di mesin rumus; penilai menyamakan sel kosong dengan teks kosong | [pelajaran-groupby](docs/specs/pelajaran-groupby.md) |
@@ -51,6 +52,18 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Pelajaran BYROW, BYCOL, REDUCE & SCAN
+
+### Ditambah
+- Pelajaran **BYROW, BYCOL, REDUCE & SCAN** (`/learn/advanced-formulas/byrow`), pelajaran ke-3 modul Rumus lanjutan, 16 kartu dalam bahasa Inggris dan Indonesia. Kasus: unit terjual 8 sales selama Januari–April. Isinya: satu hasil per baris/kolom dengan LAMBDA, LAMBDA harus menghasilkan satu nilai (`#CALC!`), memakai parameter bukan rentang asli, nama di samping hasil dengan HSTACK, total berjalan dengan SCAN, dan hasil akhir dengan REDUCE.
+- Proyek 4 soal (`scripts/buat_soal_byrow.py`): total per sales, jumlah bulan sesuai target, total per bulan, dan total berjalan tim.
+- Mesin rumus: BYROW, BYCOL, SCAN, REDUCE (`initial_value` boleh kosong; akumulator REDUCE boleh array). Contoh rumus di pesan galat mengikuti pemisah bahasa halaman.
+- Referensi fungsi: entri BYCOL dan SCAN; BYROW, BYCOL, REDUCE, SCAN menaut ke pelajaran ini.
+- Pelajaran masuk daftar uji Excel 365 (`docs/uji-excel.md`). Tes: rumus acuan proyek kedua bahasa dan 18 kasus mesin.
+
+### Diubah
+- Label pelajaran Rumus lanjutan menjadi "dari 3" / "of 3".
 
 ## 2026-12-09 — Persiapan uji pengguna
 

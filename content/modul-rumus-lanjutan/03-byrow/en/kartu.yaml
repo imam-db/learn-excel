@@ -1,0 +1,208 @@
+judul: "BYROW, BYCOL, REDUCE & SCAN: one formula for every row"
+modul_label: "Module 4 · Advanced formulas · Lesson 3 of 3"
+ringkas: "Learn BYROW, BYCOL, SCAN, and REDUCE in Excel 365 with interactive cards: a total or best month for every rep with one formula, totals per month, a running total without a helper column, and one final result from many values. Ends with a project in real Excel."
+durasi: "About 15 min"
+data:
+  - [Rep, Jan, Feb, Mar, Apr]
+  - [Alex, 42, 38, 51, 47]
+  - [Bella, 35, 40, 33, 45]
+  - [Chloe, 50, 55, 48, 60]
+  - [David, 28, 31, 36, 30]
+  - [Emma, 44, 39, 41, 52]
+  - [Felix, 33, 37, 45, 40]
+  - [Grace, 58, 49, 53, 57]
+  - [Henry, 25, 30, 28, 35]
+
+kartu:
+  - jenis: teks
+    judul: Units per rep, per month
+    isi: |
+      The sheet shows units sold by eight reps from January to April. You need each rep's total, each month's total, and a running total for the team.
+
+      The usual way: a `SUM` in the first row, copied down; another copied across; and a helper column for the running total. Every new rep means copying again. Excel 365 has **BYROW**, **BYCOL**, **SCAN**, and **REDUCE**: one formula each, and the result spills.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "You want each rep's total in G2. What does `=SUM(B2:E9)` give?"
+    pilihan:
+      - teks: "One number: 1,335, the total of the whole table"
+        benar: true
+        alasan: "Right. SUM adds up everything it's given into **one** value. To get one total **per row**, you need to tell Excel to repeat the SUM for each row. That's BYROW."
+      - teks: "Eight totals, one per rep"
+        alasan: "SUM doesn't spill. It always returns one value, however big the range."
+      - teks: "#SPILL!"
+        alasan: "No error: one value fits in one cell. It's just not what you need."
+
+  - jenis: teks
+    judul: "BYROW: a calculation for each row"
+    isi: |
+      ```
+      =BYROW(array, LAMBDA(row, calculation))
+      ```
+
+      BYROW takes the array one row at a time and hands each row to the LAMBDA. The LAMBDA's parameter (here `r`) **is that row**. Whatever the calculation returns becomes one cell of the result.
+
+      `=BYROW(B2:E9, LAMBDA(r, SUM(r)))` gives eight totals. BYROW, BYCOL, SCAN, and REDUCE are available in Microsoft 365, Excel 2024, and Excel for the web (not Excel 2021).
+    lembar:
+      rumus: '=BYROW(B2:E9,LAMBDA(r,SUM(r)))'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Row by row
+    langkah:
+      - teks: "First, `r` is Alex's row, **B2:E2**. `SUM(r)` = 178."
+        sorot: B2:E2
+      - teks: "Then `r` is Bella's row, **B3:E3**. `SUM(r)` = 153."
+        sorot: B3:E3
+      - teks: "BYROW repeats it for all eight rows and spills the results down."
+        rumus: '=BYROW(B2:E9,LAMBDA(r,SUM(r)))'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in G2 that shows each rep's **best month** (the largest number in their row)."
+    jawaban: '=BYROW(B2:E9,LAMBDA(r,MAX(r)))'
+    wajib_fungsi: [BYROW]
+    petunjuk:
+      - "Same as the total, but with `MAX` instead of `SUM`."
+      - "`=BYROW(B2:E9,LAMBDA(r,MAX(r)))`"
+    penjelasan: "Chloe's best month was 60, Henry's 35. Short form: `=BYROW(B2:E9,MAX)` works too, like in GROUPBY."
+
+  - jenis: pilihan
+    judul: One value per row
+    tanya: "What does `=BYROW(B2:E9,LAMBDA(r,r*2))` return?"
+    pilihan:
+      - teks: "#CALC!"
+        benar: true
+        alasan: "Right. `r*2` returns four values for each row, but BYROW needs **one** value per row. To double every cell, you don't need BYROW: `=B2:E9*2` already spills."
+      - teks: "The whole table, doubled"
+        alasan: "That's what `=B2:E9*2` does. BYROW expects a single value per row."
+      - teks: "The first column, doubled"
+        alasan: "BYROW doesn't pick a column. The LAMBDA must turn each whole row into one value."
+
+  - jenis: teks
+    judul: "BYCOL: a calculation for each column"
+    isi: |
+      ```
+      =BYCOL(array, LAMBDA(column, calculation))
+      ```
+
+      BYCOL is BYROW turned sideways: the parameter is one **column** at a time, and the results spill across. `=BYCOL(B2:E9, LAMBDA(c, SUM(c)))` gives the total for each month.
+    lembar:
+      rumus: '=BYCOL(B2:E9,LAMBDA(c,SUM(c)))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Total per month", rumus: '=BYCOL(B2:E9,LAMBDA(c,SUM(c)))'}
+        - {label: "Average per month", rumus: '=BYCOL(B2:E9,LAMBDA(c,AVERAGE(c)))'}
+
+  - jenis: ketik
+    judul: The weakest month
+    tanya: "Write a formula in G2 that shows the **lowest** number in each month."
+    jawaban: '=BYCOL(B2:E9,LAMBDA(c,MIN(c)))'
+    wajib_fungsi: [BYCOL]
+    petunjuk:
+      - "One result per column: BYCOL. The calculation: `MIN`."
+      - "`=BYCOL(B2:E9,LAMBDA(c,MIN(c)))`"
+    penjelasan: "25, 30, 28, 30. The results spill across, one per month."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula in G2 shows 1,335 for every rep. Fix it so each row shows that rep's own total, then press **Check**."
+    awal: '=BYROW(B2:E9,LAMBDA(r,SUM(B2:E9)))'
+    jawaban: '=BYROW(B2:E9,LAMBDA(r,SUM(r)))'
+    wajib_fungsi: [BYROW]
+    petunjuk:
+      - "Inside the LAMBDA, what is `SUM(B2:E9)` adding up?"
+      - "The whole table, every time. Use the parameter instead: `SUM(r)`."
+    penjelasan: "Inside the LAMBDA, use the parameter (`r`), not the original range. The parameter is the current row."
+
+  - jenis: teks
+    judul: Names next to results
+    isi: |
+      BYROW returns only the numbers. Put the names next to them with **HSTACK**, then sort if you like:
+
+      ```
+      =HSTACK(A2:A9, BYROW(B2:E9, LAMBDA(r, SUM(r))))
+      =SORT(HSTACK(A2:A9, BYROW(B2:E9, LAMBDA(r, SUM(r)))), 2, -1)
+      ```
+    lembar:
+      rumus: '=HSTACK(A2:A9,BYROW(B2:E9,LAMBDA(r,SUM(r))))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Names and totals", rumus: '=HSTACK(A2:A9,BYROW(B2:E9,LAMBDA(r,SUM(r))))'}
+        - {label: "Sorted, largest first", rumus: '=SORT(HSTACK(A2:A9,BYROW(B2:E9,LAMBDA(r,SUM(r)))),2,-1)'}
+
+  - jenis: teks
+    judul: "SCAN: a running total"
+    isi: |
+      ```
+      =SCAN(initial_value, array, LAMBDA(acc, value, calculation))
+      ```
+
+      SCAN walks through the array one cell at a time. The LAMBDA has **two** parameters: `acc`, the result so far (starting at initial_value), and `value`, the current cell. What the LAMBDA returns becomes the new `acc`, and SCAN keeps **every step**.
+
+      `=SCAN(0, B2:E2, LAMBDA(a, v, a+v))` is Alex's running total: 42, 80, 131, 178.
+    lembar:
+      rumus: '=SCAN(0,B2:E2,LAMBDA(a,v,a+v))'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Step by step
+    langkah:
+      - teks: "`a` starts at 0. The first value is Jan, 42: `0+42` = 42."
+        sorot: B2
+      - teks: "Now `a` is 42. Next value is Feb, 38: `42+38` = 80. Then 131, then 178."
+        sorot: B2:E2
+      - teks: "SCAN shows all four steps."
+        rumus: '=SCAN(0,B2:E2,LAMBDA(a,v,a+v))'
+
+  - jenis: teks
+    judul: "REDUCE: only the final result"
+    isi: |
+      ```
+      =REDUCE(initial_value, array, LAMBDA(acc, value, calculation))
+      ```
+
+      REDUCE works like SCAN but returns only the **last** step. `=REDUCE(0, B2:E2, LAMBDA(a, v, a+v))` gives 178.
+
+      For a plain total, SUM is simpler. REDUCE is for a rule SUM can't express, e.g. count the months with 50 or more across the team: add 1 when the value passes, otherwise keep `a`. (COUNTIF does this one too; REDUCE shows the idea.)
+    lembar:
+      rumus: '=REDUCE(0,B2:E9,LAMBDA(a,v,IF(v>=50,a+1,a)))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Months with 50+", rumus: '=REDUCE(0,B2:E9,LAMBDA(a,v,IF(v>=50,a+1,a)))'}
+        - {label: "Alex's total", rumus: '=REDUCE(0,B2:E2,LAMBDA(a,v,a+v))'}
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows **Chloe's** running total from January to April. Some pieces are decoys."
+    potongan: ['=SCAN(0,', 'B4:E4,', 'LAMBDA(a,v,a+v))', '=REDUCE(0,', 'B3:E3,', 'LAMBDA(r,SUM(r)))']
+    jawaban: '=SCAN(0,B4:E4,LAMBDA(a,v,a+v))'
+    penjelasan: "50, 105, 153, 213. Chloe is on row 4, and SCAN keeps every step (REDUCE would give only 213)."
+
+  - jenis: teks
+    judul: "Free lab: row by row"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - Any calculation that returns one value works inside BYROW and BYCOL.
+      - SCAN can run over a BYCOL result: the team's running total by month.
+    lembar:
+      rumus: '=SCAN(0,BYCOL(B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Team running total", rumus: '=SCAN(0,BYCOL(B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))'}
+        - {label: "Months on target (40+)", rumus: '=HSTACK(A2:A9,BYROW(B2:E9,LAMBDA(r,SUM(--(r>=40)))))'}
+        - {label: "Growth Jan to Apr", rumus: '=HSTACK(A2:A9,BYROW(B2:E9,LAMBDA(r,TAKE(r,,-1)-TAKE(r,,1))))'}
+        - {label: "Best month per rep", rumus: '=HSTACK(A2:A9,BYROW(B2:E9,MAX))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `BYROW(array, LAMBDA(r, …))`: one result per row, spilling down. `BYCOL(array, LAMBDA(c, …))`: one per column, spilling across.
+      - The LAMBDA must return **one value**; use the parameter (`r`, `c`), not the original range.
+      - `SCAN(0, array, LAMBDA(a, v, a+v))`: every step, e.g. a running total. `REDUCE(…)`: only the final step.
+      - `HSTACK(names, BYROW(…))` puts labels next to the results.
+      - Available in Microsoft 365, Excel 2024, and Excel for the web, not in Excel 2021.
+
+      Next: prove it in real Excel with a 4-task project.

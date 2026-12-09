@@ -118,6 +118,12 @@ RUMUS_ID = {
         "Soal3": "=GROUPBY(A2:A13;D2:D13;SUM;;0;-2)",
         "Soal4": "=PIVOTBY(A2:A13;C2:C13;D2:D13;SUM)",
     },
+    "modul-rumus-lanjutan/03-byrow": {
+        "Soal1": "=BYROW(B2:E9;LAMBDA(r;SUM(r)))",
+        "Soal2": "=BYROW(B2:E9;LAMBDA(r;SUM(--(r>=40))))",
+        "Soal3": "=BYCOL(B2:E9;LAMBDA(c;SUM(c)))",
+        "Soal4": "=SCAN(0;BYCOL(B2:E9;LAMBDA(c;SUM(c)));LAMBDA(a;v;a+v))",
+    },
 }
 
 RUMUS_EN = {
@@ -217,6 +223,12 @@ RUMUS_EN = {
         "Task3": "=GROUPBY(A2:A13,D2:D13,SUM,,0,-2)",
         "Task4": "=PIVOTBY(A2:A13,C2:C13,D2:D13,SUM)",
     },
+    "modul-rumus-lanjutan/03-byrow": {
+        "Task1": "=BYROW(B2:E9,LAMBDA(r,SUM(r)))",
+        "Task2": "=BYROW(B2:E9,LAMBDA(r,SUM(--(r>=40))))",
+        "Task3": "=BYCOL(B2:E9,LAMBDA(c,SUM(c)))",
+        "Task4": "=SCAN(0,BYCOL(B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))",
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
@@ -246,7 +258,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)
@@ -444,3 +456,39 @@ def test_daftar_uji_excel_mutakhir():
     out = subprocess.run([sys.executable, str(AKAR / "scripts" / "buat_daftar_uji.py"), "--cek"],
                          capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=AKAR)
     assert out.returncode == 0, out.stderr or out.stdout
+
+
+KASUS_BYROW = [
+    ("=BYROW(B2:E9,LAMBDA(r,SUM(r)))", [[178], [153], [213], [125], [176], [155], [217], [118]]),
+    ("=BYROW(B2:E9,MAX)", [[51], [45], [60], [36], [52], [45], [58], [35]]),           # nama fungsi sebagai LAMBDA
+    ("=BYROW(B2:E9,LAMBDA(r,SUM(--(r>=40))))", [[3], [2], [4], [0], [3], [2], [4], [0]]),
+    ("=BYCOL(B2:E9,LAMBDA(c,MIN(c)))", [[25, 30, 28, 30]]),
+    ("=BYROW(B2:E9,LAMBDA(r,r*2))", "#CALC!"),                                         # bukan satu nilai per baris
+    ("=BYCOL(B2:E9,LAMBDA(c,c))", "#CALC!"),
+    ("=BYROW(B2:E9,LAMBDA(a,b,a))", "#VALUE!"),                                        # parameter harus satu
+    ("=BYROW(B2:E9)", "#ERR"),
+    ("=SCAN(0,B2:E2,LAMBDA(a,v,a+v))", [[42, 80, 131, 178]]),
+    ("=SCAN(,B2:B4,LAMBDA(a,v,a+v))", [[42], [77], [127]]),                           # initial_value kosong
+    ('=SCAN("",A2:A3,LAMBDA(a,v,a&v))', [["Alex"], ["AlexBella"]]),
+    ("=SCAN(0,B2:E2,LAMBDA(a,v,HSTACK(a,v)))", "#CALC!"),                             # langkah SCAN harus satu nilai
+    ("=SCAN(0,B2:E2,LAMBDA(a,a))", "#VALUE!"),
+    ("=REDUCE(0,B2:E2,LAMBDA(a,v,a+v))", [[178]]),
+    ("=REDUCE(,B2:E9,LAMBDA(a,v,a+v))", [[1335]]),
+    ("=REDUCE(0,B2:E9,LAMBDA(a,v,IF(v>=50,a+1,a)))", [[8]]),
+    ("=REDUCE(A2,A3:A4,LAMBDA(a,v,VSTACK(a,v)))", [["Alex"], ["Bella"], ["Chloe"]]),  # akumulator array
+    ("=SCAN(0,BYCOL(B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))", [[315, 634, 969, 1335]]),
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_byrow_scan_reduce():
+    data = yaml.safe_load((KONTEN / "modul-rumus-lanjutan" / "03-byrow" / "en" / "kartu.yaml").read_text(encoding="utf-8"))["data"]
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?h.err.code:h.res.d;})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "rumus": [r for r, _ in KASUS_BYROW]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap), hasil in zip(KASUS_BYROW, json.loads(out.stdout)):
+        assert hasil == harap, rumus

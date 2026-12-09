@@ -59,3 +59,4 @@ modul:
     pelajaran:
       - {slug: let-lambda, judul: "LET & LAMBDA", folder: 01-let-lambda}
       - {slug: groupby, judul: "GROUPBY & PIVOTBY", folder: 02-groupby}
+      - {slug: byrow, judul: "BYROW, BYCOL, REDUCE & SCAN", folder: 03-byrow}
