@@ -511,6 +511,22 @@ KASUS_FUNGSI_TAMBAHAN = [
     ("=MAKEARRAY(0,2,LAMBDA(r,c,1))", "#VALUE!"),
     ("=PERCENTOF(B2:B3,B2:B3)", [[1]]),
     ("=PERCENTOF(B2,0)", "#DIV/0!"),
+    ("={1,2;3,4}*10", [[10, 20], [30, 40]]),               # konstanta array: , kolom, ; baris
+    (r"={1\2;3\4}", [[1, 2], [3, 4]]),                    # \ juga pemisah kolom
+    ('={"a",TRUE;-1.5,FALSE}', [["a", True], [-1.5, False]]),
+    ("={1,2;3}", "#ERR"),
+    ("={1,,2}", "#ERR"),
+    ("={A1}", "#ERR"),
+    ("=CHOOSEROWS(A2:B9,{1,3})", [["Alex", 42], ["Chloe", 50]]),
+    ("=CHOOSECOLS(A2:E3,{1,5})", [["Alex", 47], ["Bella", 45]]),
+    ("=INDEX(A2:A9,XMATCH(MAX(B2:B9),B2:B9))", [["Grace"]]),
+    ("=INDEX(A2:E9,3,5)", [[60]]),
+    ("=INDEX(A2:C3,0,2)", [[42], [35]]),
+    ("=INDEX(A2:E9,2,0)", [["Bella", 35, 40, 33, 45]]),
+    ("=INDEX(A1:E1,3)", [["Feb"]]),                         # satu baris: angka kedua = kolom
+    ("=INDEX(A2:E9,10,1)", "#REF!"),
+    ('=TEXTSPLIT("a,b;c",{",",";"})', [["a", "b", "c"]]),   # beberapa pemisah
+    ('=XLOOKUP(2,{1,2,3},{"x","y","z"})', [["y"]]),
 ]
 
 

@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-09 | — | Mesin rumus: konstanta array `{…}`, INDEX, TEXTSPLIT dengan beberapa pemisah | — |
 | 2026-12-09 | — | Mesin rumus: XMATCH, CHOOSEROWS, MAKEARRAY, PERCENTOF; referensi MAKEARRAY dan PERCENTOF | — |
 | 2026-12-09 | — | Pelajaran BYROW, BYCOL, REDUCE & SCAN (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Rumus lanjutan; keempat fungsi di mesin rumus; referensi BYCOL dan SCAN | [pelajaran-byrow](docs/specs/pelajaran-byrow.md) |
 | 2026-12-09 | — | Persiapan uji pengguna: formulir umpan balik kejelasan (1–5 + komentar) di akhir setiap pelajaran; `/admin/metrik` menampilkan per pelajaran titik berhenti di kartu, soal paling sering gagal, dan kejelasan | [uji-pengguna](docs/specs/uji-pengguna.md), [ADR 0014](docs/adr/0014-umpan-balik-sebagai-peristiwa.md) |
@@ -53,6 +54,18 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-09 — Konstanta array dan INDEX di mesin rumus
+
+### Ditambah
+- Mesin rumus mengenal **konstanta array** seperti `{1,2,3}` dan `{1,2;3,4}`: `,` atau `\` memisahkan kolom, `;` memisahkan baris; isinya angka, "teks", TRUE/FALSE. Isi lain (rujukan sel, sel kosong) dan baris yang tidak sama panjang memberi pesan yang jelas.
+- **INDEX** (`array, row_num, [column_num]`): 0 = seluruh kolom/baris; pada array satu baris, angka kedua dianggap nomor kolom; di luar batas memberi `#REF!`. Pasangan `INDEX` + `XMATCH` kini bisa dicoba di lembar latihan.
+- TEXTSPLIT menerima beberapa pemisah sekaligus, mis. `TEXTSPLIT(A2,{",",";"})`. CHOOSECOLS dan CHOOSEROWS menerima nomor dalam array, mis. `{1,3}`.
+- Tes: 16 kasus mesin baru.
+
+### Catatan
+- Pada kartu berbahasa Indonesia argumen dipisah `;`, sehingga `{1;3}` dibaca sebagai array tegak (dua baris). Untuk CHOOSECOLS/CHOOSEROWS dan TEXTSPLIT hasilnya sama.
+- TEXTBEFORE/TEXTAFTER dan urutan GROUPBY/PIVOTBY berupa array masih belum didukung.
 
 ## 2026-12-09 — XMATCH, CHOOSEROWS, MAKEARRAY & PERCENTOF di mesin rumus
 

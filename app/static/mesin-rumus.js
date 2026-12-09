@@ -21,6 +21,33 @@ const fmt = v => v===null||v===undefined ? "" : typeof v==="number" ? v.toLocale
 class XErr extends Error { constructor(code,msg){ super(msg||code); this.code=code; } }
 const S = v => ({r:1,c:1,d:[[v]]});
 
+/** Konstanta array {…}: , atau \ = kolom berikutnya, ; = baris berikutnya. Isi: angka, "teks", TRUE/FALSE. */
+function bacaKonstanta(isi){
+  const baris=[[]]; let i=0, harapNilai=true;
+  const salah=()=>new XErr("#ERR",tr("An array constant may only contain numbers, \"text\", TRUE or FALSE, e.g. {1,2,3}."));
+  while(i < isi.length){
+    const ch=isi[i], rest=isi.slice(i); let m;
+    if(/\s/.test(ch)){ i++; continue; }
+    if(!harapNilai){
+      if(ch===","||ch==="\\"){ harapNilai=true; i++; continue; }
+      if(ch===";"){ baris.push([]); harapNilai=true; i++; continue; }
+      throw salah();
+    }
+    if(ch==='"'){
+      let j=i+1, v="";
+      while(j < isi.length){ if(isi[j]==='"'){ if(isi[j+1]==='"'){ v+='"'; j+=2; continue; } break; } v+=isi[j++]; }
+      if(j>=isi.length) throw new XErr("#ERR",tr("A quotation mark isn't closed."));
+      baris[baris.length-1].push(v); i=j+1;
+    } else if((m=/^-?\d+(\.\d+)?%?/.exec(rest))){ baris[baris.length-1].push(m[0].endsWith("%")?parseFloat(m[0])/100:parseFloat(m[0])); i+=m[0].length; }
+    else if((m=/^(TRUE|FALSE)(?![A-Za-z0-9_])/i.exec(rest))){ baris[baris.length-1].push(m[1].toUpperCase()==="TRUE"); i+=m[0].length; }
+    else throw salah();
+    harapNilai=false;
+  }
+  if(harapNilai) throw salah();
+  if(baris.some(b=>b.length!==baris[0].length)) throw new XErr("#ERR",tr("Every row of an array constant needs the same number of values."));
+  return baris;
+}
+
 function tokenize(src){
   let s = src.trim();
   if(s.startsWith("{=")) throw new XErr("#ERR",tr("Curly braces { } aren't something you type: older Excel added them with Ctrl+Shift+Enter. In Excel 365, type the formula without { } and press Enter."));
@@ -44,6 +71,7 @@ function tokenize(src){
       toks.push({t:"ref",c1:Math.min(c1,c2),r1:Math.min(r1,r2),c2:Math.max(c1,c2),r2:Math.max(r1,r2),txt:m[0]}); i+=m[0].length; continue;
     }
     if((m=/^\d+(\.\d+)?%?/.exec(rest))){ toks.push({t:"num",v:m[0].endsWith("%")?parseFloat(m[0])/100:parseFloat(m[0])}); i+=m[0].length; continue; }
+    if(ch==="{"){ const j=s.indexOf("}",i); if(j < 0) throw new XErr("#ERR",tr("A curly brace { isn't closed with }.")); toks.push({t:"arr",d:bacaKonstanta(s.slice(i+1,j))}); i=j+1; continue; }
     if(ch==="["){ const j=akhirKurung(s,i); toks.push({t:"tabel",nama:null,isi:s.slice(i+1,j)}); i=j+1; continue; }
     if((m=/^[A-Za-z_][A-Za-z0-9_.]*/.exec(rest))){
       if(s[i+m[0].length]==="["){ const j=akhirKurung(s,i+m[0].length); toks.push({t:"tabel",nama:m[0],isi:s.slice(i+m[0].length+1,j)}); i=j+1; continue; }
@@ -197,7 +225,7 @@ const FN = {
   },
   CHOOSECOLS(args){
     if(args.length<2) throw new XErr("#ERR",tr("CHOOSECOLS needs at least 2 arguments."));
-    const a=args[0], cols=args.slice(1).map(x=>num(scalar(x,"col_num")));
+    const a=args[0], cols=args.slice(1).flatMap(x=>x.d.flat().map(num));
     for(const k of cols) if(k===0||Math.abs(k)>a.c) throw new XErr("#VALUE!",tr("Column number %(k)s is beyond the number of columns (%(n)s).", {k, n: a.c}));
     const d=a.d.map(r=>cols.map(k=> r[k>0?k-1:a.c+k]));
     return {r:a.r,c:cols.length,d};
@@ -295,6 +323,17 @@ const FN = {
     // nilai yang dicari berupa array: satu hasil per nilai, ikut tumpah
     if((tegak ? ambil.c : ambil.r)!==1) throw new XErr("#VALUE!",tr("When you look up several values at once, return_array must be a single column (or row)."));
     return mapA(nilai, v=>{ const i=posisi(v); if(i===undefined) return gagal ? gagal.d[0][0] : "#N/A"; return tegak ? ambil.d[i][0] : ambil.d[0][i]; });
+  },
+  INDEX(args){
+    nargs("INDEX",args,2,3);
+    const a=args[0];
+    let r=Math.trunc(num(scalar(args[1]||S(0),"row_num"))), c=args[2]?Math.trunc(num(scalar(args[2],"column_num"))):null;
+    if(c===null){ if(a.r===1&&a.c>1){ c=r; r=1; } else c = a.c===1 ? 1 : 0; }   // satu baris: angka kedua = kolom
+    if(r<0||c<0||r>a.r||c>a.c) throw new XErr("#REF!",tr("INDEX: position (%(r)s, %(c)s) is outside the array (%(n)s rows × %(m)s columns).", {r, c, n: a.r, m: a.c}));
+    if(r===0&&c===0) return {r:a.r,c:a.c,d:a.d.map(b=>b.slice())};
+    if(r===0) return {r:a.r,c:1,d:a.d.map(b=>[b[c-1]])};
+    if(c===0) return {r:1,c:a.c,d:[a.d[r-1].slice()]};
+    return S(a.d[r-1][c-1]);
   },
   // XMATCH = posisi hasil XLOOKUP: cari di lookup_array, kembalikan nomor urutnya (1, 2, …).
   XMATCH(args){
@@ -411,12 +450,13 @@ const FN = {
   TEXTSPLIT(args){
     nargs("TEXTSPLIT",args,2,6);
     const [teks, pk, pb] = args;
-    const pisahKolom = pk===null ? null : pemisahTunggal("TEXTSPLIT",pk), pisahBaris = pb ? pemisahTunggal("TEXTSPLIT",pb) : null;
-    if(pisahKolom===null&&pisahBaris===null) throw new XErr("#VALUE!",tr("TEXTSPLIT needs a column delimiter or a row delimiter."));
+    const daftarPemisah = a => a.d.flat().map(txt).filter(x=>x!=="");
+    const pisahKolom = pk===null ? null : daftarPemisah(pk), pisahBaris = pb ? daftarPemisah(pb) : null;
+    if(!(pisahKolom&&pisahKolom.length)&&!(pisahBaris&&pisahBaris.length)) throw new XErr("#VALUE!",tr("TEXTSPLIT needs a column delimiter or a row delimiter."));
     const abaikan = args[3] ? truthyIf(scalar(args[3],"ignore_empty"),"TEXTSPLIT") : false;
     const mode = args[4] ? num(scalar(args[4],"match_mode")) : 0;
     const isi = args[5] ? scalar(args[5],"pad_with") : "#N/A";
-    const pecah = (s,d) => { if(d===null||d==="") return [s]; const out=txt(s).split(new RegExp(escRe(d), mode===1?"i":"")); return abaikan?out.filter(x=>x!==""):out; };
+    const pecah = (s,d) => { if(!d||!d.length) return [s]; const out=txt(s).split(new RegExp(d.map(escRe).join("|"), mode===1?"i":"")); return abaikan?out.filter(x=>x!==""):out; };
     const tabel = t => { const baris=pecah(txt(t),pisahBaris).map(b=>pecah(b,pisahKolom)).filter(b=>b.length); return baris.length?baris:[[""]]; };
     if(teks.r!==1||teks.c!==1)  // Excel tidak bisa mengembalikan array bertingkat: per sel hanya bagian pertama
       return mapA(teks, v=>tabel(v)[0][0]);
@@ -625,7 +665,7 @@ function pivotby(args){
   return {r:d.length,c:lebar,d};
 }
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Pemisah teks: satu nilai teks. Array konstanta {",",";"} belum didukung tokenizer. */
+/** Pemisah teks TEXTBEFORE/TEXTAFTER: satu nilai teks (beberapa pemisah sekaligus belum didukung). */
 function pemisahTunggal(nama,a){
   if(a.r!==1||a.c!==1) throw new XErr("#VALUE!",tr("In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \".", {nama}));
   return txt(a.d[0][0]);
@@ -700,6 +740,7 @@ function evaluate(src, grid){
     let t=next();
     if(!t) throw new XErr("#ERR",tr("The formula is incomplete."));
     if(t.t==="num"||t.t==="str") return S(t.v);
+    if(t.t==="arr") return {r:t.d.length,c:t.d[0].length,d:t.d.map(b=>b.slice())};
     if(t.t==="spill"){
       const sp=grid.spill&&grid.spill[addr(t.r,t.c)];
       if(!sp) throw new XErr("#REF!",tr("%(sel)s isn't a formula cell with a spilled result, so %(x)s doesn't refer to anything.", {sel: addr(t.r,t.c), x: t.txt}));

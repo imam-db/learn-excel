@@ -49,7 +49,7 @@ Hasil soal 4 diawali baris judul kuartal dengan sel kiri atas kosong.
   - `row_fields` boleh beberapa kolom, `values` boleh beberapa kolom (fungsi dihitung per kolom nilai);
   - `field_headers`: 0 tanpa judul, 1 ada judul tetapi tidak ditampilkan, 3 ada judul dan ditampilkan; bila kosong, judul dianggap ada (dan ditampilkan) bila baris pertama `values` teks dan baris kedua angka. Nilai 2 (judul dibuat otomatis) belum didukung;
   - `total_depth`: 0 tanpa total, 1 Total di bawah (bawaan), -1 Total di atas. Subtotal (±2) hanya didukung untuk satu kolom kelompok (sama dengan ±1); dengan beberapa kolom kelompok, pesan "belum didukung";
-  - `sort_order`: satu angka, nomor kolom hasil (kolom kelompok lalu kolom nilai), negatif = menurun. Bawaan: naik menurut kolom kelompok. Array urutan belum didukung (tokenizer belum mengenal `{}`);
+  - `sort_order`: satu angka, nomor kolom hasil (kolom kelompok lalu kolom nilai), negatif = menurun. Bawaan: naik menurut kolom kelompok. Array urutan belum didukung (sejak 2026-12-09 tokenizer sudah mengenal konstanta `{}`, tetapi GROUPBY/PIVOTBY belum memakainya);
   - `filter_array`: kolom TRUE/FALSE setinggi `row_fields`;
   - total dihitung dengan fungsi yang sama atas semua baris (bukan menjumlah hasil kelompok), jadi benar untuk AVERAGE/MAX;
   - argumen ke-8 `field_relationship` belum didukung.
