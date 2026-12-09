@@ -1,0 +1,73 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_regex.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: rumus-lanjutan-04-regex
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [true]
+      - [false]
+      - [true]
+      - [false]
+      - [true]
+      - [true]
+      - [false]
+      - [true]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["REGEXTEST"]   # dicek di teks rumus
+    pesan:
+      lulus: "Satu pola memeriksa semua email sekaligus."
+      petunjuk: "REGEXTEST(Data!C2:C9; \"^[^@\\s]+@[^@\\s]+\\.[a-z]+$\")"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["INV-1023"]
+      - ["inv-1047"]
+      - ["INV-1102"]
+      - [""]
+      - ["INV-1150"]
+      - ["INV-1203"]
+      - ["INV-1210"]
+      - [""]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["REGEXEXTRACT"]   # dicek di teks rumus
+    pesan:
+      lulus: "Kodenya ketemu di mana pun letaknya dalam catatan."
+      petunjuk: "Argumen ke-4 bernilai 1 mengabaikan huruf besar/kecil; IFNA mengubah \"tidak ketemu\" menjadi \"\": IFNA(REGEXEXTRACT(Data!B2:B9; \"INV-\\d+\"; 0; 1); \"\")"
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["081234567890"]
+      - ["081322221111"]
+      - ["081299998888"]
+      - [""]
+      - [""]
+      - ["085712345678"]
+      - [""]
+      - ["087899990000"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["REGEXEXTRACT", "REGEXREPLACE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Hasilnya teks, jadi angka 0 di depan tetap ada."
+      petunjuk: "Ambil dulu, lalu buang tanda hubung dan spasi: IFNA(REGEXREPLACE(REGEXEXTRACT(Data!B2:B9; \"08\\d{2}[- ]?\\d{4}[- ]?\\d{4}\"); \"[- ]\"; \"\"); \"\")"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["a***@mail.com"]
+      - ["b***"]
+      - ["c***@toko.co"]
+      - ["d***@mail"]
+      - ["e***@mail.com"]
+      - ["f***@mail.co.id"]
+      - ["g***@@mail.com"]
+      - ["h***@mail.com"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["REGEXREPLACE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Grup tangkap membuat sebagian yang cocok tetap dipakai."
+      petunjuk: "Tangkap huruf pertama dengan ( ) lalu kembalikan dengan $1: REGEXREPLACE(Data!C2:C9; \"^([^@])[^@]*\"; \"$1***\")"

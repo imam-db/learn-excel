@@ -124,6 +124,12 @@ RUMUS_ID = {
         "Soal3": "=BYCOL(B2:E9;LAMBDA(c;SUM(c)))",
         "Soal4": "=SCAN(0;BYCOL(B2:E9;LAMBDA(c;SUM(c)));LAMBDA(a;v;a+v))",
     },
+    "modul-rumus-lanjutan/04-regex": {
+        "Soal1": r'=REGEXTEST(C2:C9;"^[^@\s]+@[^@\s]+\.[a-z]+$")',
+        "Soal2": r'=IFNA(REGEXEXTRACT(B2:B9;"INV-\d+";0;1);"")',
+        "Soal3": r'=IFNA(REGEXREPLACE(REGEXEXTRACT(B2:B9;"08\d{2}[- ]?\d{4}[- ]?\d{4}");"[- ]";"");"")',
+        "Soal4": r'=REGEXREPLACE(C2:C9;"^([^@])[^@]*";"$1***")',
+    },
 }
 
 RUMUS_EN = {
@@ -229,6 +235,12 @@ RUMUS_EN = {
         "Task3": "=BYCOL(B2:E9,LAMBDA(c,SUM(c)))",
         "Task4": "=SCAN(0,BYCOL(B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))",
     },
+    "modul-rumus-lanjutan/04-regex": {
+        "Task1": r'=REGEXTEST(C2:C9,"^[^@\s]+@[^@\s]+\.[a-z]+$")',
+        "Task2": r'=IFNA(REGEXEXTRACT(B2:B9,"INV-\d+",0,1),"")',
+        "Task3": r'=IFNA(REGEXREPLACE(REGEXEXTRACT(B2:B9,"08\d{2}[- ]?\d{4}[- ]?\d{4}"),"[- ]",""),"")',
+        "Task4": r'=REGEXREPLACE(C2:C9,"^([^@])[^@]*","$1***")',
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
@@ -258,7 +270,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow", "modul-rumus-lanjutan/04-regex"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)
@@ -541,4 +553,42 @@ def test_mesin_xmatch_chooserows_makearray_percentof():
                          capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert out.returncode == 0, out.stderr
     for (rumus, harap), hasil in zip(KASUS_FUNGSI_TAMBAHAN, json.loads(out.stdout)):
+        assert hasil == harap, rumus
+
+
+KASUS_REGEX = [
+    (r'=REGEXTEST(B2:B4,"INV-\d+")', [[True], [False], [True]]),                 # bawaan peka huruf besar/kecil
+    (r'=REGEXTEST(B2:B4,"INV-\d+",1)', [[True], [True], [True]]),
+    (r'=REGEXTEST(B3,"(?i)inv-\d+")', [[True]]),
+    (r'=REGEXTEST(B2,"(")', "#VALUE!"),                                          # pola tidak sah
+    (r'=REGEXTEST(B2,"x",2)', "#VALUE!"),
+    (r'=REGEXEXTRACT(B2,"\d+")', [["1023"]]),                                    # selalu teks
+    (r'=REGEXEXTRACT(B6,"INV-\d+",1)', [["INV-1150"], ["INV-1151"]]),           # semua kecocokan
+    (r'=REGEXEXTRACT(B2,"(\d{4})-(\d{4})",2)', [["0812", "3456"]]),             # grup tangkap
+    (r'=REGEXEXTRACT(B5,"\d+")', "#N/A"),
+    (r'=REGEXEXTRACT(B4:B5,"INV-\d+")', [["INV-1102"], ["#N/A"]]),
+    (r'=REGEXEXTRACT(B2,"x",3)', "#VALUE!"),
+    (r'=REGEXREPLACE(B6,"INV","X")', [["X-1150 and X-1151 paid"]]),
+    (r'=REGEXREPLACE(B6,"INV","X",1)', [["X-1150 and INV-1151 paid"]]),
+    (r'=REGEXREPLACE(B6,"INV","X",-1)', [["INV-1150 and X-1151 paid"]]),
+    (r'=REGEXREPLACE(B6,"INV","X",5)', [["INV-1150 and INV-1151 paid"]]),       # kecocokan ke-5 tidak ada
+    (r'=REGEXREPLACE(B3,"inv-(\d+)","#$1",0,1)', [["#1047 pending; phone 0813 2222 1111"]]),
+    (r'=REGEXREPLACE("ab","b","[$0]")', [["a[b]"]]),
+    (r'=IFNA(REGEXEXTRACT(B5,"\d+"),"-")', [["-"]]),
+    (r'=IFNA(1/0,"-")', "#DIV/0!"),                                              # IFNA hanya menangkap #N/A
+    (r'=IFNA(XLOOKUP("Zed",A2:A9,C2:C9),"-")', [["-"]]),
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_regex_dan_ifna():
+    data = yaml.safe_load((KONTEN / "modul-rumus-lanjutan" / "04-regex" / "en" / "kartu.yaml").read_text(encoding="utf-8"))["data"]
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?h.err.code:h.res.d;})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "rumus": [r for r, _ in KASUS_REGEX]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap), hasil in zip(KASUS_REGEX, json.loads(out.stdout)):
         assert hasil == harap, rumus

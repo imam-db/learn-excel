@@ -29,6 +29,7 @@ UJI = [
     "modul-dynamic-arrays/06-vstack",
     "modul-rumus-lanjutan/02-groupby",
     "modul-rumus-lanjutan/03-byrow",
+    "modul-rumus-lanjutan/04-regex",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -42,6 +43,10 @@ PERHATIKAN = {
         "Soal 2: nomor kartu harus tetap teks dengan nol di depan (mis. `0153`), bukan angka 153.",
     ],
     "modul-dynamic-arrays/06-vstack": [],
+    "modul-rumus-lanjutan/04-regex": [
+        "Soal 3: hasilnya teks, nol di depan harus tetap ada (081234567890), bukan angka.",
+        r'Di luar soal (untuk mesin rumus): catat arah tumpahan `=REGEXEXTRACT(Data!B6;"INV-\d+";1)` (ke bawah atau ke samping) dan `=REGEXEXTRACT(Data!B2;"(\d{4})-(\d{4})";2)`; mesin saat ini: mode 1 ke bawah, mode 2 ke samping.',
+    ],
     "modul-rumus-lanjutan/03-byrow": [
         "Soal 2: `--` mengubah TRUE/FALSE menjadi 1/0. Cek hasilnya angka 0–4, bukan #VALUE!.",
     ],

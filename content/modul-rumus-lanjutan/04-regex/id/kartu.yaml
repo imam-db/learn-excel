@@ -1,0 +1,202 @@
+judul: "REGEXTEST, REGEXEXTRACT & REGEXREPLACE: cari teks dari polanya"
+modul_label: "Modul 4 · Rumus lanjutan · Pelajaran 4 dari 4"
+ringkas: "Belajar ekspresi reguler (regex) di Excel 365 lewat kartu interaktif: cek apakah bentuk email benar, ambil kode faktur atau nomor telepon dari catatan yang berantakan, serta rapikan atau samarkan teks dengan REGEXTEST, REGEXEXTRACT, dan REGEXREPLACE. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+data:
+  - [Pelanggan, Catatan, Email]
+  - [Andi, "Lunas INV-1023 tgl 3 Mei, hub 0812-3456-7890", andi@mail.com]
+  - [Bunga, "inv-1047 belum bayar; telp 0813 2222 1111", bunga.mail.com]
+  - [Citra, "Refund INV-1102. Telp: 081299998888", citra@toko.co]
+  - [Dedi, Belum ada faktur, dedi@mail]
+  - [Eka, INV-1150 dan INV-1151 lunas, eka@mail.com]
+  - [Fajar, Hubungi 0857-1234-5678 soal INV-1203, fajar_s@mail.co.id]
+  - [Gita, INV-1210 lunas via transfer, gita@@mail.com]
+  - [Hadi, "Telp: 0878 9999 0000", hadi@mail.com]
+
+kartu:
+  - jenis: teks
+    judul: Catatan yang tidak dirapikan
+    isi: |
+      Lembar ini berisi catatan yang diketik tim layanan pelanggan. Setiap catatan mungkin menyebut kode faktur (INV- dan angka) dan nomor telepon, dengan urutan bebas, memakai tanda hubung, spasi, atau tanpa pemisah. Email juga diketik manual, dan sebagian salah.
+
+      TEXTBEFORE dan TEXTAFTER butuh pemisah yang pasti, dan di sini tidak ada. Yang sama dari kode dan nomor itu adalah **polanya**: "INV-, lalu angka" atau "08, lalu 10 angka lagi". Excel 365 mencari berdasarkan pola dengan **ekspresi reguler** (regex).
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "Anda ingin kode faktur dari setiap catatan. Kenapa `=TEXTAFTER(B2:B9;\"INV-\")` tidak cukup?"
+    pilihan:
+      - teks: "Hasilnya semua teks setelah INV-, bukan hanya angkanya, dan inv- huruf kecil terlewat"
+        benar: true
+        alasan: "Benar. TEXTAFTER memberi \"1023 tgl 3 Mei, hub …\": tahu awalnya, tetapi tidak tahu di mana kode berakhir. Pola menyebut persis bentuk kodenya: INV- diikuti angka."
+      - teks: "TEXTAFTER tidak bisa menerima rentang"
+        alasan: "Bisa: TEXTAFTER tumpah satu hasil per baris. Masalahnya ada pada isi hasilnya."
+      - teks: "Rumus itu sudah benar"
+        alasan: "Bayangkan hasilnya untuk catatan Andi: teksnya terbawa sampai akhir."
+
+  - jenis: teks
+    judul: "REGEXTEST dan pola pertama"
+    isi: |
+      ```
+      =REGEXTEST(text; pattern; [case_sensitivity])
+      ```
+
+      REGEXTEST menghasilkan TRUE bila pola muncul **di mana saja** dalam teks. Beberapa bahan dasar:
+
+      | Pola | Artinya |
+      | --- | --- |
+      | `\d` | satu angka |
+      | `+` | yang sebelumnya, sekali atau lebih |
+      | `{4}` | yang sebelumnya, tepat 4 kali |
+      | `[- ]` | salah satu karakter ini |
+      | `[^@]` | karakter apa saja **kecuali** @ |
+      | `^` / `$` | awal / akhir teks |
+
+      `INV-\d+` = huruf INV, tanda hubung, lalu satu angka atau lebih. REGEXTEST, REGEXEXTRACT, dan REGEXREPLACE hanya ada di Microsoft 365 dan Excel for the web, tidak ada di Excel 2024.
+    lembar:
+      rumus: '=REGEXTEST(B2:B9;"INV-\d+")'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Membaca INV-\d+
+    langkah:
+      - teks: "`INV-` cocok dengan empat karakter itu persis. Di catatan Andi, ia menemukan **INV-** sebelum 1023."
+        sorot: B2
+      - teks: "`\\d+` lalu mengambil semua angka sesudahnya: 1023. Berhenti di spasi."
+        sorot: B2
+      - teks: "Catatan Bunga menulis **inv-1047** dengan huruf kecil. Bawaannya membedakan huruf besar/kecil, jadi hasilnya FALSE."
+        sorot: B3
+      - teks: "Dedi dan Hadi tidak punya kode sama sekali: FALSE."
+        rumus: '=REGEXTEST(B2:B9;"INV-\d+")'
+
+  - jenis: ketik
+    judul: Giliran Anda mengetik
+    tanya: "Tulis rumus di E2 yang menampilkan TRUE untuk setiap catatan berkode faktur, **termasuk** milik Bunga yang huruf kecil."
+    jawaban: '=REGEXTEST(B2:B9;"INV-\d+";1)'
+    wajib_fungsi: [REGEXTEST]
+    petunjuk:
+      - "Argumen ketiga mengatur huruf: 0 = membedakan besar/kecil (bawaan), 1 = mengabaikannya."
+      - '`=REGEXTEST(B2:B9;"INV-\d+";1)`'
+    penjelasan: "Sekarang Bunga juga TRUE. Hanya Dedi dan Hadi yang tetap FALSE."
+
+  - jenis: pilihan
+    judul: Bentuk sebuah email
+    tanya: "Email mana yang ditandai TRUE oleh `=REGEXTEST(C2:C9;\"^[^@]+@[^@]+$\")`?"
+    pilihan:
+      - teks: "Setiap email dengan tepat satu @ yang diapit teks di kedua sisinya"
+        benar: true
+        alasan: "Benar. `^[^@]+` adalah teks tanpa @ dari awal, lalu satu @, lalu `[^@]+$` teks tanpa @ sampai akhir. Bunga (tanpa @) dan Gita (dua @) gagal. Dedi lolos walau \"mail\" tanpa titik: proyek menambahkan `\\.[a-z]+` untuk itu."
+      - teks: "Setiap email yang berisi @"
+        alasan: "`[^@]` artinya \"bukan @\", jadi @ kedua merusak pola. gita@@mail.com gagal."
+      - teks: "Hanya email yang berakhiran .com"
+        alasan: "Tidak ada bagian pola yang menyebut .com."
+
+  - jenis: teks
+    judul: "REGEXEXTRACT: ambil yang cocok"
+    isi: |
+      ```
+      =REGEXEXTRACT(text; pattern; [return_mode]; [case_sensitivity])
+      ```
+
+      REGEXEXTRACT mengembalikan **bagian yang cocok** dari teks. `return_mode`: 0 = kecocokan pertama (bawaan), 1 = semua kecocokan, 2 = grup tangkap `( )` dari kecocokan pertama. Tidak cocok menghasilkan `#N/A`.
+
+      Hasilnya selalu teks, walaupun terlihat seperti angka.
+    lembar:
+      rumus: '=REGEXEXTRACT(B2:B9;"INV-\d+";0;1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Kode pertama, huruf apa saja", rumus: '=REGEXEXTRACT(B2:B9;"INV-\d+";0;1)'}
+        - {label: "4 angka pertama (cek Fajar!)", rumus: '=REGEXEXTRACT(B2:B9;"\d{4}")'}
+
+  - jenis: ketik
+    judul: Semua kode dalam satu catatan
+    tanya: "Catatan Eka (B6) menyebut dua faktur. Tulis rumus di E2 yang mengembalikan **kedua** kodenya."
+    jawaban: '=REGEXEXTRACT(B6;"INV-\d+";1)'
+    wajib_fungsi: [REGEXEXTRACT]
+    petunjuk:
+      - "return_mode 1 mengembalikan semua kecocokan."
+      - '`=REGEXEXTRACT(B6;"INV-\d+";1)`'
+    penjelasan: "INV-1150 dan INV-1151. Pada satu rentang (B2:B9), Excel hanya bisa menampilkan kecocokan pertama per baris."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus ini menampilkan `#N/A` untuk Dedi dan Hadi. Ubah supaya baris itu kosong, lalu tekan **Periksa**."
+    awal: '=REGEXEXTRACT(B2:B9;"INV-\d+";0;1)'
+    jawaban: '=IFNA(REGEXEXTRACT(B2:B9;"INV-\d+";0;1);"")'
+    wajib_fungsi: [REGEXEXTRACT, IFNA]
+    petunjuk:
+      - "#N/A artinya \"tidak cocok\". Fungsi apa yang mengganti error itu saja?"
+      - '`=IFNA(REGEXEXTRACT(B2:B9;"INV-\d+";0;1);"")`'
+    penjelasan: "IFNA hanya menangkap #N/A, jadi salah tulis pola (#VALUE!) tetap terlihat, tidak ikut tersembunyi."
+
+  - jenis: teks
+    judul: "REGEXREPLACE: ganti yang cocok"
+    isi: |
+      ```
+      =REGEXREPLACE(text; pattern; replacement; [occurrence]; [case_sensitivity])
+      ```
+
+      Semua kecocokan diganti (occurrence 0, bawaan); 1 hanya yang pertama, -1 hanya yang terakhir. Di teks pengganti, `$1` mengembalikan isi grup `( )` pertama.
+
+      `=REGEXREPLACE(C2:C9; "@.*"; "")` membuang @ dan semua sesudahnya: `.` adalah karakter apa saja, `*` mengulanginya nol kali atau lebih.
+    lembar:
+      rumus: '=REGEXREPLACE(C2:C9;"@.*";"")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nama sebelum @", rumus: '=REGEXREPLACE(C2:C9;"@.*";"")'}
+        - {label: "Domain saja", rumus: '=REGEXREPLACE(C2:C9;"^.*@";"")'}
+        - {label: "Sembunyikan angka", rumus: '=REGEXREPLACE(B2:B9;"\d";"#")'}
+
+  - jenis: langkah
+    judul: Merapikan nomor telepon
+    langkah:
+      - teks: "`08\\d{2}` adalah 08 dan dua angka. `[- ]?` adalah tanda hubung atau spasi yang boleh ada boleh tidak. Lalu `\\d{4}`, lagi `[- ]?`, dan `\\d{4}`."
+        sorot: B2
+      - teks: "REGEXEXTRACT mengambil nomornya dari setiap catatan, bagaimanapun cara menulisnya."
+        rumus: '=REGEXEXTRACT(B2:B9;"08\d{2}[- ]?\d{4}[- ]?\d{4}")'
+      - teks: "REGEXREPLACE membuang tanda hubung dan spasi. IFNA mengosongkan baris tanpa nomor."
+        rumus: '=IFNA(REGEXREPLACE(REGEXEXTRACT(B2:B9;"08\d{2}[- ]?\d{4}[- ]?\d{4}");"[- ]";"");"")'
+
+  - jenis: ketik
+    judul: Tukar dengan grup
+    tanya: "Tulis rumus di E2 yang mengubah setiap kode faktur di catatan menjadi kata **Faktur** dan nomornya, mis. `INV-1023` → `Faktur 1023`. Abaikan huruf besar/kecil."
+    jawaban: '=REGEXREPLACE(B2:B9;"INV-(\d+)";"Faktur $1";0;1)'
+    wajib_fungsi: [REGEXREPLACE]
+    petunjuk:
+      - "Tangkap angkanya dengan `(\\d+)` lalu kembalikan dengan `$1`. Pakai occurrence 0 (semua) dan huruf 1."
+      - '`=REGEXREPLACE(B2:B9;"INV-(\d+)";"Faktur $1";0;1)`'
+    penjelasan: "Catatan Eka kini berbunyi \"Faktur 1150 dan Faktur 1151 lunas\": occurrence 0 mengganti setiap kecocokan."
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan TRUE untuk setiap catatan yang berisi nomor telepon berawalan 08. Sebagian potongan adalah pengecoh."
+    potongan: ['=REGEXTEST(', 'B2:B9;', '"08\d{2}[- ]?\d{4}[- ]?\d{4}")', '=REGEXEXTRACT(', 'C2:C9;', '"INV-\d+")']
+    jawaban: '=REGEXTEST(B2:B9;"08\d{2}[- ]?\d{4}[- ]?\d{4}")'
+    penjelasan: "TRUE untuk Andi, Bunga, Citra, Fajar, dan Hadi. Pertanyaan ya/tidak dijawab REGEXTEST; REGEXEXTRACT mengembalikan nomornya."
+
+  - jenis: teks
+    judul: "Lab bebas: pola"
+    isi: |
+      Coba contoh di bawah, atau ketik rumus sendiri.
+
+      - `\s` adalah spasi apa saja, `\.` titik sungguhan (`.` saja berarti karakter apa saja).
+      - `(?i)` di awal pola juga mengabaikan huruf besar/kecil.
+    lembar:
+      rumus: '=HSTACK(A2:A9;REGEXTEST(C2:C9;"^[^@\s]+@[^@\s]+\.[a-z]+$"))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Cek bentuk email", rumus: '=HSTACK(A2:A9;REGEXTEST(C2:C9;"^[^@\s]+@[^@\s]+\.[a-z]+$"))'}
+        - {label: "Grup nomor", rumus: '=REGEXEXTRACT(B2;"(\d{4})-(\d{4})-(\d{4})";2)'}
+        - {label: "Email disamarkan", rumus: '=REGEXREPLACE(C2:C9;"^([^@])[^@]*";"$1***")'}
+        - {label: "Catatan berfaktur", rumus: '=FILTER(A2:B9;REGEXTEST(B2:B9;"(?i)INV-\d+"))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `REGEXTEST(text; pattern)`: TRUE/FALSE. `REGEXEXTRACT(text; pattern)`: bagian yang cocok (`#N/A` bila tidak ada). `REGEXREPLACE(text; pattern; replacement)`: teks dengan bagian yang cocok diganti.
+      - Bahan dasar: `\d` angka, `+` sekali atau lebih, `{n}` tepat n kali, `[ ]` salah satu, `[^ ]` bukan salah satu, `^`/`$` awal/akhir, `?` boleh tidak ada, `.` karakter apa saja, `\s` spasi.
+      - Pencocokan membedakan huruf besar/kecil kecuali argumen terakhir bernilai 1.
+      - `( )` menangkap grup; `$1` mengembalikannya di REGEXREPLACE, `return_mode` 2 mengembalikan grup di REGEXEXTRACT.
+      - Hanya Microsoft 365 dan Excel for the web (tidak ada di Excel 2024).
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

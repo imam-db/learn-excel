@@ -21,6 +21,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | VSTACK, HSTACK & CHOOSECOLS | `/id/learn/dynamic-arrays/vstack`, `/en/learn/dynamic-arrays/vstack` | Belum diuji |
 | GROUPBY & PIVOTBY | `/id/learn/advanced-formulas/groupby`, `/en/learn/advanced-formulas/groupby` | Belum diuji |
 | BYROW, BYCOL, REDUCE & SCAN | `/id/learn/advanced-formulas/byrow`, `/en/learn/advanced-formulas/byrow` | Belum diuji |
+| REGEXTEST, REGEXEXTRACT & REGEXREPLACE | `/id/learn/advanced-formulas/regex`, `/en/learn/advanced-formulas/regex` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -274,4 +275,56 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =SCAN(0,BYCOL(Data!B2:E9,LAMBDA(c,SUM(c))),LAMBDA(a,v,a+v))
+  ```
+
+
+## REGEXTEST, REGEXEXTRACT & REGEXREPLACE
+
+- Perhatikan: Soal 3: hasilnya teks, nol di depan harus tetap ada (081234567890), bukan angka.
+- Perhatikan: Di luar soal (untuk mesin rumus): catat arah tumpahan `=REGEXEXTRACT(Data!B6;"INV-\d+";1)` (ke bawah atau ke samping) dan `=REGEXEXTRACT(Data!B2;"(\d{4})-(\d{4})";2)`; mesin saat ini: mode 1 ke bawah, mode 2 ke samping.
+
+### Versi Indonesia (`/id/learn/advanced-formulas/regex`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: True
+
+  ```
+  =REGEXTEST(Data!C2:C9;"^[^@\s]+@[^@\s]+\.[a-z]+$")
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: INV-1023
+
+  ```
+  =IFNA(REGEXEXTRACT(Data!B2:B9;"INV-\d+";0;1);"")
+  ```
+- **Soal3**, sel A5. Hasil: 8 × 1; baris pertama: 081234567890
+
+  ```
+  =IFNA(REGEXREPLACE(REGEXEXTRACT(Data!B2:B9;"08\d{2}[- ]?\d{4}[- ]?\d{4}");"[- ]";"");"")
+  ```
+- **Soal4**, sel A5. Hasil: 8 × 1; baris pertama: a***@mail.com
+
+  ```
+  =REGEXREPLACE(Data!C2:C9;"^([^@])[^@]*";"$1***")
+  ```
+
+### Versi Inggris (`/en/learn/advanced-formulas/regex`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: True
+
+  ```
+  =REGEXTEST(Data!C2:C9,"^[^@\s]+@[^@\s]+\.[a-z]+$")
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: INV-1023
+
+  ```
+  =IFNA(REGEXEXTRACT(Data!B2:B9,"INV-\d+",0,1),"")
+  ```
+- **Task3**, sel A5. Hasil: 8 × 1; baris pertama: 081234567890
+
+  ```
+  =IFNA(REGEXREPLACE(REGEXEXTRACT(Data!B2:B9,"08\d{2}[- ]?\d{4}[- ]?\d{4}"),"[- ]",""),"")
+  ```
+- **Task4**, sel A5. Hasil: 8 × 1; baris pertama: a***@mail.com
+
+  ```
+  =REGEXREPLACE(Data!C2:C9,"^([^@])[^@]*","$1***")
   ```

@@ -400,6 +400,53 @@ const FN = {
     if(nilai.galat) return ganti;
     return perSel("IFERROR",[nilai,ganti],([v,g])=>KODE_GALAT.has(v)?g:v);
   },
+  IFNA(args){
+    nargs("IFNA",args,2,2);
+    const [nilai, ganti] = [args[0], args[1] || S(0)];
+    if(nilai.galat){ if(nilai.galat.code==="#N/A") return ganti; throw nilai.galat; }
+    return perSel("IFNA",[nilai,ganti],([v,g])=>v==="#N/A"?g:v);
+  },
+  REGEXTEST(args){
+    nargs("REGEXTEST",args,2,3);
+    return perSel("REGEXTEST",[args[0],args[1],args[2]||S(0)],([t,p,k])=>regexDari("REGEXTEST",p,k,false).test(txt(t)));
+  },
+  REGEXEXTRACT(args){
+    nargs("REGEXEXTRACT",args,2,4);
+    const mode=args[2]?Math.trunc(num(scalar(args[2],"return_mode"))):0;
+    if(![0,1,2].includes(mode)) throw new XErr("#VALUE!",tr("return_mode must be 0 (first match), 1 (all matches), or 2 (capture groups)."));
+    const tidakCocok=()=>new XErr("#N/A",tr("The pattern wasn't found in the text."));
+    const ambil=(t,p,k)=>{
+      const re=regexDari("REGEXEXTRACT",p,k,true), teks=txt(t), semua=[...teks.matchAll(re)].filter((m,i,a)=>m[0]!==""||!a.some(x=>x[0]!==""));
+      if(!semua.length) return null;
+      if(mode===0) return [[semua[0][0]]];
+      if(mode===1) return semua.map(m=>[m[0]]);
+      const g=semua[0].slice(1).map(x=>x===undefined?"":x);
+      return [g.length?g:[semua[0][0]]];
+    };
+    const k=args[3]||S(0);
+    if(args[0].r===1&&args[0].c===1&&args[1].r===1&&args[1].c===1){
+      const d=ambil(args[0].d[0][0],args[1].d[0][0],k.d[0][0]);
+      if(!d) throw tidakCocok();
+      return {r:d.length,c:d[0].length,d};
+    }
+    // teks berupa rentang: Excel tidak bisa mengembalikan array bertingkat, per sel hanya nilai pertama
+    return perSel("REGEXEXTRACT",[args[0],args[1],k],([t,p,kk])=>{ const d=ambil(t,p,kk); return d?d[0][0]:"#N/A"; });
+  },
+  REGEXREPLACE(args){
+    nargs("REGEXREPLACE",args,3,5);
+    if(args[2]===null) args[2]=S("");
+    return perSel("REGEXREPLACE",[args[0],args[1],args[2],args[3]||S(0),args[4]||S(0)],([t,p,g,ke,k])=>{
+      const re=regexDari("REGEXREPLACE",p,k,true), teks=txt(t), semua=[...teks.matchAll(re)];
+      ke=Math.trunc(num(ke));
+      const dipilih = ke===0 ? semua : [semua[ke>0?ke-1:semua.length+ke]].filter(Boolean);
+      let hasil="", akhir=0;
+      for(const m of dipilih){
+        hasil+=teks.slice(akhir,m.index)+txt(g).replace(/\$(?:(\d+)|\{(\d+)\}|(\$))/g,(x,a,b,c)=>c?"$":(m[+(a??b)]??""));
+        akhir=m.index+m[0].length;
+      }
+      return hasil+teks.slice(akhir);
+    });
+  },
   SUMPRODUCT(args){
     if(!args.length||args.some(a=>a===null)) throw new XErr("#ERR",tr("SUMPRODUCT needs at least 1 range."));
     const r=args[0].r, c=args[0].c;
@@ -665,6 +712,18 @@ function pivotby(args){
   return {r:d.length,c:lebar,d};
 }
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Pola regex Excel (PCRE2) → RegExp JavaScript. case_sensitivity: 0 peka (bawaan), 1 tidak peka. */
+function regexDari(nama, pola, peka, global){
+  let p=txt(pola), flag=global?"g":"";
+  if(p==="") throw new XErr("#VALUE!",tr("The %(nama)s pattern can't be empty.", {nama}));
+  const k=num(peka);
+  if(k!==0&&k!==1) throw new XErr("#VALUE!",tr("case_sensitivity must be 0 (case-sensitive) or 1 (ignore case)."));
+  if(k===1) flag+="i";
+  if(p.startsWith("(?i)")){ p=p.slice(4); if(!flag.includes("i")) flag+="i"; }
+  p=p.replace(/\\A/g,"^").replace(/\\[zZ]/g,"$");
+  try { return new RegExp(p,flag); }
+  catch(e){ throw new XErr("#VALUE!",tr("The %(nama)s pattern isn't a valid regular expression. Check brackets and backslashes.", {nama})); }
+}
 /** Pemisah teks TEXTBEFORE/TEXTAFTER: satu nilai teks (beberapa pemisah sekaligus belum didukung). */
 function pemisahTunggal(nama,a){
   if(a.r!==1||a.c!==1) throw new XErr("#VALUE!",tr("In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \".", {nama}));
@@ -759,7 +818,7 @@ function evaluate(src, grid){
         const kosong=()=>peek()&&(peek().t===","||peek().t===")");
         // IFERROR: error di argumen pertama ditangkap (kecuali salah tulis rumus), lalu lanjut membaca setelah argumen itu
         const argumen = i => {
-          if(t.v!=="IFERROR"||i!==0) return expr();
+          if((t.v!=="IFERROR"&&t.v!=="IFNA")||i!==0) return expr();
           let akhir=toks.length;
           for(let k=p,d=0;k < toks.length;k++){ const u=toks[k]; if(u.t==="(") d++; else if(u.t===")"){ if(d===0){ akhir=k; break; } d--; } else if(u.t===","&&d===0){ akhir=k; break; } }
           try { return expr(); }

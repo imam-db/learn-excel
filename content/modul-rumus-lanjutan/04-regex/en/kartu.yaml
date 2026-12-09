@@ -1,0 +1,202 @@
+judul: "REGEXTEST, REGEXEXTRACT & REGEXREPLACE: find text by its pattern"
+modul_label: "Module 4 · Advanced formulas · Lesson 4 of 4"
+ringkas: "Learn regular expressions in Excel 365 with interactive cards: check whether an email has the right shape, pull an invoice code or phone number out of a messy note, and clean or mask text with REGEXTEST, REGEXEXTRACT, and REGEXREPLACE. Ends with a project in real Excel."
+durasi: "About 15 min"
+data:
+  - [Customer, Note, Email]
+  - [Alex, "Paid INV-1023 on 3 May, call 0812-3456-7890", alex@mail.com]
+  - [Bella, "inv-1047 pending; phone 0813 2222 1111", bella.mail.com]
+  - [Chloe, "Refund for INV-1102. Tel: 081299998888", chloe@shop.co]
+  - [David, No invoice yet, david@mail]
+  - [Emma, INV-1150 and INV-1151 paid, emma@mail.com]
+  - [Felix, Call 0857-1234-5678 about INV-1203, felix_s@mail.co.id]
+  - [Grace, INV-1210 paid by transfer, grace@@mail.com]
+  - [Henry, "Phone: 0878 9999 0000", henry@mail.com]
+
+kartu:
+  - jenis: teks
+    judul: Notes nobody tidied up
+    isi: |
+      The sheet holds notes typed by the support team. Each one may mention an invoice code (INV- and a number) and a phone number, written in any order, with dashes, spaces, or nothing in between. The emails were typed by hand too, and some are wrong.
+
+      TEXTBEFORE and TEXTAFTER need a fixed delimiter, and there isn't one here. What the codes and numbers share is a **pattern**: "INV-, then digits" or "08, then 10 more digits". Excel 365 searches by pattern with **regular expressions** (regex).
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "You want the invoice code from each note. Why doesn't `=TEXTAFTER(B2:B9,\"INV-\")` do the job?"
+    pilihan:
+      - teks: "It returns everything after INV-, not just the number, and misses inv- in lower case"
+        benar: true
+        alasan: "Right. TEXTAFTER gives \"1023 on 3 May, call …\": it knows where to start but not where the code ends. A pattern says exactly what the code looks like: INV- followed by digits."
+      - teks: "TEXTAFTER can't take a range"
+        alasan: "It can: TEXTAFTER spills one result per row. The problem is what it returns."
+      - teks: "It works fine"
+        alasan: "Try it in your head on Alex's note: the result runs to the end of the text."
+
+  - jenis: teks
+    judul: "REGEXTEST and the first patterns"
+    isi: |
+      ```
+      =REGEXTEST(text, pattern, [case_sensitivity])
+      ```
+
+      REGEXTEST returns TRUE when the pattern appears **anywhere** in the text. A few building blocks:
+
+      | Pattern | Means |
+      | --- | --- |
+      | `\d` | one digit |
+      | `+` | the thing before it, once or more |
+      | `{4}` | the thing before it, exactly 4 times |
+      | `[- ]` | one of these characters |
+      | `[^@]` | any character **except** @ |
+      | `^` / `$` | start / end of the text |
+
+      `INV-\d+` = the letters INV, a dash, and one or more digits. REGEXTEST, REGEXEXTRACT, and REGEXREPLACE are in Microsoft 365 and Excel for the web only, not in Excel 2024.
+    lembar:
+      rumus: '=REGEXTEST(B2:B9,"INV-\d+")'
+      bisa_ubah: true
+
+  - jenis: langkah
+    judul: Reading INV-\d+
+    langkah:
+      - teks: "`INV-` matches those four characters exactly. In Alex's note it finds **INV-** before 1023."
+        sorot: B2
+      - teks: "`\\d+` then takes every digit that follows: 1023. It stops at the space."
+        sorot: B2
+      - teks: "Bella's note says **inv-1047** in lower case. By default the match is case-sensitive, so it's FALSE."
+        sorot: B3
+      - teks: "David and Henry have no code at all: FALSE."
+        rumus: '=REGEXTEST(B2:B9,"INV-\d+")'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in E2 that shows TRUE for every note with an invoice code, **including** Bella's lower-case one."
+    jawaban: '=REGEXTEST(B2:B9,"INV-\d+",1)'
+    wajib_fungsi: [REGEXTEST]
+    petunjuk:
+      - "The third argument controls case: 0 = case-sensitive (default), 1 = ignore case."
+      - '`=REGEXTEST(B2:B9,"INV-\d+",1)`'
+    penjelasan: "Now Bella is TRUE as well. Only David and Henry stay FALSE."
+
+  - jenis: pilihan
+    judul: The shape of an email
+    tanya: "Which emails does `=REGEXTEST(C2:C9,\"^[^@]+@[^@]+$\")` mark TRUE?"
+    pilihan:
+      - teks: "Every email with exactly one @ that has text on both sides"
+        benar: true
+        alasan: "Right. `^[^@]+` is text without @ from the start, then one @, then `[^@]+$` text without @ to the end. Bella (no @) and Grace (two @) fail. David passes, though \"mail\" has no dot: the project adds `\\.[a-z]+` for that."
+      - teks: "Every email that contains @"
+        alasan: "`[^@]` means \"not @\", so a second @ breaks the pattern. Grace's grace@@mail.com fails."
+      - teks: "Only emails that end in .com"
+        alasan: "Nothing in the pattern mentions .com."
+
+  - jenis: teks
+    judul: "REGEXEXTRACT: take out what matches"
+    isi: |
+      ```
+      =REGEXEXTRACT(text, pattern, [return_mode], [case_sensitivity])
+      ```
+
+      REGEXEXTRACT returns the **matching part** of the text. `return_mode`: 0 = the first match (default), 1 = all matches, 2 = the capture groups `( )` of the first match. No match gives `#N/A`.
+
+      The result is always text, even when it looks like a number.
+    lembar:
+      rumus: '=REGEXEXTRACT(B2:B9,"INV-\d+",0,1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "First code, any case", rumus: '=REGEXEXTRACT(B2:B9,"INV-\d+",0,1)'}
+        - {label: "First 4 digits (check Felix!)", rumus: '=REGEXEXTRACT(B2:B9,"\d{4}")'}
+
+  - jenis: ketik
+    judul: Every code in one note
+    tanya: "Emma's note (B6) mentions two invoices. Write a formula in E2 that returns **both** codes."
+    jawaban: '=REGEXEXTRACT(B6,"INV-\d+",1)'
+    wajib_fungsi: [REGEXEXTRACT]
+    petunjuk:
+      - "return_mode 1 returns all matches."
+      - '`=REGEXEXTRACT(B6,"INV-\d+",1)`'
+    penjelasan: "INV-1150 and INV-1151. With a whole range (B2:B9), Excel can only show the first match per row."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula shows `#N/A` for David and Henry. Change it so those rows are blank, then press **Check**."
+    awal: '=REGEXEXTRACT(B2:B9,"INV-\d+",0,1)'
+    jawaban: '=IFNA(REGEXEXTRACT(B2:B9,"INV-\d+",0,1),"")'
+    wajib_fungsi: [REGEXEXTRACT, IFNA]
+    petunjuk:
+      - "#N/A means \"no match\". Which function replaces just that error?"
+      - '`=IFNA(REGEXEXTRACT(B2:B9,"INV-\d+",0,1),"")`'
+    penjelasan: "IFNA catches only #N/A, so a typo in the pattern (#VALUE!) still shows up instead of being hidden."
+
+  - jenis: teks
+    judul: "REGEXREPLACE: change what matches"
+    isi: |
+      ```
+      =REGEXREPLACE(text, pattern, replacement, [occurrence], [case_sensitivity])
+      ```
+
+      Every match is replaced (occurrence 0, the default); 1 replaces only the first, -1 only the last. In the replacement, `$1` puts back what the first `( )` group captured.
+
+      `=REGEXREPLACE(C2:C9, "@.*", "")` removes the @ and everything after it: `.` is any character, `*` repeats it zero or more times.
+    lembar:
+      rumus: '=REGEXREPLACE(C2:C9,"@.*","")'
+      bisa_ubah: true
+      contoh:
+        - {label: "Name before @", rumus: '=REGEXREPLACE(C2:C9,"@.*","")'}
+        - {label: "Domain only", rumus: '=REGEXREPLACE(C2:C9,"^.*@","")'}
+        - {label: "Hide digits", rumus: '=REGEXREPLACE(B2:B9,"\d","#")'}
+
+  - jenis: langkah
+    judul: Tidying a phone number
+    langkah:
+      - teks: "`08\\d{2}` is 08 and two digits. `[- ]?` is an optional dash or space. Then `\\d{4}`, again `[- ]?`, and `\\d{4}`."
+        sorot: B2
+      - teks: "REGEXEXTRACT takes the number out of each note, however it was written."
+        rumus: '=REGEXEXTRACT(B2:B9,"08\d{2}[- ]?\d{4}[- ]?\d{4}")'
+      - teks: "REGEXREPLACE removes the dashes and spaces. IFNA leaves rows without a number blank."
+        rumus: '=IFNA(REGEXREPLACE(REGEXEXTRACT(B2:B9,"08\d{2}[- ]?\d{4}[- ]?\d{4}"),"[- ]",""),"")'
+
+  - jenis: ketik
+    judul: Swap with a group
+    tanya: "Write a formula in E2 that turns every invoice code in the notes into the word **Invoice** and its number, e.g. `INV-1023` → `Invoice 1023`. Ignore case."
+    jawaban: '=REGEXREPLACE(B2:B9,"INV-(\d+)","Invoice $1",0,1)'
+    wajib_fungsi: [REGEXREPLACE]
+    petunjuk:
+      - "Capture the digits with `(\\d+)` and put them back with `$1`. Use occurrence 0 (all) and case 1."
+      - '`=REGEXREPLACE(B2:B9,"INV-(\d+)","Invoice $1",0,1)`'
+    penjelasan: "Emma's note now says \"Invoice 1150 and Invoice 1151 paid\": occurrence 0 replaces every match."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows TRUE for every note that contains a phone number starting with 08. Some pieces are decoys."
+    potongan: ['=REGEXTEST(', 'B2:B9,', '"08\d{2}[- ]?\d{4}[- ]?\d{4}")', '=REGEXEXTRACT(', 'C2:C9,', '"INV-\d+")']
+    jawaban: '=REGEXTEST(B2:B9,"08\d{2}[- ]?\d{4}[- ]?\d{4}")'
+    penjelasan: "TRUE for Alex, Bella, Chloe, Felix, and Henry. A yes/no question is REGEXTEST; REGEXEXTRACT would return the number itself."
+
+  - jenis: teks
+    judul: "Free lab: patterns"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - `\s` is any space, `\.` a real dot (a bare `.` means any character).
+      - `(?i)` at the start of a pattern also ignores case.
+    lembar:
+      rumus: '=HSTACK(A2:A9,REGEXTEST(C2:C9,"^[^@\s]+@[^@\s]+\.[a-z]+$"))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Email shape check", rumus: '=HSTACK(A2:A9,REGEXTEST(C2:C9,"^[^@\s]+@[^@\s]+\.[a-z]+$"))'}
+        - {label: "Code groups", rumus: '=REGEXEXTRACT(B2,"(\d{4})-(\d{4})-(\d{4})",2)'}
+        - {label: "Masked email", rumus: '=REGEXREPLACE(C2:C9,"^([^@])[^@]*","$1***")'}
+        - {label: "Notes with an invoice", rumus: '=FILTER(A2:B9,REGEXTEST(B2:B9,"(?i)INV-\d+"))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `REGEXTEST(text, pattern)`: TRUE/FALSE. `REGEXEXTRACT(text, pattern)`: the matching part (`#N/A` if none). `REGEXREPLACE(text, pattern, replacement)`: the text with matches replaced.
+      - Building blocks: `\d` digit, `+` once or more, `{n}` exactly n times, `[ ]` one of, `[^ ]` none of, `^`/`$` start/end, `?` optional, `.` any character, `\s` space.
+      - Matching is case-sensitive unless the last argument is 1.
+      - `( )` captures a group; `$1` puts it back in REGEXREPLACE, `return_mode` 2 returns the groups in REGEXEXTRACT.
+      - Microsoft 365 and Excel for the web only (not Excel 2024).
+
+      Next: prove it in real Excel with a 4-task project.

@@ -369,6 +369,7 @@ fungsi:
       - rumus: '=REGEXTEST(E2; "^08\d{8,11}$")'
         hasil: "TRUE bila E2 berformat nomor HP Indonesia (08 diikuti 8–11 angka)."
     catatan: Fungsi REGEX tergolong baru; pastikan Microsoft 365-mu sudah diperbarui.
+    pelajaran: rumus-lanjutan/regex
     terkait: [REGEXEXTRACT, REGEXREPLACE]
 
   - nama: REGEXEXTRACT
@@ -382,6 +383,7 @@ fungsi:
     contoh:
       - rumus: '=REGEXEXTRACT("Pesanan INV-2026-0042 lunas"; "INV-\d{4}-\d{4}")'
         hasil: INV-2026-0042
+    pelajaran: rumus-lanjutan/regex
     terkait: [REGEXTEST, REGEXREPLACE, TEXTAFTER]
 
   - nama: REGEXREPLACE
@@ -396,6 +398,7 @@ fungsi:
     contoh:
       - rumus: '=REGEXREPLACE("0812-3456-7890"; "\D"; "")'
         hasil: "081234567890 (semua karakter selain angka dibuang)."
+    pelajaran: rumus-lanjutan/regex
     terkait: [REGEXTEST, REGEXEXTRACT, SUBSTITUTE]
 
   # ---------------- Logika & rumus lanjut ----------------

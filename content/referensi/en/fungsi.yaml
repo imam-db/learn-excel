@@ -369,6 +369,7 @@ fungsi:
       - rumus: '=REGEXTEST(E2, "^\d{3}-\d{3}-\d{4}$")'
         hasil: "TRUE when E2 is a phone number in the form 555-123-4567."
     catatan: The REGEX functions are fairly new; make sure your Microsoft 365 is up to date.
+    pelajaran: rumus-lanjutan/regex
     terkait: [REGEXEXTRACT, REGEXREPLACE]
 
   - nama: REGEXEXTRACT
@@ -382,6 +383,7 @@ fungsi:
     contoh:
       - rumus: '=REGEXEXTRACT("Order INV-2026-0042 paid", "INV-\d{4}-\d{4}")'
         hasil: INV-2026-0042
+    pelajaran: rumus-lanjutan/regex
     terkait: [REGEXTEST, REGEXREPLACE, TEXTAFTER]
 
   - nama: REGEXREPLACE
@@ -396,6 +398,7 @@ fungsi:
     contoh:
       - rumus: '=REGEXREPLACE("(555) 123-4567", "\D", "")'
         hasil: "5551234567 (every character that isn't a digit is removed)."
+    pelajaran: rumus-lanjutan/regex
     terkait: [REGEXTEST, REGEXEXTRACT, SUBSTITUTE]
 
   # ---------------- Logic & advanced formulas ----------------
