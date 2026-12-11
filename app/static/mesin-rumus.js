@@ -15,7 +15,7 @@ const tr = (s, v) => (I18N.pesan[s] || s).replace(/%\((\w+)\)s/g, (m, k) => v &&
 const BELUM_DIDUKUNG = trN("This practice sheet doesn't support it yet (it does exist in Excel 365).");
 const CEK_EJAAN = trN("Check the spelling.");
 const RENTANG_NILAI_LALU = tr("a value range, then ");
-const fmt = v => v===null||v===undefined ? "" : typeof v==="number" ? v.toLocaleString(I18N.angka) : typeof v==="boolean" ? (v?"TRUE":"FALSE") : String(v);
+const fmt = (v, f) => v===null||v===undefined ? "" : typeof v==="number" ? (tampilTanggal(v,f) ?? v.toLocaleString(I18N.angka)) : typeof v==="boolean" ? (v?"TRUE":"FALSE") : String(v);
 
 /* ================== Formula engine (mini) ================== */
 class XErr extends Error { constructor(code,msg){ super(msg||code); this.code=code; } }
@@ -90,6 +90,7 @@ function num(x){
   if(typeof x==="boolean") return x?1:0;
   if(typeof x==="number") return x;
   const n=Number(String(x).trim()); if(String(x).trim()!=="" && !isNaN(n)) return n;
+  const t=seriDariTeks(x); if(t!==null) return t;
   throw new XErr("#VALUE!",tr("The text \"%(x)s\" can't be calculated as a number.", {x}));
 }
 const txt = x => x===null ? "" : typeof x==="boolean" ? (x?"TRUE":"FALSE") : String(x);
@@ -556,6 +557,222 @@ const FN = {
   PIVOTBY(args){ return pivotby(args); },
 };
 
+/* ---------- Tanggal & jam (ADR 0015, docs/specs/modul-tanggal.md) ----------
+ * Tanggal = nomor seri Excel sistem 1900 (1 = 1-1-1900; 60 = 29-2-1900 fiktif, seperti Excel), jam = pecahan hari.
+ * Hitungan memakai UTC supaya tidak terpengaruh zona waktu browser. Format tampilan ("tanggal", "jam",
+ * "tanggal_jam") menempel di hasil (properti fmt), satu untuk seluruh hasil tumpah seperti di Excel. */
+const HARI_MS = 86400000, UTC_1900 = Date.UTC(1900,0,1), MAKS_SERI = 2958465;  // 31-12-9999
+function tanggalKeSeri(y,m,d){
+  y=Math.trunc(y); m=Math.trunc(m); d=Math.trunc(d);
+  if(y>=0 && y < 1900) y+=1900;
+  if(y < 0 || y>9999) throw new XErr("#NUM!",tr("The year must be between 1900 and 9999."));
+  if(y===1900 && m===2 && d===29) return 60;
+  const t=new Date(Date.UTC(2000,0,1)); t.setUTCFullYear(y, m-1, d);
+  let n=Math.round((t.getTime()-UTC_1900)/HARI_MS)+1;
+  if(n>=60) n++;
+  if(n < 0 || n>MAKS_SERI) throw new XErr("#NUM!",tr("That date is outside the range Excel can show (1900 to 9999)."));
+  return n;
+}
+function seriKeTanggal(s){
+  s=num(s);
+  if(s < 0 || s>=MAKS_SERI+1) throw new XErr("#NUM!",tr("%(x)s isn't a valid date serial number (Excel dates start at 1 = 1/1/1900).", {x: s}));
+  let n=Math.floor(s);
+  if(n===60) return {y:1900,m:2,d:29};
+  if(n===0) return {y:1900,m:1,d:0};
+  if(n>60) n--;
+  const t=new Date(UTC_1900+(n-1)*HARI_MS);
+  return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate()};
+}
+function hariDalamBulan(y,m){ const t=new Date(Date.UTC(2000,0,1)); t.setUTCFullYear(y,m,0); return t.getUTCDate(); }
+/** Hari dalam minggu: 0 = Senin … 6 = Minggu (seri 1 = Minggu, mengikuti Excel). */
+const hariKe = s => ((Math.floor(num(s))+5)%7+7)%7;
+const detikDari = s => Math.round((num(s)-Math.floor(num(s)))*86400)%86400;
+const pad2 = n => String(n).padStart(2,"0");
+const NAMA_BULAN = {en:["January","February","March","April","May","June","July","August","September","October","November","December"],
+  id:["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]};
+const NAMA_HARI = {en:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+  id:["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"]};
+const bahasaNama = () => NAMA_BULAN[I18N.bahasa] ? I18N.bahasa : "en";
+/** Tampilan nomor seri: id 15/01/2026, en 15-Jan-2026; jam hh:mm (detik bila ada). */
+function tampilTanggal(v, f){
+  if(typeof v!=="number" || !f) return null;
+  if(f==="polos") return String(v);
+  if(v < 0 || v>=MAKS_SERI+1) return null;
+  const jam = () => { const s=detikDari(v); return pad2(Math.floor(s/3600))+":"+pad2(Math.floor(s/60)%60)+(s%60?":"+pad2(s%60):""); };
+  if(f==="jam") return jam();
+  const {y,m,d}=seriKeTanggal(v);
+  const tgl = I18N.bahasa==="id" ? pad2(d)+"/"+pad2(m)+"/"+y : pad2(d)+"-"+NAMA_BULAN.en[m-1].slice(0,3)+"-"+y;
+  return f==="tanggal_jam" ? tgl+" "+jam() : tgl;
+}
+/** Teks tanggal/jam ISO (2026-01-15, 08:30, 2026-01-15 08:30) → nomor seri; null bila bukan. */
+function seriDariTeks(t){
+  const m=/^\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?(?:[ T]?(\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*$/.exec(String(t));
+  if(!m || (!m[1] && !m[4])) return null;
+  let s=0;
+  if(m[1]){ if(+m[2] < 1||+m[2]>12||+m[3] < 1||+m[3]>hariDalamBulan(+m[1],+m[2])) return null; s=tanggalKeSeri(+m[1],+m[2],+m[3]); }
+  if(m[4]){ if(+m[4]>23||+m[5]>59||(m[6]&&+m[6]>59)) return null; s+=(+m[4]*3600+ +m[5]*60+ +(m[6]||0))/86400; }
+  return s;
+}
+/** Teks tanggal sesuai bahasa (DATEVALUE): ISO, id 15/01/2026, en 15-Jan-2026 atau Jan 15, 2026. */
+function seriDariTeksLokal(t){
+  const iso=seriDariTeks(t); if(iso!==null) return Math.floor(iso);
+  const s=String(t).trim(); let m;
+  const bulanDari = x => { const k=x.slice(0,3).toLowerCase(); const i=NAMA_BULAN.en.findIndex(b=>b.slice(0,3).toLowerCase()===k); const j=NAMA_BULAN.id.findIndex(b=>b.slice(0,3).toLowerCase()===k); return i>=0?i+1:j>=0?j+1:0; };
+  const sah = (y,mo,d) => mo>=1&&mo<=12&&d>=1&&d<=hariDalamBulan(y,mo) ? tanggalKeSeri(y,mo,d) : null;
+  if(I18N.bahasa==="id" && (m=/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(s))) return sah(+m[3],+m[2],+m[1]);
+  if(I18N.bahasa!=="id" && (m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) return sah(+m[3],+m[1],+m[2]);
+  if((m=/^(\d{1,2})[ -]([A-Za-z]+)[ -](\d{4})$/.exec(s)) && bulanDari(m[2])) return sah(+m[3],bulanDari(m[2]),+m[1]);
+  if((m=/^([A-Za-z]+) (\d{1,2}),? (\d{4})$/.exec(s)) && bulanDari(m[1])) return sah(+m[3],bulanDari(m[1]),+m[2]);
+  return null;
+}
+const bertanggal = (a,f) => { a.fmt=f; return a; };
+/** Akhir pekan untuk .INTL: kode 1–7 (dua hari), 11–17 (satu hari), atau teks 7 digit Senin…Minggu (1 = libur). */
+function polaAkhirPekan(nama, w){
+  if(w===null||w===undefined) return [0,0,0,0,0,1,1];
+  if(typeof w==="string"){
+    if(!/^[01]{7}$/.test(w) || w==="1111111") throw new XErr("#VALUE!",tr("The %(nama)s weekend text must be 7 digits of 0/1 from Monday to Sunday (1 = day off), e.g. \"0000011\", and not all 1.", {nama}));
+    return [...w].map(Number);
+  }
+  const k=Math.trunc(num(w)), p=[0,0,0,0,0,0,0];
+  if(k>=1&&k<=7){ p[(k+4)%7]=1; p[(k+5)%7]=1; return p; }   // 1 = Sabtu+Minggu, 2 = Minggu+Senin, …, 7 = Jumat+Sabtu
+  if(k>=11&&k<=17){ p[(k-11+6)%7]=1; return p; }           // 11 = Minggu, 12 = Senin, …, 17 = Sabtu
+  throw new XErr("#NUM!",tr("The %(nama)s weekend code must be 1–7 or 11–17, or 7 digits such as \"0000011\".", {nama}));
+}
+const daftarLibur = a => new Set(a ? a.d.flat().filter(v=>typeof v==="number").map(v=>Math.floor(v)) : []);
+function hariKerja(nama, args, intl){
+  nargs(nama,args,2,intl?4:3);
+  const pola = intl ? polaAkhirPekan(nama, args[2]?scalar(args[2],"weekend"):null) : polaAkhirPekan(nama,null);
+  const libur = daftarLibur(intl?args[3]:args[2]);
+  const kerja = s => !pola[hariKe(s)] && !libur.has(s);
+  return [pola, libur, kerja];
+}
+/** Nilai tanggal satu sel: angka (seri) atau teks ISO; selain itu #VALUE!. */
+function seriArg(v, nama){
+  if(typeof v==="string"){ const s=seriDariTeks(v); if(s!==null) return s; throw new XErr("#VALUE!",tr("%(nama)s needs a date, but \"%(x)s\" is text. Use DATE(2026,1,15) or a cell that contains a real date.", {nama, x: v})); }
+  if(typeof v==="boolean") throw new XErr("#VALUE!",tr("%(nama)s needs a date, not TRUE/FALSE.", {nama}));
+  return num(v);
+}
+/** TEXT: kode tanggal (d dd ddd dddd m mm mmm mmmm yy yyyy h hh m mm s ss AM/PM) dan kode angka sederhana. */
+function formatTeks(v, kode){
+  kode=txt(kode);
+  if(typeof v!=="number"){ if(typeof v==="string" && v.trim()!=="" && !isNaN(Number(v))) v=Number(v); else return txt(v); }
+  const angka=/^[#0,]*0?(\.0+)?%?$/;
+  if(angka.test(kode) && /0|#/.test(kode)){
+    const persen=kode.endsWith("%"), x=persen?v*100:v, desimal=(kode.split(".")[1]||"").replace("%","").length;
+    const ribuan=kode.includes(",");
+    const s=Math.abs(x).toFixed(desimal), [bulat,pecahan]=s.split(".");
+    const sepR = I18N.bahasa==="id"?".":",", sepD = I18N.bahasa==="id"?",":".";
+    const b = ribuan ? bulat.replace(/\B(?=(\d{3})+(?!\d))/g, sepR) : bulat;
+    return (x < 0?"-":"")+b+(pecahan?sepD+pecahan:"")+(persen?"%":"");
+  }
+  const {y,m,d}=seriKeTanggal(v), det=detikDari(v), jam=Math.floor(det/3600), mnt=Math.floor(det/60)%60, dtk=det%60;
+  const ampm=/AM\/PM/i.test(kode), b=bahasaNama();
+  const tok=kode.match(/AM\/PM|yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d|hh|h|ss|s|"[^"]*"|\\.|./gi)||[];
+  const KODE=/^(yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d|hh|h|ss|s|am\/pm)$/i;
+  let out="", adaJam=false;
+  tok.forEach((t,i)=>{
+    const k=t.toLowerCase();
+    const kodeBerikut = tok.slice(i+1).find(x=>KODE.test(x));
+    const menit = (k==="m"||k==="mm") && (adaJam || (kodeBerikut && /^s+$/i.test(kodeBerikut)));
+    if(k==="yyyy") out+=y; else if(k==="yy") out+=pad2(y%100);
+    else if(menit) out+=k==="mm"?pad2(mnt):mnt;
+    else if(k==="mmmm") out+=NAMA_BULAN[b][m-1]; else if(k==="mmm") out+=NAMA_BULAN[b][m-1].slice(0,3);
+    else if(k==="mm") out+=pad2(m); else if(k==="m") out+=m;
+    else if(k==="dddd") out+=NAMA_HARI[b][hariKe(v)]; else if(k==="ddd") out+=NAMA_HARI[b][hariKe(v)].slice(0,3);
+    else if(k==="dd") out+=pad2(d); else if(k==="d") out+=d;
+    else if(k==="hh"||k==="h"){ const h=ampm?((jam+11)%12)+1:jam; out+=k==="hh"?pad2(h):h; adaJam=true; return; }
+    else if(k==="ss") out+=pad2(dtk); else if(k==="s") out+=dtk;
+    else if(k==="am/pm") out+=jam < 12?"AM":"PM";
+    else if(t.startsWith('"')) out+=t.slice(1,-1); else if(t.startsWith("\\")) out+=t.slice(1);
+    else out+=t;
+    if(KODE.test(t)) adaJam=false;
+  });
+  return out;
+}
+const FN_TANGGAL = {
+  DATE(args){ nargs("DATE",args,3,3); return bertanggal(perSel("DATE",args,([y,m,d])=>tanggalKeSeri(num(y),num(m),num(d))),"tanggal"); },
+  YEAR(args){ nargs("YEAR",args,1,1); return bertanggal(mapA(args[0],v=>seriKeTanggal(seriArg(v,"YEAR")).y),"polos"); },
+  MONTH(args){ nargs("MONTH",args,1,1); return mapA(args[0],v=>seriKeTanggal(seriArg(v,"MONTH")).m); },
+  DAY(args){ nargs("DAY",args,1,1); return mapA(args[0],v=>seriKeTanggal(seriArg(v,"DAY")).d); },
+  TODAY(args){ nargs("TODAY",args,0,0); const t=new Date(); return bertanggal(S(tanggalKeSeri(t.getFullYear(),t.getMonth()+1,t.getDate())),"tanggal"); },
+  NOW(args){ nargs("NOW",args,0,0); const t=new Date(); return bertanggal(S(tanggalKeSeri(t.getFullYear(),t.getMonth()+1,t.getDate())+(t.getHours()*3600+t.getMinutes()*60+t.getSeconds())/86400),"tanggal_jam"); },
+  DATEVALUE(args){
+    nargs("DATEVALUE",args,1,1);
+    return bertanggal(mapA(args[0],v=>{
+      const s = typeof v==="string" ? seriDariTeksLokal(v) : null;
+      if(s===null) throw new XErr("#VALUE!",tr("DATEVALUE can't read \"%(x)s\" as a date. It needs text such as \"2026-01-15\".", {x: txt(v)}));
+      return s;
+    }),"tanggal");
+  },
+  EDATE(args){
+    nargs("EDATE",args,2,2);
+    return bertanggal(perSel("EDATE",args,([s,n])=>{ const t=seriKeTanggal(seriArg(s,"EDATE")); const bln=t.m-1+Math.trunc(num(n)), y=t.y+Math.floor(bln/12), m=((bln%12)+12)%12+1; return tanggalKeSeri(y,m,Math.min(t.d,hariDalamBulan(y,m))); }),"tanggal");
+  },
+  EOMONTH(args){
+    nargs("EOMONTH",args,2,2);
+    return bertanggal(perSel("EOMONTH",args,([s,n])=>{ const t=seriKeTanggal(seriArg(s,"EOMONTH")); const bln=t.m-1+Math.trunc(num(n)), y=t.y+Math.floor(bln/12), m=((bln%12)+12)%12+1; return tanggalKeSeri(y,m,hariDalamBulan(y,m)); }),"tanggal");
+  },
+  WEEKDAY(args){
+    nargs("WEEKDAY",args,1,2);
+    const jenis=args[1]?Math.trunc(num(scalar(args[1],"return_type"))):1;
+    // geser: hari Senin (0) → nilai pertama di setiap jenis
+    const awal={1:6,2:0,3:0,11:0,12:1,13:2,14:3,15:4,16:5,17:6}[jenis];
+    if(awal===undefined) throw new XErr("#NUM!",tr("WEEKDAY return_type must be 1, 2, 3, or 11–17."));
+    return mapA(args[0],v=>{ const h=hariKe(seriArg(v,"WEEKDAY")); return ((h-awal+7)%7)+(jenis===3?0:1); });
+  },
+  WORKDAY(args){ return kerjaMaju("WORKDAY",args,false); },
+  "WORKDAY.INTL"(args){ return kerjaMaju("WORKDAY.INTL",args,true); },
+  NETWORKDAYS(args){ return hitungKerja("NETWORKDAYS",args,false); },
+  "NETWORKDAYS.INTL"(args){ return hitungKerja("NETWORKDAYS.INTL",args,true); },
+  TIME(args){
+    nargs("TIME",args,3,3);
+    return bertanggal(perSel("TIME",args,([h,m,s])=>{ const t=Math.trunc(num(h))*3600+Math.trunc(num(m))*60+Math.trunc(num(s)); if(t < 0) throw new XErr("#NUM!",tr("TIME can't be negative.")); return (t%86400)/86400; }),"jam");
+  },
+  HOUR(args){ nargs("HOUR",args,1,1); return mapA(args[0],v=>Math.floor(detikDari(seriArg(v,"HOUR"))/3600)); },
+  MINUTE(args){ nargs("MINUTE",args,1,1); return mapA(args[0],v=>Math.floor(detikDari(seriArg(v,"MINUTE"))/60)%60); },
+  SECOND(args){ nargs("SECOND",args,1,1); return mapA(args[0],v=>detikDari(seriArg(v,"SECOND"))%60); },
+  TEXT(args){ nargs("TEXT",args,2,2); return perSel("TEXT",args,([v,k])=>formatTeks(v,k)); },
+  MOD(args){
+    nargs("MOD",args,2,2);
+    return perSel("MOD",args,([n,d])=>{ n=num(n); d=num(d); if(d===0) throw new XErr("#DIV/0!",tr("MOD by 0: the divisor can't be 0.")); return n-d*Math.floor(n/d); });
+  },
+  INT(args){ nargs("INT",args,1,1); return mapA(args[0],v=>Math.floor(num(v))); },
+  ROUND(args){ nargs("ROUND",args,2,2); return perSel("ROUND",args,([n,k])=>bulatkan(num(n),Math.trunc(num(k)))); },
+  MROUND(args){
+    nargs("MROUND",args,2,2);
+    return perSel("MROUND",args,([n,k])=>{ n=num(n); k=num(k); if(k===0) return 0; if(n*k < 0) throw new XErr("#NUM!",tr("In MROUND, the number and the multiple must have the same sign.")); return bersih(Math.round(n/k+1e-9*Math.sign(n/k))*k); });
+  },
+  FLOOR(args){
+    nargs("FLOOR",args,2,2);
+    return perSel("FLOOR",args,([n,k])=>{ n=num(n); k=num(k); if(k===0) throw new XErr("#DIV/0!",tr("FLOOR by 0: the significance can't be 0.")); if(n>0&&k < 0) throw new XErr("#NUM!",tr("In FLOOR, a positive number needs a positive significance.")); return bersih(Math.floor(n/k+1e-9)*k); });
+  },
+  ISNUMBER(args){ nargs("ISNUMBER",args,1,1); return mapA(args[0],v=>typeof v==="number"); },
+  ISTEXT(args){ nargs("ISTEXT",args,1,1); return mapA(args[0],v=>typeof v==="string"&&!KODE_GALAT.has(v)); },
+};
+/** Buang galat pembulatan biner (0.1+0.2) supaya hasil jam/menit tampil rapi. */
+const bersih = x => Math.round(x*1e12)/1e12;
+function bulatkan(n,k){ const f=Math.pow(10,k); return Math.sign(n)*Math.round(Math.abs(n)*f+1e-9)/f; }
+function kerjaMaju(nama, args, intl){
+  const [, libur, kerja]=hariKerja(nama,args,intl);
+  return bertanggal(perSel(nama,[args[0],args[1]],([s,n])=>{
+    let t=Math.floor(seriArg(s,nama)), sisa=Math.trunc(num(n)); const arah=Math.sign(sisa);
+    while(sisa!==0){ t+=arah; if(t < 1||t>MAKS_SERI) throw new XErr("#NUM!",tr("%(nama)s goes past the dates Excel can show.", {nama})); if(kerja(t)) sisa-=arah; }
+    return t;
+  }),"tanggal");
+}
+function hitungKerja(nama, args, intl){
+  const [, , kerja]=hariKerja(nama,args,intl);
+  return perSel(nama,[args[0],args[1]],([a,b])=>{
+    a=Math.floor(seriArg(a,nama)); b=Math.floor(seriArg(b,nama));
+    const arah=a<=b?1:-1; let n=0;
+    if(Math.abs(b-a)>40000) throw new XErr("#NUM!",tr("In this exercise %(nama)s is limited to about 100 years.", {nama}));
+    for(let t=a;;t+=arah){ if(kerja(t)) n++; if(t===b) break; }
+    return n*arah;
+  });
+}
+
+Object.assign(FN, FN_TANGGAL);
+
 /* ---------- BYROW, BYCOL, SCAN, REDUCE (docs/specs/pelajaran-byrow.md) ---------- */
 // Contoh rumus di dalam pesan memakai pemisah sesuai bahasa halaman (Indonesia: titik koma).
 const contohRumus = r => I18N.bahasa==="id" ? r.replace(/, /g,"; ") : r;
@@ -780,7 +997,7 @@ function evaluate(src, grid){
   function expr(){ return comparison(); }
   function comparison(){ let a=concat(); while(peek()&&peek().t==="op"&&CMP.includes(peek().v)){ const op=next().v, b=concat(); a=bc(a,b,(x,y)=>cmp(op,x,y)); } return a; }
   function concat(){ let a=add(); while(isOp("&")){ next(); const b=add(); a=bc(a,b,(x,y)=>txt(x)+txt(y)); } return a; }
-  function add(){ let a=mul(); while(isOp("+")||isOp("-")){ const op=next().v, b=mul(); a=bc(a,b,(x,y)=>op==="+"?num(x)+num(y):num(x)-num(y)); } return a; }
+  function add(){ let a=mul(); while(isOp("+")||isOp("-")){ const op=next().v, b=mul(), f=formatOperasi(op,a.fmt,b.fmt); a=bc(a,b,(x,y)=>op==="+"?num(x)+num(y):num(x)-num(y)); if(f) a.fmt=f; } return a; }
   function mul(){ let a=unary(); while(isOp("*")||isOp("/")){ const op=next().v, b=unary(); a=bc(a,b,(x,y)=>{ if(op==="/"){ if(num(y)===0) throw new XErr("#DIV/0!",tr("Division by zero.")); return num(x)/num(y);} return num(x)*num(y); }); } return a; }
   // @ = irisan implisit: dari rentang satu kolom, ambil sel di baris yang sama dengan sel rumus (grid.barisRumus)
   function irisan(){
@@ -806,7 +1023,7 @@ function evaluate(src, grid){
       t={t:"ref",r1:sp.r1,c1:sp.c1,r2:sp.r2,c2:sp.c2};
     }
     if(t.t==="tabel") t=rujukTabel(grid,t);
-    if(t.t==="ref"){ const d=[]; for(let r=t.r1;r<=t.r2;r++){ const row=[]; for(let c=t.c1;c<=t.c2;c++) row.push(grid[r]&&grid[r][c]!==undefined?grid[r][c]:null); d.push(row);} return {r:t.r2-t.r1+1,c:t.c2-t.c1+1,d}; }
+    if(t.t==="ref"){ const d=[]; for(let r=t.r1;r<=t.r2;r++){ const row=[]; for(let c=t.c1;c<=t.c2;c++) row.push(grid[r]&&grid[r][c]!==undefined?grid[r][c]:null); d.push(row);} const hasil={r:t.r2-t.r1+1,c:t.c2-t.c1+1,d}; const f=formatRentang(grid,t); if(f) hasil.fmt=f; return hasil; }
     if(t.t==="("){ const v=expr(); expect(")"); return v; }
     if(t.t==="name"){
       if(peek()&&peek().t==="("){
@@ -829,7 +1046,7 @@ function evaluate(src, grid){
         if(!FN[t.v]) throw new XErr("#NAME?",tr("Unknown function \"%(x)s\".%(lanjut)s", {x: t.v, lanjut: " "+tr(CEK_EJAAN)}));
         // initial_value SCAN/REDUCE boleh kosong
         if(args[0]===null && t.v!=="SCAN" && t.v!=="REDUCE") throw new XErr("#ERR",tr("The first %(x)s argument can't be empty.", {x: t.v}));
-        try { return FN[t.v](args); }
+        try { return teruskanFormat(t.v, args, FN[t.v](args)); }
         catch(e){ if(e instanceof XErr) throw e; throw new XErr("#ERR",tr("One of the %(x)s arguments is empty or incomplete.", {x: t.v})); }
       }
       if(lingkup.has(t.v)) return lingkup.get(t.v);
@@ -941,9 +1158,11 @@ function pasangTabel(grid, nama, hdr, c1, r2, c2){
   grid.tabel[nama.toLowerCase()]={nama, hdr, r1:hdr+1, r2, c1, c2, kolom};
 }
 /** Grid pelajaran: data di A1, baris tambahan tepat di bawahnya, dan Table (bila ada) yang mencakup semuanya. */
-function gridPelajaran(data, nrows, ncols, tabel, tambah){
+function gridPelajaran(data, nrows, ncols, tabel, tambah, format){
   const semua=data.concat(tambah||[]);
   const g=gridDari(semua, nrows, ncols);
+  g.fmtKolom={};
+  for(const [k,f] of Object.entries(format||{})) g.fmtKolom[colIndex(k)]=f;
   if(tabel) pasangTabel(g, tabel, 0, 0, semua.length-1, data[0].length-1);
   return g;
 }
@@ -1034,7 +1253,7 @@ function pasangSpill(grid, rumus, sel){
     if((a||b)&&grid[rr][cc]!==null) return {err:new XErr("#SPILL!",tr("Cell %(sel)s already contains data.", {sel: addr(rr,cc)}))};
   }
   for(let a=0;a < r;a++) for(let b=0;b < c;b++) grid[p.r1+a][p.c1+b]=d[a][b];
-  grid.spill[addr(p.r1,p.c1)]={r1:p.r1,c1:p.c1,r2:p.r1+r-1,c2:p.c1+c-1};
+  grid.spill[addr(p.r1,p.c1)]={r1:p.r1,c1:p.c1,r2:p.r1+r-1,c2:p.c1+c-1,fmt:h.res.fmt};
   return h;
 }
 /** Fungsi/operator wajib yang belum dipakai rumus. "#" = operator spill (F2#, di file Excel: ANCHORARRAY). */
@@ -1052,7 +1271,43 @@ function parseRef(ref){
   return {r1:Math.min(r1,r2), c1:Math.min(c1,c2), r2:Math.max(r1,r2), c2:Math.max(c1,c2)};
 }
 
-const api = {tr, I18N, XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar, pasangSpill, wajibKurang, pasangTabel, gridPelajaran};
+/* ---------- Format tampilan tanggal/jam (ADR 0015) ---------- */
+/** Format sel: area spill yang memuatnya, lalu format kolom data (baris judul tidak). */
+function formatSel(grid, r, c){
+  for(const a of Object.values(grid.spill||{})) if(a.fmt && r>=a.r1 && r<=a.r2 && c>=a.c1 && c<=a.c2) return a.fmt;
+  return r>0 && grid.fmtKolom ? grid.fmtKolom[c] : undefined;
+}
+/** Format rentang: sama untuk semua sel berisi angka, selain itu tidak ada. */
+function formatRentang(grid, t){
+  let f;
+  for(let r=t.r1;r<=t.r2;r++) for(let c=t.c1;c<=t.c2;c++){
+    if(typeof (grid[r]&&grid[r][c])!=="number") continue;
+    const g=formatSel(grid,r,c); if(!g) return undefined;
+    if(f===undefined) f=g; else if(f!==g) return undefined;
+  }
+  return f;
+}
+/** + dan -: tanggal ± angka = tanggal, tanggal - tanggal = angka (hari), jam ± jam = jam, tanggal + jam = tanggal_jam. */
+function formatOperasi(op, fa, fb){
+  if(fa && fb){
+    if(op==="-" && fa===fb) return fa==="jam" ? "jam" : undefined;
+    if(op==="+" && fa!==fb) return "tanggal_jam";
+    return fa;
+  }
+  return fa || (op==="+" ? fb : undefined);
+}
+/** Fungsi yang meneruskan nilai argumennya meneruskan juga formatnya (indeks argumen; "*" = semua). */
+const TERUS_FORMAT = {SORT:[0],SORTBY:[0],FILTER:[0],UNIQUE:[0],TAKE:[0],DROP:[0],CHOOSECOLS:[0],CHOOSEROWS:[0],INDEX:[0],TRANSPOSE:[0],
+  XLOOKUP:[2,3],VLOOKUP:[1],SEQUENCE:[2],MOD:[0],MROUND:[0],FLOOR:[0],IF:[1,2],IFERROR:[0,1],IFNA:[0,1],MIN:"*",MAX:"*",VSTACK:"*",HSTACK:"*",SWITCH:"*",IFS:"*"};
+function teruskanFormat(nama, args, hasil){
+  if(!hasil || hasil.lambda || hasil.fmt) return hasil;
+  const daftar=TERUS_FORMAT[nama]; if(!daftar) return hasil;
+  const f=(daftar==="*" ? args : daftar.map(i=>args[i])).find(a=>a&&a.fmt);
+  if(f) return {...hasil, fmt:f.fmt};
+  return hasil;
+}
+
+const api = {tr, I18N, XErr, evaluate, hitung, samaHasil, fungsiDipakai, explain, fmt, colName, colIndex, addr, gridDari, parseRef, ukuranLembar, pasangSpill, wajibKurang, pasangTabel, gridPelajaran, formatSel, tanggalKeSeri, seriKeTanggal, seriDariTeks};
 root.MesinRumus = api;
 if(typeof module!=="undefined" && module.exports) module.exports = api;
 })(typeof window!=="undefined" ? window : globalThis);

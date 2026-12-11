@@ -9,7 +9,7 @@ const masukan = JSON.parse(require("fs").readFileSync(0, "utf8"));
 const galat = [];
 let jumlah = 0;
 
-function grid(data, tabel, tambah){ const g = M.gridPelajaran(data, data.length + 30, 30, tabel, tambah); g.barisRumus = 1; return g; }
+function grid(data, tabel, tambah, format){ const g = M.gridPelajaran(data, data.length + 30, 30, tabel, tambah, format); g.barisRumus = 1; return g; }
 function hitung(rumus, g){ jumlah++; return M.hitung(rumus.startsWith("=") ? rumus : "=" + rumus, g); }
 function bisaDisusun(potongan, jawaban){
   const target = jawaban.replace(/\s+/g, ""), pakai = potongan.map(() => false);
@@ -32,7 +32,7 @@ for(const p of masukan.pelajaran){
     const gridDengan = (dasar, tambah) => {
       for(const b of tambah || []) if(b.length !== p.data[0].length) salah(`tambah_baris harus ${p.data[0].length} kolom`);
       if(tambah && !p.tabel) salah("tambah_baris hanya berarti bila pelajaran punya tabel");
-      const gg = grid(p.data, p.tabel, tambah);
+      const gg = grid(p.data, p.tabel, tambah, p.format);
       if(dasar){
         const h = M.pasangSpill(gg, dasar, selDasar); jumlah++;
         if(h.err) salah(`rumus dasar "${dasar}" error ${h.err.code}: ${h.err.message}`);
@@ -105,7 +105,7 @@ for(const p of masukan.pelajaran){
 }
 
 for(const kasus of masukan.kasus_mesin){
-  const gk = grid(kasus.data, kasus.tabel);
+  const gk = grid(kasus.data, kasus.tabel, null, kasus.format);
   if(kasus.dasar){ const d = M.pasangSpill(gk, kasus.dasar, M.addr(1, kasus.data[0].length + 1)); if(d.err) galat.push(`mesin ${kasus.nama}: dasar ${d.err.code}`); }
   const h = hitung(kasus.rumus, gk);
   const harap = {r: kasus.harap.length, c: kasus.harap[0].length, d: kasus.harap};

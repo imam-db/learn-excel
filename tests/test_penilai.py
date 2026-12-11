@@ -329,3 +329,62 @@ def test_sel_kosong_sama_dengan_teks_kosong_dan_awalan_eta():
     assert _area_sama([["", "Q1"]], [[None, "Q1"]], 0.01, True)
     assert not _area_sama([["x", "Q1"]], [[None, "Q1"]], 0.01, True)
     assert _fungsi_dipakai("_xlfn.GROUPBY(Data!A2:A13,Data!D2:D13,_xleta.SUM)") == {"GROUPBY"}
+
+
+# ---------- Tanggal & jam (ADR 0015) ----------
+from datetime import date, datetime, time  # noqa: E402
+
+from openpyxl import Workbook  # noqa: E402
+
+from grader.penilai import periksa_soal  # noqa: E402
+
+
+def _buku_tanggal(nilai_sel: list):
+    """Dua workbook seperti hasil load_workbook: satu berisi rumus, satu berisi nilai tersimpan (A5 ke bawah)."""
+    wb_f, wb_v = Workbook(), Workbook()
+    ws_f, ws_v = wb_f.active, wb_v.active
+    ws_f.title = ws_v.title = "Soal1"
+    ws_f["A5"] = "=EOMONTH(Data!B2:B3,0)"
+    for i, v in enumerate(nilai_sel):
+        ws_v.cell(row=5 + i, column=1, value=v)
+        if i:
+            ws_f.cell(row=5 + i, column=1, value=None)
+    return wb_f, wb_v
+
+
+SOAL_TANGGAL = {"lembar": "Soal1", "sel": "A5", "hasil_diharapkan": [[46053], [46081]], "urutan_penting": True,
+                "toleransi": 0.01, "wajib_fungsi": ["EOMONTH"], "format": {"1": "tanggal"}, "pesan": {}}
+
+
+@pytest.mark.parametrize("nilai_sel", [
+    [datetime(2026, 1, 31), datetime(2026, 2, 28)],   # sel berformat tanggal
+    [date(2026, 1, 31), date(2026, 2, 28)],
+    [46053, 46081],                                   # sel berformat angka (General)
+])
+def test_tanggal_dinilai_sebagai_nomor_seri(nilai_sel):
+    wb_f, wb_v = _buku_tanggal(nilai_sel)
+    assert periksa_soal(wb_f, wb_v, SOAL_TANGGAL).lulus
+
+
+def test_tanggal_salah_dan_tanggal_teks():
+    wb_f, wb_v = _buku_tanggal([datetime(2026, 1, 30), datetime(2026, 2, 28)])
+    assert periksa_soal(wb_f, wb_v, SOAL_TANGGAL).kode == "isi_beda"
+    wb_f, wb_v = _buku_tanggal(["31/01/2026", "28/02/2026"])
+    hasil = periksa_soal(wb_f, wb_v, SOAL_TANGGAL)
+    assert hasil.kode == "tanggal_teks" and "DATE" in hasil.pesan
+
+
+def test_jam_toleransi_satu_detik():
+    soal = {**SOAL_TANGGAL, "hasil_diharapkan": [[8.5 / 24]], "format": {"1": "jam"}, "wajib_fungsi": []}
+    wb_f, wb_v = _buku_tanggal([time(8, 30)])
+    assert periksa_soal(wb_f, wb_v, soal).lulus
+    wb_f, wb_v = _buku_tanggal([time(8, 40)])          # 10 menit < toleransi 0,01 hari, tetapi tetap salah
+    assert periksa_soal(wb_f, wb_v, soal).kode == "isi_beda"
+
+
+def test_kunci_iso_jadi_nomor_seri(tmp_path):
+    k = tmp_path / "kunci.yaml"
+    k.write_text('soal:\n  - lembar: Soal1\n    hasil_diharapkan:\n      - ["A1", "2026-01-31", "17:30"]\n'
+                 '    format: {"2": "tanggal", "3": "jam"}\n', encoding="utf-8")
+    baris = muat_kunci(k)["soal"][0]["hasil_diharapkan"][0]
+    assert baris[0] == "A1" and baris[1] == 46053 and abs(baris[2] - 17.5 / 24) < 1e-12

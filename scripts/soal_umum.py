@@ -22,6 +22,9 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.utils import get_column_letter
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from grader.tanggal import NUMBER_FORMAT, ke_iso, _kolom  # noqa: E402
+
 KONTEN = Path(__file__).resolve().parent.parent / "content"
 
 FONT = "Arial"
@@ -108,10 +111,13 @@ def _baris_judul(ws, header, row):
 
 def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], data: list[list],
               kolom_angka: list[int], lebar_kolom: list[int], soal: list[dict], contoh: str,
-              tabel: str | None = None, bahasa: str = "id") -> None:
+              tabel: str | None = None, bahasa: str = "id", format: dict | None = None) -> None:
     """kolom_angka: nomor kolom (1-based) yang diberi format ribuan.
-    tabel: bila diisi, data di lembar Data dijadikan Excel Table dengan nama ini."""
+    tabel: bila diisi, data di lembar Data dijadikan Excel Table dengan nama ini.
+    format: kolom data bertanggal/berjam, mis. {"B": "tanggal", "C": "jam"} (ADR 0015); nilainya date/time Python.
+    Per soal, `format` ({1: "tanggal"}, kolom hasil 1-based) memformat sel jawaban dan ikut ke kunci.yaml."""
     T = TEKS_UMUM[bahasa]
+    format_data = {_kolom(k) + 1: f for k, f in (format or {}).items()}
     akhir = f"{get_column_letter(len(header))}{len(data) + 1}"
     bantu = any(s.get("sel_bantu") for s in soal)
     wb = Workbook()
@@ -158,6 +164,8 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
             c.font, c.border = f_body, box
             if j in kolom_angka:
                 c.number_format = NUM
+            if f := format_data.get(j):
+                c.number_format = NUMBER_FORMAT[bahasa][f]
     ws.freeze_panes = "A2"
     if tabel:
         t = Table(displayName=tabel, ref=f"A1:{akhir}")
@@ -181,6 +189,8 @@ def buat_xlsx(path: Path, *, judul: str, modul_label: str, header: list[str], da
         for r in range(5, 5 + max(len(data), len(s["hasil"])) + 1):
             for j in s.get("kolom_angka", kolom_angka):
                 ws.cell(row=r, column=j).number_format = NUM
+            for j, f in s.get("format", {}).items():
+                ws.cell(row=r, column=int(j)).number_format = NUMBER_FORMAT[bahasa][f]
 
     wb.active = 0
     wb.save(path)
@@ -200,7 +210,8 @@ def buat_kunci(path: Path, *, id_pelajaran: str, skrip: str, soal: list[dict]) -
             f"    sel: {s.get('sel', 'A5')}                 # sel rumus = sudut kiri atas area spill",
             *([f"    sel_bantu: {s['sel_bantu']}           # sel kuning lain yang dirujuk dengan #"] if s.get("sel_bantu") else []),
             "    hasil_diharapkan:",
-            *[f"      - {json.dumps(r, ensure_ascii=False)}" for r in s["hasil"]],
+            *[f"      - {json.dumps(r, ensure_ascii=False, default=ke_iso)}" for r in s["hasil"]],
+            *([f"    format: {json.dumps({str(k): v for k, v in s['format'].items()})}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri"] if s.get("format") else []),
             f"    urutan_penting: {'true' if s.get('urutan_penting') else 'false'}",
             *(["    spasi_penting: true          # spasi di awal/akhir teks ikut dinilai"] if s.get("spasi_penting") else []),
             "    toleransi: 0.01",

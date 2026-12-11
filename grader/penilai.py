@@ -23,6 +23,9 @@ from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 from openpyxl.worksheet.formula import ArrayFormula
 
+from .tanggal import dari_teks, ke_seri
+from datetime import date, datetime, time
+
 
 
 def terjemah(s: str) -> str:
@@ -78,7 +81,20 @@ class HasilSoal:
 
 def muat_kunci(path: str | Path) -> dict:
     with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        kunci = yaml.safe_load(f)
+    # Kolom hasil bertanggal/berjam ditulis ISO di kunci.yaml; dibandingkan sebagai nomor seri (ADR 0015).
+    for s in kunci.get("soal", []):
+        fk = {int(c) - 1 for c in (s.get("format") or {})}
+        if fk:
+            s["hasil_diharapkan"] = [[_seri_iso(v) if j in fk else v for j, v in enumerate(r)] for r in s["hasil_diharapkan"]]
+    return kunci
+
+
+def _seri_iso(v):
+    if isinstance(v, (date, datetime, time)):
+        return ke_seri(v)
+    s = dari_teks(v) if isinstance(v, str) else None
+    return v if s is None else s
 
 
 def periksa_file(data: bytes) -> None:
@@ -200,6 +216,8 @@ def _norm(v, spasi_penting: bool = False):
         return ("s", (v if spasi_penting else v.strip()).casefold())
     if isinstance(v, bool):
         return ("b", v)
+    if isinstance(v, (datetime, date, time)):
+        return ("n", ke_seri(v))  # sel berformat tanggal/jam dibaca openpyxl sebagai datetime
     if isinstance(v, (int, float)):
         return ("n", float(v))
     return ("x", "" if v is None else str(v))
@@ -258,6 +276,9 @@ def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal
     aktual = _area(ws_v, c_f, c_f.value)
     diharap = soal["hasil_diharapkan"]
     tol = float(soal.get("toleransi", 0))
+    format_kolom = {int(c) - 1: f for c, f in (soal.get("format") or {}).items()}
+    if any(f in ("jam", "tanggal_jam") for f in format_kolom.values()):
+        tol = min(tol, 1 / 86400)  # jam: selisih paling banyak satu detik
     ra, ca = len(aktual), len(aktual[0]) if aktual else 0
     rd, cd = len(diharap), len(diharap[0])
 
@@ -280,6 +301,8 @@ def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal
             return gagal("spasi_beda", _("Almost right, but some text has extra spaces at the start or end (invisible, but they count). Clean them up with TRIM."))
         if urutan_penting and _area_sama(aktual, diharap, tol, False, spasi):
             return gagal("urutan_salah", _("The values are right, but the order isn't what the task asks for."))
+        if any(isinstance(baris[j], str) and baris[j].strip() for baris in aktual for j in format_kolom if j < len(baris)):
+            return gagal("tanggal_teks", _("Some dates or times in your result are text, not real dates. Excel can't calculate with text dates: build them with DATE or TIME, or turn text into dates with DATEVALUE."))
         return gagal("isi_beda", _("The number of rows and columns is right, but the values don't match yet. Check the values you compare."))
 
     kurang = _wajib_kurang(rumus, soal.get("wajib_fungsi", []))

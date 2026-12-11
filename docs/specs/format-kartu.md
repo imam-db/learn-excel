@@ -88,6 +88,23 @@ tabel: Penjualan            # tingkat pelajaran: seluruh `data` (judul + isi) ad
 - `wajib_fungsi` boleh berisi `"[]"`: rumus harus memakai rujukan berstruktur (`Nama[Kolom]`), di kartu maupun di proyek.
 - Proyek: `tabel="Penjualan"` di isi `jalankan(...)` membuat Excel Table sungguhan di lembar Data (openpyxl `Table`), sehingga rumus pengguna seperti `=SUM(Penjualan[Qty])` berjalan di Excel. Rujukan berstruktur tersimpan apa adanya di file, jadi penilai cukup mencari pola `Nama[` di teks rumus.
 
+### Tanggal dan jam (ADR 0015)
+
+Kolom data yang berisi tanggal atau jam dinyatakan di tingkat pelajaran:
+
+```yaml
+format: {B: tanggal, D: jam, E: jam}   # nilai: tanggal | jam | tanggal_jam
+data:
+  - [Faktur, Tanggal, Termin, Masuk, Keluar]
+  - [A1, 2026-01-15, 30, "08:30", "17:15"]
+```
+
+- Tanggal ditulis ISO tanpa tanda kutip (YAML membacanya sebagai tanggal); jam ditulis sebagai teks `"08:30"`.
+- `app/konten.py` mengubah keduanya menjadi nomor seri Excel (`grader/tanggal.py`, `seri_baris`) sebelum dikirim ke halaman, dan mengirim `format` di `kartu_json`.
+- Mesin dan lembar mini menampilkan nomor seri sesuai format: id `15/01/2026`, en `15-Jan-2026`, jam `08:30`. Hasil rumus memakai format yang ditebak mesin (`res.fmt`).
+- Di proyek (`scripts/soal_umum.py`), `format={"B": "tanggal"}` di isi `jalankan(...)` menulis sel bertanggal dengan `number_format` per bahasa; nilai data berupa `date`/`time` Python. Soal yang hasilnya tanggal memakai `format: {1: "tanggal"}` (kolom hasil 1-based): nilai `hasil` ditulis ISO di `kunci.yaml`, dan penilai membandingkannya sebagai nomor seri.
+- Uji `test_data_kartu_sama_dengan_file_soal` membandingkan dalam nomor seri.
+
 ### Animasi antarmuka
 
 - Perpindahan kartu: geser dan memudar (maju dari kanan, mundur dari kiri), sekitar 300 ms.

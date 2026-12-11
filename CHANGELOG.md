@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-11 | — | Fondasi tanggal & jam: fungsi tanggal/jam di mesin rumus, tampilan tanggal per bahasa, penilai dan pembuat soal memakai nomor seri Excel; ADR 0015 diterima | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
 | 2026-12-09 | — | Spesifikasi modul Tanggal & waktu dan ADR 0015 (tanggal sebagai nomor seri Excel), keduanya diusulkan | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
 | 2026-12-09 | — | Pelajaran REGEXTEST, REGEXEXTRACT & REGEXREPLACE (15 kartu + proyek 4 soal, en dan id), pelajaran ke-4 Rumus lanjutan; ketiga fungsi dan IFNA di mesin rumus | [pelajaran-regex](docs/specs/pelajaran-regex.md) |
 | 2026-12-09 | — | Mesin rumus: konstanta array `{…}`, INDEX, TEXTSPLIT dengan beberapa pemisah | — |
@@ -56,6 +57,27 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-11 — Fondasi tanggal & jam
+
+### Ditambah
+
+- Mesin rumus: DATE, YEAR, MONTH, DAY, TODAY, NOW, DATEVALUE, EDATE, EOMONTH, WEEKDAY, WORKDAY, WORKDAY.INTL, NETWORKDAYS, NETWORKDAYS.INTL, TIME, HOUR, MINUTE, SECOND, TEXT (kode tanggal, jam, dan angka dasar), MOD, INT, ROUND, MROUND, FLOOR, ISNUMBER, ISTEXT. Kalender sistem 1900 Excel, termasuk 29-2-1900 fiktif.
+- Mesin rumus menebak format hasil (tanggal, jam, tanggal+jam) dari fungsi, operator `+`/`-`, dan rujukan ke kolom bertanggal; lembar latihan menampilkannya per bahasa (id `15/01/2026`, en `15-Jan-2026`, jam `08:30`).
+- `grader/tanggal.py`: konversi nomor seri bersama untuk konten, penilai, pembuat soal, dan tes.
+- `kartu.yaml` boleh punya `format: {B: tanggal, C: jam}`; `app/konten.py` mengirim data bertanggal sebagai nomor seri.
+- `scripts/soal_umum.py`: kolom data dan kolom hasil bertanggal (`format`), dengan format sel per bahasa; hasil tanggal ditulis ISO di `kunci.yaml`.
+- Penilai membandingkan tanggal sebagai nomor seri (sel berformat tanggal maupun angka biasa lolos), jam dengan toleransi satu detik, dan menjelaskan bila jawaban berupa teks tanggal.
+- Tes: 63 kasus mesin tanggal/jam, tampilan per bahasa, penilai tanggal, pembuat soal bertanggal.
+
+### Diubah
+
+- ADR 0015 diterima. Spesifikasi modul Tanggal & waktu mencatat keputusan pemilik: tampilan tetap per bahasa, TEXT tidak dinilai di proyek, libur Indonesia tahun nyata yang sudah lewat, modul ke-5.
+- Operasi hitung menerima teks tanggal ISO, seperti Excel (`="2026-01-31"-B2`); perbandingan tidak.
+
+### Diperbaiki
+
+- `scripts/buat_daftar_uji.py` menambahkan akar proyek ke `sys.path` (dibutuhkan karena tes kartu kini mengimpor `grader`).
 
 ## 2026-12-09 — Spesifikasi modul Tanggal & waktu
 

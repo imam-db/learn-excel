@@ -14,7 +14,7 @@ const barEl = [...root.querySelectorAll(".pm-bar i")];
 const hitungEl = root.querySelector(".pm-hitung");
 const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "bx365-kartu-" + root.dataset.pelajaran;
-const gridPenilai = M.gridPelajaran(DATA.data, Math.max(DATA.data.length + 30, 40), 30, DATA.tabel);
+const gridPenilai = M.gridPelajaran(DATA.data, Math.max(DATA.data.length + 30, 40), 30, DATA.tabel, null, DATA.format);
 gridPenilai.barisRumus = 1;  // sama dengan sel rumus lembar mini (baris 2)
 const SEL_DASAR = M.addr(1, DATA.data[0].length + 1);  // rumus dasar selalu di baris 2, satu kolom setelah data
 
@@ -22,13 +22,13 @@ const SEL_DASAR = M.addr(1, DATA.data[0].length + 1);  // rumus dasar selalu di 
 const gridKartu = new Map();
 function gridUntuk(k){
   if(!k.dasar) return gridPenilai;
-  if(!gridKartu.has(k)){ const g = M.gridPelajaran(DATA.data, Math.max(DATA.data.length + 30, 40), 30, DATA.tabel); g.barisRumus = 1; M.pasangSpill(g, k.dasar, SEL_DASAR); gridKartu.set(k, g); }
+  if(!gridKartu.has(k)){ const g = M.gridPelajaran(DATA.data, Math.max(DATA.data.length + 30, 40), 30, DATA.tabel, null, DATA.format); g.barisRumus = 1; M.pasangSpill(g, k.dasar, SEL_DASAR); gridKartu.set(k, g); }
   return gridKartu.get(k);
 }
 /** Lembar mini untuk kartu k, membawa rumus dasarnya. */
 function buatLembar(host, k, opts){
   const semua = [k.dasar, ...(k.langkah || []).map(L => L.dasar)].filter(Boolean);
-  return LM.buat(host, {...opts, data: DATA.data, tabel: DATA.tabel || null, dasar: k.dasar || "", dasarSemua: semua});
+  return LM.buat(host, {...opts, data: DATA.data, format: DATA.format || {}, tabel: DATA.tabel || null, dasar: k.dasar || "", dasarSemua: semua});
 }
 
 let st = {cur: 0, sampai: 0};

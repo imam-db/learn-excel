@@ -10,9 +10,9 @@ const M = window.MesinRumus, tr = M.tr;
 const {fmt, colName, addr, explain} = M;
 const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function lebarKolom(data, c){
-  let n = 4;
-  for(const row of data){ const v=row[c]; if(v!==undefined && v!==null) n=Math.max(n, fmt(v).length); }
+function lebarKolom(data, c, format){
+  let n = 4; const f = (format||{})[colName(c)];
+  data.forEach((row,r)=>{ const v=row[c]; if(v!==undefined && v!==null) n=Math.max(n, fmt(v, r ? f : undefined).length); });
   return Math.max(56, Math.min(150, Math.round(n*7.6+20)));
 }
 
@@ -24,11 +24,11 @@ function buat(host, opts){
   // Rumus dasar (opsional): spill yang bisa dirujuk dengan operator #, diletakkan di baris 2 setelah data.
   const selDasar = {r:1, c:nc+1};
   const lebarDasar = Math.max(0, ...(opts.dasarSemua || [opts.dasar]).filter(Boolean).map(f=>{
-    const h = M.hitung(f, M.gridPelajaran(data, NROWS, nc + 1, opts.tabel)); return h.res ? h.res.c : 1; }));
+    const h = M.hitung(f, M.gridPelajaran(data, NROWS, nc + 1, opts.tabel, null, opts.format)); return h.res ? h.res.c : 1; }));
   const target = {r:1, c: lebarDasar ? nc + 2 + lebarDasar : nc + 1};
   const NCOLS = target.c + NOUT;
   let dasar = opts.dasar || "", areaDasar = null, tambah = null;  // tambah: baris baru di bawah data (Table memanjang)
-  const lebar = [...Array(nc)].map((_,c)=>lebarKolom(data,c));
+  const lebar = [...Array(nc)].map((_,c)=>lebarKolom(data,c,opts.format));
   const COLW = [...lebar, 28, ...(lebarDasar ? [...Array(lebarDasar)].map(()=>90).concat([28]) : []), ...[...Array(NOUT)].map((_,j)=>j < nc?lebar[j]:64)];
   let grid = M.gridDari(data, NROWS, NCOLS);
   const bisaUbah = opts.bisaUbah !== false;
@@ -66,7 +66,7 @@ function buat(host, opts){
     for(let r=0;r < NROWS;r++) for(let c=0;c < NCOLS;c++){
       const td=cells[r][c], v=grid[r][c];
       td.className=(r===0&&v!==null&&c < nc?"hdr ":"")+(typeof v==="number"?"num":"");
-      td.textContent=fmt(v); td.removeAttribute("style"); td.title="";
+      td.textContent=fmt(v, M.formatSel(grid,r,c)); td.removeAttribute("style"); td.title="";
     }
     const T = opts.tabel && grid.tabel && grid.tabel[opts.tabel.toLowerCase()];
     if(T){
@@ -88,7 +88,7 @@ function buat(host, opts){
     let i=0;
     for(let a=0;a < res.r;a++) for(let b=0;b < res.c;b++){
       const td=sel(target.r+a,target.c+b); if(!td) continue; const v=res.d[a][b];
-      td.className="spilled pop"+(typeof v==="number"?" num":"")+(v==="#N/A"?" nilai-error":""); tunda(td,i++); td.textContent=fmt(v);
+      td.className="spilled pop"+(typeof v==="number"?" num":"")+(v==="#N/A"?" nilai-error":""); tunda(td,i++); td.textContent=fmt(v, res.fmt);
     }
     if(res.r*res.c>1) garis(target.r,target.c,res.r,res.c,"2px solid var(--spill)");
     sel(target.r,target.c).classList.add("anchor");
@@ -128,7 +128,7 @@ function buat(host, opts){
     status.className="sstatus"+(out.err?" err":"");
     if(out.kosong) status.textContent=tr("Type a formula and press Enter.");
     else if(out.err) status.textContent=(out.err.code==="#ERR"?tr("The formula isn't right yet:")+" ":out.err.code+": ")+explain(out.err)+(out.err.code==="#SPILL!"?" ("+out.err.message+")":"");
-    else { const r=out.res, a0=addr(target.r,target.c); status.innerHTML = r.r*r.c>1 ? tr("The result spills into <b>%(area)s</b> (%(b)s rows × %(k)s columns). Refer to the whole result with <code>%(sel)s#</code>.", {area: a0+":"+addr(target.r+r.r-1,target.c+r.c-1), b: r.r, k: r.c, sel: a0}) : tr("Result: <b>%(x)s</b>", {x: fmt(r.d[0][0])}); }
+    else { const r=out.res, a0=addr(target.r,target.c); status.innerHTML = r.r*r.c>1 ? tr("The result spills into <b>%(area)s</b> (%(b)s rows × %(k)s columns). Refer to the whole result with <code>%(sel)s#</code>.", {area: a0+":"+addr(target.r+r.r-1,target.c+r.c-1), b: r.r, k: r.c, sel: a0}) : tr("Result: <b>%(x)s</b>", {x: fmt(r.d[0][0], r.fmt)}); }
   }
   function jalankan(){
     const out = hitungRumus(input.value.trim());
@@ -139,7 +139,7 @@ function buat(host, opts){
     return out;
   }
   function setIsiTambahan(extra){
-    grid = M.gridPelajaran(data, NROWS, NCOLS, opts.tabel, tambah);
+    grid = M.gridPelajaran(data, NROWS, NCOLS, opts.tabel, tambah, opts.format);
     grid.barisRumus = target.r;  // untuk [@Kolom]: "baris ini" = baris sel rumus
     for(const k in (extra||{})){ const p=M.parseRef(k); grid[p.r1][p.c1]=extra[k]; }
     areaDasar = null;

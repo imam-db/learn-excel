@@ -1,6 +1,6 @@
 # Spesifikasi: modul Tanggal & waktu
 
-> Status: diusulkan — 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
+> Status: disetujui pemilik — 2026-12-11 (fondasi teknis selesai; pelajaran belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
 
 ## Tujuan
 
@@ -89,7 +89,7 @@ Setiap pelajaran mengikuti format yang sudah ada: ±15 kartu dan proyek 4 soal. 
   3. Lembur di atas 8 jam.
   4. Total jam per orang (GROUPBY).
 
-TEXT untuk memformat tanggal (`"mmm yyyy"`) hanya diajarkan di kartu, tidak dinilai di proyek. Alasannya ada di Pertanyaan terbuka nomor 2.
+TEXT untuk memformat tanggal (`"mmm yyyy"`) hanya diajarkan di kartu, tidak dinilai di proyek. Alasannya ada di Keputusan nomor 2.
 
 ## Fondasi teknis (dikerjakan sebelum pelajaran 1)
 
@@ -125,16 +125,17 @@ Mengikuti ADR 0015.
   - sistem 1900, termasuk 29-2-1900 fiktif (seri 60);
   - seri < 1 → `#NUM!`;
   - konversi dilakukan di UTC agar tidak terpengaruh zona waktu browser.
-- **Tebakan format hasil** (satu format untuk seluruh hasil tumpah):
-  - fungsi luar penghasil tanggal → `tanggal`, dan TIME → `jam`;
-  - operator `+`/`-` dengan rujukan pertama berformat tanggal/jam → format rujukan itu, kecuali `tanggal - tanggal`, yang menjadi angka;
-  - SORT/FILTER/UNIQUE/TAKE/CHOOSECOLS/MIN/MAX/INDEX/XLOOKUP atas rentang berformat tanggal → `tanggal` bila seluruh rentang bertanggal;
+- **Tebakan format hasil** (satu format untuk seluruh hasil tumpah; disimpan di `res.fmt`):
+  - fungsi penghasil tanggal (DATE, EDATE, EOMONTH, WORKDAY, DATEVALUE, …) → `tanggal`, TIME → `jam`; YEAR → `polos` (2026, tanpa pemisah ribuan);
+  - rujukan sel membawa format kolom data (`grid.fmtKolom`) atau area spill sebelumnya, bila semua sel angkanya berformat sama;
+  - operator `+`/`-`: `tanggal ± angka` = tanggal, `tanggal - tanggal` = angka (hari), `jam - jam` = jam, `tanggal + jam` = `tanggal_jam`; `*` dan `/` menghapus format;
+  - fungsi yang meneruskan nilai argumen meneruskan formatnya (`TERUS_FORMAT`): SORT, SORTBY, FILTER, UNIQUE, TAKE, DROP, CHOOSECOLS, CHOOSEROWS, INDEX, TRANSPOSE, XLOOKUP, VLOOKUP, IF, IFERROR, IFNA, MIN, MAX, VSTACK, HSTACK, SWITCH, IFS, SEQUENCE (argumen awal), MOD, MROUND, FLOOR;
   - selain itu angka.
 - **Tampilan per bahasa:**
   - id: `15/01/2026`, jam `08:30`;
   - en: `15-Jan-2026`, jam `08:30`.
   - Lembar latihan tidak meniru pengaturan regional pengguna. Formatnya cukup jelas dan konsisten.
-- Ketik tanggal di bilah rumus (`=B2>"2026-01-31"`): Excel menerima teks tanggal dalam operasi hitung. Mesin menerima ISO saja; selain itu pesan "tulis dengan DATE(2026;1;31)".
+- Teks tanggal di rumus: Excel mengubah teks tanggal menjadi angka hanya dalam operasi hitung (`="2026-01-31"-B2` = 16). Perbandingan **tidak** mengubahnya: `=B2>"2026-01-31"` membandingkan angka dengan teks, dan angka selalu lebih kecil dari teks. Mesin mengikuti ini: operasi hitung menerima teks ISO (`2026-01-31`, `08:30`); perbandingan tidak. Di kartu, ajarkan `DATE(2026;1;31)`.
 
 ### Tes
 
@@ -158,16 +159,16 @@ Mengikuti ADR 0015.
 
 Perkiraan: fondasi sebesar satu pelajaran (mesin + penilai), lalu empat pelajaran. Model: fondasi dan spesifikasi per pelajaran memakai Opus, konten dan terjemahan memakai Sonnet.
 
-## Pertanyaan terbuka (perlu keputusan pemilik)
+## Keputusan (disetujui pemilik 2026-12-11)
 
-1. **Format tampilan di lembar latihan:** id `15/01/2026` dan en `15-Jan-2026`, atau ikut format regional browser?
-2. **TEXT dengan kode format di Excel berbahasa Indonesia:** kode tanggal pada TEXT bisa bergantung pada bahasa/regional Excel. Bila di Excel id-ID kode `yyyy` tidak dikenali, soal yang menilai TEXT akan menyesatkan. Usul: TEXT tidak dinilai di proyek, sampai diuji di Excel 365 berbahasa Indonesia.
-3. **Hari libur versi Indonesia:** memakai tanggal libur nasional tahun nyata (dengan risiko berubah lewat SKB), atau daftar fiktif yang wajar? Usul: tahun nyata yang sudah lewat, dengan catatan "contoh; perbarui untuk tahun berjalan".
-4. **Urutan modul:** "Tanggal & waktu" sebagai modul ke-5, atau disisipkan sebelum Rumus lanjutan, karena lebih dasar? Menyisipkan hanya mengubah urutan tampilan; ID progres tidak berubah (ADR 0012/0013).
+1. **Format tampilan di lembar latihan:** tetap, tidak mengikuti regional browser. id `15/01/2026`, en `15-Jan-2026`, jam `hh:mm` di kedua bahasa. Format yang sama dipakai di `soal.xlsx` (`grader/tanggal.py`, `NUMBER_FORMAT`).
+2. **TEXT tidak dinilai di proyek** untuk sementara, karena kode format tanggal pada TEXT bisa bergantung pada bahasa/regional Excel. TEXT tetap diajarkan di kartu. Ditinjau lagi setelah diuji di Excel 365 berbahasa Indonesia.
+3. **Hari libur versi Indonesia:** libur nasional tahun nyata yang sudah lewat, dengan catatan "contoh; perbarui untuk tahun berjalan".
+4. **Urutan modul:** "Tanggal & waktu" menjadi modul ke-5, setelah Rumus lanjutan.
 
 ## Kriteria selesai
 
-- [ ] ADR 0015 diterima, dan fondasi teknis lulus tes (mesin, penilai, data kartu).
+- [x] ADR 0015 diterima, dan fondasi teknis lulus tes (mesin, penilai, data kartu).
 - [ ] Empat pelajaran tampil di `/en/` dan `/id/` dengan proyek 4 soal masing-masing.
 - [ ] Rumus acuan proyek dihitung mesin sama dengan kunci di kedua bahasa.
 - [ ] Semua tes lulus; dicek di browser.

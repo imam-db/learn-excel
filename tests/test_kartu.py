@@ -13,6 +13,9 @@ import pytest
 import yaml
 from openpyxl import load_workbook
 
+from grader import muat_kunci
+from grader.tanggal import seri_baris
+
 AKAR = Path(__file__).resolve().parent.parent
 KONTEN = AKAR / "content"
 NODE = shutil.which("node")
@@ -277,7 +280,8 @@ def test_ada_pelajaran_kartu():
 def test_data_kartu_sama_dengan_file_soal(folder):
     kartu = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
     soal = [row[: len(kartu["data"][0])] for row in data_soal(folder)]
-    assert kartu["data"] == soal, "data di kartu.yaml harus sama dengan lembar Data di soal.xlsx"
+    # tanggal/jam dibandingkan sebagai nomor seri: YAML memberi date/"08:30", openpyxl memberi datetime/time (ADR 0015)
+    assert seri_baris(kartu["data"], kartu.get("format"), lewati_judul=True) == seri_baris(soal, None),         "data di kartu.yaml harus sama dengan lembar Data di soal.xlsx"
 
 
 @pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
@@ -286,13 +290,14 @@ def test_kartu_dan_mesin_lewat_node():
     for folder in folder_pelajaran():
         rel, bahasa = folder.parent.relative_to(KONTEN).as_posix(), folder.name
         k = yaml.safe_load((folder / "kartu.yaml").read_text(encoding="utf-8"))
-        pelajaran.append({"id": f"{rel}/{bahasa}", "data": k["data"], "tabel": k.get("tabel"), "kartu": k["kartu"]})
-        kunci = yaml.safe_load((folder / "kunci.yaml").read_text(encoding="utf-8"))
+        k["data"] = seri_baris(k["data"], k.get("format"), lewati_judul=True)  # seperti app/konten.py (ADR 0015)
+        pelajaran.append({"id": f"{rel}/{bahasa}", "data": k["data"], "format": k.get("format"), "tabel": k.get("tabel"), "kartu": k["kartu"]})
+        kunci = muat_kunci(folder / "kunci.yaml")
         for s in kunci["soal"]:
             rumus = RUMUS_PROYEK[bahasa].get(rel, {}).get(s["lembar"])
             assert rumus, f"rumus acuan proyek {rel} ({bahasa}) {s['lembar']} belum didaftarkan di test_kartu.py"
             dasar, rumus = rumus if isinstance(rumus, tuple) else (None, rumus)
-            kasus.append({"nama": f"{rel}/{bahasa} {s['lembar']}", "data": k["data"], "rumus": rumus, "dasar": dasar, "tabel": k.get("tabel"),
+            kasus.append({"nama": f"{rel}/{bahasa} {s['lembar']}", "data": k["data"], "format": k.get("format"), "rumus": rumus, "dasar": dasar, "tabel": k.get("tabel"),
                           "harap": s["hasil_diharapkan"]})
     data_vlookup = next(p["data"] for p in pelajaran if p["id"].endswith("01-vlookup-ke-xlookup/id"))
     for kode, harap in VLOOKUP_PERKIRAAN_EXCEL.items():
@@ -592,3 +597,137 @@ def test_mesin_regex_dan_ifna():
     assert out.returncode == 0, out.stderr
     for (rumus, harap), hasil in zip(KASUS_REGEX, json.loads(out.stdout)):
         assert hasil == harap, rumus
+
+
+# Tanggal & jam (ADR 0015, docs/specs/modul-tanggal.md). Data: faktur 15-1-2026 (Kamis), 31-1-2026 (Sabtu), 29-2-2024;
+# jam masuk/keluar termasuk shift malam. Hasil = nomor seri Excel; "fmt" = format tampilan yang ditebak mesin.
+DATA_TANGGAL = [["Invoice", "Date", "Terms", "In", "Out"],
+                ["A1", "2026-01-15", 30, "08:30", "17:15"],
+                ["A2", "2026-01-31", 14, "22:00", "06:00"],
+                ["A3", "2024-02-29", 45, "09:00", "18:00"]]
+FORMAT_TANGGAL = {"B": "tanggal", "D": "jam", "E": "jam"}
+J = 1 / 24
+KASUS_TANGGAL = [
+    ("=DATE(2026,1,15)", [[46037]], "tanggal"),
+    ("=DATE(1900,1,1)", [[1]], "tanggal"),
+    ("=DATE(1900,2,29)", [[60]], "tanggal"),                 # 29-2-1900 fiktif, seperti Excel
+    ("=DATE(1900,3,1)", [[61]], "tanggal"),
+    ("=DATE(26,1,1)", [[9498]], "tanggal"),                  # tahun 0–1899 ditambah 1900
+    ("=DATE(2026,13,1)", [[46388]], "tanggal"),              # bulan lewat 12 pindah tahun
+    ("=DATE(2026,1,0)", [[46022]], "tanggal"),               # hari 0 = akhir bulan sebelumnya
+    ("=DATE(10000,1,1)", "#NUM!", None),
+    ("=B2:B4+C2:C4", [[46067], [46067], [45396]], "tanggal"),
+    ("=B3-B2", [[16]], None),                                # tanggal - tanggal = jumlah hari
+    ("=YEAR(B2:B4)", [[2026], [2026], [2024]], "polos"),
+    ("=MONTH(B4)", [[2]], None),
+    ("=DAY(B4)", [[29]], None),
+    ("=YEAR(A2)", "#VALUE!", None),
+    ("=EDATE(B3,1)", [[46081]], "tanggal"),                  # 31 Jan + 1 bulan = 28 Feb
+    ("=EDATE(B4,12)", [[45716]], "tanggal"),                 # 29 Feb 2024 + 12 bulan = 28 Feb 2025
+    ("=EOMONTH(B2,0)", [[46053]], "tanggal"),
+    ("=EOMONTH(B2,-1)+1", [[46023]], "tanggal"),             # awal bulan
+    ("=EDATE(B2,SEQUENCE(3,,0))", [[46037], [46068], [46096]], "tanggal"),
+    ("=SEQUENCE(2,,B2)", [[46037], [46038]], "tanggal"),
+    ("=WEEKDAY(B2)", [[5]], None),                           # Kamis
+    ("=WEEKDAY(B2,2)", [[4]], None),
+    ("=WEEKDAY(B2,3)", [[3]], None),
+    ("=WEEKDAY(B2,16)", [[6]], None),                        # Sabtu = 1
+    ("=WEEKDAY(B2,4)", "#NUM!", None),
+    ("=WORKDAY(B2,10)", [[46051]], "tanggal"),
+    ("=WORKDAY(B2,-3)", [[46034]], "tanggal"),
+    ("=WORKDAY(B2,5,DATE(2026,1,20))", [[46045]], "tanggal"),  # hari libur di hari kerja
+    ("=WORKDAY(B2,5,B3)", [[46044]], "tanggal"),             # hari libur di akhir pekan tidak berpengaruh
+    ("=NETWORKDAYS(B2,B3)", [[12]], None),
+    ("=NETWORKDAYS(B3,B2)", [[-12]], None),
+    ("=NETWORKDAYS.INTL(B2,B3,11)", [[15]], None),           # hanya Minggu libur
+    ('=NETWORKDAYS.INTL(B2,B3,"0000001")', [[15]], None),
+    ("=WORKDAY.INTL(B2,5,7)", [[46044]], "tanggal"),         # Jumat+Sabtu libur
+    ("=NETWORKDAYS.INTL(B2,B3,99)", "#NUM!", None),
+    ('=NETWORKDAYS.INTL(B2,B3,"1111111")', "#VALUE!", None),
+    ("=E2-D2", [[0.36458333333333337]], "jam"),
+    ("=MOD(E2:E4-D2:D4,1)*24", [[8.75], [8], [9]], None),    # shift malam
+    ("=(E2-D2)*24", [[8.75]], None),
+    ("=TIME(8,30,0)", [[8.5 * J]], "jam"),
+    ("=TIME(25,0,0)", [[J]], "jam"),                         # lewat 24 jam berputar
+    ("=HOUR(D2)", [[8]], None),
+    ("=MINUTE(E2)", [[15]], None),
+    ("=MROUND(D2,TIME(0,15,0))", [[8.5 * J]], "jam"),
+    ("=FLOOR(E2,TIME(0,30,0))", [[17 * J]], "jam"),
+    ("=B2+D2", [[46037 + 8.5 * J]], "tanggal_jam"),
+    ("=SORT(B2:B4,,-1)", [[46053], [46037], [45351]], "tanggal"),
+    ("=MAX(B2:B4)", [[46053]], "tanggal"),
+    ("=SUM(B2:B3)", [[92090]], None),
+    ("=FILTER(A2:B4,B2:B4>=DATE(2026,1,1))", [["A1", 46037], ["A2", 46053]], "tanggal"),
+    ('=DATEVALUE("2026-03-01")', [[46082]], "tanggal"),
+    ('=DATEVALUE("1/15/2026")', [[46037]], "tanggal"),       # en: bulan/hari/tahun
+    ('=DATEVALUE("15-Jan-2026")', [[46037]], "tanggal"),
+    ('=DATEVALUE("besok")', "#VALUE!", None),
+    ('="2026-01-31"-B2', [[16]], None),                      # teks ISO ikut dihitung, seperti Excel
+    ('=TEXT(B2,"dddd, d mmmm yyyy")', [["Thursday, 15 January 2026"]], None),
+    ('=TEXT(B2,"yyyy-mm")', [["2026-01"]], None),
+    ('=TEXT(D2,"h:mm AM/PM")', [["8:30 AM"]], None),
+    ('=TEXT(E2,"hh:mm")', [["17:15"]], None),
+    ("=ISNUMBER(B2:B3)", [[True], [True]], None),
+    ("=INT(B2+D2)", [[46037]], None),
+    ("=ROUND(2.345,2)", [[2.35]], None),
+    ("=MOD(10,0)", "#DIV/0!", None),
+]
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_mesin_tanggal_dan_jam():
+    data = seri_baris(DATA_TANGGAL, FORMAT_TANGGAL, lewati_judul=True)
+    assert data[1][1] == 46037 and abs(data[1][3] - 8.5 / 24) < 1e-12
+    js = ("const M=require(process.argv[1]);const k=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "const g=M.gridPelajaran(k.data,20,10,null,null,k.format);"
+          "process.stdout.write(JSON.stringify(k.rumus.map(r=>{const h=M.hitung(r,g);return h.err?[h.err.code,null]:[h.res.d,h.res.fmt||null];})));")
+    out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js")],
+                         input=json.dumps({"data": data, "format": FORMAT_TANGGAL, "rumus": [r for r, _, _ in KASUS_TANGGAL]}),
+                         capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    for (rumus, harap, fmt), (hasil, fmt_hasil) in zip(KASUS_TANGGAL, json.loads(out.stdout)):
+        if isinstance(harap, str):
+            assert hasil == harap, rumus
+            continue
+        assert len(hasil) == len(harap) and all(len(a) == len(b) for a, b in zip(hasil, harap)), rumus
+        for a, b in zip(sum(hasil, []), sum(harap, [])):
+            assert (abs(a - b) < 1e-9) if isinstance(b, (int, float)) and not isinstance(b, bool) else a == b, rumus
+        assert fmt_hasil == fmt, f"{rumus}: format {fmt_hasil} ≠ {fmt}"
+
+
+@pytest.mark.skipif(not NODE, reason="Node.js tidak tersedia")
+def test_tampilan_tanggal_per_bahasa():
+    """Tampilan nomor seri di lembar latihan: id 15/01/2026, en 15-Jan-2026, jam hh:mm."""
+    js = ("globalThis.document={getElementById:()=>({textContent:JSON.stringify({bahasa:process.argv[2],angka:'id-ID',pesan:{}})})};"
+          "const M=require(process.argv[1]);"
+          "process.stdout.write(JSON.stringify([M.fmt(46037,'tanggal'),M.fmt(0.3541666666666667,'jam'),M.fmt(46037.75,'tanggal_jam'),M.fmt(2026,'polos'),M.fmt(46037)]));")
+    hasil = {}
+    for b in ("id", "en"):
+        out = subprocess.run([NODE, "-e", js, str(AKAR / "app" / "static" / "mesin-rumus.js"), b],
+                             capture_output=True, text=True, encoding="utf-8", timeout=30)
+        assert out.returncode == 0, out.stderr
+        hasil[b] = json.loads(out.stdout)
+    assert hasil["id"][:4] == ["15/01/2026", "08:30", "15/01/2026 18:00", "2026"]
+    assert hasil["en"][:4] == ["15-Jan-2026", "08:30", "15-Jan-2026 18:00", "2026"]
+
+
+def test_pembuat_soal_menulis_tanggal(tmp_path):
+    """scripts/soal_umum.py: kolom tanggal/jam ditulis sebagai sel bertanggal berformat bahasa; kunci memakai ISO."""
+    import sys
+    from datetime import date, time
+    sys.path.insert(0, str(AKAR / "scripts"))
+    from soal_umum import buat_pelajaran
+
+    soal = [{"lembar": "Task1", "judul": "Task 1", "tugas": "Due date", "petunjuk": "EDATE", "header": ["Due"],
+             "kolom_angka": [], "hasil": [[date(2026, 2, 15)], [date(2026, 2, 28)]], "format": {1: "tanggal"},
+             "urutan_penting": True, "wajib_fungsi": ["EDATE"], "pesan_lulus": "OK"}]
+    out = buat_pelajaran("uji", id_pelajaran="uji", skrip="tes", bahasa="en", akar=tmp_path, judul="Uji", modul_label="Uji",
+                         header=["Invoice", "Date", "In"], data=[["A1", date(2026, 1, 15), time(8, 30)], ["A2", date(2026, 1, 31), time(22, 0)]],
+                         kolom_angka=[], lebar_kolom=[10, 12, 8], soal=soal, contoh="-", format={"B": "tanggal", "C": "jam"})
+    ws = load_workbook(out / "soal.xlsx")["Data"]
+    assert ws["B2"].number_format == "dd-mmm-yyyy" and ws["C2"].number_format == "hh:mm"
+    assert seri_baris([[ws["B2"].value, ws["C2"].value]], None) == [[46037, 8.5 / 24]]
+    assert load_workbook(out / "soal.xlsx")["Task1"]["A5"].number_format == "dd-mmm-yyyy"
+    teks = (out / "kunci.yaml").read_text(encoding="utf-8")
+    assert '- ["2026-02-15"]' in teks and 'format: {"1": "tanggal"}' in teks
+    assert muat_kunci(out / "kunci.yaml")["soal"][0]["hasil_diharapkan"] == [[46068], [46081]]

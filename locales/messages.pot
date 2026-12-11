@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:54+0700\n"
+"POT-Creation-Date: 2026-12-11 15:55+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -218,11 +218,11 @@ msgstr ""
 msgid "%(sel)s contains the formula %(rumus)s. Refer to its whole result with %(sel)s#"
 msgstr ""
 
-#: app/static/lembar-mini.js:121 app/static/mesin-rumus.js:1033
+#: app/static/lembar-mini.js:121 app/static/mesin-rumus.js:1252
 msgid "The result goes past the edge of the sheet."
 msgstr ""
 
-#: app/static/lembar-mini.js:122 app/static/mesin-rumus.js:1034
+#: app/static/lembar-mini.js:122 app/static/mesin-rumus.js:1253
 #, python-format
 msgid "Cell %(sel)s already contains data."
 msgstr ""
@@ -297,646 +297,718 @@ msgstr ""
 msgid "Character \"%(ch)s\" isn't recognized."
 msgstr ""
 
-#: app/static/mesin-rumus.js:93
+#: app/static/mesin-rumus.js:94
 #, python-format
 msgid "The text \"%(x)s\" can't be calculated as a number."
 msgstr ""
 
-#: app/static/mesin-rumus.js:107
+#: app/static/mesin-rumus.js:108
 #, python-format
 msgid "The ranges have different sizes (%(what)s %(a)s vs %(b)s). Make sure all ranges are the same height, e.g. all rows 2 to 11."
 msgstr ""
 
-#: app/static/mesin-rumus.js:115
+#: app/static/mesin-rumus.js:116
 #, python-format
 msgid "The %(name)s argument must be a single value, not a range."
 msgstr ""
 
-#: app/static/mesin-rumus.js:118
+#: app/static/mesin-rumus.js:119
 msgid "The FILTER condition must return TRUE/FALSE. Did you forget a comparison sign, e.g. B2:B11=\"Bali\"?"
 msgstr ""
 
-#: app/static/mesin-rumus.js:121
+#: app/static/mesin-rumus.js:122
 #, python-format
 msgid "%(name)s needs %(n)s arguments; you gave %(diberi)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:128 app/static/mesin-rumus.js:763
+#: app/static/mesin-rumus.js:129 app/static/mesin-rumus.js:980
 #, python-format
 msgid "There is a %(v)s in the data being calculated."
 msgstr ""
 
-#: app/static/mesin-rumus.js:142 app/static/mesin-rumus.js:759
+#: app/static/mesin-rumus.js:143 app/static/mesin-rumus.js:976
 #, python-format
 msgid "One of the %(nama)s arguments is empty."
 msgstr ""
 
-#: app/static/mesin-rumus.js:144
+#: app/static/mesin-rumus.js:145
 #, python-format
 msgid "%(nama)s needs %(awal)scriteria_range,criteria pairs."
 msgstr ""
 
-#: app/static/mesin-rumus.js:149
+#: app/static/mesin-rumus.js:150
 #, python-format
 msgid "All %(nama)s ranges must be the same size, e.g. all rows 2 to 13."
 msgstr ""
 
-#: app/static/mesin-rumus.js:160
+#: app/static/mesin-rumus.js:161
 #, python-format
 msgid "The %(nama)s condition must return TRUE/FALSE, not the text \"%(x)s\". Did you forget a comparison sign, e.g. C2:C11>=90?"
 msgstr ""
 
-#: app/static/mesin-rumus.js:166
+#: app/static/mesin-rumus.js:167
 msgid "rows"
 msgstr ""
 
-#: app/static/mesin-rumus.js:166
+#: app/static/mesin-rumus.js:167
 msgid "columns"
 msgstr ""
 
-#: app/static/mesin-rumus.js:182
+#: app/static/mesin-rumus.js:183
 #, python-format
 msgid "The condition range (%(a)s rows) must be as tall as the array (%(b)s rows)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:183
+#: app/static/mesin-rumus.js:184
 msgid "No matching data."
 msgstr ""
 
-#: app/static/mesin-rumus.js:189
+#: app/static/mesin-rumus.js:190
 #, python-format
 msgid "sort_index %(idx)s is beyond the number of columns (%(n)s)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:190 app/static/mesin-rumus.js:200
+#: app/static/mesin-rumus.js:191 app/static/mesin-rumus.js:201
 msgid "sort_order must be 1 (ascending) or -1 (descending)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:195
+#: app/static/mesin-rumus.js:196
 msgid "SORTBY needs at least 2 arguments."
 msgstr ""
 
-#: app/static/mesin-rumus.js:199
+#: app/static/mesin-rumus.js:200
 #, python-format
 msgid "by_array #%(k)s must be as tall as the array (%(n)s rows)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:211
+#: app/static/mesin-rumus.js:212
 msgid "TAKE with 0 rows or columns returns an empty array."
 msgstr ""
 
-#: app/static/mesin-rumus.js:223
+#: app/static/mesin-rumus.js:224
 msgid "DROP removes all rows or columns."
 msgstr ""
 
-#: app/static/mesin-rumus.js:227
+#: app/static/mesin-rumus.js:228
 msgid "CHOOSECOLS needs at least 2 arguments."
 msgstr ""
 
-#: app/static/mesin-rumus.js:229
+#: app/static/mesin-rumus.js:230
 #, python-format
 msgid "Column number %(k)s is beyond the number of columns (%(n)s)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:234
+#: app/static/mesin-rumus.js:235
 msgid "CHOOSEROWS needs at least 2 arguments."
 msgstr ""
 
-#: app/static/mesin-rumus.js:236
+#: app/static/mesin-rumus.js:237
 #, python-format
 msgid "Row number %(k)s is beyond the number of rows (%(n)s)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:249
+#: app/static/mesin-rumus.js:250
 msgid "No value appears exactly once."
 msgstr ""
 
-#: app/static/mesin-rumus.js:261
+#: app/static/mesin-rumus.js:262
 msgid "In this exercise, the SUMIF sum_range must be the same size as range."
 msgstr ""
 
-#: app/static/mesin-rumus.js:270
+#: app/static/mesin-rumus.js:271
 msgid "HSTACK needs at least 1 argument."
 msgstr ""
 
-#: app/static/mesin-rumus.js:276
+#: app/static/mesin-rumus.js:277
 msgid "VSTACK needs at least 1 argument."
 msgstr ""
 
-#: app/static/mesin-rumus.js:286
+#: app/static/mesin-rumus.js:287
 msgid "match_mode must be 0 (exact), -1 (exact or next smaller), 1 (exact or next larger), or 2 (wildcard)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:287
+#: app/static/mesin-rumus.js:288
 msgid "search_mode must be 1, -1, 2, or -2."
 msgstr ""
 
-#: app/static/mesin-rumus.js:290 app/static/mesin-rumus.js:342
+#: app/static/mesin-rumus.js:291 app/static/mesin-rumus.js:343
 msgid "lookup_array must be a single column or a single row."
 msgstr ""
 
-#: app/static/mesin-rumus.js:292
+#: app/static/mesin-rumus.js:293
 #, python-format
 msgid "return_array must match the size of lookup_array (%(n)s %(satuan)s), e.g. both rows 2 to 11."
 msgstr ""
 
-#: app/static/mesin-rumus.js:320
+#: app/static/mesin-rumus.js:321
 #, python-format
 msgid "\"%(x)s\" was not found in lookup_array."
 msgstr ""
 
-#: app/static/mesin-rumus.js:324
+#: app/static/mesin-rumus.js:325
 msgid "When you look up several values at once, return_array must be a single column (or row)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:332
+#: app/static/mesin-rumus.js:333
 #, python-format
 msgid "INDEX: position (%(r)s, %(c)s) is outside the array (%(n)s rows × %(m)s columns)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:353
+#: app/static/mesin-rumus.js:354
 #, python-format
 msgid "IFS needs condition,result pairs (an even number of arguments); you gave %(n)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:354
+#: app/static/mesin-rumus.js:355
 msgid "One of the IFS arguments is empty. Every condition needs a result."
 msgstr ""
 
-#: app/static/mesin-rumus.js:358
+#: app/static/mesin-rumus.js:359
 msgid "No IFS condition was met. Add a final TRUE,\"…\" pair as the \"otherwise\" case."
 msgstr ""
 
-#: app/static/mesin-rumus.js:361
+#: app/static/mesin-rumus.js:362
 #, python-format
 msgid "SWITCH needs at least 3 arguments (expression, value, result); you gave %(n)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:362
+#: app/static/mesin-rumus.js:363
 msgid "One of the SWITCH arguments is empty."
 msgstr ""
 
-#: app/static/mesin-rumus.js:368
+#: app/static/mesin-rumus.js:369
 msgid "The expression doesn't match any of the values. Add a last argument as the default result."
 msgstr ""
 
-#: app/static/mesin-rumus.js:375
+#: app/static/mesin-rumus.js:376
 msgid "The VLOOKUP column number must be at least 1."
 msgstr ""
 
-#: app/static/mesin-rumus.js:376
+#: app/static/mesin-rumus.js:377
 #, python-format
 msgid "Column number %(kol)s is wider than the table (%(n)s columns). VLOOKUP counts columns from the table's first column."
 msgstr ""
 
-#: app/static/mesin-rumus.js:392
+#: app/static/mesin-rumus.js:393
 #, python-format
 msgid "\"%(x)s\" was not found in the first column of the VLOOKUP table."
 msgstr ""
 
-#: app/static/mesin-rumus.js:416
+#: app/static/mesin-rumus.js:417
 msgid "return_mode must be 0 (first match), 1 (all matches), or 2 (capture groups)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:417
+#: app/static/mesin-rumus.js:418
 msgid "The pattern wasn't found in the text."
 msgstr ""
 
-#: app/static/mesin-rumus.js:451
+#: app/static/mesin-rumus.js:452
 msgid "SUMPRODUCT needs at least 1 range."
 msgstr ""
 
-#: app/static/mesin-rumus.js:453
+#: app/static/mesin-rumus.js:454
 msgid "All SUMPRODUCT ranges must be the same size."
 msgstr ""
 
-#: app/static/mesin-rumus.js:459
+#: app/static/mesin-rumus.js:460
 msgid "AVERAGE found no numbers to average."
 msgstr ""
 
-#: app/static/mesin-rumus.js:461
+#: app/static/mesin-rumus.js:462
 #, python-format
 msgid "TEXTJOIN needs at least 3 arguments (delimiter, ignore_empty, text); you gave %(n)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:462
+#: app/static/mesin-rumus.js:463
 msgid "The second TEXTJOIN argument (ignore_empty) can't be empty: use TRUE or FALSE."
 msgstr ""
 
-#: app/static/mesin-rumus.js:469
+#: app/static/mesin-rumus.js:470
 msgid "CONCAT needs at least 1 argument."
 msgstr ""
 
-#: app/static/mesin-rumus.js:477
+#: app/static/mesin-rumus.js:478
 msgid "The LEFT character count can't be negative."
 msgstr ""
 
-#: app/static/mesin-rumus.js:478
+#: app/static/mesin-rumus.js:479
 msgid "The RIGHT character count can't be negative."
 msgstr ""
 
-#: app/static/mesin-rumus.js:483
+#: app/static/mesin-rumus.js:484
 msgid "The SEQUENCE row and column counts can't be negative."
 msgstr ""
 
-#: app/static/mesin-rumus.js:484
+#: app/static/mesin-rumus.js:485
 msgid "SEQUENCE with 0 rows or columns returns an empty array."
 msgstr ""
 
-#: app/static/mesin-rumus.js:486
+#: app/static/mesin-rumus.js:487
 msgid "In this exercise SEQUENCE is limited to 10,000 cells."
 msgstr ""
 
-#: app/static/mesin-rumus.js:502
+#: app/static/mesin-rumus.js:503
 msgid "TEXTSPLIT needs a column delimiter or a row delimiter."
 msgstr ""
 
-#: app/static/mesin-rumus.js:518
+#: app/static/mesin-rumus.js:519
 msgid "MAP needs at least one array and a LAMBDA, e.g. MAP(C2:C11, LAMBDA(q, q*2))."
 msgstr ""
 
-#: app/static/mesin-rumus.js:520
+#: app/static/mesin-rumus.js:521
 msgid "The last MAP argument must be a LAMBDA, e.g. LAMBDA(q, q*2)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:521
+#: app/static/mesin-rumus.js:522
 msgid "Every MAP argument before the LAMBDA must be an array or range."
 msgstr ""
 
-#: app/static/mesin-rumus.js:522
+#: app/static/mesin-rumus.js:523
 #, python-format
 msgid "The LAMBDA has %(n)s parameters, but MAP passes it %(m)s arrays. Give it one parameter per array."
 msgstr ""
 
-#: app/static/mesin-rumus.js:525
+#: app/static/mesin-rumus.js:526
 msgid "Inside MAP, the LAMBDA must return a single value for each cell."
 msgstr ""
 
-#: app/static/mesin-rumus.js:531
+#: app/static/mesin-rumus.js:532
 #, python-format
 msgid "%(nama)s needs a row count, a column count, and a LAMBDA, e.g. %(contoh)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:534
+#: app/static/mesin-rumus.js:535
 msgid "The MAKEARRAY row and column counts must be at least 1."
 msgstr ""
 
-#: app/static/mesin-rumus.js:535
+#: app/static/mesin-rumus.js:536
 msgid "In this exercise MAKEARRAY is limited to 10,000 cells."
 msgstr ""
 
-#: app/static/mesin-rumus.js:539
+#: app/static/mesin-rumus.js:540
 msgid "Inside MAKEARRAY, the LAMBDA must return a single value for each cell."
 msgstr ""
 
-#: app/static/mesin-rumus.js:548
+#: app/static/mesin-rumus.js:549
 msgid "The PERCENTOF total (data_all) is 0."
 msgstr ""
 
-#: app/static/mesin-rumus.js:562
-msgid "Inside BYROW, the LAMBDA must return a single value for each row, e.g. SUM(r) or MAX(r)."
+#: app/static/mesin-rumus.js:568
+msgid "The year must be between 1900 and 9999."
 msgstr ""
 
-#: app/static/mesin-rumus.js:563
-msgid "Inside BYCOL, the LAMBDA must return a single value for each column, e.g. SUM(c) or MAX(c)."
+#: app/static/mesin-rumus.js:573
+msgid "That date is outside the range Excel can show (1900 to 9999)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:565
+#: app/static/mesin-rumus.js:578
 #, python-format
-msgid "The last %(nama)s argument must be a LAMBDA, e.g. %(contoh)s."
+msgid "%(x)s isn't a valid date serial number (Excel dates start at 1 = 1/1/1900)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:566
+#: app/static/mesin-rumus.js:633
 #, python-format
-msgid "The LAMBDA in %(nama)s must have %(n)s parameter(s), but it has %(m)s."
-msgstr ""
-
-#: app/static/mesin-rumus.js:570
-#, python-format
-msgid "%(nama)s needs an array and a LAMBDA, e.g. %(contoh)s."
-msgstr ""
-
-#: app/static/mesin-rumus.js:572
-#, python-format
-msgid "The first %(nama)s argument must be a range or array."
-msgstr ""
-
-#: app/static/mesin-rumus.js:586
-#, python-format
-msgid "%(nama)s needs a starting value, an array, and a LAMBDA, e.g. %(contoh)s."
-msgstr ""
-
-#: app/static/mesin-rumus.js:588
-#, python-format
-msgid "The second %(nama)s argument must be a range or array."
-msgstr ""
-
-#: app/static/mesin-rumus.js:590
-#, python-format
-msgid "The starting value of %(nama)s can't be a LAMBDA."
-msgstr ""
-
-#: app/static/mesin-rumus.js:592
-msgid "The starting value of SCAN must be a single value."
-msgstr ""
-
-#: app/static/mesin-rumus.js:595
-#, python-format
-msgid "Inside %(nama)s, the LAMBDA can't return another LAMBDA."
-msgstr ""
-
-#: app/static/mesin-rumus.js:596
-msgid "Inside SCAN, the LAMBDA must return a single value at each step."
-msgstr ""
-
-#: app/static/mesin-rumus.js:605
-msgid "Total"
-msgstr ""
-
-#: app/static/mesin-rumus.js:606
-#, python-format
-msgid "%(nama)s: %(apa)s"
-msgstr ""
-
-#: app/static/mesin-rumus.js:610
-#, python-format
-msgid "The %(arg)s argument of %(nama)s must be a range or array."
-msgstr ""
-
-#: app/static/mesin-rumus.js:613
-#, python-format
-msgid "The function argument of %(nama)s must be a function name such as SUM, or a LAMBDA, e.g. LAMBDA(x, MAX(x)-MIN(x))."
-msgstr ""
-
-#: app/static/mesin-rumus.js:614
-#, python-format
-msgid "The LAMBDA in %(nama)s must have exactly one parameter (the values of one group)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:619
-#, python-format
-msgid "Inside %(nama)s, the function must return a single value for each group."
-msgstr ""
-
-#: app/static/mesin-rumus.js:629
-msgid "field_headers 2 (generated headers)"
-msgstr ""
-
-#: app/static/mesin-rumus.js:630
-msgid "field_headers must be 0, 1, 2, or 3."
-msgstr ""
-
-#: app/static/mesin-rumus.js:636
-#, python-format
-msgid "filter_array must be one column as tall as the row fields (%(n)s rows)."
+msgid "The %(nama)s weekend text must be 7 digits of 0/1 from Monday to Sunday (1 = day off), e.g. \"0000011\", and not all 1."
 msgstr ""
 
 #: app/static/mesin-rumus.js:639
 #, python-format
-msgid "%(nama)s found no rows to group (filter_array is FALSE everywhere)."
+msgid "The %(nama)s weekend code must be 1–7 or 11–17, or 7 digits such as \"0000011\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:653
+#: app/static/mesin-rumus.js:651
 #, python-format
-msgid "sort_order must be a column number of the result between 1 and %(n)s (negative for descending)."
+msgid "%(nama)s needs a date, but \"%(x)s\" is text. Use DATE(2026,1,15) or a cell that contains a real date."
 msgstr ""
 
-#: app/static/mesin-rumus.js:659
-msgid "GROUPBY needs at least row_fields, values, and a function, e.g. GROUPBY(A2:A13, D2:D13, SUM)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:660
-msgid "the field_relationship argument"
-msgstr ""
-
-#: app/static/mesin-rumus.js:663
+#: app/static/mesin-rumus.js:652
 #, python-format
-msgid "row_fields (%(a)s rows) and values (%(b)s rows) must be the same height."
+msgid "%(nama)s needs a date, not TRUE/FALSE."
 msgstr ""
 
-#: app/static/mesin-rumus.js:666
-msgid "total_depth must be 0, 1, 2, -1, or -2."
-msgstr ""
-
-#: app/static/mesin-rumus.js:667 app/static/mesin-rumus.js:692
-msgid "subtotals (total_depth 2)"
-msgstr ""
-
-#: app/static/mesin-rumus.js:683
-msgid "PIVOTBY needs at least row_fields, col_fields, values, and a function, e.g. PIVOTBY(A2:A13, C2:C13, D2:D13, SUM)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:684
-msgid "the relative_to argument"
-msgstr ""
-
-#: app/static/mesin-rumus.js:687
-msgid "more than one column in row_fields, col_fields, or values"
-msgstr ""
-
-#: app/static/mesin-rumus.js:688
-msgid "row_fields, col_fields, and values must all be the same height."
-msgstr ""
-
-#: app/static/mesin-rumus.js:690
-msgid "headers in the result. Select the data without its header row, e.g. A2:A13"
-msgstr ""
-
-#: app/static/mesin-rumus.js:692
-msgid "The total_depth arguments of PIVOTBY must be 0, 1, or -1."
-msgstr ""
-
-#: app/static/mesin-rumus.js:694
-msgid "col_sort_order other than 1 or -1"
-msgstr ""
-
-#: app/static/mesin-rumus.js:718
+#: app/static/mesin-rumus.js:703
 #, python-format
-msgid "The %(nama)s pattern can't be empty."
+msgid "DATEVALUE can't read \"%(x)s\" as a date. It needs text such as \"2026-01-15\"."
 msgstr ""
 
 #: app/static/mesin-rumus.js:720
-msgid "case_sensitivity must be 0 (case-sensitive) or 1 (ignore case)."
-msgstr ""
-
-#: app/static/mesin-rumus.js:725
-#, python-format
-msgid "The %(nama)s pattern isn't a valid regular expression. Check brackets and backslashes."
+msgid "WEEKDAY return_type must be 1, 2, 3, or 11–17."
 msgstr ""
 
 #: app/static/mesin-rumus.js:729
+msgid "TIME can't be negative."
+msgstr ""
+
+#: app/static/mesin-rumus.js:737
+msgid "MOD by 0: the divisor can't be 0."
+msgstr ""
+
+#: app/static/mesin-rumus.js:743
+msgid "In MROUND, the number and the multiple must have the same sign."
+msgstr ""
+
+#: app/static/mesin-rumus.js:747
+msgid "FLOOR by 0: the significance can't be 0."
+msgstr ""
+
+#: app/static/mesin-rumus.js:747
+msgid "In FLOOR, a positive number needs a positive significance."
+msgstr ""
+
+#: app/static/mesin-rumus.js:759
 #, python-format
-msgid "In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \"."
+msgid "%(nama)s goes past the dates Excel can show."
 msgstr ""
 
-#: app/static/mesin-rumus.js:735
+#: app/static/mesin-rumus.js:768
 #, python-format
-msgid "The %(nama)s delimiter can't be empty. Use quotes, e.g. \" \" for a space."
+msgid "In this exercise %(nama)s is limited to about 100 years."
 msgstr ""
 
-#: app/static/mesin-rumus.js:740
+#: app/static/mesin-rumus.js:779
+msgid "Inside BYROW, the LAMBDA must return a single value for each row, e.g. SUM(r) or MAX(r)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:780
+msgid "Inside BYCOL, the LAMBDA must return a single value for each column, e.g. SUM(c) or MAX(c)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:782
 #, python-format
-msgid "%(nama)s instance_num can't be 0: use 1 for the first match, or -1 to count from the end."
+msgid "The last %(nama)s argument must be a LAMBDA, e.g. %(contoh)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:765
+#: app/static/mesin-rumus.js:783
 #, python-format
-msgid "%(nama)s needs TRUE/FALSE values, not the text \"%(x)s\"."
+msgid "The LAMBDA in %(nama)s must have %(n)s parameter(s), but it has %(m)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:767
+#: app/static/mesin-rumus.js:787
 #, python-format
-msgid "%(nama)s found no TRUE/FALSE values."
+msgid "%(nama)s needs an array and a LAMBDA, e.g. %(contoh)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:778
+#: app/static/mesin-rumus.js:789
 #, python-format
-msgid "Expected \"%(x)s\"."
+msgid "The first %(nama)s argument must be a range or array."
 msgstr ""
 
-#: app/static/mesin-rumus.js:778 app/static/mesin-rumus.js:888
-msgid "A closing bracket ) is missing."
-msgstr ""
-
-#: app/static/mesin-rumus.js:784
-msgid "Division by zero."
-msgstr ""
-
-#: app/static/mesin-rumus.js:792
+#: app/static/mesin-rumus.js:803
 #, python-format
-msgid "@%(x)s doesn't intersect the formula cell's row. The @ operator takes one cell from the same row."
-msgstr ""
-
-#: app/static/mesin-rumus.js:800
-msgid "The formula is incomplete."
+msgid "%(nama)s needs a starting value, an array, and a LAMBDA, e.g. %(contoh)s."
 msgstr ""
 
 #: app/static/mesin-rumus.js:805
 #, python-format
-msgid "%(sel)s isn't a formula cell with a spilled result, so %(x)s doesn't refer to anything."
+msgid "The second %(nama)s argument must be a range or array."
 msgstr ""
 
-#: app/static/mesin-rumus.js:829
+#: app/static/mesin-rumus.js:807
 #, python-format
-msgid "Unknown function \"%(x)s\".%(lanjut)s"
+msgid "The starting value of %(nama)s can't be a LAMBDA."
+msgstr ""
+
+#: app/static/mesin-rumus.js:809
+msgid "The starting value of SCAN must be a single value."
+msgstr ""
+
+#: app/static/mesin-rumus.js:812
+#, python-format
+msgid "Inside %(nama)s, the LAMBDA can't return another LAMBDA."
+msgstr ""
+
+#: app/static/mesin-rumus.js:813
+msgid "Inside SCAN, the LAMBDA must return a single value at each step."
+msgstr ""
+
+#: app/static/mesin-rumus.js:822
+msgid "Total"
+msgstr ""
+
+#: app/static/mesin-rumus.js:823
+#, python-format
+msgid "%(nama)s: %(apa)s"
+msgstr ""
+
+#: app/static/mesin-rumus.js:827
+#, python-format
+msgid "The %(arg)s argument of %(nama)s must be a range or array."
+msgstr ""
+
+#: app/static/mesin-rumus.js:830
+#, python-format
+msgid "The function argument of %(nama)s must be a function name such as SUM, or a LAMBDA, e.g. LAMBDA(x, MAX(x)-MIN(x))."
 msgstr ""
 
 #: app/static/mesin-rumus.js:831
 #, python-format
+msgid "The LAMBDA in %(nama)s must have exactly one parameter (the values of one group)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:836
+#, python-format
+msgid "Inside %(nama)s, the function must return a single value for each group."
+msgstr ""
+
+#: app/static/mesin-rumus.js:846
+msgid "field_headers 2 (generated headers)"
+msgstr ""
+
+#: app/static/mesin-rumus.js:847
+msgid "field_headers must be 0, 1, 2, or 3."
+msgstr ""
+
+#: app/static/mesin-rumus.js:853
+#, python-format
+msgid "filter_array must be one column as tall as the row fields (%(n)s rows)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:856
+#, python-format
+msgid "%(nama)s found no rows to group (filter_array is FALSE everywhere)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:870
+#, python-format
+msgid "sort_order must be a column number of the result between 1 and %(n)s (negative for descending)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:876
+msgid "GROUPBY needs at least row_fields, values, and a function, e.g. GROUPBY(A2:A13, D2:D13, SUM)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:877
+msgid "the field_relationship argument"
+msgstr ""
+
+#: app/static/mesin-rumus.js:880
+#, python-format
+msgid "row_fields (%(a)s rows) and values (%(b)s rows) must be the same height."
+msgstr ""
+
+#: app/static/mesin-rumus.js:883
+msgid "total_depth must be 0, 1, 2, -1, or -2."
+msgstr ""
+
+#: app/static/mesin-rumus.js:884 app/static/mesin-rumus.js:909
+msgid "subtotals (total_depth 2)"
+msgstr ""
+
+#: app/static/mesin-rumus.js:900
+msgid "PIVOTBY needs at least row_fields, col_fields, values, and a function, e.g. PIVOTBY(A2:A13, C2:C13, D2:D13, SUM)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:901
+msgid "the relative_to argument"
+msgstr ""
+
+#: app/static/mesin-rumus.js:904
+msgid "more than one column in row_fields, col_fields, or values"
+msgstr ""
+
+#: app/static/mesin-rumus.js:905
+msgid "row_fields, col_fields, and values must all be the same height."
+msgstr ""
+
+#: app/static/mesin-rumus.js:907
+msgid "headers in the result. Select the data without its header row, e.g. A2:A13"
+msgstr ""
+
+#: app/static/mesin-rumus.js:909
+msgid "The total_depth arguments of PIVOTBY must be 0, 1, or -1."
+msgstr ""
+
+#: app/static/mesin-rumus.js:911
+msgid "col_sort_order other than 1 or -1"
+msgstr ""
+
+#: app/static/mesin-rumus.js:935
+#, python-format
+msgid "The %(nama)s pattern can't be empty."
+msgstr ""
+
+#: app/static/mesin-rumus.js:937
+msgid "case_sensitivity must be 0 (case-sensitive) or 1 (ignore case)."
+msgstr ""
+
+#: app/static/mesin-rumus.js:942
+#, python-format
+msgid "The %(nama)s pattern isn't a valid regular expression. Check brackets and backslashes."
+msgstr ""
+
+#: app/static/mesin-rumus.js:946
+#, python-format
+msgid "In this practice sheet, %(nama)s takes one delimiter at a time, e.g. \", \"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:952
+#, python-format
+msgid "The %(nama)s delimiter can't be empty. Use quotes, e.g. \" \" for a space."
+msgstr ""
+
+#: app/static/mesin-rumus.js:957
+#, python-format
+msgid "%(nama)s instance_num can't be 0: use 1 for the first match, or -1 to count from the end."
+msgstr ""
+
+#: app/static/mesin-rumus.js:982
+#, python-format
+msgid "%(nama)s needs TRUE/FALSE values, not the text \"%(x)s\"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:984
+#, python-format
+msgid "%(nama)s found no TRUE/FALSE values."
+msgstr ""
+
+#: app/static/mesin-rumus.js:995
+#, python-format
+msgid "Expected \"%(x)s\"."
+msgstr ""
+
+#: app/static/mesin-rumus.js:995 app/static/mesin-rumus.js:1105
+msgid "A closing bracket ) is missing."
+msgstr ""
+
+#: app/static/mesin-rumus.js:1001
+msgid "Division by zero."
+msgstr ""
+
+#: app/static/mesin-rumus.js:1009
+#, python-format
+msgid "@%(x)s doesn't intersect the formula cell's row. The @ operator takes one cell from the same row."
+msgstr ""
+
+#: app/static/mesin-rumus.js:1017
+msgid "The formula is incomplete."
+msgstr ""
+
+#: app/static/mesin-rumus.js:1022
+#, python-format
+msgid "%(sel)s isn't a formula cell with a spilled result, so %(x)s doesn't refer to anything."
+msgstr ""
+
+#: app/static/mesin-rumus.js:1046
+#, python-format
+msgid "Unknown function \"%(x)s\".%(lanjut)s"
+msgstr ""
+
+#: app/static/mesin-rumus.js:1048
+#, python-format
 msgid "The first %(x)s argument can't be empty."
 msgstr ""
 
-#: app/static/mesin-rumus.js:833
+#: app/static/mesin-rumus.js:1050
 #, python-format
 msgid "One of the %(x)s arguments is empty or incomplete."
 msgstr ""
 
-#: app/static/mesin-rumus.js:839 app/static/mesin-rumus.js:895
+#: app/static/mesin-rumus.js:1056 app/static/mesin-rumus.js:1112
 #, python-format
 msgid "This LAMBDA expects %(n)s value(s), but it was given %(m)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:840
+#: app/static/mesin-rumus.js:1057
 #, python-format
 msgid "\"%(x)s\" isn't one of the names defined in LET or LAMBDA (%(nama)s). Check the spelling; text must be in quotes."
 msgstr ""
 
-#: app/static/mesin-rumus.js:841
+#: app/static/mesin-rumus.js:1058
 #, python-format
 msgid "\"%(x)s\" isn't recognized. Text must be in quotes, e.g. \"Bali\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:843
+#: app/static/mesin-rumus.js:1060
 #, python-format
 msgid "Unexpected \"%(x)s\" here."
 msgstr ""
 
-#: app/static/mesin-rumus.js:846
+#: app/static/mesin-rumus.js:1063
 #, python-format
 msgid "Names in LET and LAMBDA can't look like a cell address (%(x)s). Use a name such as rate or tax_rate."
 msgstr ""
 
-#: app/static/mesin-rumus.js:857
+#: app/static/mesin-rumus.js:1074
 #, python-format
 msgid "The name %(x)s in LET has no value."
 msgstr ""
 
-#: app/static/mesin-rumus.js:859
+#: app/static/mesin-rumus.js:1076
 msgid "LET needs a final calculation after the last name and value."
 msgstr ""
 
-#: app/static/mesin-rumus.js:862
+#: app/static/mesin-rumus.js:1079
 msgid "LET needs at least one name,value pair, then a calculation, e.g. LET(x, 5, x*2)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:871
+#: app/static/mesin-rumus.js:1088
 msgid "One of the values passed to the LAMBDA is empty."
 msgstr ""
 
-#: app/static/mesin-rumus.js:886
+#: app/static/mesin-rumus.js:1103
 msgid "LAMBDA parameters must be names, e.g. LAMBDA(qty, price, qty*price)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:889
+#: app/static/mesin-rumus.js:1106
 msgid "LAMBDA needs a calculation as its last argument, e.g. LAMBDA(x, x*2)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:901 app/static/mesin-rumus.js:909
+#: app/static/mesin-rumus.js:1118 app/static/mesin-rumus.js:1126
 msgid "There is something left over at the end of the formula. Check the brackets and argument separators."
 msgstr ""
 
-#: app/static/mesin-rumus.js:909
+#: app/static/mesin-rumus.js:1126
 msgid "There is an extra closing bracket )."
 msgstr ""
 
-#: app/static/mesin-rumus.js:910
+#: app/static/mesin-rumus.js:1127
 msgid "A LAMBDA on its own returns #CALC!. Call it by adding the values in brackets, e.g. =LAMBDA(x, x*2)(C2:C11)."
 msgstr ""
 
-#: app/static/mesin-rumus.js:915
+#: app/static/mesin-rumus.js:1132
 msgid "FILTER found no matching data, and the third argument (if_empty) is empty. Add some text, e.g. ,\"No data\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:916
+#: app/static/mesin-rumus.js:1133
 msgid "The spill range is blocked by cells that already contain data. Move the formula to a cell with empty space to the right and below."
 msgstr ""
 
-#: app/static/mesin-rumus.js:919
+#: app/static/mesin-rumus.js:1136
 msgid "For XLOOKUP, fill in the fourth argument (if_not_found), e.g. ,\"Not found\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:935
+#: app/static/mesin-rumus.js:1152
 msgid "A square bracket ] isn't closed in the table reference."
 msgstr ""
 
-#: app/static/mesin-rumus.js:954
+#: app/static/mesin-rumus.js:1173
 #, python-format
 msgid "There is no table named \"%(x)s\"."
 msgstr ""
 
-#: app/static/mesin-rumus.js:955
+#: app/static/mesin-rumus.js:1174
 msgid "A [@…] reference only works inside a Table."
 msgstr ""
 
-#: app/static/mesin-rumus.js:974
+#: app/static/mesin-rumus.js:1193
 #, python-format
 msgid "Table %(x)s has no totals row."
 msgstr ""
 
-#: app/static/mesin-rumus.js:978
+#: app/static/mesin-rumus.js:1197
 #, python-format
 msgid "There is no column \"%(x)s\" in Table %(tabel)s. Its columns are: %(kolom)s."
 msgstr ""
 
-#: app/static/mesin-rumus.js:984
+#: app/static/mesin-rumus.js:1203
 msgid "For several columns, write [[Column1]:[Column2]]."
 msgstr ""
 
-#: app/static/mesin-rumus.js:988
+#: app/static/mesin-rumus.js:1207
 msgid "[@Column] means \"this row\": the formula must be on the same row as one of the Table's rows."
 msgstr ""
 
-#: app/static/mesin-rumus.js:1018
+#: app/static/mesin-rumus.js:1237
 msgid "The formula can't be read yet."
 msgstr ""
 
@@ -1613,130 +1685,134 @@ msgstr ""
 msgid "<b>Argument separator.</b> The examples here use a comma (<code>,</code>). If your Excel uses semicolons, as with the Indonesian regional settings, replace <code>,</code> with <code>;</code>."
 msgstr ""
 
-#: grader/penilai.py:50
+#: grader/penilai.py:53
 msgid "For FILTER, this means no rows matched and the third argument (if_empty) is empty."
 msgstr ""
 
-#: grader/penilai.py:51
+#: grader/penilai.py:54
 msgid "The spill range is blocked by a cell that isn't empty. Clear the area to the right of and below the formula cell."
 msgstr ""
 
-#: grader/penilai.py:52
+#: grader/penilai.py:55
 msgid "A function name is misspelled, text is missing its quotes, or your Excel doesn't support this function yet (it needs Excel 365 or Excel for the web)."
 msgstr ""
 
-#: grader/penilai.py:53
+#: grader/penilai.py:56
 msgid "Usually the ranges have different sizes, e.g. A2:D11 with B2:B10."
 msgstr ""
 
-#: grader/penilai.py:54
+#: grader/penilai.py:57
 msgid "The value you looked up wasn't found or no condition matched. For XLOOKUP, fill in the fourth argument (if_not_found); for IFS, add a final TRUE,\"...\" pair; for SWITCH, give a default result as the last argument."
 msgstr ""
 
-#: grader/penilai.py:55
+#: grader/penilai.py:58
 msgid "A reference points to a cell or sheet that doesn't exist."
 msgstr ""
 
-#: grader/penilai.py:86
+#: grader/penilai.py:102
 #, python-format
 msgid "The file is too large (max. %(mb)s MB)."
 msgstr ""
 
-#: grader/penilai.py:88
+#: grader/penilai.py:104
 msgid "This isn't an .xlsx file. Save it from Excel as an Excel Workbook (.xlsx)."
 msgstr ""
 
-#: grader/penilai.py:92
+#: grader/penilai.py:108
 msgid "The file's contents are too large to grade."
 msgstr ""
 
-#: grader/penilai.py:95
+#: grader/penilai.py:111
 msgid "The file contains macros. Save it as a regular .xlsx (not .xlsm)."
 msgstr ""
 
-#: grader/penilai.py:97
+#: grader/penilai.py:113
 msgid "The .xlsx file is damaged or incomplete."
 msgstr ""
 
-#: grader/penilai.py:100
+#: grader/penilai.py:116
 msgid "This file format isn't supported. Save it as an Excel Workbook (.xlsx)."
 msgstr ""
 
-#: grader/penilai.py:234
+#: grader/penilai.py:252
 #, python-format
 msgid "Hint: %(petunjuk)s"
 msgstr ""
 
-#: grader/penilai.py:238
+#: grader/penilai.py:256
 #, python-format
 msgid "Sheet \"%(lembar)s\" was not found. Don't rename or delete the task sheets."
 msgstr ""
 
-#: grader/penilai.py:246
+#: grader/penilai.py:264
 #, python-format
 msgid "Cell %(sel)s is still empty. Write your formula in the yellow cell %(sel)s."
 msgstr ""
 
-#: grader/penilai.py:247
+#: grader/penilai.py:265
 #, python-format
 msgid "Cell %(sel)s contains a typed value, not a formula. Write a formula that starts with =."
 msgstr ""
 
-#: grader/penilai.py:254
+#: grader/penilai.py:272
 #, python-format
 msgid "Your formula returns %(kode)s."
 msgstr ""
 
-#: grader/penilai.py:256
+#: grader/penilai.py:274
 msgid "The formula is there but its result wasn't saved. Open the file in Excel 365 or Excel for the web, make sure the result shows, save, and upload again."
 msgstr ""
 
-#: grader/penilai.py:266
+#: grader/penilai.py:287
 #, python-format
 msgid "Your result has %(a)s columns; it should have %(d)s. Check the first argument (array)."
 msgstr ""
 
-#: grader/penilai.py:268
+#: grader/penilai.py:289
 #, python-format
 msgid "Your result has %(a)s rows; it should have %(d)s. Check the condition again."
 msgstr ""
 
-#: grader/penilai.py:274
+#: grader/penilai.py:295
 #, python-format
 msgid "Some cells in your result contain %(kode)s."
 msgstr ""
 
-#: grader/penilai.py:280
+#: grader/penilai.py:301
 msgid "Almost right, but some text has extra spaces at the start or end (invisible, but they count). Clean them up with TRIM."
 msgstr ""
 
-#: grader/penilai.py:282
+#: grader/penilai.py:303
 msgid "The values are right, but the order isn't what the task asks for."
 msgstr ""
 
-#: grader/penilai.py:283
+#: grader/penilai.py:305
+msgid "Some dates or times in your result are text, not real dates. Excel can't calculate with text dates: build them with DATE or TIME, or turn text into dates with DATEVALUE."
+msgstr ""
+
+#: grader/penilai.py:306
 msgid "The number of rows and columns is right, but the values don't match yet. Check the values you compare."
 msgstr ""
 
-#: grader/penilai.py:289
+#: grader/penilai.py:312
 msgid "The result is right, but this task must use a table reference (e.g. TableName[Column]), not cell addresses."
 msgstr ""
 
-#: grader/penilai.py:291
+#: grader/penilai.py:314
 #, python-format
 msgid "The result is right, but this task must refer to the spilled result with the # operator (e.g. %(sel)s#)."
 msgstr ""
 
-#: grader/penilai.py:293
+#: grader/penilai.py:316
 #, python-format
 msgid "The result is right, but this task must use %(fungsi)s."
 msgstr ""
 
-#: grader/penilai.py:295
+#: grader/penilai.py:318
 msgid "Correct!"
 msgstr ""
 
-#: grader/penilai.py:343
+#: grader/penilai.py:366
 msgid "The file can't be opened as an Excel workbook."
 msgstr ""
 

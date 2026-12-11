@@ -19,7 +19,7 @@ import yaml
 AKAR = Path(__file__).resolve().parent.parent
 KONTEN = AKAR / "content"
 TUJUAN = AKAR / "docs" / "uji-excel.md"
-sys.path.insert(0, str(AKAR / "tests"))
+sys.path[:0] = [str(AKAR / "tests"), str(AKAR)]  # test_kartu mengimpor grader
 from test_kartu import RUMUS_PROYEK  # noqa: E402
 
 # Pelajaran yang proyeknya belum pernah diuji di Excel 365 sungguhan.

@@ -9,6 +9,7 @@ import markdown
 import yaml
 
 from grader import muat_kunci
+from grader.tanggal import seri_baris
 
 from . import i18n
 
@@ -164,7 +165,9 @@ def _isi_pelajaran(modul: str, slug: str, bahasa: str) -> dict | None:
         **p,
         "meta": meta,
         "kartu": [a for a, _ in pasangan],
-        "kartu_json": {"data": meta["data"], "tabel": meta.get("tabel"), "kartu": [b for _, b in pasangan]},
+        # tanggal/jam dikirim sebagai nomor seri Excel; `format` mengatur tampilannya (ADR 0015)
+        "kartu_json": {"data": seri_baris(meta["data"], meta.get("format"), lewati_judul=True), "format": meta.get("format") or {},
+                       "tabel": meta.get("tabel"), "kartu": [b for _, b in pasangan]},
         "jumlah_kartu": len(pasangan),
         "kunci": kunci,
         "jumlah_soal": len(kunci["soal"]),

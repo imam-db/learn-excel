@@ -1,6 +1,6 @@
 # 0015. Tanggal disimpan sebagai nomor seri Excel; tampilan diatur terpisah
 
-- Status: Diusulkan
+- Status: Diterima (2026-12-11)
 - Tanggal: 2026-12-09
 
 ## Konteks

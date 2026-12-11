@@ -18,4 +18,4 @@ Catatan **kenapa** keputusan besar diambil. ADR yang sudah diterima tidak diubah
 | [0012](0012-kunci-progres-soal-menurut-urutan.md) | Kunci progres soal menurut urutan, bukan nama lembar | Diterima | 2026-12-08 |
 | [0013](0013-slug-pelajaran-terpisah-dari-kunci-progres.md) | Slug URL pelajaran terpisah dari kunci progres | Diterima | 2026-12-08 |
 | [0014](0014-umpan-balik-sebagai-peristiwa.md) | Umpan balik pelajaran disimpan sebagai peristiwa, tanpa analitik pihak ketiga | Diterima | 2026-12-09 |
-| [0015](0015-tanggal-sebagai-nomor-seri-excel.md) | Tanggal disimpan sebagai nomor seri Excel; tampilan diatur terpisah | Diusulkan | 2026-12-09 |
+| [0015](0015-tanggal-sebagai-nomor-seri-excel.md) | Tanggal disimpan sebagai nomor seri Excel; tampilan diatur terpisah | Diterima | 2026-12-11 |
