@@ -22,6 +22,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | GROUPBY & PIVOTBY | `/id/learn/advanced-formulas/groupby`, `/en/learn/advanced-formulas/groupby` | Belum diuji |
 | BYROW, BYCOL, REDUCE & SCAN | `/id/learn/advanced-formulas/byrow`, `/en/learn/advanced-formulas/byrow` | Belum diuji |
 | REGEXTEST, REGEXEXTRACT & REGEXREPLACE | `/id/learn/advanced-formulas/regex`, `/en/learn/advanced-formulas/regex` | Belum diuji |
+| Tanggal adalah angka | `/id/learn/dates-times/date-basics`, `/en/learn/dates-times/date-basics` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -327,4 +328,57 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =REGEXREPLACE(Data!C2:C9,"^([^@])[^@]*","$1***")
+  ```
+
+
+## Tanggal adalah angka
+
+- Perhatikan: Lembar Data: kolom C harus tampil sebagai tanggal (id `18/12/2025`, en `18-Dec-2025`), rata kanan.
+- Perhatikan: Soal 1 dan 2: hasil tampil sebagai tanggal di sel jawaban yang sudah diformat. Coba juga ubah format sel jawaban ke General/Umum (tampil angka 46039 dst.); penilai harus tetap meluluskannya.
+- Perhatikan: Soal 3: hasil harus tampil sebagai angka (3, -3, 0, …), bukan tanggal, karena sel jawaban sudah berformat angka.
+
+### Versi Indonesia (`/id/learn/dates-times/date-basics`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: 2026-01-17
+
+  ```
+  =Data!C2:C9+Data!D2:D9
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: 2026-01-20
+
+  ```
+  =DATE(Data!E2:E9;Data!F2:F9;Data!G2:G9)
+  ```
+- **Soal3**, sel A5. Hasil: 8 × 1; baris pertama: 3
+
+  ```
+  =DATE(Data!E2:E9;Data!F2:F9;Data!G2:G9)-(Data!C2:C9+Data!D2:D9)
+  ```
+- **Soal4**, sel A5. Hasil: 8 × 2; baris pertama: 2025, 12
+
+  ```
+  =HSTACK(YEAR(Data!C2:C9);MONTH(Data!C2:C9))
+  ```
+
+### Versi Inggris (`/en/learn/dates-times/date-basics`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: 2026-01-17
+
+  ```
+  =Data!C2:C9+Data!D2:D9
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: 2026-01-20
+
+  ```
+  =DATE(Data!E2:E9,Data!F2:F9,Data!G2:G9)
+  ```
+- **Task3**, sel A5. Hasil: 8 × 1; baris pertama: 3
+
+  ```
+  =DATE(Data!E2:E9,Data!F2:F9,Data!G2:G9)-(Data!C2:C9+Data!D2:D9)
+  ```
+- **Task4**, sel A5. Hasil: 8 × 2; baris pertama: 2025, 12
+
+  ```
+  =HSTACK(YEAR(Data!C2:C9),MONTH(Data!C2:C9))
   ```

@@ -583,3 +583,82 @@ fungsi:
       - rumus: "=PERCENTOF(C2:C4, C2:C11)"
         hasil: The share of the first three rows in the total.
     terkait: [GROUPBY, PIVOTBY, SUM]
+
+  # ---------------- Dates & times ----------------
+  - nama: DATE
+    kategori: Dates & times
+    ringkas: Builds a date from a year, a month, and a day.
+    sintaks: "=DATE(year, month, day)"
+    argumen:
+      - [year, "The year, e.g. 2026. Years 0–1899 are added to 1900."]
+      - [month, "The month. 13 rolls into January of the next year; 0 is December of the year before."]
+      - [day, "The day. 0 is the last day of the month before."]
+    contoh:
+      - rumus: "=DATE(2026, 3, 31)"
+        hasil: 31 March 2026, the same in every regional setting.
+      - rumus: "=DATE(2026, 3, 0)"
+        hasil: 28 February 2026, the last day of February.
+    catatan: A date is a number of days since 1 January 1900; DATE returns that number with a date format.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [YEAR, MONTH, DAY, DATEVALUE]
+
+  - nama: YEAR
+    kategori: Dates & times
+    ringkas: The year of a date, as a number.
+    sintaks: "=YEAR(serial_number)"
+    argumen:
+      - [serial_number, A date or a range of dates.]
+    contoh:
+      - rumus: "=YEAR(DATE(2026, 1, 15))"
+        hasil: "2026"
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [MONTH, DAY, DATE]
+
+  - nama: MONTH
+    kategori: Dates & times
+    ringkas: The month of a date, as a number from 1 to 12.
+    sintaks: "=MONTH(serial_number)"
+    argumen:
+      - [serial_number, A date or a range of dates.]
+    contoh:
+      - rumus: '=FILTER(A2:C9, MONTH(C2:C9)=2)'
+        hasil: The rows whose date in column C falls in February.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [YEAR, DAY, DATE]
+
+  - nama: DAY
+    kategori: Dates & times
+    ringkas: The day of the month of a date, as a number from 1 to 31.
+    sintaks: "=DAY(serial_number)"
+    argumen:
+      - [serial_number, A date or a range of dates.]
+    contoh:
+      - rumus: "=DAY(DATE(2026, 1, 15))"
+        hasil: "15"
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [YEAR, MONTH, DATE]
+
+  - nama: TODAY
+    kategori: Dates & times
+    ringkas: Today's date. It changes every day.
+    sintaks: "=TODAY()"
+    argumen: []
+    contoh:
+      - rumus: "=TODAY()-C2:C9"
+        hasil: The age of each date in column C, in days.
+    catatan: The result changes each day the workbook recalculates, so use a fixed date for reports you need to reproduce.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [DATE]
+
+  - nama: DATEVALUE
+    kategori: Dates & times
+    ringkas: Turns a date written as text into a real date.
+    sintaks: "=DATEVALUE(date_text)"
+    argumen:
+      - [date_text, "Text that looks like a date, e.g. \"2026-03-31\"."]
+    contoh:
+      - rumus: '=DATEVALUE("2026-03-31")'
+        hasil: 31 March 2026 as a real date.
+    catatan: Other text forms such as 03/31/2026 are read according to the computer's regional settings. The form year-month-day is read the same everywhere.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [DATE, ISNUMBER]

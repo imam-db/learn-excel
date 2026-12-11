@@ -583,3 +583,82 @@ fungsi:
       - rumus: "=PERCENTOF(C2:C4; C2:C11)"
         hasil: Porsi tiga baris pertama terhadap total.
     terkait: [GROUPBY, PIVOTBY, SUM]
+
+  # ---------------- Tanggal & waktu ----------------
+  - nama: DATE
+    kategori: Tanggal & waktu
+    ringkas: Menyusun tanggal dari tahun, bulan, dan tanggal.
+    sintaks: "=DATE(year; month; day)"
+    argumen:
+      - [year, "Tahun, mis. 2026. Tahun 0–1899 ditambah 1900."]
+      - [month, "Bulan. 13 bergulir ke Januari tahun berikutnya; 0 adalah Desember tahun sebelumnya."]
+      - [day, "Tanggal. 0 adalah hari terakhir bulan sebelumnya."]
+    contoh:
+      - rumus: "=DATE(2026; 3; 31)"
+        hasil: 31 Maret 2026, sama di semua pengaturan regional.
+      - rumus: "=DATE(2026; 3; 0)"
+        hasil: 28 Februari 2026, hari terakhir Februari.
+    catatan: Tanggal adalah jumlah hari sejak 1 Januari 1900; DATE menghasilkan angka itu dengan format tanggal.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [YEAR, MONTH, DAY, DATEVALUE]
+
+  - nama: YEAR
+    kategori: Tanggal & waktu
+    ringkas: Tahun dari sebuah tanggal, berupa angka.
+    sintaks: "=YEAR(serial_number)"
+    argumen:
+      - [serial_number, Tanggal atau rentang tanggal.]
+    contoh:
+      - rumus: "=YEAR(DATE(2026; 1; 15))"
+        hasil: "2026"
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [MONTH, DAY, DATE]
+
+  - nama: MONTH
+    kategori: Tanggal & waktu
+    ringkas: Bulan dari sebuah tanggal, berupa angka 1 sampai 12.
+    sintaks: "=MONTH(serial_number)"
+    argumen:
+      - [serial_number, Tanggal atau rentang tanggal.]
+    contoh:
+      - rumus: '=FILTER(A2:C9; MONTH(C2:C9)=2)'
+        hasil: Baris yang tanggalnya di kolom C jatuh pada bulan Februari.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [YEAR, DAY, DATE]
+
+  - nama: DAY
+    kategori: Tanggal & waktu
+    ringkas: Tanggal (hari dalam bulan) dari sebuah tanggal, berupa angka 1 sampai 31.
+    sintaks: "=DAY(serial_number)"
+    argumen:
+      - [serial_number, Tanggal atau rentang tanggal.]
+    contoh:
+      - rumus: "=DAY(DATE(2026; 1; 15))"
+        hasil: "15"
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [YEAR, MONTH, DATE]
+
+  - nama: TODAY
+    kategori: Tanggal & waktu
+    ringkas: Tanggal hari ini. Berubah setiap hari.
+    sintaks: "=TODAY()"
+    argumen: []
+    contoh:
+      - rumus: "=TODAY()-C2:C9"
+        hasil: Umur setiap tanggal di kolom C, dalam hari.
+    catatan: Hasilnya berubah setiap hari saat workbook dihitung ulang, jadi pakai tanggal tetap untuk laporan yang perlu bisa diulang.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [DATE]
+
+  - nama: DATEVALUE
+    kategori: Tanggal & waktu
+    ringkas: Mengubah tanggal yang ditulis sebagai teks menjadi tanggal sungguhan.
+    sintaks: "=DATEVALUE(date_text)"
+    argumen:
+      - [date_text, "Teks yang tampak seperti tanggal, mis. \"2026-03-31\"."]
+    contoh:
+      - rumus: '=DATEVALUE("2026-03-31")'
+        hasil: 31 Maret 2026 sebagai tanggal sungguhan.
+    catatan: Bentuk teks lain seperti 31/03/2026 dibaca menurut pengaturan regional komputer. Bentuk tahun-bulan-tanggal dibaca sama di mana pun.
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [DATE, ISNUMBER]

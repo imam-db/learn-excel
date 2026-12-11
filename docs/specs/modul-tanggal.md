@@ -1,6 +1,6 @@
 # Spesifikasi: modul Tanggal & waktu
 
-> Status: disetujui pemilik — 2026-12-11 (fondasi teknis selesai; pelajaran belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
+> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan pelajaran 1 selesai; pelajaran 2–4 belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
 
 ## Tujuan
 
@@ -33,6 +33,8 @@ Modul baru ditambahkan ke `test_modul_selesai_setelah_semua_proyek`, peta jalur 
 Setiap pelajaran mengikuti format yang sudah ada: ±15 kartu dan proyek 4 soal. Kasus kerja mengikuti bahasa: perusahaan global di versi Inggris, kantor Indonesia di versi Indonesia (hari libur nasional, gaji bulanan, lembur).
 
 ### 1. Tanggal adalah angka (`date-basics`, folder `01-dasar`)
+
+Selesai; rincian dan proyek final di [pelajaran-tanggal-dasar.md](pelajaran-tanggal-dasar.md) (proyek berbeda dari draf di bawah).
 
 - Nomor seri, dan kenapa `=B2+30` adalah tanggal 30 hari kemudian.
 - DATE, YEAR, MONTH, DAY.

@@ -1,0 +1,75 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_tanggal_dasar.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: tanggal-waktu-01-dasar
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2026-01-17"]
+      - ["2026-01-19"]
+      - ["2026-03-02"]
+      - ["2026-03-12"]
+      - ["2026-03-13"]
+      - ["2026-04-01"]
+      - ["2026-03-30"]
+      - ["2026-04-01"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: []   # dicek di teks rumus
+    pesan:
+      lulus: "Tanpa kalender: Excel menghitung harinya untukmu."
+      petunjuk: "Tanggal adalah jumlah hari, jadi cukup dijumlah: Data!C2:C9+Data!D2:D9"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2026-01-20"]
+      - ["2026-01-16"]
+      - ["2026-03-02"]
+      - ["2026-03-20"]
+      - ["2026-03-11"]
+      - ["2026-03-30"]
+      - ["2026-04-06"]
+      - ["2026-04-03"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["DATE"]   # dicek di teks rumus
+    pesan:
+      lulus: "DATE menyusun tanggal dari bagian-bagiannya, dan tiap bagian boleh satu kolom utuh."
+      petunjuk: "DATE(Data!E2:E9; Data!F2:F9; Data!G2:G9)"
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [3]
+      - [-3]
+      - [0]
+      - [8]
+      - [-2]
+      - [-2]
+      - [7]
+      - [2]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["DATE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tanggal dikurangi tanggal menghasilkan jumlah hari."
+      petunjuk: "Tanggal bayar dikurangi jatuh tempo: DATE(Data!E2:E9; Data!F2:F9; Data!G2:G9)-(Data!C2:C9+Data!D2:D9). Bila Excel menampilkan tanggal, ubah format selnya ke General."
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [2025, 12]
+      - [2026, 1]
+      - [2026, 1]
+      - [2026, 2]
+      - [2026, 2]
+      - [2026, 3]
+      - [2026, 3]
+      - [2026, 3]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["YEAR", "MONTH"]   # dicek di teks rumus
+    pesan:
+      lulus: "YEAR dan MONTH menghasilkan angka biasa yang bisa dipakai untuk menyaring dan mengelompokkan."
+      petunjuk: "HSTACK(YEAR(Data!C2:C9); MONTH(Data!C2:C9))"

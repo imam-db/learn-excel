@@ -99,6 +99,7 @@ data:
   - [A1, 2026-01-15, 30, "08:30", "17:15"]
 ```
 
+- `polos` menampilkan angka tanpa pemisah ribuan (mis. kolom tahun `2026`); hanya untuk tampilan di lembar latihan.
 - Tanggal ditulis ISO tanpa tanda kutip (YAML membacanya sebagai tanggal); jam ditulis sebagai teks `"08:30"`.
 - `app/konten.py` mengubah keduanya menjadi nomor seri Excel (`grader/tanggal.py`, `seri_baris`) sebelum dikirim ke halaman, dan mengirim `format` di `kartu_json`.
 - Mesin dan lembar mini menampilkan nomor seri sesuai format: id `15/01/2026`, en `15-Jan-2026`, jam `08:30`. Hasil rumus memakai format yang ditebak mesin (`res.fmt`).

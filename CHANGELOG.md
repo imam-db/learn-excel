@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-11 | — | Pelajaran Tanggal adalah angka (16 kartu + proyek 4 soal, en dan id), pelajaran pertama modul baru Tanggal & waktu; referensi DATE, YEAR, MONTH, DAY, TODAY, DATEVALUE | [pelajaran-tanggal-dasar](docs/specs/pelajaran-tanggal-dasar.md), [modul-tanggal](docs/specs/modul-tanggal.md) |
 | 2026-12-11 | — | Fondasi tanggal & jam: fungsi tanggal/jam di mesin rumus, tampilan tanggal per bahasa, penilai dan pembuat soal memakai nomor seri Excel; ADR 0015 diterima | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
 | 2026-12-09 | — | Spesifikasi modul Tanggal & waktu dan ADR 0015 (tanggal sebagai nomor seri Excel), keduanya diusulkan | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
 | 2026-12-09 | — | Pelajaran REGEXTEST, REGEXEXTRACT & REGEXREPLACE (15 kartu + proyek 4 soal, en dan id), pelajaran ke-4 Rumus lanjutan; ketiga fungsi dan IFNA di mesin rumus | [pelajaran-regex](docs/specs/pelajaran-regex.md) |
@@ -57,6 +58,15 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-11 — Pelajaran Tanggal adalah angka
+
+### Ditambah
+
+- Modul ke-5 **Tanggal & waktu / Dates & times** (`content/modul-tanggal-waktu/`) dengan pelajaran pertama **Tanggal adalah angka / Dates are numbers**: 16 kartu (nomor seri, jatuh tempo, DATE dan bagian yang bergulir, YEAR/MONTH/DAY, menyaring per bulan, tanggal sebagai teks dan DATEVALUE, TODAY) dan proyek 4 soal (jatuh tempo, tanggal bayar dengan DATE, hari terlambat, tahun dan bulan faktur), en dan id. Skrip: `scripts/buat_soal_tanggal_dasar.py`.
+- Referensi fungsi kategori Tanggal & waktu: DATE, YEAR, MONTH, DAY, TODAY, DATEVALUE.
+- Format kolom `polos` di `kartu.yaml` untuk angka tanpa pemisah ribuan (kolom tahun).
+- Pelajaran masuk daftar uji Excel 365 (`docs/uji-excel.md`).
 
 ## 2026-12-11 — Fondasi tanggal & jam
 

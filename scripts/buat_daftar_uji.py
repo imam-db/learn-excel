@@ -30,6 +30,7 @@ UJI = [
     "modul-rumus-lanjutan/02-groupby",
     "modul-rumus-lanjutan/03-byrow",
     "modul-rumus-lanjutan/04-regex",
+    "modul-tanggal-waktu/01-dasar",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -46,6 +47,12 @@ PERHATIKAN = {
     "modul-rumus-lanjutan/04-regex": [
         "Soal 3: hasilnya teks, nol di depan harus tetap ada (081234567890), bukan angka.",
         r'Di luar soal (untuk mesin rumus): catat arah tumpahan `=REGEXEXTRACT(Data!B6;"INV-\d+";1)` (ke bawah atau ke samping) dan `=REGEXEXTRACT(Data!B2;"(\d{4})-(\d{4})";2)`; mesin saat ini: mode 1 ke bawah, mode 2 ke samping.',
+    ],
+    "modul-tanggal-waktu/01-dasar": [
+        "Lembar Data: kolom C harus tampil sebagai tanggal (id `18/12/2025`, en `18-Dec-2025`), rata kanan.",
+        "Soal 1 dan 2: hasil tampil sebagai tanggal di sel jawaban yang sudah diformat. Coba juga ubah format "
+        "sel jawaban ke General/Umum (tampil angka 46039 dst.); penilai harus tetap meluluskannya.",
+        "Soal 3: hasil harus tampil sebagai angka (3, -3, 0, …), bukan tanggal, karena sel jawaban sudah berformat angka.",
     ],
     "modul-rumus-lanjutan/03-byrow": [
         "Soal 2: `--` mengubah TRUE/FALSE menjadi 1/0. Cek hasilnya angka 0–4, bukan #VALUE!.",

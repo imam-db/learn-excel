@@ -61,3 +61,13 @@ modul:
       - {slug: groupby, judul: "GROUPBY & PIVOTBY", folder: 02-groupby}
       - {slug: byrow, judul: "BYROW, BYCOL, REDUCE & SCAN", folder: 03-byrow}
       - {slug: regex, judul: "REGEXTEST, REGEXEXTRACT & REGEXREPLACE", folder: 04-regex}
+
+  - id: tanggal-waktu
+    slug: dates-times
+    judul: {en: Dates & times, id: Tanggal & waktu}
+    folder: modul-tanggal-waktu
+    ringkas:
+      en: A date is a number. Work out due dates, ages, working days, and hours worked with formulas.
+      id: Tanggal adalah angka. Hitung jatuh tempo, umur, hari kerja, dan jam kerja dengan rumus.
+    pelajaran:
+      - {slug: date-basics, judul: {en: "Dates are numbers", id: "Tanggal adalah angka"}, folder: 01-dasar}

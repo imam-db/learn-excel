@@ -1,0 +1,211 @@
+judul: "Dates are numbers: due dates, ages, and DATE"
+modul_label: "Module 5 · Dates & times · Lesson 1 of 4"
+ringkas: "Learn how Excel stores dates with interactive cards: add days to get a due date, subtract dates to count days, build a date with DATE, take it apart with YEAR, MONTH, and DAY, and spot dates that are really text. Ends with a project in real Excel."
+durasi: "About 15 min"
+format: {C: tanggal, E: polos}   # E: tahun tanpa pemisah ribuan
+data:
+  - [Invoice, Customer, Invoice date, Terms (days), Paid year, Paid month, Paid day]
+  - [INV-101, Harbor Foods, 2025-12-18, 30, 2026, 1, 20]
+  - [INV-102, Bluepeak Ltd, 2026-01-05, 14, 2026, 1, 16]
+  - [INV-103, Cedar & Co, 2026-01-31, 30, 2026, 3, 2]
+  - [INV-104, Delta Print, 2026-02-10, 30, 2026, 3, 20]
+  - [INV-105, Evergreen Cafe, 2026-02-27, 14, 2026, 3, 11]
+  - [INV-106, Fjord Logistics, 2026-03-02, 30, 2026, 3, 30]
+  - [INV-107, Granite Labs, 2026-03-16, 14, 2026, 4, 6]
+  - [INV-108, Helio Studio, 2026-03-25, 7, 2026, 4, 3]
+
+kartu:
+  - jenis: teks
+    judul: When is it due?
+    isi: |
+      The sheet lists eight invoices with their date and payment terms: 30 days, 14 days, or 7. The bank export at the right shows when each one was paid, but it splits the payment date into three columns: year, month, and day.
+
+      Questions like "when is it due?", "how many days late?", and "which invoices are from February?" sound like calendar work. In Excel they are plain arithmetic, because **a date is a number**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "C2 shows 18-Dec-2025. What does `=C2+30` show?"
+    pilihan:
+      - teks: "17-Jan-2026"
+        benar: true
+        alasan: "Right. Excel adds 30 days and moves into the next month and year by itself."
+      - teks: "#VALUE!, because you can't add a number to a date"
+        alasan: "You can: to Excel the date is a number, so adding works."
+      - teks: "48-Dec-2025"
+        alasan: "Excel doesn't add to the day part alone. It counts whole days, across months and years."
+
+  - jenis: teks
+    judul: The number behind the date
+    isi: |
+      Excel counts days from 1 January 1900: that day is **1**, 2 January 1900 is 2, and 18 December 2025 is **46009**. The cell's number format decides whether you see 46009 or 18-Dec-2025. The value stays the same.
+
+      Multiplying by 1 drops the date format, so the formula below shows the plain numbers. Times work the same way: they are fractions of a day (12:00 is 0.5). More on that in lesson 4.
+    lembar:
+      rumus: '=C2:C9*1'
+      bisa_ubah: true
+      contoh:
+        - {label: "The numbers", rumus: '=C2:C9*1'}
+        - {label: "Back to dates", rumus: '=C2:C9'}
+        - {label: "Day 1", rumus: '=DATE(1900,1,1)*1'}
+
+  - jenis: langkah
+    judul: A due date in one step
+    langkah:
+      - teks: "C2 holds 46009, shown as 18-Dec-2025."
+        sorot: C2
+      - teks: "D2 holds the terms: 30 days."
+        sorot: D2
+      - teks: "46009 + 30 = 46039, and Excel shows it as a date: **17-Jan-2026**. With whole columns the result spills for every invoice."
+        rumus: '=C2:C9+D2:D9'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in I2 that shows a **reminder date** for every invoice: 7 days before its due date."
+    jawaban: '=C2:C9+D2:D9-7'
+    petunjuk:
+      - "The due date is C2:C9+D2:D9. Go back 7 days from there."
+      - '`=C2:C9+D2:D9-7`'
+    penjelasan: "INV-101 gets a reminder on 10-Jan-2026. Subtracting days moves a date back."
+
+  - jenis: teks
+    judul: "DATE: build a date from its parts"
+    isi: |
+      ```
+      =DATE(year, month, day)
+      ```
+
+      DATE turns three numbers into a real date. Each part can be a range, so `=DATE(E2:E9, F2:F9, G2:G9)` rebuilds every payment date from the bank export.
+
+      Parts that are too big or too small roll over: `DATE(2026,13,1)` is 1-Jan-2027, and `DATE(2026,3,0)` is the day before 1 March, the last day of February.
+
+      Typing a date as text in a formula, such as `"31/03/2026"`, depends on the computer's regional settings. DATE means the same everywhere.
+    lembar:
+      rumus: '=DATE(E2:E9,F2:F9,G2:G9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Payment dates", rumus: '=DATE(E2:E9,F2:F9,G2:G9)'}
+        - {label: "Month 13", rumus: '=DATE(2026,13,1)'}
+        - {label: "Day 0", rumus: '=DATE(2026,3,0)'}
+
+  - jenis: ketik
+    judul: Days left
+    tanya: "The quarter's books close on **30 April 2026**. Write a formula in I2 that shows how many days there are between each due date and that day."
+    jawaban: '=DATE(2026,4,30)-(C2:C9+D2:D9)'
+    wajib_fungsi: [DATE]
+    petunjuk:
+      - "Build 30 April 2026 with DATE, then subtract the due dates. Put the due date in brackets."
+      - '`=DATE(2026,4,30)-(C2:C9+D2:D9)`'
+    penjelasan: "A date minus a date is a number of days: 103 for INV-101, 29 for INV-106 and INV-108."
+
+  - jenis: teks
+    judul: "YEAR, MONTH, DAY: take a date apart"
+    isi: |
+      ```
+      =YEAR(date)   =MONTH(date)   =DAY(date)
+      ```
+
+      Each returns a plain number: YEAR(C2) is 2025, MONTH(C2) is 12, DAY(C2) is 18. Use them to group or filter by period.
+    lembar:
+      rumus: '=HSTACK(YEAR(C2:C9),MONTH(C2:C9),DAY(C2:C9))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Year, month, day", rumus: '=HSTACK(YEAR(C2:C9),MONTH(C2:C9),DAY(C2:C9))'}
+        - {label: "Paid in March?", rumus: '=F2:F9=3'}
+
+  - jenis: pilihan
+    judul: Only January
+    tanya: "Which formula lists the invoices from **January 2026**?"
+    pilihan:
+      - teks: '`=FILTER(A2:C9,(YEAR(C2:C9)=2026)*(MONTH(C2:C9)=1))`'
+        benar: true
+        alasan: "Right. Both conditions must hold, so * joins them. Checking the year too keeps January of other years out."
+      - teks: '`=FILTER(A2:C9,MONTH(C2:C9)="1")`'
+        alasan: "MONTH returns the number 1, not the text \"1\". A number never equals text, so nothing matches."
+      - teks: '`=FILTER(A2:C9,C2:C9="January 2026")`'
+        alasan: "The cells hold numbers such as 46037; what you see is only their format. They never equal that text."
+
+  - jenis: ketik
+    judul: February invoices
+    tanya: "Write a formula in I2 that lists invoice, customer, and date (A to C) for every invoice from **February 2026**."
+    jawaban: '=FILTER(A2:C9,(YEAR(C2:C9)=2026)*(MONTH(C2:C9)=2))'
+    wajib_fungsi: [FILTER]
+    petunjuk:
+      - "Copy the January formula and change the month. Comparing with DATE works too: on or after 1 Feb and before 1 Mar."
+      - '`=FILTER(A2:C9,(YEAR(C2:C9)=2026)*(MONTH(C2:C9)=2))`'
+    penjelasan: "INV-104 and INV-105. FILTER keeps the date format of the column it returns."
+
+  - jenis: teks
+    judul: Dates that are really text
+    isi: |
+      Data pasted from a website or exported from another system may hold dates as **text**: they look right but Excel can't count with them. Signs:
+
+      - the date sits at the **left** of the cell (real numbers sit at the right);
+      - `ISNUMBER` returns FALSE;
+      - sorting puts "10/02/2026" before "9/01/2026".
+
+      `=DATEVALUE(text)` turns text into a real date. Text in the form `2026-03-31` (year-month-day) is read the same in every regional setting.
+    lembar:
+      rumus: '=ISNUMBER(C2:C9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Real dates?", rumus: '=ISNUMBER(C2:C9)'}
+        - {label: "Text to date", rumus: '=DATEVALUE("2026-03-31")'}
+
+  - jenis: pilihan
+    judul: The date on the left
+    tanya: "A cell shows 15/01/2026 at the left edge, and `=ISNUMBER(A1)` gives FALSE. What helps?"
+    pilihan:
+      - teks: "Convert it with DATEVALUE (or Data › Text to Columns)"
+        benar: true
+        alasan: "Right. The cell holds text, so it has to be turned into a number first."
+      - teks: "Change the cell's number format to Date"
+        alasan: "A number format only changes how numbers look. Text stays text."
+      - teks: "Nothing: it looks like a date, so it is one"
+        alasan: "ISNUMBER says otherwise. Adding days to it or sorting by it will go wrong."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula should show each invoice's age in days on **31 March 2026**, but the numbers are far too big. Fix it, then press **Check**."
+    awal: '=DATE(2026,31,3)-C2:C9'
+    jawaban: '=DATE(2026,3,31)-C2:C9'
+    wajib_fungsi: [DATE]
+    petunjuk:
+      - "DATE wants year, month, day. Which part is 31?"
+      - '`=DATE(2026,3,31)-C2:C9`'
+    penjelasan: "Month 31 rolled over into 2028. In the right order INV-101 is 103 days old on 31 March."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows how many days each customer took to pay, from invoice date to payment date. Some pieces are decoys."
+    potongan: ['=DATE(', 'E2:E9,F2:F9,G2:G9)', '-C2:C9', 'TODAY()', '=DATEVALUE(', '+D2:D9']
+    jawaban: '=DATE(E2:E9,F2:F9,G2:G9)-C2:C9'
+    penjelasan: "33 days for INV-101 and 11 for INV-102. TODAY() would measure up to today instead of the payment date."
+
+  - jenis: teks
+    judul: "Free lab: dates"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - `TODAY()` is today's date. It changes every day, so the project uses fixed dates instead.
+      - `SEQUENCE(7,1,start)` makes 7 dates in a row from a start date.
+    lembar:
+      rumus: '=TODAY()-C2:C9'
+      bisa_ubah: true
+      contoh:
+        - {label: "Age today", rumus: '=TODAY()-C2:C9'}
+        - {label: "A week of dates", rumus: '=SEQUENCE(7,1,DATE(2026,3,1))'}
+        - {label: "Paid late?", rumus: '=HSTACK(A2:A9,DATE(E2:E9,F2:F9,G2:G9)>C2:C9+D2:D9)'}
+        - {label: "Latest invoice", rumus: '=MAX(C2:C9)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - A date is a number of days since 1-Jan-1900; the format only changes how it looks.
+      - Date + days = a later date. Date − date = the number of days between.
+      - `DATE(year, month, day)` builds a date; parts that are too big or small roll over.
+      - `YEAR`, `MONTH`, `DAY` take a date apart into plain numbers.
+      - Text that looks like a date isn't one: check with `ISNUMBER`, convert with `DATEVALUE`.
+      - `TODAY()` changes every day.
+
+      Next: prove it in real Excel with a 4-task project.

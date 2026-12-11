@@ -1,0 +1,211 @@
+judul: "Tanggal adalah angka: jatuh tempo, umur, dan DATE"
+modul_label: "Modul 5 · Tanggal & waktu · Pelajaran 1 dari 4"
+ringkas: "Pahami cara Excel menyimpan tanggal lewat kartu interaktif: tambahkan hari untuk jatuh tempo, kurangkan tanggal untuk menghitung hari, susun tanggal dengan DATE, uraikan dengan YEAR, MONTH, dan DAY, serta kenali tanggal yang sebenarnya teks. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+format: {C: tanggal, E: polos}   # E: tahun tanpa pemisah ribuan
+data:
+  - [Faktur, Pelanggan, Tgl faktur, Termin (hari), "Bayar: tahun", "Bayar: bulan", "Bayar: tgl"]
+  - [INV-101, CV Maju Jaya, 2025-12-18, 30, 2026, 1, 20]
+  - [INV-102, PT Sinar Abadi, 2026-01-05, 14, 2026, 1, 16]
+  - [INV-103, Toko Berkah, 2026-01-31, 30, 2026, 3, 2]
+  - [INV-104, UD Sumber Rezeki, 2026-02-10, 30, 2026, 3, 20]
+  - [INV-105, PT Cahaya Timur, 2026-02-27, 14, 2026, 3, 11]
+  - [INV-106, CV Karya Mandiri, 2026-03-02, 30, 2026, 3, 30]
+  - [INV-107, Toko Sejahtera, 2026-03-16, 14, 2026, 4, 6]
+  - [INV-108, PT Nusa Indah, 2026-03-25, 7, 2026, 4, 3]
+
+kartu:
+  - jenis: teks
+    judul: Kapan jatuh temponya?
+    isi: |
+      Lembar ini berisi delapan faktur beserta tanggal dan terminnya: 30, 14, atau 7 hari. Ekspor mutasi bank di sebelah kanan menunjukkan kapan setiap faktur dibayar, tetapi tanggal bayarnya terpecah menjadi tiga kolom: tahun, bulan, dan tanggal.
+
+      Pertanyaan seperti "kapan jatuh tempo?", "terlambat berapa hari?", dan "faktur mana yang dari Februari?" terdengar seperti pekerjaan kalender. Di Excel semuanya hitungan biasa, karena **tanggal adalah angka**.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "C2 menampilkan 18/12/2025. Apa hasil `=C2+30`?"
+    pilihan:
+      - teks: "17/01/2026"
+        benar: true
+        alasan: "Benar. Excel menambah 30 hari dan pindah ke bulan dan tahun berikutnya dengan sendirinya."
+      - teks: "#VALUE!, karena tanggal tidak bisa ditambah angka"
+        alasan: "Bisa: bagi Excel tanggal adalah angka, jadi penjumlahan berjalan."
+      - teks: "48/12/2025"
+        alasan: "Excel tidak menambah bagian tanggalnya saja. Ia menghitung hari utuh, melewati bulan dan tahun."
+
+  - jenis: teks
+    judul: Angka di balik tanggal
+    isi: |
+      Excel menghitung hari sejak 1 Januari 1900: hari itu bernilai **1**, 2 Januari 1900 bernilai 2, dan 18 Desember 2025 bernilai **46009**. Format angka sel menentukan apakah yang tampak 46009 atau 18/12/2025. Nilainya tetap sama.
+
+      Dikali 1, format tanggalnya hilang, jadi rumus di bawah menampilkan angkanya. Jam juga begitu: jam adalah pecahan hari (12:00 = 0,5). Lebih lanjut di pelajaran 4.
+    lembar:
+      rumus: '=C2:C9*1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Angkanya", rumus: '=C2:C9*1'}
+        - {label: "Kembali ke tanggal", rumus: '=C2:C9'}
+        - {label: "Hari ke-1", rumus: '=DATE(1900;1;1)*1'}
+
+  - jenis: langkah
+    judul: Jatuh tempo dalam satu langkah
+    langkah:
+      - teks: "C2 berisi 46009, ditampilkan sebagai 18/12/2025."
+        sorot: C2
+      - teks: "D2 berisi termin: 30 hari."
+        sorot: D2
+      - teks: "46009 + 30 = 46039, dan Excel menampilkannya sebagai tanggal: **17/01/2026**. Dengan kolom utuh, hasilnya tumpah untuk setiap faktur."
+        rumus: '=C2:C9+D2:D9'
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di I2 yang menampilkan **tanggal pengingat** untuk setiap faktur: 7 hari sebelum jatuh tempo."
+    jawaban: '=C2:C9+D2:D9-7'
+    petunjuk:
+      - "Jatuh tempo adalah C2:C9+D2:D9. Mundurkan 7 hari dari situ."
+      - '`=C2:C9+D2:D9-7`'
+    penjelasan: "INV-101 diingatkan pada 10/01/2026. Mengurangi hari memundurkan tanggal."
+
+  - jenis: teks
+    judul: "DATE: susun tanggal dari bagiannya"
+    isi: |
+      ```
+      =DATE(tahun; bulan; tanggal)
+      ```
+
+      DATE mengubah tiga angka menjadi tanggal sungguhan. Setiap bagian boleh berupa rentang, jadi `=DATE(E2:E9; F2:F9; G2:G9)` menyusun kembali semua tanggal bayar dari ekspor bank.
+
+      Bagian yang terlalu besar atau terlalu kecil digulirkan: `DATE(2026;13;1)` adalah 01/01/2027, dan `DATE(2026;3;0)` adalah sehari sebelum 1 Maret, yaitu hari terakhir Februari.
+
+      Menulis tanggal sebagai teks di rumus, seperti `"31/03/2026"`, bergantung pada pengaturan regional komputer. DATE bermakna sama di mana pun.
+    lembar:
+      rumus: '=DATE(E2:E9;F2:F9;G2:G9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tanggal bayar", rumus: '=DATE(E2:E9;F2:F9;G2:G9)'}
+        - {label: "Bulan ke-13", rumus: '=DATE(2026;13;1)'}
+        - {label: "Tanggal 0", rumus: '=DATE(2026;3;0)'}
+
+  - jenis: ketik
+    judul: Sisa hari
+    tanya: "Pembukuan kuartal ditutup pada **30 April 2026**. Tulis rumus di I2 yang menampilkan jumlah hari antara setiap jatuh tempo dan tanggal itu."
+    jawaban: '=DATE(2026;4;30)-(C2:C9+D2:D9)'
+    wajib_fungsi: [DATE]
+    petunjuk:
+      - "Susun 30 April 2026 dengan DATE, lalu kurangi dengan jatuh tempo. Beri kurung pada jatuh temponya."
+      - '`=DATE(2026;4;30)-(C2:C9+D2:D9)`'
+    penjelasan: "Tanggal dikurangi tanggal menghasilkan jumlah hari: 103 untuk INV-101, 29 untuk INV-106 dan INV-108."
+
+  - jenis: teks
+    judul: "YEAR, MONTH, DAY: uraikan tanggal"
+    isi: |
+      ```
+      =YEAR(tanggal)   =MONTH(tanggal)   =DAY(tanggal)
+      ```
+
+      Masing-masing menghasilkan angka biasa: YEAR(C2) adalah 2025, MONTH(C2) adalah 12, DAY(C2) adalah 18. Pakai untuk mengelompokkan atau menyaring per periode.
+    lembar:
+      rumus: '=HSTACK(YEAR(C2:C9);MONTH(C2:C9);DAY(C2:C9))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tahun, bulan, tanggal", rumus: '=HSTACK(YEAR(C2:C9);MONTH(C2:C9);DAY(C2:C9))'}
+        - {label: "Dibayar bulan Maret?", rumus: '=F2:F9=3'}
+
+  - jenis: pilihan
+    judul: Hanya Januari
+    tanya: "Rumus mana yang menampilkan faktur dari **Januari 2026**?"
+    pilihan:
+      - teks: '`=FILTER(A2:C9;(YEAR(C2:C9)=2026)*(MONTH(C2:C9)=1))`'
+        benar: true
+        alasan: "Benar. Kedua syarat harus terpenuhi, jadi digabung dengan *. Memeriksa tahunnya juga mencegah Januari tahun lain ikut."
+      - teks: '`=FILTER(A2:C9;MONTH(C2:C9)="1")`'
+        alasan: "MONTH menghasilkan angka 1, bukan teks \"1\". Angka tidak pernah sama dengan teks, jadi tidak ada yang cocok."
+      - teks: '`=FILTER(A2:C9;C2:C9="Januari 2026")`'
+        alasan: "Selnya berisi angka seperti 46037; yang tampak hanya formatnya. Isinya tidak pernah sama dengan teks itu."
+
+  - jenis: ketik
+    judul: Faktur Februari
+    tanya: "Tulis rumus di I2 yang menampilkan faktur, pelanggan, dan tanggal (A sampai C) untuk setiap faktur dari **Februari 2026**."
+    jawaban: '=FILTER(A2:C9;(YEAR(C2:C9)=2026)*(MONTH(C2:C9)=2))'
+    wajib_fungsi: [FILTER]
+    petunjuk:
+      - "Salin rumus Januari dan ganti bulannya. Membandingkan dengan DATE juga bisa: mulai 1 Feb dan sebelum 1 Mar."
+      - '`=FILTER(A2:C9;(YEAR(C2:C9)=2026)*(MONTH(C2:C9)=2))`'
+    penjelasan: "INV-104 dan INV-105. FILTER mempertahankan format tanggal kolom yang dikembalikannya."
+
+  - jenis: teks
+    judul: Tanggal yang sebenarnya teks
+    isi: |
+      Data yang disalin dari situs web atau diekspor dari sistem lain bisa menyimpan tanggal sebagai **teks**: tampaknya benar, tetapi Excel tidak bisa menghitungnya. Tandanya:
+
+      - tanggal berada di **kiri** sel (angka sungguhan rata kanan);
+      - `ISNUMBER` menghasilkan FALSE;
+      - saat diurutkan, "10/02/2026" muncul sebelum "9/01/2026".
+
+      `=DATEVALUE(teks)` mengubah teks menjadi tanggal sungguhan. Teks berbentuk `2026-03-31` (tahun-bulan-tanggal) dibaca sama di semua pengaturan regional.
+    lembar:
+      rumus: '=ISNUMBER(C2:C9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tanggal sungguhan?", rumus: '=ISNUMBER(C2:C9)'}
+        - {label: "Teks jadi tanggal", rumus: '=DATEVALUE("2026-03-31")'}
+
+  - jenis: pilihan
+    judul: Tanggal di sebelah kiri
+    tanya: "Sebuah sel menampilkan 15/01/2026 di tepi kiri, dan `=ISNUMBER(A1)` menghasilkan FALSE. Apa yang menolong?"
+    pilihan:
+      - teks: "Ubah dengan DATEVALUE (atau Data › Text to Columns)"
+        benar: true
+        alasan: "Benar. Selnya berisi teks, jadi harus diubah menjadi angka dulu."
+      - teks: "Ganti format angka selnya menjadi Date"
+        alasan: "Format angka hanya mengubah tampilan angka. Teks tetap teks."
+      - teks: "Tidak perlu: tampak seperti tanggal, berarti tanggal"
+        alasan: "ISNUMBER berkata lain. Menambah hari atau mengurutkannya akan keliru."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus ini seharusnya menampilkan umur setiap faktur dalam hari pada **31 Maret 2026**, tetapi angkanya terlalu besar. Perbaiki, lalu tekan **Periksa**."
+    awal: '=DATE(2026;31;3)-C2:C9'
+    jawaban: '=DATE(2026;3;31)-C2:C9'
+    wajib_fungsi: [DATE]
+    petunjuk:
+      - "DATE meminta tahun, bulan, tanggal. Bagian mana yang 31?"
+      - '`=DATE(2026;3;31)-C2:C9`'
+    penjelasan: "Bulan ke-31 bergulir sampai 2028. Dengan urutan yang benar, INV-101 berumur 103 hari pada 31 Maret."
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan berapa hari setiap pelanggan membayar, dari tanggal faktur sampai tanggal bayar. Sebagian potongan adalah pengecoh."
+    potongan: ['=DATE(', 'E2:E9;F2:F9;G2:G9)', '-C2:C9', 'TODAY()', '=DATEVALUE(', '+D2:D9']
+    jawaban: '=DATE(E2:E9;F2:F9;G2:G9)-C2:C9'
+    penjelasan: "33 hari untuk INV-101 dan 11 hari untuk INV-102. TODAY() akan mengukur sampai hari ini, bukan sampai tanggal bayar."
+
+  - jenis: teks
+    judul: "Lab bebas: tanggal"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - `TODAY()` adalah tanggal hari ini. Nilainya berubah setiap hari, jadi proyek memakai tanggal tetap.
+      - `SEQUENCE(7;1;awal)` membuat 7 tanggal berurutan dari tanggal awal.
+    lembar:
+      rumus: '=TODAY()-C2:C9'
+      bisa_ubah: true
+      contoh:
+        - {label: "Umur hari ini", rumus: '=TODAY()-C2:C9'}
+        - {label: "Seminggu tanggal", rumus: '=SEQUENCE(7;1;DATE(2026;3;1))'}
+        - {label: "Terlambat bayar?", rumus: '=HSTACK(A2:A9;DATE(E2:E9;F2:F9;G2:G9)>C2:C9+D2:D9)'}
+        - {label: "Faktur terbaru", rumus: '=MAX(C2:C9)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - Tanggal adalah jumlah hari sejak 01/01/1900; format hanya mengubah tampilannya.
+      - Tanggal + hari = tanggal yang lebih akhir. Tanggal − tanggal = jumlah hari di antaranya.
+      - `DATE(tahun; bulan; tanggal)` menyusun tanggal; bagian yang terlalu besar atau kecil digulirkan.
+      - `YEAR`, `MONTH`, `DAY` menguraikan tanggal menjadi angka biasa.
+      - Teks yang tampak seperti tanggal belum tentu tanggal: cek dengan `ISNUMBER`, ubah dengan `DATEVALUE`.
+      - `TODAY()` berubah setiap hari.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.
