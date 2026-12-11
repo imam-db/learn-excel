@@ -25,6 +25,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | Tanggal adalah angka | `/id/learn/dates-times/date-basics`, `/en/learn/dates-times/date-basics` | Belum diuji |
 | EDATE, EOMONTH & deret tanggal | `/id/learn/dates-times/eomonth`, `/en/learn/dates-times/eomonth` | Belum diuji |
 | WORKDAY, NETWORKDAYS & WEEKDAY | `/id/learn/dates-times/workday`, `/en/learn/dates-times/workday` | Belum diuji |
+| Jam & durasi | `/id/learn/dates-times/time`, `/en/learn/dates-times/time` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -489,4 +490,57 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =FILTER(Data!A2:A9,WEEKDAY(Data!B2:B9,2)>5)
+  ```
+
+
+## Jam & durasi
+
+- Perhatikan: Lembar Data: kolom Masuk/Keluar tampil sebagai jam (hh:mm), bukan pecahan.
+- Perhatikan: Soal 2-4: sel jawaban berformat 0.00; pastikan Excel tidak menampilkan hasil ×24 sebagai jam.
+- Perhatikan: Soal 4: GROUPBY menumpahkan 3 nama + baris Total.
+
+### Versi Indonesia (`/id/learn/dates-times/time`)
+
+- **Soal1**, sel A5. Hasil: 10 × 1; baris pertama: 09:15
+
+  ```
+  =MOD(Data!D2:D11-Data!C2:C11;1)
+  ```
+- **Soal2**, sel A5. Hasil: 10 × 1; baris pertama: 9.25
+
+  ```
+  =MOD(Data!D2:D11-Data!C2:C11;1)*24
+  ```
+- **Soal3**, sel A5. Hasil: 10 × 1; baris pertama: 1.25
+
+  ```
+  =LET(h;MOD(Data!D2:D11-Data!C2:C11;1)*24;IF(h>8;h-8;0))
+  ```
+- **Soal4**, sel A5. Hasil: 4 × 2; baris pertama: Ayu, 37.67
+
+  ```
+  =GROUPBY(Data!A2:A11;MOD(Data!D2:D11-Data!C2:C11;1)*24;SUM)
+  ```
+
+### Versi Inggris (`/en/learn/dates-times/time`)
+
+- **Task1**, sel A5. Hasil: 10 × 1; baris pertama: 09:15
+
+  ```
+  =MOD(Data!D2:D11-Data!C2:C11,1)
+  ```
+- **Task2**, sel A5. Hasil: 10 × 1; baris pertama: 9.25
+
+  ```
+  =MOD(Data!D2:D11-Data!C2:C11,1)*24
+  ```
+- **Task3**, sel A5. Hasil: 10 × 1; baris pertama: 1.25
+
+  ```
+  =LET(h,MOD(Data!D2:D11-Data!C2:C11,1)*24,IF(h>8,h-8,0))
+  ```
+- **Task4**, sel A5. Hasil: 4 × 2; baris pertama: Ava, 37.67
+
+  ```
+  =GROUPBY(Data!A2:A11,MOD(Data!D2:D11-Data!C2:C11,1)*24,SUM)
   ```

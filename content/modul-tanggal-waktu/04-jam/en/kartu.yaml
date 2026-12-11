@@ -1,0 +1,229 @@
+judul: "Times and durations: hours worked, night shifts, and overtime"
+modul_label: "Module 5 · Dates & times · Lesson 4 of 4"
+ringkas: "Learn to calculate with times through interactive cards: shift lengths, hours as a decimal number, night shifts past midnight with MOD, rounding to 15 minutes, overtime with IF and LET, and hours per person with GROUPBY. Ends with a project in real Excel."
+durasi: "About 15 min"
+format: {B: tanggal, C: jam, D: jam}
+data:
+  - [Name, Date, In, Out]
+  - [Ava, 2026-03-02, "08:00", "17:15"]
+  - [Ben, 2026-03-02, "22:00", "06:30"]
+  - [Chen, 2026-03-02, "09:15", "18:45"]
+  - [Ava, 2026-03-03, "07:45", "16:00"]
+  - [Ben, 2026-03-03, "21:30", "07:00"]
+  - [Chen, 2026-03-03, "08:30", "17:30"]
+  - [Ava, 2026-03-04, "08:10", "19:20"]
+  - [Ben, 2026-03-04, "14:00", "22:30"]
+  - [Chen, 2026-03-04, "10:00", "16:40"]
+  - [Ava, 2026-03-05, "08:05", "17:05"]
+
+kartu:
+  - jenis: teks
+    judul: Clocking in and out
+    isi: |
+      The sheet is a week of attendance: who worked, on which day, and when they clocked in and out. Ben works nights, so some of his shifts end the next morning.
+
+      Payroll wants three things: how long each shift was, the hours as a number (9.25, not 9:15), and the overtime above 8 hours. All of it is arithmetic once you know how Excel stores a time.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "C2 shows 08:00. What number is actually in the cell?"
+    pilihan:
+      - teks: "0.3333…"
+        benar: true
+        alasan: "Right. A day is 1, so 8 hours is 8/24 of a day."
+      - teks: "8"
+        alasan: "8 would be 8 whole days. Times are fractions of one day."
+      - teks: "800"
+        alasan: "Excel doesn't store the digits you see; it stores a share of a day."
+
+  - jenis: teks
+    judul: A time is part of a day
+    isi: |
+      A day is **1**, so 12:00 is 0.5, 06:00 is 0.25, and 08:00 is 0.3333. A date with a time is a date number plus that fraction.
+
+      | Function | Gives |
+      | --- | --- |
+      | `TIME(8,30,0)` | 08:30 as a time |
+      | `HOUR(C2)` | the hour, 0–23 |
+      | `MINUTE(C2)` | the minute, 0–59 |
+
+      Multiplying by 1 drops the time format, so you can see the fractions.
+    lembar:
+      rumus: '=HSTACK(HOUR(C2:C11),MINUTE(C2:C11))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Hour and minute", rumus: '=HSTACK(HOUR(C2:C11),MINUTE(C2:C11))'}
+        - {label: "The fractions", rumus: '=C2:C11*1'}
+        - {label: "TIME", rumus: '=TIME(8,30,0)'}
+
+  - jenis: langkah
+    judul: How long was the shift?
+    langkah:
+      - teks: "Ava clocked in at 08:00 and out at 17:15."
+        sorot: C2:D2
+      - teks: "Out minus In is 0.385 of a day, shown as **09:15**."
+        rumus: '=D2-C2'
+      - teks: "Times 24 turns it into hours: **9.25**. Payroll can multiply that by an hourly rate."
+        rumus: '=(D2-C2)*24'
+      - teks: "Ben's shift runs from 22:00 to 06:30 the next morning. Out minus In is **negative**: Excel shows ##### because a time can't be negative."
+        rumus: '=D3-C3'
+
+  - jenis: teks
+    judul: "Past midnight: MOD(…, 1)"
+    isi: |
+      ```
+      =MOD(Out - In, 1)
+      ```
+
+      MOD returns the remainder after dividing by 1, so it keeps only the part of a day, and always a positive one. For Ben, −0.6458 becomes 0.3542: **08:30**. For day shifts nothing changes.
+
+      `MOD(D2:D11-C2:C11,1)*24` gives the hours for every shift, night or day.
+    lembar:
+      rumus: '=MOD(D2:D11-C2:C11,1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Shift length", rumus: '=MOD(D2:D11-C2:C11,1)'}
+        - {label: "Hours", rumus: '=MOD(D2:D11-C2:C11,1)*24'}
+        - {label: "Without MOD", rumus: '=(D2:D11-C2:C11)*24'}
+
+  - jenis: pilihan
+    judul: Another way past midnight
+    tanya: "Which formula **also** gives the right shift length for every row, night shifts included?"
+    pilihan:
+      - teks: '`=D2:D11-C2:C11+(D2:D11<C2:C11)`'
+        benar: true
+        alasan: "Right. When Out is smaller than In, the comparison is TRUE, which counts as 1: one extra day."
+      - teks: '`=ABS(D2:D11-C2:C11)`'
+        alasan: "For Ben's 22:00–06:30 that gives 15:30, the time between the two clocks, not the shift."
+      - teks: '`=D2:D11-C2:C11+24`'
+        alasan: "24 is 24 days. One day is 1."
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in F2 that shows how many **minutes** each shift lasted, night shifts included."
+    jawaban: '=MOD(D2:D11-C2:C11,1)*24*60'
+    wajib_fungsi: [MOD]
+    petunjuk:
+      - "A day has 24 × 60 = 1,440 minutes."
+      - '`=MOD(D2:D11-C2:C11,1)*24*60`'
+    penjelasan: "555 minutes for Ava's first shift, 510 for Ben's night shift."
+
+  - jenis: teks
+    judul: Round to 15 minutes
+    isi: |
+      Many payrolls count in quarter hours. `TIME(0,15,0)` is 15 minutes as a time:
+
+      - `MROUND(time, TIME(0,15,0))` rounds to the **nearest** 15 minutes;
+      - `FLOOR(time, TIME(0,15,0))` rounds **down**.
+
+      Ava clocked out at 19:20 on 4 March: MROUND gives 19:15, and so does FLOOR. At 17:05, MROUND gives 17:00.
+    lembar:
+      rumus: '=MROUND(D2:D11,TIME(0,15,0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Nearest 15 min", rumus: '=MROUND(D2:D11,TIME(0,15,0))'}
+        - {label: "Down to 15 min", rumus: '=FLOOR(C2:C11,TIME(0,15,0))'}
+
+  - jenis: ketik
+    judul: Only full quarter hours
+    tanya: "The company pays only full quarter hours after clock-in. Write a formula in F2 that rounds every **Out** time **down** to 15 minutes."
+    jawaban: '=FLOOR(D2:D11,TIME(0,15,0))'
+    wajib_fungsi: [FLOOR]
+    petunjuk:
+      - "FLOOR rounds down to a multiple; the multiple is TIME(0,15,0)."
+      - '`=FLOOR(D2:D11,TIME(0,15,0))`'
+    penjelasan: "16:40 becomes 16:30 and 17:05 becomes 17:00; times already on a quarter stay."
+
+  - jenis: teks
+    judul: Overtime row by row
+    isi: |
+      Overtime is the hours above 8, or 0 for a shorter shift. IF decides per row:
+
+      ```
+      =LET(h, MOD(D2:D11-C2:C11,1)*24,
+           IF(h>8, h-8, 0))
+      ```
+
+      LET names the hours `h` once, so the long MOD part isn't written twice.
+    lembar:
+      rumus: '=LET(h,MOD(D2:D11-C2:C11,1)*24,IF(h>8,h-8,0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Overtime", rumus: '=LET(h,MOD(D2:D11-C2:C11,1)*24,IF(h>8,h-8,0))'}
+        - {label: "Shifts with overtime", rumus: '=FILTER(A2:B11,MOD(D2:D11-C2:C11,1)*24>8)'}
+
+  - jenis: pilihan
+    judul: MAX or IF?
+    tanya: "Why doesn't `=MAX(0,MOD(D2:D11-C2:C11,1)*24-8)` give the overtime of every shift?"
+    pilihan:
+      - teks: "MAX looks at the whole range and returns one number"
+        benar: true
+        alasan: "Right. It gives 3.17, the largest overtime of all. IF works row by row and spills one result per shift."
+      - teks: "MAX can't take negative numbers"
+        alasan: "It can. The problem is that it summarizes the range into one value."
+      - teks: "It works fine"
+        alasan: "It returns a single cell, not ten."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula should round each In time to the nearest 15 minutes, but every result is 00:00. Fix it, then press **Check**."
+    awal: '=MROUND(C2:C11,15)'
+    jawaban: '=MROUND(C2:C11,TIME(0,15,0))'
+    wajib_fungsi: [MROUND, TIME]
+    petunjuk:
+      - "15 means 15 days. Write 15 minutes as a time."
+      - '`=MROUND(C2:C11,TIME(0,15,0))`'
+    penjelasan: "08:10 becomes 08:15 and 08:05 becomes 08:00."
+
+  - jenis: teks
+    judul: Hours per person
+    isi: |
+      GROUPBY summarizes the hours per name in one formula. Its values can be a calculation:
+
+      ```
+      =GROUPBY(A2:A11, MOD(D2:D11-C2:C11,1)*24, AVERAGE)
+      ```
+
+      Sum hours as decimal numbers (×24). A sum of times can pass 24 hours, and a plain time format then starts again from 00:00.
+    lembar:
+      rumus: '=GROUPBY(A2:A11,MOD(D2:D11-C2:C11,1)*24,AVERAGE)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Average hours", rumus: '=GROUPBY(A2:A11,MOD(D2:D11-C2:C11,1)*24,AVERAGE)'}
+        - {label: "Number of shifts", rumus: '=GROUPBY(A2:A11,A2:A11,COUNTA)'}
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows only the **whole hours** of each shift (9 for 9:15), night shifts included. Some pieces are decoys."
+    potongan: ['=HOUR(', 'MOD(D2:D11-C2:C11,1))', '=MINUTE(', '*24', 'TIME(', 'D2:D11-C2:C11)']
+    jawaban: '=HOUR(MOD(D2:D11-C2:C11,1))'
+    penjelasan: "HOUR takes a time and returns its hour: 9 for Ava, 8 for Ben's first night shift."
+
+  - jenis: teks
+    judul: "Free lab: times"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - `NOW()` is today's date and the current time; like TODAY, it changes all the time.
+      - A date plus a time is one moment: B2+C2.
+    lembar:
+      rumus: '=FILTER(A2:B11,D2:D11<C2:C11)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Night shifts", rumus: '=FILTER(A2:B11,D2:D11<C2:C11)'}
+        - {label: "Clock-in moment", rumus: '=B2:B11+C2:C11'}
+        - {label: "12-hour clock", rumus: '=TEXT(C2:C11,"h:mm AM/PM")'}
+        - {label: "Right now", rumus: '=NOW()'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - A time is a fraction of a day: 12:00 = 0.5. `TIME`, `HOUR`, `MINUTE` build and take apart times.
+      - Duration = Out − In; ×24 gives hours, ×1440 minutes.
+      - Past midnight: `MOD(Out − In, 1)`.
+      - Round with `MROUND` or `FLOOR` and `TIME(0,15,0)`, never a bare 15.
+      - Per-row decisions like overtime need `IF` (MAX summarizes the whole range). LET avoids repeating the hours.
+      - Sum hours as decimal numbers, e.g. with GROUPBY.
+
+      Next: prove it in real Excel with a 4-task project.

@@ -1,0 +1,79 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_jam.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: tanggal-waktu-04-jam
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["09:15"]
+      - ["08:30"]
+      - ["09:30"]
+      - ["08:15"]
+      - ["09:30"]
+      - ["09:00"]
+      - ["11:10"]
+      - ["08:30"]
+      - ["06:40"]
+      - ["09:00"]
+    format: {"1": "jam"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MOD"]   # dicek di teks rumus
+    pesan:
+      lulus: "MOD(…, 1) keeps only the part of a day, so midnight is no problem."
+      petunjuk: "Out minus In gives a negative number for night shifts. MOD(…, 1) wraps it into one day: MOD(Data!D2:D11-Data!C2:C11, 1)"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [9.25]
+      - [8.5]
+      - [9.5]
+      - [8.25]
+      - [9.5]
+      - [9.0]
+      - [11.166666666666666]
+      - [8.5]
+      - [6.666666666666667]
+      - [9.0]
+    format: {"1": "desimal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MOD"]   # dicek di teks rumus
+    pesan:
+      lulus: "Times are fractions of a day; ×24 turns them into hours."
+      petunjuk: "A day has 24 hours, so multiply the time by 24: MOD(Data!D2:D11-Data!C2:C11, 1)*24"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [1.25]
+      - [0.5]
+      - [1.5]
+      - [0.25]
+      - [1.5]
+      - [1.0]
+      - [3.166666666666666]
+      - [0.5]
+      - [0]
+      - [1.0]
+    format: {"1": "desimal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["MOD", "IF"]   # dicek di teks rumus
+    pesan:
+      lulus: "IF works row by row, so every shift gets its own overtime."
+      petunjuk: "Name the hours with LET, then IF: LET(h, MOD(Data!D2:D11-Data!C2:C11, 1)*24, IF(h>8, h-8, 0))"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Ava", 37.666666666666664]
+      - ["Ben", 26.5]
+      - ["Chen", 25.166666666666668]
+      - ["Total", 89.33333333333333]
+    format: {"2": "desimal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["GROUPBY", "MOD"]   # dicek di teks rumus
+    pesan:
+      lulus: "GROUPBY sums the hours per person in one formula."
+      petunjuk: "GROUPBY(Data!A2:A11, MOD(Data!D2:D11-Data!C2:C11, 1)*24, SUM)"

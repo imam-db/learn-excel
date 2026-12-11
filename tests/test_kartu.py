@@ -151,6 +151,12 @@ RUMUS_ID = {
         "Soal3": "=NETWORKDAYS.INTL(B2:B9;D2:D9;11;E2:E6)",
         "Soal4": "=FILTER(A2:A9;WEEKDAY(B2:B9;2)>5)",
     },
+    "modul-tanggal-waktu/04-jam": {
+        "Soal1": "=MOD(D2:D11-C2:C11;1)",
+        "Soal2": "=MOD(D2:D11-C2:C11;1)*24",
+        "Soal3": "=LET(h;MOD(D2:D11-C2:C11;1)*24;IF(h>8;h-8;0))",
+        "Soal4": "=GROUPBY(A2:A11;MOD(D2:D11-C2:C11;1)*24;SUM)",
+    },
 }
 
 RUMUS_EN = {
@@ -280,6 +286,12 @@ RUMUS_EN = {
         "Task3": '=NETWORKDAYS.INTL(B2:B9,D2:D9,"0000001",E2:E6)',
         "Task4": "=FILTER(A2:A9,WEEKDAY(B2:B9,2)>5)",
     },
+    "modul-tanggal-waktu/04-jam": {
+        "Task1": "=MOD(D2:D11-C2:C11,1)",
+        "Task2": "=MOD(D2:D11-C2:C11,1)*24",
+        "Task3": "=LET(h,MOD(D2:D11-C2:C11,1)*24,IF(h>8,h-8,0))",
+        "Task4": "=GROUPBY(A2:A11,MOD(D2:D11-C2:C11,1)*24,SUM)",
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
@@ -309,7 +321,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow", "modul-rumus-lanjutan/04-regex", "modul-tanggal-waktu/01-dasar", "modul-tanggal-waktu/02-eomonth", "modul-tanggal-waktu/03-workday"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow", "modul-rumus-lanjutan/04-regex", "modul-tanggal-waktu/01-dasar", "modul-tanggal-waktu/02-eomonth", "modul-tanggal-waktu/03-workday", "modul-tanggal-waktu/04-jam"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)

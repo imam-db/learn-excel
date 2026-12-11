@@ -750,3 +750,94 @@ fungsi:
         hasil: The rows whose date in B is a Saturday or Sunday.
     pelajaran: tanggal-waktu/workday
     terkait: [TEXT, WORKDAY]
+
+  - nama: TIME
+    kategori: Dates & times
+    ringkas: A time built from hour, minute, and second, as a fraction of a day.
+    sintaks: "=TIME(hour, minute, second)"
+    argumen:
+      - [hour, "0-23; larger numbers wrap around the day."]
+      - [minute, The minutes.]
+      - [second, The seconds.]
+    contoh:
+      - rumus: "=MROUND(C2:C11, TIME(0,15,0))"
+        hasil: Every time in C rounded to the nearest 15 minutes.
+    catatan: "A day is 1, so 12:00 is 0.5. A bare 15 means 15 days, not 15 minutes."
+    pelajaran: tanggal-waktu/time
+    terkait: [HOUR, MINUTE, MOD]
+
+  - nama: HOUR
+    kategori: Dates & times
+    ringkas: The hour of a time, 0 to 23.
+    sintaks: "=HOUR(serial_number)"
+    argumen:
+      - [serial_number, A time or a date with a time.]
+    contoh:
+      - rumus: "=HOUR(MOD(D2:D11-C2:C11,1))"
+        hasil: The whole hours of each shift, night shifts included.
+    pelajaran: tanggal-waktu/time
+    terkait: [MINUTE, TIME]
+
+  - nama: MINUTE
+    kategori: Dates & times
+    ringkas: The minute of a time, 0 to 59.
+    sintaks: "=MINUTE(serial_number)"
+    argumen:
+      - [serial_number, A time or a date with a time.]
+    contoh:
+      - rumus: "=MINUTE(C2)"
+        hasil: 15 for 09:15.
+    pelajaran: tanggal-waktu/time
+    terkait: [HOUR, TIME]
+
+  - nama: NOW
+    kategori: Dates & times
+    ringkas: Today's date and the current time.
+    sintaks: "=NOW()"
+    argumen: []
+    contoh:
+      - rumus: "=NOW()-TODAY()"
+        hasil: The current time without the date.
+    catatan: Recalculates whenever the sheet changes, like TODAY.
+    pelajaran: tanggal-waktu/time
+    terkait: [TODAY, TIME]
+
+  - nama: MOD
+    kategori: Math
+    ringkas: The remainder after a division.
+    sintaks: "=MOD(number, divisor)"
+    argumen:
+      - [number, The number to divide.]
+      - [divisor, The number to divide by.]
+    contoh:
+      - rumus: "=MOD(D2:D11-C2:C11, 1)"
+        hasil: "Shift lengths, even past midnight: MOD(…, 1) keeps only the part of a day."
+    catatan: The result has the sign of the divisor, so MOD(-0.25, 1) is 0.75.
+    pelajaran: tanggal-waktu/time
+    terkait: [TIME, MROUND]
+
+  - nama: MROUND
+    kategori: Math
+    ringkas: A number rounded to the nearest multiple.
+    sintaks: "=MROUND(number, multiple)"
+    argumen:
+      - [number, The value to round.]
+      - [multiple, "The multiple, e.g. TIME(0,15,0) for quarter hours."]
+    contoh:
+      - rumus: "=MROUND(D2:D11, TIME(0,15,0))"
+        hasil: Clock-out times rounded to the nearest 15 minutes.
+    pelajaran: tanggal-waktu/time
+    terkait: [FLOOR, TIME]
+
+  - nama: FLOOR
+    kategori: Math
+    ringkas: A number rounded down to a multiple.
+    sintaks: "=FLOOR(number, significance)"
+    argumen:
+      - [number, The value to round down.]
+      - [significance, "The multiple, e.g. TIME(0,15,0)."]
+    contoh:
+      - rumus: "=FLOOR(D2:D11, TIME(0,15,0))"
+        hasil: Clock-out times rounded down to a full quarter hour.
+    pelajaran: tanggal-waktu/time
+    terkait: [MROUND, TIME]

@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-11 | — | Pelajaran Jam dan durasi (16 kartu + proyek 4 soal, en dan id), pelajaran terakhir Tanggal & waktu; format jawaban `desimal`; referensi TIME, HOUR, MINUTE, NOW, MOD, MROUND, FLOOR | [pelajaran-jam](docs/specs/pelajaran-jam.md) |
 | 2026-12-11 | — | Pelajaran WORKDAY, NETWORKDAYS & WEEKDAY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Tanggal & waktu; referensi WORKDAY, NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY | [pelajaran-workday](docs/specs/pelajaran-workday.md) |
 | 2026-12-11 | — | Pelajaran EDATE, EOMONTH & deret tanggal (17 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Tanggal & waktu; referensi EDATE dan EOMONTH | [pelajaran-eomonth](docs/specs/pelajaran-eomonth.md) |
 | 2026-12-11 | — | Pelajaran Tanggal adalah angka (16 kartu + proyek 4 soal, en dan id), pelajaran pertama modul baru Tanggal & waktu; referensi DATE, YEAR, MONTH, DAY, TODAY, DATEVALUE | [pelajaran-tanggal-dasar](docs/specs/pelajaran-tanggal-dasar.md), [modul-tanggal](docs/specs/modul-tanggal.md) |
@@ -60,6 +61,18 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-11 — Pelajaran Jam dan durasi
+
+### Ditambah
+
+- Pelajaran ke-4 (terakhir) modul Tanggal & waktu, **Jam dan durasi** (`content/modul-tanggal-waktu/04-jam/`): 16 kartu (jam sebagai pecahan hari, TIME/HOUR/MINUTE, durasi ×24, shift malam dengan `MOD(…;1)`, pembulatan 15 menit dengan MROUND/FLOOR, lembur per baris dengan IF dan LET, GROUPBY) dan proyek 4 soal (lama shift, jam desimal, lembur di atas 8 jam, total jam per orang), en dan id. Skrip: `scripts/buat_soal_jam.py`.
+- Referensi TIME, HOUR, MINUTE, NOW, serta MOD, MROUND, FLOOR (kategori baru Math/Matematika).
+- Pelajaran masuk daftar uji Excel 365 (`docs/uji-excel.md`).
+
+### Diubah
+
+- Format sel jawaban baru `desimal` (`0.00`) di `grader/tanggal.py`, supaya Excel tidak menampilkan hasil `(keluar-masuk)*24` sebagai jam. Penilai tidak menganggapnya kolom tanggal (pesan "tanggal berupa teks" hanya untuk kolom tanggal/jam).
 
 ## 2026-12-11 — Pelajaran WORKDAY, NETWORKDAYS & WEEKDAY
 

@@ -1,0 +1,229 @@
+judul: "Jam dan durasi: jam kerja, shift malam, dan lembur"
+modul_label: "Modul 5 · Tanggal & waktu · Pelajaran 4 dari 4"
+ringkas: "Belajar menghitung dengan jam lewat kartu interaktif: lama shift, jam dalam angka desimal, shift malam yang melewati tengah malam dengan MOD, pembulatan ke 15 menit, lembur dengan IF dan LET, serta jam per orang dengan GROUPBY. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+format: {B: tanggal, C: jam, D: jam}
+data:
+  - [Nama, Tanggal, Masuk, Keluar]
+  - [Ayu, 2026-03-02, "08:00", "17:15"]
+  - [Bima, 2026-03-02, "22:00", "06:30"]
+  - [Citra, 2026-03-02, "09:15", "18:45"]
+  - [Ayu, 2026-03-03, "07:45", "16:00"]
+  - [Bima, 2026-03-03, "21:30", "07:00"]
+  - [Citra, 2026-03-03, "08:30", "17:30"]
+  - [Ayu, 2026-03-04, "08:10", "19:20"]
+  - [Bima, 2026-03-04, "14:00", "22:30"]
+  - [Citra, 2026-03-04, "10:00", "16:40"]
+  - [Ayu, 2026-03-05, "08:05", "17:05"]
+
+kartu:
+  - jenis: teks
+    judul: Absen masuk dan keluar
+    isi: |
+      Lembar ini berisi absensi seminggu: siapa yang bekerja, hari apa, dan jam berapa masuk serta keluar. Bima masuk shift malam, jadi sebagian shiftnya berakhir keesokan paginya.
+
+      Bagian penggajian butuh tiga hal: lama setiap shift, jam kerja dalam angka (9,25, bukan 9:15), dan lembur di atas 8 jam. Semuanya cukup aritmetika begitu kamu tahu cara Excel menyimpan jam.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "C2 menampilkan 08:00. Angka apa sebenarnya yang ada di sel itu?"
+    pilihan:
+      - teks: "0,3333…"
+        benar: true
+        alasan: "Benar. Satu hari bernilai 1, jadi 8 jam adalah 8/24 hari."
+      - teks: "8"
+        alasan: "8 berarti 8 hari penuh. Jam adalah pecahan dari satu hari."
+      - teks: "800"
+        alasan: "Excel tidak menyimpan digit yang kamu lihat; yang disimpan adalah bagian dari satu hari."
+
+  - jenis: teks
+    judul: Jam adalah bagian dari hari
+    isi: |
+      Satu hari bernilai **1**, jadi 12:00 adalah 0,5, 06:00 adalah 0,25, dan 08:00 adalah 0,3333. Tanggal dengan jam adalah nomor tanggal ditambah pecahan itu.
+
+      | Fungsi | Hasil |
+      | --- | --- |
+      | `TIME(8;30;0)` | 08:30 sebagai jam |
+      | `HOUR(C2)` | jamnya, 0–23 |
+      | `MINUTE(C2)` | menitnya, 0–59 |
+
+      Mengalikan dengan 1 membuang format jam, jadi pecahannya terlihat.
+    lembar:
+      rumus: '=HSTACK(HOUR(C2:C11);MINUTE(C2:C11))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Jam dan menit", rumus: '=HSTACK(HOUR(C2:C11);MINUTE(C2:C11))'}
+        - {label: "Pecahannya", rumus: '=C2:C11*1'}
+        - {label: "TIME", rumus: '=TIME(8;30;0)'}
+
+  - jenis: langkah
+    judul: Berapa lama shiftnya?
+    langkah:
+      - teks: "Ayu masuk pukul 08:00 dan keluar pukul 17:15."
+        sorot: C2:D2
+      - teks: "Keluar dikurangi masuk adalah 0,385 hari, tampil sebagai **09:15**."
+        rumus: '=D2-C2'
+      - teks: "Dikali 24 menjadi jam: **9,25**. Penggajian bisa mengalikannya dengan upah per jam."
+        rumus: '=(D2-C2)*24'
+      - teks: "Shift Bima berjalan dari 22:00 sampai 06:30 keesokan paginya. Keluar dikurangi masuk bernilai **negatif**: Excel menampilkan ##### karena jam tidak bisa negatif."
+        rumus: '=D3-C3'
+
+  - jenis: teks
+    judul: "Melewati tengah malam: MOD(…; 1)"
+    isi: |
+      ```
+      =MOD(Keluar - Masuk; 1)
+      ```
+
+      MOD memberi sisa pembagian dengan 1, jadi hanya bagian harinya yang tersisa, dan selalu positif. Untuk Bima, −0,6458 menjadi 0,3542: **08:30**. Untuk shift siang tidak ada yang berubah.
+
+      `MOD(D2:D11-C2:C11;1)*24` memberi jam kerja setiap shift, malam maupun siang.
+    lembar:
+      rumus: '=MOD(D2:D11-C2:C11;1)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Lama shift", rumus: '=MOD(D2:D11-C2:C11;1)'}
+        - {label: "Jam kerja", rumus: '=MOD(D2:D11-C2:C11;1)*24'}
+        - {label: "Tanpa MOD", rumus: '=(D2:D11-C2:C11)*24'}
+
+  - jenis: pilihan
+    judul: Cara lain melewati tengah malam
+    tanya: "Rumus mana yang **juga** memberi lama shift yang benar untuk setiap baris, termasuk shift malam?"
+    pilihan:
+      - teks: '`=D2:D11-C2:C11+(D2:D11<C2:C11)`'
+        benar: true
+        alasan: "Benar. Bila jam keluar lebih kecil dari jam masuk, perbandingannya TRUE, yang dihitung 1: tambahan satu hari."
+      - teks: '`=ABS(D2:D11-C2:C11)`'
+        alasan: "Untuk 22:00–06:30 milik Bima hasilnya 15:30, jarak antara dua jam itu, bukan lama shiftnya."
+      - teks: '`=D2:D11-C2:C11+24`'
+        alasan: "24 berarti 24 hari. Satu hari adalah 1."
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di F2 yang menampilkan berapa **menit** setiap shift berlangsung, termasuk shift malam."
+    jawaban: '=MOD(D2:D11-C2:C11;1)*24*60'
+    wajib_fungsi: [MOD]
+    petunjuk:
+      - "Sehari ada 24 × 60 = 1.440 menit."
+      - '`=MOD(D2:D11-C2:C11;1)*24*60`'
+    penjelasan: "555 menit untuk shift pertama Ayu, 510 untuk shift malam Bima."
+
+  - jenis: teks
+    judul: Bulatkan ke 15 menit
+    isi: |
+      Banyak penggajian menghitung per seperempat jam. `TIME(0;15;0)` adalah 15 menit sebagai jam:
+
+      - `MROUND(jam; TIME(0;15;0))` membulatkan ke 15 menit **terdekat**;
+      - `FLOOR(jam; TIME(0;15;0))` membulatkan **ke bawah**.
+
+      Ayu keluar pukul 19:20 pada 4 Maret: MROUND memberi 19:15, FLOOR juga. Untuk 17:05, MROUND memberi 17:00.
+    lembar:
+      rumus: '=MROUND(D2:D11;TIME(0;15;0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "15 menit terdekat", rumus: '=MROUND(D2:D11;TIME(0;15;0))'}
+        - {label: "Ke bawah 15 menit", rumus: '=FLOOR(C2:C11;TIME(0;15;0))'}
+
+  - jenis: ketik
+    judul: Hanya seperempat jam penuh
+    tanya: "Perusahaan hanya membayar seperempat jam penuh. Tulis rumus di F2 yang membulatkan setiap jam **Keluar** **ke bawah** ke 15 menit."
+    jawaban: '=FLOOR(D2:D11;TIME(0;15;0))'
+    wajib_fungsi: [FLOOR]
+    petunjuk:
+      - "FLOOR membulatkan ke bawah ke kelipatan; kelipatannya TIME(0;15;0)."
+      - '`=FLOOR(D2:D11;TIME(0;15;0))`'
+    penjelasan: "16:40 menjadi 16:30 dan 17:05 menjadi 17:00; jam yang sudah pas seperempat tetap."
+
+  - jenis: teks
+    judul: Lembur per baris
+    isi: |
+      Lembur adalah jam di atas 8, atau 0 untuk shift yang lebih pendek. IF memutuskan per baris:
+
+      ```
+      =LET(h; MOD(D2:D11-C2:C11;1)*24;
+           IF(h>8; h-8; 0))
+      ```
+
+      LET menamai jam kerjanya `h` sekali, jadi bagian MOD yang panjang tidak ditulis dua kali.
+    lembar:
+      rumus: '=LET(h;MOD(D2:D11-C2:C11;1)*24;IF(h>8;h-8;0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Lembur", rumus: '=LET(h;MOD(D2:D11-C2:C11;1)*24;IF(h>8;h-8;0))'}
+        - {label: "Shift dengan lembur", rumus: '=FILTER(A2:B11;MOD(D2:D11-C2:C11;1)*24>8)'}
+
+  - jenis: pilihan
+    judul: MAX atau IF?
+    tanya: "Kenapa `=MAX(0;MOD(D2:D11-C2:C11;1)*24-8)` tidak memberi lembur setiap shift?"
+    pilihan:
+      - teks: "MAX melihat seluruh rentang dan mengembalikan satu angka"
+        benar: true
+        alasan: "Benar. Hasilnya 3,17, lembur terbesar dari semuanya. IF bekerja per baris dan menumpahkan satu hasil per shift."
+      - teks: "MAX tidak bisa menerima angka negatif"
+        alasan: "Bisa. Masalahnya, MAX merangkum rentang menjadi satu nilai."
+      - teks: "Rumus itu sudah benar"
+        alasan: "Hasilnya satu sel, bukan sepuluh."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus ini seharusnya membulatkan setiap jam Masuk ke 15 menit terdekat, tetapi semua hasilnya 00:00. Perbaiki, lalu tekan **Periksa**."
+    awal: '=MROUND(C2:C11;15)'
+    jawaban: '=MROUND(C2:C11;TIME(0;15;0))'
+    wajib_fungsi: [MROUND, TIME]
+    petunjuk:
+      - "15 berarti 15 hari. Tulis 15 menit sebagai jam."
+      - '`=MROUND(C2:C11;TIME(0;15;0))`'
+    penjelasan: "08:10 menjadi 08:15 dan 08:05 menjadi 08:00."
+
+  - jenis: teks
+    judul: Jam per orang
+    isi: |
+      GROUPBY merangkum jam kerja per nama dalam satu rumus. Nilainya boleh berupa perhitungan:
+
+      ```
+      =GROUPBY(A2:A11; MOD(D2:D11-C2:C11;1)*24; AVERAGE)
+      ```
+
+      Jumlahkan jam dalam angka desimal (×24). Jumlah jam bisa melewati 24 jam, dan format jam biasa lalu mulai lagi dari 00:00.
+    lembar:
+      rumus: '=GROUPBY(A2:A11;MOD(D2:D11-C2:C11;1)*24;AVERAGE)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Rata-rata jam", rumus: '=GROUPBY(A2:A11;MOD(D2:D11-C2:C11;1)*24;AVERAGE)'}
+        - {label: "Jumlah shift", rumus: '=GROUPBY(A2:A11;A2:A11;COUNTA)'}
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang hanya menampilkan **jam penuh** setiap shift (9 untuk 9:15), termasuk shift malam. Sebagian potongan adalah pengecoh."
+    potongan: ['=HOUR(', 'MOD(D2:D11-C2:C11;1))', '=MINUTE(', '*24', 'TIME(', 'D2:D11-C2:C11)']
+    jawaban: '=HOUR(MOD(D2:D11-C2:C11;1))'
+    penjelasan: "HOUR menerima jam dan mengembalikan jamnya: 9 untuk Ayu, 8 untuk shift malam pertama Bima."
+
+  - jenis: teks
+    judul: "Lab bebas: jam"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - `NOW()` adalah tanggal hari ini beserta jam sekarang; seperti TODAY, nilainya terus berubah.
+      - Tanggal ditambah jam adalah satu saat: B2+C2.
+    lembar:
+      rumus: '=FILTER(A2:B11;D2:D11<C2:C11)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Shift malam", rumus: '=FILTER(A2:B11;D2:D11<C2:C11)'}
+        - {label: "Saat masuk", rumus: '=B2:B11+C2:C11'}
+        - {label: "Format 12 jam", rumus: '=TEXT(C2:C11;"h:mm AM/PM")'}
+        - {label: "Sekarang", rumus: '=NOW()'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - Jam adalah pecahan hari: 12:00 = 0,5. `TIME`, `HOUR`, `MINUTE` membentuk dan mengurai jam.
+      - Durasi = Keluar − Masuk; ×24 memberi jam, ×1440 menit.
+      - Melewati tengah malam: `MOD(Keluar − Masuk; 1)`.
+      - Bulatkan dengan `MROUND` atau `FLOOR` dan `TIME(0;15;0)`, jangan angka 15 saja.
+      - Keputusan per baris seperti lembur butuh `IF` (MAX merangkum seluruh rentang). LET mencegah pengulangan.
+      - Jumlahkan jam dalam angka desimal, mis. dengan GROUPBY.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

@@ -301,7 +301,8 @@ def periksa_soal(wb_f, wb_v, soal: dict, data: bytes | None = None) -> HasilSoal
             return gagal("spasi_beda", _("Almost right, but some text has extra spaces at the start or end (invisible, but they count). Clean them up with TRIM."))
         if urutan_penting and _area_sama(aktual, diharap, tol, False, spasi):
             return gagal("urutan_salah", _("The values are right, but the order isn't what the task asks for."))
-        if any(isinstance(baris[j], str) and baris[j].strip() for baris in aktual for j in format_kolom if j < len(baris)):
+        if any(isinstance(baris[j], str) and baris[j].strip() for baris in aktual
+               for j, f in format_kolom.items() if f in ("tanggal", "jam", "tanggal_jam") and j < len(baris)):
             return gagal("tanggal_teks", _("Some dates or times in your result are text, not real dates. Excel can't calculate with text dates: build them with DATE or TIME, or turn text into dates with DATEVALUE."))
         return gagal("isi_beda", _("The number of rows and columns is right, but the values don't match yet. Check the values you compare."))
 

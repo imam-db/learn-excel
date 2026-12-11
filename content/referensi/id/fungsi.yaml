@@ -750,3 +750,94 @@ fungsi:
         hasil: Baris yang tanggalnya di B jatuh pada Sabtu atau Minggu.
     pelajaran: tanggal-waktu/workday
     terkait: [TEXT, WORKDAY]
+
+  - nama: TIME
+    kategori: Tanggal & waktu
+    ringkas: Jam yang dibentuk dari jam, menit, dan detik, sebagai pecahan hari.
+    sintaks: "=TIME(hour; minute; second)"
+    argumen:
+      - [hour, "0-23; angka lebih besar berputar ke hari berikutnya."]
+      - [minute, Menitnya.]
+      - [second, Detiknya.]
+    contoh:
+      - rumus: "=MROUND(C2:C11; TIME(0;15;0))"
+        hasil: Setiap jam di C dibulatkan ke 15 menit terdekat.
+    catatan: "Satu hari bernilai 1, jadi 12:00 adalah 0,5. Angka 15 saja berarti 15 hari, bukan 15 menit."
+    pelajaran: tanggal-waktu/time
+    terkait: [HOUR, MINUTE, MOD]
+
+  - nama: HOUR
+    kategori: Tanggal & waktu
+    ringkas: Jam dari suatu waktu, 0 sampai 23.
+    sintaks: "=HOUR(serial_number)"
+    argumen:
+      - [serial_number, Jam atau tanggal beserta jam.]
+    contoh:
+      - rumus: "=HOUR(MOD(D2:D11-C2:C11;1))"
+        hasil: Jam penuh setiap shift, termasuk shift malam.
+    pelajaran: tanggal-waktu/time
+    terkait: [MINUTE, TIME]
+
+  - nama: MINUTE
+    kategori: Tanggal & waktu
+    ringkas: Menit dari suatu waktu, 0 sampai 59.
+    sintaks: "=MINUTE(serial_number)"
+    argumen:
+      - [serial_number, Jam atau tanggal beserta jam.]
+    contoh:
+      - rumus: "=MINUTE(C2)"
+        hasil: 15 untuk 09:15.
+    pelajaran: tanggal-waktu/time
+    terkait: [HOUR, TIME]
+
+  - nama: NOW
+    kategori: Tanggal & waktu
+    ringkas: Tanggal hari ini beserta jam sekarang.
+    sintaks: "=NOW()"
+    argumen: []
+    contoh:
+      - rumus: "=NOW()-TODAY()"
+        hasil: Jam sekarang tanpa tanggalnya.
+    catatan: Dihitung ulang setiap kali lembar berubah, seperti TODAY.
+    pelajaran: tanggal-waktu/time
+    terkait: [TODAY, TIME]
+
+  - nama: MOD
+    kategori: Matematika
+    ringkas: Sisa hasil pembagian.
+    sintaks: "=MOD(number; divisor)"
+    argumen:
+      - [number, Angka yang dibagi.]
+      - [divisor, Angka pembagi.]
+    contoh:
+      - rumus: "=MOD(D2:D11-C2:C11; 1)"
+        hasil: "Lama shift, juga yang melewati tengah malam: MOD(…; 1) hanya menyisakan bagian hari."
+    catatan: Tanda hasilnya mengikuti pembagi, jadi MOD(-0,25; 1) adalah 0,75.
+    pelajaran: tanggal-waktu/time
+    terkait: [TIME, MROUND]
+
+  - nama: MROUND
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan ke kelipatan terdekat.
+    sintaks: "=MROUND(number; multiple)"
+    argumen:
+      - [number, Nilai yang dibulatkan.]
+      - [multiple, "Kelipatannya, mis. TIME(0;15;0) untuk seperempat jam."]
+    contoh:
+      - rumus: "=MROUND(D2:D11; TIME(0;15;0))"
+        hasil: Jam keluar dibulatkan ke 15 menit terdekat.
+    pelajaran: tanggal-waktu/time
+    terkait: [FLOOR, TIME]
+
+  - nama: FLOOR
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan ke bawah ke suatu kelipatan.
+    sintaks: "=FLOOR(number; significance)"
+    argumen:
+      - [number, Nilai yang dibulatkan ke bawah.]
+      - [significance, "Kelipatannya, mis. TIME(0;15;0)."]
+    contoh:
+      - rumus: "=FLOOR(D2:D11; TIME(0;15;0))"
+        hasil: Jam keluar dibulatkan ke bawah ke seperempat jam penuh.
+    pelajaran: tanggal-waktu/time
+    terkait: [MROUND, TIME]

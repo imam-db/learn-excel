@@ -33,6 +33,7 @@ UJI = [
     "modul-tanggal-waktu/01-dasar",
     "modul-tanggal-waktu/02-eomonth",
     "modul-tanggal-waktu/03-workday",
+    "modul-tanggal-waktu/04-jam",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -60,6 +61,11 @@ PERHATIKAN = {
         "Soal 1: L-03 (mulai 31/10/2025, 6 bulan) harus berakhir 29/04/2026, dan L-05 (31/01/2026, 2 bulan) 30/03/2026.",
         "Soal 3: hasil tumpah 12 baris, tampil sebagai tanggal (bukan angka 46054 dst.).",
         "Soal 4: coba juga versi LET; penilai harus meluluskannya (FILTER dan EDATE tetap ada di rumus).",
+    ],
+    "modul-tanggal-waktu/04-jam": [
+        "Lembar Data: kolom Masuk/Keluar tampil sebagai jam (hh:mm), bukan pecahan.",
+        "Soal 2-4: sel jawaban berformat 0.00; pastikan Excel tidak menampilkan hasil ×24 sebagai jam.",
+        "Soal 4: GROUPBY menumpahkan 3 nama + baris Total.",
     ],
     "modul-tanggal-waktu/03-workday": [
         "Lembar Data: kolom E (daftar libur) hanya terisi E2:E6; E7:E9 kosong.",

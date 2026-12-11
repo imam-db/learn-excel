@@ -14,9 +14,11 @@ FORMAT = ("tanggal", "jam", "tanggal_jam")
 # Format sel Excel per bahasa (kode format disimpan di file dalam bentuk bahasa Inggris; Excel menampilkannya
 # sesuai regional pengguna). Sama dengan tampilan lembar latihan di mesin-rumus.js.
 NUMBER_FORMAT = {
-    "id": {"tanggal": "dd/mm/yyyy", "jam": "hh:mm", "tanggal_jam": "dd/mm/yyyy hh:mm"},
-    "en": {"tanggal": "dd-mmm-yyyy", "jam": "hh:mm", "tanggal_jam": "dd-mmm-yyyy hh:mm"},
+    "id": {"tanggal": "dd/mm/yyyy", "jam": "hh:mm", "tanggal_jam": "dd/mm/yyyy hh:mm", "desimal": "0.00"},
+    "en": {"tanggal": "dd-mmm-yyyy", "jam": "hh:mm", "tanggal_jam": "dd-mmm-yyyy hh:mm", "desimal": "0.00"},
 }
+# "desimal" bukan tanggal/jam: hanya format sel jawaban (mis. jam kerja 9,25), supaya Excel tidak otomatis
+# menampilkan (keluar-masuk)*24 sebagai jam. Nilainya angka biasa di kunci.
 _ISO = re.compile(r"^\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?(?:[ T]?(\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*$")
 
 

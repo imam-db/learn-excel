@@ -1,6 +1,6 @@
 # Spesifikasi: modul Tanggal & waktu
 
-> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan pelajaran 1–3 selesai; pelajaran 4 belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
+> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan keempat pelajaran selesai; belum diuji di Excel 365). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
 
 ## Tujuan
 
@@ -82,6 +82,8 @@ Selesai; rincian dan proyek final di [pelajaran-workday.md](pelajaran-workday.md
   4. Nama hari masuk dalam bentuk nomor (WEEKDAY dengan `return_type` 2).
 
 ### 4. Jam dan durasi (`time`, folder `04-jam`)
+
+Selesai; rincian dan proyek final di [pelajaran-jam.md](pelajaran-jam.md). Soal 1 menjadi lama shift sebagai jam; jam desimal memakai format jawaban baru `desimal`.
 
 - Jam sebagai pecahan hari; TIME, HOUR, MINUTE.
 - Durasi kerja `(keluar-masuk)*24`.
