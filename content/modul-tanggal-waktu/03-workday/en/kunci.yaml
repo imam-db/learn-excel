@@ -1,0 +1,68 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_workday.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: tanggal-waktu-03-workday
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2026-02-18"]
+      - ["2026-02-18"]
+      - ["2026-02-23"]
+      - ["2026-03-10"]
+      - ["2026-03-24"]
+      - ["2026-03-24"]
+      - ["2026-04-08"]
+      - ["2026-04-08"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["WORKDAY"]   # dicek di teks rumus
+    pesan:
+      lulus: "WORKDAY skips weekends and every date in the holiday list."
+      petunjuk: "WORKDAY(Data!B2:B9, Data!C2:C9, Data!E2:E6)"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [4]
+      - [1]
+      - [6]
+      - [3]
+      - [8]
+      - [3]
+      - [6]
+      - [3]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["NETWORKDAYS"]   # dicek di teks rumus
+    pesan:
+      lulus: "NETWORKDAYS counts both the first and the last day."
+      petunjuk: "NETWORKDAYS(Data!B2:B9, Data!D2:D9, Data!E2:E6)"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [5]
+      - [2]
+      - [7]
+      - [4]
+      - [8]
+      - [3]
+      - [7]
+      - [4]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["NETWORKDAYS.INTL"]   # dicek di teks rumus
+    pesan:
+      lulus: "The .INTL versions let you choose which days are the weekend."
+      petunjuk: "In NETWORKDAYS.INTL, weekend code 11 means only Sunday is off: NETWORKDAYS.INTL(Data!B2:B9, Data!D2:D9, 11, Data!E2:E6)"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["T-02"]
+      - ["T-06"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER", "WEEKDAY"]   # dicek di teks rumus
+    pesan:
+      lulus: "WEEKDAY turns a date into a day number you can filter on."
+      petunjuk: "With return_type 2, WEEKDAY gives Monday = 1 … Sunday = 7, so the weekend is > 5: FILTER(Data!A2:A9, WEEKDAY(Data!B2:B9, 2)>5)"

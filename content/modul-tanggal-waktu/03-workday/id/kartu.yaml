@@ -1,0 +1,232 @@
+judul: "WORKDAY, NETWORKDAYS & WEEKDAY: tenggat dalam hari kerja"
+modul_label: "Modul 5 · Tanggal & waktu · Pelajaran 3 dari 4"
+ringkas: "Belajar menghitung hari kerja lewat kartu interaktif: tenggat dengan WORKDAY, jumlah hari kerja di antara dua tanggal dengan NETWORKDAYS, daftar libur nasional, akhir pekan lain dengan versi .INTL, dan nomor hari dengan WEEKDAY. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+format: {B: tanggal, D: tanggal, E: tanggal}
+data:
+  - [Tiket, Masuk, SLA (hari kerja), Selesai, Libur nasional]
+  - [T-01, 2026-02-12, 3, 2026-02-18, 2026-02-17]
+  - [T-02, 2026-02-14, 2, 2026-02-17, 2026-03-19]
+  - [T-03, 2026-02-16, 5, 2026-02-24, 2026-03-20]
+  - [T-04, 2026-03-05, 3, 2026-03-09, 2026-03-21]
+  - [T-05, 2026-03-17, 4, 2026-03-27, 2026-04-03]
+  - [T-06, 2026-03-21, 2, 2026-03-25, ~]
+  - [T-07, 2026-03-30, 5, 2026-04-08, ~]
+  - [T-08, 2026-04-01, 3, 2026-04-07, ~]
+
+kartu:
+  - jenis: teks
+    judul: Tenggat yang melompati akhir pekan
+    isi: |
+      Meja layanan mencatat setiap tiket: tanggal masuk, SLA (berapa **hari kerja** yang dimiliki tim untuk menyelesaikannya), dan tanggal selesai. Kolom E adalah daftar terpisah: libur nasional 2026 (Imlek, Nyepi, Idulfitri, Wafat Isa Almasih). Ini contoh; untuk tahun berjalan, ambil daftarnya dari SKB libur nasional dan cuti bersama.
+
+      "3 hari kerja" tidak bisa dihitung dengan `+3`: Sabtu, Minggu, dan hari libur tidak dihitung. Excel punya fungsi yang menghitung hari kerja untukmu.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "T-01 masuk pada Kamis 12/02/2026. Tanpa memperhitungkan hari libur, hari apa **3 hari kerja** kemudian?"
+    pilihan:
+      - teks: "Selasa 17/02/2026"
+        benar: true
+        alasan: "Benar. Jumat hari ke-1, akhir pekan dilewati, Senin ke-2, Selasa ke-3."
+      - teks: "Minggu 15/02/2026"
+        alasan: "Itu 3 hari kalender. Sabtu dan Minggu bukan hari kerja."
+      - teks: "Senin 16/02/2026"
+        alasan: "Hampir, tetapi hari masuknya sendiri tidak dihitung: hitungan dimulai dari Jumat."
+
+  - jenis: teks
+    judul: "WORKDAY: n hari kerja kemudian"
+    isi: |
+      ```
+      =WORKDAY(tanggal_awal; hari; [hari_libur])
+      ```
+
+      WORKDAY maju (atau mundur, dengan angka negatif) dalam hari kerja: Senin sampai Jumat, dikurangi setiap tanggal di rentang **hari_libur**. Hari awalnya sendiri tidak dihitung.
+
+      Daftar libur cukup berupa rentang tanggal, di sini `E2:E6`.
+    lembar:
+      rumus: '=WORKDAY(B2:B9;C2:C9;E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Dengan hari libur", rumus: '=WORKDAY(B2:B9;C2:C9;E2:E6)'}
+        - {label: "Tanpa hari libur", rumus: '=WORKDAY(B2:B9;C2:C9)'}
+        - {label: "2 hari kerja sebelumnya", rumus: '=WORKDAY(B2:B9;-2)'}
+
+  - jenis: langkah
+    judul: Menghitung harinya
+    langkah:
+      - teks: "T-01 masuk Kamis 12/02. Jumat 13/02 adalah hari kerja ke-1."
+        sorot: B2
+      - teks: "Sabtu dan Minggu dilewati. Senin 16/02 hari kerja ke-2."
+        sorot: B4
+      - teks: "Selasa 17/02 adalah Imlek dan ada di daftar libur (E2), jadi dilewati."
+        sorot: E2
+      - teks: "Rabu 18/02 hari kerja ke-3: itulah batasnya."
+        rumus: '=WORKDAY(B2;C2;E2:E6)'
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tiket yang masih terbuka **10 hari kerja** setelah masuk dilaporkan ke manajer. Tulis rumus di G2 yang menampilkan tanggal eskalasi itu untuk setiap tiket, tanpa libur nasional di E2:E6."
+    jawaban: '=WORKDAY(B2:B9;10;E2:E6)'
+    wajib_fungsi: [WORKDAY]
+    petunjuk:
+      - "Jumlah hari boleh satu angka. Hari libur masuk di argumen ketiga."
+      - '`=WORKDAY(B2:B9;10;E2:E6)`'
+    penjelasan: "T-01 dieskalasi pada 27/02/2026: sepuluh hari kerja, melewati satu hari libur."
+
+  - jenis: teks
+    judul: "NETWORKDAYS: hari kerja di antara dua tanggal"
+    isi: |
+      ```
+      =NETWORKDAYS(tanggal_awal; tanggal_akhir; [hari_libur])
+      ```
+
+      NETWORKDAYS menghitung hari kerja dari awal sampai akhir, **keduanya dihitung**. T-01 berjalan dari Kamis 12/02 sampai Rabu 18/02: Kamis, Jumat, Senin, Rabu = 4 (Selasa libur Imlek).
+
+      Bila tanggal akhir lebih dulu dari tanggal awal, hasilnya negatif.
+    lembar:
+      rumus: '=NETWORKDAYS(B2:B9;D2:D9;E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Hari kerja", rumus: '=NETWORKDAYS(B2:B9;D2:D9;E2:E6)'}
+        - {label: "Hari kalender", rumus: '=D2:D9-B2:B9'}
+        - {label: "Hari kerja bulan Maret", rumus: '=NETWORKDAYS(DATE(2026;3;1);DATE(2026;3;31);E2:E6)'}
+
+  - jenis: pilihan
+    judul: Libur di hari Sabtu
+    tanya: "E5 (21/03/2026, hari kedua Idulfitri) jatuh pada hari Sabtu. Apa yang terjadi pada hasil bila tanggal itu dihapus dari daftar libur?"
+    pilihan:
+      - teks: "Tidak ada yang berubah"
+        benar: true
+        alasan: "Benar. Sabtu memang bukan hari kerja, jadi hari libur itu tidak mengurangi apa-apa."
+      - teks: "Setiap tiket bulan Maret bertambah satu hari kerja"
+        alasan: "Hanya hari libur yang jatuh di hari kerja yang mengurangi hari."
+      - teks: "WORKDAY menghasilkan error"
+        alasan: "Daftar libur boleh berisi tanggal apa saja, akhir pekan atau bukan."
+
+  - jenis: ketik
+    judul: Selesai terlambat?
+    tanya: "Tulis rumus di G2 yang menampilkan TRUE untuk setiap tiket yang selesai **setelah** batas SLA-nya (WORKDAY dengan hari libur)."
+    jawaban: '=D2:D9>WORKDAY(B2:B9;C2:C9;E2:E6)'
+    wajib_fungsi: [WORKDAY]
+    petunjuk:
+      - "Bandingkan tanggal selesai dengan batasnya. Tanggal dibandingkan seperti angka."
+      - '`=D2:D9>WORKDAY(B2:B9;C2:C9;E2:E6)`'
+    penjelasan: "T-05, T-06, dan T-07 melewati batasnya."
+
+  - jenis: teks
+    judul: Akhir pekan lain dengan .INTL
+    isi: |
+      ```
+      =WORKDAY.INTL(tanggal_awal; hari; [akhir_pekan]; [hari_libur])
+      =NETWORKDAYS.INTL(tanggal_awal; tanggal_akhir; [akhir_pekan]; [hari_libur])
+      ```
+
+      Argumen tambahan **akhir_pekan** menentukan hari libur mingguan:
+
+      | Kode | Hari libur |
+      | --- | --- |
+      | 1 (bawaan) | Sabtu, Minggu |
+      | 7 | Jumat, Sabtu |
+      | 11 | Minggu saja |
+      | 17 | Sabtu saja |
+      | `"0000011"` | 7 digit dari Senin sampai Minggu, 1 = libur |
+    lembar:
+      rumus: '=NETWORKDAYS.INTL(B2:B9;D2:D9;11;E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Hanya Minggu libur", rumus: '=NETWORKDAYS.INTL(B2:B9;D2:D9;11;E2:E6)'}
+        - {label: "Jumat dan Sabtu libur", rumus: '=NETWORKDAYS.INTL(B2:B9;D2:D9;7;E2:E6)'}
+        - {label: "Sama dengan kode 11", rumus: '=NETWORKDAYS.INTL(B2:B9;D2:D9;"0000001";E2:E6)'}
+
+  - jenis: ketik
+    judul: Tim enam hari kerja
+    tanya: "Tim akhir pekan bekerja Senin sampai Sabtu. Tulis rumus di G2 yang menampilkan batas setiap tiket untuk tim itu: sekian hari kerja SLA setelah masuk, hanya Minggu libur, libur nasional di E2:E6."
+    jawaban: '=WORKDAY.INTL(B2:B9;C2:C9;11;E2:E6)'
+    wajib_fungsi: [WORKDAY.INTL]
+    petunjuk:
+      - "WORKDAY.INTL menerima kode akhir pekan sebelum hari libur. Minggu saja adalah kode 11."
+      - '`=WORKDAY.INTL(B2:B9;C2:C9;11;E2:E6)`'
+    penjelasan: "Batas T-01 kini Senin 16/02: Sabtu 14/02 dihitung sebagai hari kerja."
+
+  - jenis: teks
+    judul: "WEEKDAY: hari apa ini?"
+    isi: |
+      ```
+      =WEEKDAY(serial_number; [return_type])
+      ```
+
+      WEEKDAY memberi hari dalam seminggu sebagai angka. Penomorannya bergantung pada `return_type`:
+
+      | return_type | Nomor |
+      | --- | --- |
+      | 1 (bawaan) | Minggu = 1 … Sabtu = 7 |
+      | 2 | Senin = 1 … Minggu = 7 |
+      | 3 | Senin = 0 … Minggu = 6 |
+
+      Dengan 2, akhir pekan cukup ditulis `>5`. Untuk menampilkan nama harinya, pakai `TEXT(tanggal;"dddd")`.
+    lembar:
+      rumus: '=WEEKDAY(B2:B9;2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Senin = 1", rumus: '=WEEKDAY(B2:B9;2)'}
+        - {label: "Minggu = 1", rumus: '=WEEKDAY(B2:B9)'}
+        - {label: "Nama hari", rumus: '=TEXT(B2:B9;"dddd")'}
+
+  - jenis: pilihan
+    judul: Nomor hari Sabtu
+    tanya: "B3 adalah Sabtu 14/02/2026. Apa hasil `=WEEKDAY(B3)`?"
+    pilihan:
+      - teks: "7"
+        benar: true
+        alasan: "Benar. Tanpa return_type, Minggu bernilai 1, jadi Sabtu bernilai 7."
+      - teks: "6"
+        alasan: "Itu Sabtu dengan return_type 2 (Senin = 1)."
+      - teks: "\"Sabtu\""
+        alasan: "WEEKDAY selalu menghasilkan angka. TEXT(B3;\"dddd\") memberi namanya."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus ini seharusnya menampilkan tiket yang masuk hari **Senin**, tetapi yang muncul T-05, yang masuk hari Selasa. Perbaiki, lalu tekan **Periksa**."
+    awal: '=FILTER(A2:A9;WEEKDAY(B2:B9;2)=2)'
+    jawaban: '=FILTER(A2:A9;WEEKDAY(B2:B9;2)=1)'
+    wajib_fungsi: [FILTER, WEEKDAY]
+    petunjuk:
+      - "Dengan return_type 2, Senin bernilai 1, bukan 2."
+      - '`=FILTER(A2:A9;WEEKDAY(B2:B9;2)=1)`'
+    penjelasan: "T-03 dan T-07. Selalu cek return_type yang dipakai rumus WEEKDAY."
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan berapa hari kerja yang tersisa untuk setiap tiket sampai **31 Maret 2026**, dihitung dari hari masuk dan tanpa libur nasional. Sebagian potongan adalah pengecoh."
+    potongan: ['=NETWORKDAYS(', 'B2:B9;', 'DATE(2026;3;31);', 'E2:E6)', '=WORKDAY(', 'C2:C9;']
+    jawaban: '=NETWORKDAYS(B2:B9;DATE(2026;3;31);E2:E6)'
+    penjelasan: "T-08 masuk 01/04, setelah 31/03, jadi hasilnya negatif."
+
+  - jenis: teks
+    judul: "Lab bebas: hari kerja"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - Setiap negara, dan setiap tahun, punya hari libur sendiri: simpan daftarnya di satu rentang dan perbarui sekali.
+      - WORKDAY dengan angka negatif menghitung mundur, mis. hari kerja terakhir sebelum suatu tanggal.
+    lembar:
+      rumus: '=WORKDAY(DATE(2026;4;1);-1;E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Hari kerja terakhir Maret", rumus: '=WORKDAY(DATE(2026;4;1);-1;E2:E6)'}
+        - {label: "Tiket terlambat", rumus: '=FILTER(A2:A9;D2:D9>WORKDAY(B2:B9;C2:C9;E2:E6))'}
+        - {label: "Hari kerja berikutnya", rumus: '=WORKDAY(B2:B9;1;E2:E6)'}
+        - {label: "Hari kerja per bulan", rumus: '=NETWORKDAYS(DATE(2026;SEQUENCE(4);1);EOMONTH(DATE(2026;SEQUENCE(4);1);0);E2:E6)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `WORKDAY(awal; n; libur)`: tanggal n hari kerja kemudian (n negatif mundur); hari awal tidak dihitung.
+      - `NETWORKDAYS(awal; akhir; libur)`: hari kerja dari awal sampai akhir, keduanya dihitung.
+      - Daftar libur adalah rentang tanggal; libur yang jatuh di akhir pekan tidak mengubah apa pun.
+      - `WORKDAY.INTL` dan `NETWORKDAYS.INTL` menerima kode akhir pekan: 11 = Minggu saja, 7 = Jumat dan Sabtu, atau 7 digit seperti `"0000011"`.
+      - `WEEKDAY(tanggal; 2)`: Senin = 1 … Minggu = 7, jadi akhir pekan adalah `>5`.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

@@ -72,3 +72,4 @@ modul:
     pelajaran:
       - {slug: date-basics, judul: {en: "Dates are numbers", id: "Tanggal adalah angka"}, folder: 01-dasar}
       - {slug: eomonth, judul: {en: "EDATE, EOMONTH & date series", id: "EDATE, EOMONTH & deret tanggal"}, folder: 02-eomonth}
+      - {slug: workday, judul: "WORKDAY, NETWORKDAYS & WEEKDAY", folder: 03-workday}

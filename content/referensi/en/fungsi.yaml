@@ -692,3 +692,61 @@ fungsi:
         hasil: The 12 month ends from February 2026 to January 2027.
     pelajaran: tanggal-waktu/eomonth
     terkait: [EDATE, DAY, SEQUENCE]
+
+  - nama: WORKDAY
+    kategori: Dates & times
+    ringkas: The date a number of working days later, skipping weekends and holidays.
+    sintaks: "=WORKDAY(start_date, days, [holidays])"
+    argumen:
+      - [start_date, The date to count from. It isn't counted itself.]
+      - [days, "How many working days to move; negative goes back."]
+      - ["[holidays]", A range of dates that aren't working days.]
+    contoh:
+      - rumus: "=WORKDAY(B2:B9, C2:C9, E2:E6)"
+        hasil: "SLA deadlines: C working days after each date in B, skipping the holidays in E2:E6."
+    catatan: WORKDAY.INTL takes a weekend code before the holidays, e.g. 11 for Sunday only.
+    pelajaran: tanggal-waktu/workday
+    terkait: [NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY]
+
+  - nama: NETWORKDAYS
+    kategori: Dates & times
+    ringkas: The number of working days between two dates, both included.
+    sintaks: "=NETWORKDAYS(start_date, end_date, [holidays])"
+    argumen:
+      - [start_date, The first day.]
+      - [end_date, The last day. Before start_date gives a negative result.]
+      - ["[holidays]", A range of dates that aren't working days.]
+    contoh:
+      - rumus: "=NETWORKDAYS(DATE(2026,3,1), DATE(2026,3,31), E2:E6)"
+        hasil: The working days in March 2026, minus the holidays in E2:E6.
+    pelajaran: tanggal-waktu/workday
+    terkait: [WORKDAY, NETWORKDAYS.INTL]
+
+  - nama: NETWORKDAYS.INTL
+    kategori: Dates & times
+    ringkas: NETWORKDAYS with a weekend you choose.
+    sintaks: "=NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])"
+    argumen:
+      - [start_date, The first day.]
+      - [end_date, The last day.]
+      - ["[weekend]", '1 = Saturday and Sunday (default), 7 = Friday and Saturday, 11 = Sunday only, or 7 digits from Monday to Sunday such as "0000011" (1 = day off).']
+      - ["[holidays]", A range of dates that aren't working days.]
+    contoh:
+      - rumus: "=NETWORKDAYS.INTL(B2, D2, 11, E2:E6)"
+        hasil: Working days for a team that only has Sunday off.
+    catatan: WORKDAY.INTL takes the same weekend codes.
+    pelajaran: tanggal-waktu/workday
+    terkait: [NETWORKDAYS, WORKDAY]
+
+  - nama: WEEKDAY
+    kategori: Dates & times
+    ringkas: The day of the week as a number.
+    sintaks: "=WEEKDAY(serial_number, [return_type])"
+    argumen:
+      - [serial_number, A date or a range of dates.]
+      - ["[return_type]", "1 = Sunday 1 … Saturday 7 (default), 2 = Monday 1 … Sunday 7, 3 = Monday 0 … Sunday 6."]
+    contoh:
+      - rumus: "=FILTER(A2:A9, WEEKDAY(B2:B9, 2)>5)"
+        hasil: The rows whose date in B is a Saturday or Sunday.
+    pelajaran: tanggal-waktu/workday
+    terkait: [TEXT, WORKDAY]

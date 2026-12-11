@@ -32,6 +32,7 @@ UJI = [
     "modul-rumus-lanjutan/04-regex",
     "modul-tanggal-waktu/01-dasar",
     "modul-tanggal-waktu/02-eomonth",
+    "modul-tanggal-waktu/03-workday",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -59,6 +60,11 @@ PERHATIKAN = {
         "Soal 1: L-03 (mulai 31/10/2025, 6 bulan) harus berakhir 29/04/2026, dan L-05 (31/01/2026, 2 bulan) 30/03/2026.",
         "Soal 3: hasil tumpah 12 baris, tampil sebagai tanggal (bukan angka 46054 dst.).",
         "Soal 4: coba juga versi LET; penilai harus meluluskannya (FILTER dan EDATE tetap ada di rumus).",
+    ],
+    "modul-tanggal-waktu/03-workday": [
+        "Lembar Data: kolom E (daftar libur) hanya terisi E2:E6; E7:E9 kosong.",
+        "Soal 3: cek file tersimpan dengan NETWORKDAYS.INTL (mungkin berawalan `_xlfn.`); penilai harus tetap mengenali fungsi wajibnya.",
+        "Soal 4: hasil tumpah 2 baris (T-02, T-06).",
     ],
     "modul-rumus-lanjutan/03-byrow": [
         "Soal 2: `--` mengubah TRUE/FALSE menjadi 1/0. Cek hasilnya angka 0–4, bukan #VALUE!.",

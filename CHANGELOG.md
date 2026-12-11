@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-11 | — | Pelajaran WORKDAY, NETWORKDAYS & WEEKDAY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Tanggal & waktu; referensi WORKDAY, NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY | [pelajaran-workday](docs/specs/pelajaran-workday.md) |
 | 2026-12-11 | — | Pelajaran EDATE, EOMONTH & deret tanggal (17 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Tanggal & waktu; referensi EDATE dan EOMONTH | [pelajaran-eomonth](docs/specs/pelajaran-eomonth.md) |
 | 2026-12-11 | — | Pelajaran Tanggal adalah angka (16 kartu + proyek 4 soal, en dan id), pelajaran pertama modul baru Tanggal & waktu; referensi DATE, YEAR, MONTH, DAY, TODAY, DATEVALUE | [pelajaran-tanggal-dasar](docs/specs/pelajaran-tanggal-dasar.md), [modul-tanggal](docs/specs/modul-tanggal.md) |
 | 2026-12-11 | — | Fondasi tanggal & jam: fungsi tanggal/jam di mesin rumus, tampilan tanggal per bahasa, penilai dan pembuat soal memakai nomor seri Excel; ADR 0015 diterima | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
@@ -59,6 +60,14 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-11 — Pelajaran WORKDAY, NETWORKDAYS & WEEKDAY
+
+### Ditambah
+
+- Pelajaran ke-3 modul Tanggal & waktu, **WORKDAY, NETWORKDAYS & WEEKDAY** (`content/modul-tanggal-waktu/03-workday/`): 16 kartu (WORKDAY dan daftar libur, NETWORKDAYS, libur yang jatuh di akhir pekan, versi .INTL dan kode akhir pekan, WEEKDAY dan return_type) dan proyek 4 soal (batas SLA, hari kerja sampai selesai, enam hari kerja dengan NETWORKDAYS.INTL, tiket yang masuk di akhir pekan), en dan id. Versi id memakai libur nasional 2026 sebagai contoh. Skrip: `scripts/buat_soal_workday.py`.
+- Referensi WORKDAY, NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY.
+- Pelajaran masuk daftar uji Excel 365 (`docs/uji-excel.md`).
 
 ## 2026-12-11 — Pelajaran EDATE, EOMONTH & deret tanggal
 

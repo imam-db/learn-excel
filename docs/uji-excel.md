@@ -24,6 +24,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | REGEXTEST, REGEXEXTRACT & REGEXREPLACE | `/id/learn/advanced-formulas/regex`, `/en/learn/advanced-formulas/regex` | Belum diuji |
 | Tanggal adalah angka | `/id/learn/dates-times/date-basics`, `/en/learn/dates-times/date-basics` | Belum diuji |
 | EDATE, EOMONTH & deret tanggal | `/id/learn/dates-times/eomonth`, `/en/learn/dates-times/eomonth` | Belum diuji |
+| WORKDAY, NETWORKDAYS & WEEKDAY | `/id/learn/dates-times/workday`, `/en/learn/dates-times/workday` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -435,4 +436,57 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =LET(ends,EDATE(Data!C2:C9,Data!D2:D9)-1,FILTER(Data!A2:A9,(ends>=DATE(2026,4,1))*(ends<=DATE(2026,6,30))))
+  ```
+
+
+## WORKDAY, NETWORKDAYS & WEEKDAY
+
+- Perhatikan: Lembar Data: kolom E (daftar libur) hanya terisi E2:E6; E7:E9 kosong.
+- Perhatikan: Soal 3: cek file tersimpan dengan NETWORKDAYS.INTL (mungkin berawalan `_xlfn.`); penilai harus tetap mengenali fungsi wajibnya.
+- Perhatikan: Soal 4: hasil tumpah 2 baris (T-02, T-06).
+
+### Versi Indonesia (`/id/learn/dates-times/workday`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: 2026-02-18
+
+  ```
+  =WORKDAY(Data!B2:B9;Data!C2:C9;Data!E2:E6)
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: 4
+
+  ```
+  =NETWORKDAYS(Data!B2:B9;Data!D2:D9;Data!E2:E6)
+  ```
+- **Soal3**, sel A5. Hasil: 8 × 1; baris pertama: 5
+
+  ```
+  =NETWORKDAYS.INTL(Data!B2:B9;Data!D2:D9;11;Data!E2:E6)
+  ```
+- **Soal4**, sel A5. Hasil: 2 × 1; baris pertama: T-02
+
+  ```
+  =FILTER(Data!A2:A9;WEEKDAY(Data!B2:B9;2)>5)
+  ```
+
+### Versi Inggris (`/en/learn/dates-times/workday`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: 2026-02-18
+
+  ```
+  =WORKDAY(Data!B2:B9,Data!C2:C9,Data!E2:E6)
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: 4
+
+  ```
+  =NETWORKDAYS(Data!B2:B9,Data!D2:D9,Data!E2:E6)
+  ```
+- **Task3**, sel A5. Hasil: 8 × 1; baris pertama: 5
+
+  ```
+  =NETWORKDAYS.INTL(Data!B2:B9,Data!D2:D9,"0000001",Data!E2:E6)
+  ```
+- **Task4**, sel A5. Hasil: 2 × 1; baris pertama: T-02
+
+  ```
+  =FILTER(Data!A2:A9,WEEKDAY(Data!B2:B9,2)>5)
   ```

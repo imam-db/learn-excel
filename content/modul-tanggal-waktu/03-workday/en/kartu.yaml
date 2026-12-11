@@ -1,0 +1,230 @@
+judul: "WORKDAY, NETWORKDAYS & WEEKDAY: deadlines in working days"
+modul_label: "Module 5 · Dates & times · Lesson 3 of 4"
+ringkas: "Learn to count working days with interactive cards: deadlines with WORKDAY, working days between two dates with NETWORKDAYS, a holiday list, other weekends with the .INTL versions, and day numbers with WEEKDAY. Ends with a project in real Excel."
+durasi: "About 15 min"
+format: {B: tanggal, D: tanggal, E: tanggal}
+data:
+  - [Ticket, Opened, SLA (work days), Closed, Holidays]
+  - [T-01, 2026-02-12, 3, 2026-02-18, 2026-02-16]
+  - [T-02, 2026-02-14, 2, 2026-02-17, 2026-03-20]
+  - [T-03, 2026-02-16, 5, 2026-02-24, 2026-03-21]
+  - [T-04, 2026-03-05, 3, 2026-03-09, 2026-04-03]
+  - [T-05, 2026-03-17, 4, 2026-03-27, 2026-04-06]
+  - [T-06, 2026-03-21, 2, 2026-03-25, ~]
+  - [T-07, 2026-03-30, 5, 2026-04-08, ~]
+  - [T-08, 2026-04-01, 3, 2026-04-07, ~]
+
+kartu:
+  - jenis: teks
+    judul: Deadlines that skip weekends
+    isi: |
+      The support desk logs each ticket with the day it was opened, its SLA (how many **working days** the team has to close it), and the day it was closed. Column E is a separate list: the office holidays.
+
+      "3 working days" can't be added with `+3`: Saturdays, Sundays, and holidays don't count. Excel has functions that count working days for you.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "T-01 was opened on Thursday 12-Feb-2026. Ignoring holidays, which day is **3 working days** later?"
+    pilihan:
+      - teks: "Tuesday 17-Feb-2026"
+        benar: true
+        alasan: "Right. Friday is 1, the weekend is skipped, Monday is 2, Tuesday is 3."
+      - teks: "Sunday 15-Feb-2026"
+        alasan: "That is 3 calendar days. Saturday and Sunday aren't working days."
+      - teks: "Monday 16-Feb-2026"
+        alasan: "Close, but the opening day itself doesn't count: the count starts on Friday."
+
+  - jenis: teks
+    judul: "WORKDAY: n working days later"
+    isi: |
+      ```
+      =WORKDAY(start_date, days, [holidays])
+      ```
+
+      WORKDAY moves forward (or back, with a negative number) by working days: Monday to Friday, minus any date in the **holidays** range. The start day itself isn't counted.
+
+      The holiday list is just a range of dates, here `E2:E6`.
+    lembar:
+      rumus: '=WORKDAY(B2:B9,C2:C9,E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "With holidays", rumus: '=WORKDAY(B2:B9,C2:C9,E2:E6)'}
+        - {label: "Without holidays", rumus: '=WORKDAY(B2:B9,C2:C9)'}
+        - {label: "2 working days earlier", rumus: '=WORKDAY(B2:B9,-2)'}
+
+  - jenis: langkah
+    judul: Counting the days
+    langkah:
+      - teks: "T-01 opens on Thursday 12-Feb. Friday 13-Feb is working day 1."
+        sorot: B2
+      - teks: "Saturday and Sunday are skipped. Monday 16-Feb is in the holiday list (E2), so it's skipped too."
+        sorot: E2
+      - teks: "Tuesday 17-Feb is day 2 and Wednesday 18-Feb is day 3: the deadline."
+        rumus: '=WORKDAY(B2,C2,E2:E6)'
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "A ticket that is still open **10 working days** after it was opened goes to the manager. Write a formula in G2 that shows that escalation date for every ticket, skipping the holidays in E2:E6."
+    jawaban: '=WORKDAY(B2:B9,10,E2:E6)'
+    wajib_fungsi: [WORKDAY]
+    petunjuk:
+      - "The number of days can be a single number. Holidays go in the third argument."
+      - '`=WORKDAY(B2:B9,10,E2:E6)`'
+    penjelasan: "T-01 escalates on 27-Feb-2026: ten working days, minus one holiday."
+
+  - jenis: teks
+    judul: "NETWORKDAYS: working days between two dates"
+    isi: |
+      ```
+      =NETWORKDAYS(start_date, end_date, [holidays])
+      ```
+
+      NETWORKDAYS counts the working days from start to end, **both included**. T-01 ran from Thursday 12-Feb to Wednesday 18-Feb: Thu, Fri, Tue, Wed = 4 (Monday was a holiday).
+
+      If the end comes before the start, the result is negative.
+    lembar:
+      rumus: '=NETWORKDAYS(B2:B9,D2:D9,E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Working days", rumus: '=NETWORKDAYS(B2:B9,D2:D9,E2:E6)'}
+        - {label: "Calendar days", rumus: '=D2:D9-B2:B9'}
+        - {label: "Working days in March", rumus: '=NETWORKDAYS(DATE(2026,3,1),DATE(2026,3,31),E2:E6)'}
+
+  - jenis: pilihan
+    judul: A holiday on a Saturday
+    tanya: "E4 (21-Mar-2026) is a Saturday. What happens to the results if you take it out of the holiday list?"
+    pilihan:
+      - teks: "Nothing changes"
+        benar: true
+        alasan: "Right. Saturday isn't a working day anyway, so the holiday has nothing to remove."
+      - teks: "Every ticket in March gets one more working day"
+        alasan: "Only a holiday on a working day takes a day away."
+      - teks: "WORKDAY returns an error"
+        alasan: "The holiday list can hold any dates, weekend or not."
+
+  - jenis: ketik
+    judul: Closed late?
+    tanya: "Write a formula in G2 that shows TRUE for every ticket closed **after** its SLA deadline (WORKDAY with the holidays)."
+    jawaban: '=D2:D9>WORKDAY(B2:B9,C2:C9,E2:E6)'
+    wajib_fungsi: [WORKDAY]
+    petunjuk:
+      - "Compare the closed date with the deadline. Dates compare like numbers."
+      - '`=D2:D9>WORKDAY(B2:B9,C2:C9,E2:E6)`'
+    penjelasan: "T-03, T-05, and T-06 missed their deadline."
+
+  - jenis: teks
+    judul: Other weekends with .INTL
+    isi: |
+      ```
+      =WORKDAY.INTL(start_date, days, [weekend], [holidays])
+      =NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])
+      ```
+
+      The extra **weekend** argument says which days are off:
+
+      | Code | Days off |
+      | --- | --- |
+      | 1 (default) | Saturday, Sunday |
+      | 7 | Friday, Saturday |
+      | 11 | Sunday only |
+      | 17 | Saturday only |
+      | `"0000011"` | 7 digits from Monday to Sunday, 1 = off |
+    lembar:
+      rumus: '=NETWORKDAYS.INTL(B2:B9,D2:D9,11,E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Sunday off only", rumus: '=NETWORKDAYS.INTL(B2:B9,D2:D9,11,E2:E6)'}
+        - {label: "Friday and Saturday off", rumus: '=NETWORKDAYS.INTL(B2:B9,D2:D9,7,E2:E6)'}
+        - {label: "Same as code 11", rumus: '=NETWORKDAYS.INTL(B2:B9,D2:D9,"0000001",E2:E6)'}
+
+  - jenis: ketik
+    judul: A six-day team
+    tanya: "The weekend team works Monday to Saturday. Write a formula in G2 that shows each ticket's deadline for that team: SLA working days after opening, Sunday off, holidays in E2:E6."
+    jawaban: '=WORKDAY.INTL(B2:B9,C2:C9,11,E2:E6)'
+    wajib_fungsi: [WORKDAY.INTL]
+    petunjuk:
+      - "WORKDAY.INTL takes the weekend code before the holidays. Sunday only is code 11."
+      - '`=WORKDAY.INTL(B2:B9,C2:C9,11,E2:E6)`'
+    penjelasan: "T-01 is now due on Tuesday 17-Feb: Saturday 14-Feb counts as a working day."
+
+  - jenis: teks
+    judul: "WEEKDAY: which day is it?"
+    isi: |
+      ```
+      =WEEKDAY(serial_number, [return_type])
+      ```
+
+      WEEKDAY gives the day of the week as a number. The numbering depends on `return_type`:
+
+      | return_type | Numbers |
+      | --- | --- |
+      | 1 (default) | Sunday = 1 … Saturday = 7 |
+      | 2 | Monday = 1 … Sunday = 7 |
+      | 3 | Monday = 0 … Sunday = 6 |
+
+      With 2, the weekend is simply `>5`. To show the name of the day, use `TEXT(date,"dddd")`.
+    lembar:
+      rumus: '=WEEKDAY(B2:B9,2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Monday = 1", rumus: '=WEEKDAY(B2:B9,2)'}
+        - {label: "Sunday = 1", rumus: '=WEEKDAY(B2:B9)'}
+        - {label: "Day name", rumus: '=TEXT(B2:B9,"dddd")'}
+
+  - jenis: pilihan
+    judul: Saturday's number
+    tanya: "B3 is Saturday 14-Feb-2026. What does `=WEEKDAY(B3)` return?"
+    pilihan:
+      - teks: "7"
+        benar: true
+        alasan: "Right. Without return_type, Sunday is 1, so Saturday is 7."
+      - teks: "6"
+        alasan: "That is Saturday with return_type 2 (Monday = 1)."
+      - teks: "\"Saturday\""
+        alasan: "WEEKDAY always returns a number. TEXT(B3,\"dddd\") gives the name."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula should list the tickets opened on a **Monday**, but it shows T-05, opened on a Tuesday. Fix it, then press **Check**."
+    awal: '=FILTER(A2:A9,WEEKDAY(B2:B9,2)=2)'
+    jawaban: '=FILTER(A2:A9,WEEKDAY(B2:B9,2)=1)'
+    wajib_fungsi: [FILTER, WEEKDAY]
+    petunjuk:
+      - "With return_type 2, Monday is 1, not 2."
+      - '`=FILTER(A2:A9,WEEKDAY(B2:B9,2)=1)`'
+    penjelasan: "T-03 and T-07. Always check which return_type a WEEKDAY formula uses."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows how many working days each ticket had left until **31 March 2026**, counting from the day it was opened and skipping the holidays. Some pieces are decoys."
+    potongan: ['=NETWORKDAYS(', 'B2:B9,', 'DATE(2026,3,31),', 'E2:E6)', '=WORKDAY(', 'C2:C9,']
+    jawaban: '=NETWORKDAYS(B2:B9,DATE(2026,3,31),E2:E6)'
+    penjelasan: "T-08 opened on 1-Apr, after 31-Mar, so its count is negative."
+
+  - jenis: teks
+    judul: "Free lab: working days"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - Each country, and each year, has its own holidays: keep the list in a range and update it once.
+      - WORKDAY with a negative number counts back, e.g. the last working day before a date.
+    lembar:
+      rumus: '=WORKDAY(DATE(2026,4,1),-1,E2:E6)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Last working day of March", rumus: '=WORKDAY(DATE(2026,4,1),-1,E2:E6)'}
+        - {label: "Late tickets", rumus: '=FILTER(A2:A9,D2:D9>WORKDAY(B2:B9,C2:C9,E2:E6))'}
+        - {label: "Next working day", rumus: '=WORKDAY(B2:B9,1,E2:E6)'}
+        - {label: "Working days per month", rumus: '=NETWORKDAYS(DATE(2026,SEQUENCE(4),1),EOMONTH(DATE(2026,SEQUENCE(4),1),0),E2:E6)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `WORKDAY(start, n, holidays)`: the date n working days later (negative n goes back); the start day isn't counted.
+      - `NETWORKDAYS(start, end, holidays)`: working days from start to end, both included.
+      - The holiday list is a range of dates; holidays on a weekend change nothing.
+      - `WORKDAY.INTL` and `NETWORKDAYS.INTL` take a weekend code: 11 = Sunday only, 7 = Friday and Saturday, or 7 digits like `"0000011"`.
+      - `WEEKDAY(date, 2)`: Monday = 1 … Sunday = 7, so the weekend is `>5`.
+
+      Next: prove it in real Excel with a 4-task project.

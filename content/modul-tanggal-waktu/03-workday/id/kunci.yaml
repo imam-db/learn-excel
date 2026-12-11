@@ -1,0 +1,68 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_workday.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: tanggal-waktu-03-workday
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2026-02-18"]
+      - ["2026-02-18"]
+      - ["2026-02-24"]
+      - ["2026-03-10"]
+      - ["2026-03-25"]
+      - ["2026-03-24"]
+      - ["2026-04-07"]
+      - ["2026-04-07"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["WORKDAY"]   # dicek di teks rumus
+    pesan:
+      lulus: "WORKDAY melewati akhir pekan dan setiap tanggal di daftar libur."
+      petunjuk: "WORKDAY(Data!B2:B9; Data!C2:C9; Data!E2:E6)"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [4]
+      - [1]
+      - [6]
+      - [3]
+      - [7]
+      - [3]
+      - [7]
+      - [4]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["NETWORKDAYS"]   # dicek di teks rumus
+    pesan:
+      lulus: "NETWORKDAYS menghitung hari pertama dan hari terakhir."
+      petunjuk: "NETWORKDAYS(Data!B2:B9; Data!D2:D9; Data!E2:E6)"
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [5]
+      - [2]
+      - [7]
+      - [4]
+      - [7]
+      - [3]
+      - [8]
+      - [5]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["NETWORKDAYS.INTL"]   # dicek di teks rumus
+    pesan:
+      lulus: "Versi .INTL membuatmu bisa memilih hari apa saja yang termasuk akhir pekan."
+      petunjuk: "Di NETWORKDAYS.INTL, kode akhir pekan 11 berarti hanya Minggu yang libur: NETWORKDAYS.INTL(Data!B2:B9; Data!D2:D9; 11; Data!E2:E6)"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["T-02"]
+      - ["T-06"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER", "WEEKDAY"]   # dicek di teks rumus
+    pesan:
+      lulus: "WEEKDAY mengubah tanggal menjadi nomor hari yang bisa dipakai menyaring."
+      petunjuk: "Dengan return_type 2, WEEKDAY memberi Senin = 1 … Minggu = 7, jadi akhir pekan adalah > 5: FILTER(Data!A2:A9; WEEKDAY(Data!B2:B9; 2)>5)"

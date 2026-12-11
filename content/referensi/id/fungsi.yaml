@@ -692,3 +692,61 @@ fungsi:
         hasil: 12 akhir bulan dari Februari 2026 sampai Januari 2027.
     pelajaran: tanggal-waktu/eomonth
     terkait: [EDATE, DAY, SEQUENCE]
+
+  - nama: WORKDAY
+    kategori: Tanggal & waktu
+    ringkas: Tanggal sekian hari kerja kemudian, melewati akhir pekan dan hari libur.
+    sintaks: "=WORKDAY(start_date; days; [holidays])"
+    argumen:
+      - [start_date, Tanggal awal hitungan. Tanggal ini sendiri tidak dihitung.]
+      - [days, "Berapa hari kerja digeser; negatif berarti mundur."]
+      - ["[holidays]", Rentang tanggal yang bukan hari kerja.]
+    contoh:
+      - rumus: "=WORKDAY(B2:B9; C2:C9; E2:E6)"
+        hasil: "Batas SLA: C hari kerja setelah setiap tanggal di B, melewati libur di E2:E6."
+    catatan: WORKDAY.INTL menerima kode akhir pekan sebelum hari libur, mis. 11 untuk Minggu saja.
+    pelajaran: tanggal-waktu/workday
+    terkait: [NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY]
+
+  - nama: NETWORKDAYS
+    kategori: Tanggal & waktu
+    ringkas: Jumlah hari kerja di antara dua tanggal, keduanya dihitung.
+    sintaks: "=NETWORKDAYS(start_date; end_date; [holidays])"
+    argumen:
+      - [start_date, Hari pertama.]
+      - [end_date, Hari terakhir. Bila sebelum start_date, hasilnya negatif.]
+      - ["[holidays]", Rentang tanggal yang bukan hari kerja.]
+    contoh:
+      - rumus: "=NETWORKDAYS(DATE(2026; 3; 1); DATE(2026; 3; 31); E2:E6)"
+        hasil: Hari kerja di bulan Maret 2026, dikurangi libur di E2:E6.
+    pelajaran: tanggal-waktu/workday
+    terkait: [WORKDAY, NETWORKDAYS.INTL]
+
+  - nama: NETWORKDAYS.INTL
+    kategori: Tanggal & waktu
+    ringkas: NETWORKDAYS dengan akhir pekan yang bisa dipilih.
+    sintaks: "=NETWORKDAYS.INTL(start_date; end_date; [weekend]; [holidays])"
+    argumen:
+      - [start_date, Hari pertama.]
+      - [end_date, Hari terakhir.]
+      - ["[weekend]", '1 = Sabtu dan Minggu (bawaan), 7 = Jumat dan Sabtu, 11 = Minggu saja, atau 7 digit dari Senin sampai Minggu seperti "0000011" (1 = libur).']
+      - ["[holidays]", Rentang tanggal yang bukan hari kerja.]
+    contoh:
+      - rumus: "=NETWORKDAYS.INTL(B2; D2; 11; E2:E6)"
+        hasil: Hari kerja untuk tim yang hanya libur hari Minggu.
+    catatan: WORKDAY.INTL memakai kode akhir pekan yang sama.
+    pelajaran: tanggal-waktu/workday
+    terkait: [NETWORKDAYS, WORKDAY]
+
+  - nama: WEEKDAY
+    kategori: Tanggal & waktu
+    ringkas: Hari dalam seminggu sebagai angka.
+    sintaks: "=WEEKDAY(serial_number; [return_type])"
+    argumen:
+      - [serial_number, Tanggal atau rentang tanggal.]
+      - ["[return_type]", "1 = Minggu 1 … Sabtu 7 (bawaan), 2 = Senin 1 … Minggu 7, 3 = Senin 0 … Minggu 6."]
+    contoh:
+      - rumus: "=FILTER(A2:A9; WEEKDAY(B2:B9; 2)>5)"
+        hasil: Baris yang tanggalnya di B jatuh pada Sabtu atau Minggu.
+    pelajaran: tanggal-waktu/workday
+    terkait: [TEXT, WORKDAY]

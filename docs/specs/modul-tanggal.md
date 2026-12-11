@@ -1,6 +1,6 @@
 # Spesifikasi: modul Tanggal & waktu
 
-> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan pelajaran 1–2 selesai; pelajaran 3–4 belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
+> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan pelajaran 1–3 selesai; pelajaran 4 belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
 
 ## Tujuan
 
@@ -65,6 +65,8 @@ Selesai; rincian dan proyek final di [pelajaran-eomonth.md](pelajaran-eomonth.md
   4. Kontrak yang berakhir dalam kuartal tertentu, dengan FILTER.
 
 ### 3. Hari kerja dan hari libur (`workday`, folder `03-workday`)
+
+Selesai; rincian dan proyek final di [pelajaran-workday.md](pelajaran-workday.md) (libur id: libur nasional 2026 sungguhan, bukan fiktif).
 
 - WORKDAY, NETWORKDAYS, dan versi `.INTL` (kode akhir pekan, mis. hanya Minggu libur).
 - Daftar hari libur sebagai rentang.
