@@ -31,6 +31,7 @@ UJI = [
     "modul-rumus-lanjutan/03-byrow",
     "modul-rumus-lanjutan/04-regex",
     "modul-tanggal-waktu/01-dasar",
+    "modul-tanggal-waktu/02-eomonth",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -53,6 +54,11 @@ PERHATIKAN = {
         "Soal 1 dan 2: hasil tampil sebagai tanggal di sel jawaban yang sudah diformat. Coba juga ubah format "
         "sel jawaban ke General/Umum (tampil angka 46039 dst.); penilai harus tetap meluluskannya.",
         "Soal 3: hasil harus tampil sebagai angka (3, -3, 0, …), bukan tanggal, karena sel jawaban sudah berformat angka.",
+    ],
+    "modul-tanggal-waktu/02-eomonth": [
+        "Soal 1: L-03 (mulai 31/10/2025, 6 bulan) harus berakhir 29/04/2026, dan L-05 (31/01/2026, 2 bulan) 30/03/2026.",
+        "Soal 3: hasil tumpah 12 baris, tampil sebagai tanggal (bukan angka 46054 dst.).",
+        "Soal 4: coba juga versi LET; penilai harus meluluskannya (FILTER dan EDATE tetap ada di rumus).",
     ],
     "modul-rumus-lanjutan/03-byrow": [
         "Soal 2: `--` mengubah TRUE/FALSE menjadi 1/0. Cek hasilnya angka 0–4, bukan #VALUE!.",

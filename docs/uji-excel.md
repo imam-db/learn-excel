@@ -23,6 +23,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | BYROW, BYCOL, REDUCE & SCAN | `/id/learn/advanced-formulas/byrow`, `/en/learn/advanced-formulas/byrow` | Belum diuji |
 | REGEXTEST, REGEXEXTRACT & REGEXREPLACE | `/id/learn/advanced-formulas/regex`, `/en/learn/advanced-formulas/regex` | Belum diuji |
 | Tanggal adalah angka | `/id/learn/dates-times/date-basics`, `/en/learn/dates-times/date-basics` | Belum diuji |
+| EDATE, EOMONTH & deret tanggal | `/id/learn/dates-times/eomonth`, `/en/learn/dates-times/eomonth` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -381,4 +382,57 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =HSTACK(YEAR(Data!C2:C9),MONTH(Data!C2:C9))
+  ```
+
+
+## EDATE, EOMONTH & deret tanggal
+
+- Perhatikan: Soal 1: L-03 (mulai 31/10/2025, 6 bulan) harus berakhir 29/04/2026, dan L-05 (31/01/2026, 2 bulan) 30/03/2026.
+- Perhatikan: Soal 3: hasil tumpah 12 baris, tampil sebagai tanggal (bukan angka 46054 dst.).
+- Perhatikan: Soal 4: coba juga versi LET; penilai harus meluluskannya (FILTER dan EDATE tetap ada di rumus).
+
+### Versi Indonesia (`/id/learn/dates-times/eomonth`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: 2026-04-14
+
+  ```
+  =EDATE(Data!C2:C9;Data!D2:D9)-1
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: 2025-05-01
+
+  ```
+  =EOMONTH(Data!C2:C9;0)+1
+  ```
+- **Soal3**, sel A5. Hasil: 12 × 1; baris pertama: 2026-02-01
+
+  ```
+  =EDATE(Data!C7;SEQUENCE(Data!D7;;0))
+  ```
+- **Soal4**, sel A5. Hasil: 3 × 1; baris pertama: L-01
+
+  ```
+  =FILTER(Data!A2:A9;(EDATE(Data!C2:C9;Data!D2:D9)-1>=DATE(2026;4;1))*(EDATE(Data!C2:C9;Data!D2:D9)-1<=DATE(2026;6;30)))
+  ```
+
+### Versi Inggris (`/en/learn/dates-times/eomonth`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: 2026-04-14
+
+  ```
+  =EDATE(Data!C2:C9,Data!D2:D9)-1
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: 2025-05-01
+
+  ```
+  =EOMONTH(Data!C2:C9,0)+1
+  ```
+- **Task3**, sel A5. Hasil: 12 × 1; baris pertama: 2026-02-01
+
+  ```
+  =EDATE(Data!C7,SEQUENCE(Data!D7,,0))
+  ```
+- **Task4**, sel A5. Hasil: 3 × 1; baris pertama: L-01
+
+  ```
+  =LET(ends,EDATE(Data!C2:C9,Data!D2:D9)-1,FILTER(Data!A2:A9,(ends>=DATE(2026,4,1))*(ends<=DATE(2026,6,30))))
   ```

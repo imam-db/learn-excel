@@ -662,3 +662,33 @@ fungsi:
     catatan: Bentuk teks lain seperti 31/03/2026 dibaca menurut pengaturan regional komputer. Bentuk tahun-bulan-tanggal dibaca sama di mana pun.
     pelajaran: tanggal-waktu/date-basics
     terkait: [DATE, ISNUMBER]
+
+  - nama: EDATE
+    kategori: Tanggal & waktu
+    ringkas: Tanggal yang sama sekian bulan kemudian atau sebelumnya.
+    sintaks: "=EDATE(start_date; months)"
+    argumen:
+      - [start_date, Tanggal atau rentang tanggal.]
+      - [months, "Berapa bulan digeser; negatif berarti mundur."]
+    contoh:
+      - rumus: "=EDATE(DATE(2026; 1; 31); 1)"
+        hasil: 28 Februari 2026; tanggal yang tidak ada menjadi hari terakhir bulan itu.
+      - rumus: "=EDATE(C2:C9; D2:D9)-1"
+        hasil: Tanggal akhir kontrak yang dimulai di C dan berjalan D bulan.
+    pelajaran: tanggal-waktu/eomonth
+    terkait: [EOMONTH, DATE, SEQUENCE]
+
+  - nama: EOMONTH
+    kategori: Tanggal & waktu
+    ringkas: Hari terakhir bulan yang berjarak sekian bulan.
+    sintaks: "=EOMONTH(start_date; months)"
+    argumen:
+      - [start_date, Tanggal atau rentang tanggal.]
+      - [months, "0 = bulan ini, 1 = bulan depan, -1 = bulan lalu."]
+    contoh:
+      - rumus: "=EOMONTH(C2; 0)+1"
+        hasil: Tanggal 1 bulan setelah C2.
+      - rumus: "=EOMONTH(DATE(2026; 2; 1); SEQUENCE(12;; 0))"
+        hasil: 12 akhir bulan dari Februari 2026 sampai Januari 2027.
+    pelajaran: tanggal-waktu/eomonth
+    terkait: [EDATE, DAY, SEQUENCE]

@@ -71,3 +71,4 @@ modul:
       id: Tanggal adalah angka. Hitung jatuh tempo, umur, hari kerja, dan jam kerja dengan rumus.
     pelajaran:
       - {slug: date-basics, judul: {en: "Dates are numbers", id: "Tanggal adalah angka"}, folder: 01-dasar}
+      - {slug: eomonth, judul: {en: "EDATE, EOMONTH & date series", id: "EDATE, EOMONTH & deret tanggal"}, folder: 02-eomonth}

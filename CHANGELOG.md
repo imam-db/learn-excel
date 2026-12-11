@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-11 | — | Pelajaran EDATE, EOMONTH & deret tanggal (17 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Tanggal & waktu; referensi EDATE dan EOMONTH | [pelajaran-eomonth](docs/specs/pelajaran-eomonth.md) |
 | 2026-12-11 | — | Pelajaran Tanggal adalah angka (16 kartu + proyek 4 soal, en dan id), pelajaran pertama modul baru Tanggal & waktu; referensi DATE, YEAR, MONTH, DAY, TODAY, DATEVALUE | [pelajaran-tanggal-dasar](docs/specs/pelajaran-tanggal-dasar.md), [modul-tanggal](docs/specs/modul-tanggal.md) |
 | 2026-12-11 | — | Fondasi tanggal & jam: fungsi tanggal/jam di mesin rumus, tampilan tanggal per bahasa, penilai dan pembuat soal memakai nomor seri Excel; ADR 0015 diterima | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
 | 2026-12-09 | — | Spesifikasi modul Tanggal & waktu dan ADR 0015 (tanggal sebagai nomor seri Excel), keduanya diusulkan | [modul-tanggal](docs/specs/modul-tanggal.md), [ADR 0015](docs/adr/0015-tanggal-sebagai-nomor-seri-excel.md) |
@@ -58,6 +59,14 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-11 — Pelajaran EDATE, EOMONTH & deret tanggal
+
+### Ditambah
+
+- Pelajaran ke-2 modul Tanggal & waktu, **EDATE, EOMONTH & deret tanggal / EDATE, EOMONTH & date series** (`content/modul-tanggal-waktu/02-eomonth/`): 17 kartu (EDATE dan bulan pendek, akhir kontrak `EDATE(...)-1`, EOMONTH untuk akhir/awal bulan dan jumlah hari, deret tanggal harian/bulanan dengan SEQUENCE, FILTER per rentang tanggal, kenapa membandingkan tanggal dengan teks tidak pernah cocok) dan proyek 4 soal (tanggal akhir kontrak, tagihan pertama, jadwal tagihan tumpah, kontrak yang berakhir di kuartal 2 2026), en dan id. Skrip: `scripts/buat_soal_eomonth.py`.
+- Referensi EDATE dan EOMONTH.
+- Pelajaran masuk daftar uji Excel 365 (`docs/uji-excel.md`).
 
 ## 2026-12-11 — Pelajaran Tanggal adalah angka
 

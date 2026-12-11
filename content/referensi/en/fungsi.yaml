@@ -662,3 +662,33 @@ fungsi:
     catatan: Other text forms such as 03/31/2026 are read according to the computer's regional settings. The form year-month-day is read the same everywhere.
     pelajaran: tanggal-waktu/date-basics
     terkait: [DATE, ISNUMBER]
+
+  - nama: EDATE
+    kategori: Dates & times
+    ringkas: The same day a number of months later or earlier.
+    sintaks: "=EDATE(start_date, months)"
+    argumen:
+      - [start_date, A date or a range of dates.]
+      - [months, "How many months to move; negative goes back."]
+    contoh:
+      - rumus: "=EDATE(DATE(2026,1,31), 1)"
+        hasil: 28 February 2026; a day that doesn't exist becomes the month's last day.
+      - rumus: "=EDATE(C2:C9, D2:D9)-1"
+        hasil: The end date of leases that start in C and run for D months.
+    pelajaran: tanggal-waktu/eomonth
+    terkait: [EOMONTH, DATE, SEQUENCE]
+
+  - nama: EOMONTH
+    kategori: Dates & times
+    ringkas: The last day of the month, a number of months away.
+    sintaks: "=EOMONTH(start_date, months)"
+    argumen:
+      - [start_date, A date or a range of dates.]
+      - [months, "0 = this month, 1 = next month, -1 = last month."]
+    contoh:
+      - rumus: "=EOMONTH(C2, 0)+1"
+        hasil: The 1st of the month after C2.
+      - rumus: "=EOMONTH(DATE(2026,2,1), SEQUENCE(12,,0))"
+        hasil: The 12 month ends from February 2026 to January 2027.
+    pelajaran: tanggal-waktu/eomonth
+    terkait: [EDATE, DAY, SEQUENCE]

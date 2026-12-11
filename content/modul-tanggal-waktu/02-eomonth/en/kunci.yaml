@@ -1,0 +1,75 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_eomonth.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: tanggal-waktu-02-eomonth
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2026-04-14"]
+      - ["2027-06-30"]
+      - ["2026-04-29"]
+      - ["2026-11-19"]
+      - ["2026-03-30"]
+      - ["2027-01-31"]
+      - ["2026-06-09"]
+      - ["2027-05-14"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["EDATE"]   # dicek di teks rumus
+    pesan:
+      lulus: "EDATE counts whole months, whatever their length."
+      petunjuk: "EDATE(Data!C2:C9, Data!D2:D9)-1"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2025-05-01"]
+      - ["2025-08-01"]
+      - ["2025-11-01"]
+      - ["2025-12-01"]
+      - ["2026-02-01"]
+      - ["2026-03-01"]
+      - ["2026-04-01"]
+      - ["2026-06-01"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["EOMONTH"]   # dicek di teks rumus
+    pesan:
+      lulus: "EOMONTH(date, 0)+1 is always the 1st of the next month."
+      petunjuk: "The end of the start month, plus one day: EOMONTH(Data!C2:C9, 0)+1"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["2026-02-01"]
+      - ["2026-03-01"]
+      - ["2026-04-01"]
+      - ["2026-05-01"]
+      - ["2026-06-01"]
+      - ["2026-07-01"]
+      - ["2026-08-01"]
+      - ["2026-09-01"]
+      - ["2026-10-01"]
+      - ["2026-11-01"]
+      - ["2026-12-01"]
+      - ["2027-01-01"]
+    format: {"1": "tanggal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["EDATE", "SEQUENCE"]   # dicek di teks rumus
+    pesan:
+      lulus: "One formula, a whole schedule. Change D7 and it grows or shrinks."
+      petunjuk: "SEQUENCE makes the month offsets 0, 1, 2, …: EDATE(Data!C7, SEQUENCE(Data!D7,, 0))"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["L-01"]
+      - ["L-03"]
+      - ["L-07"]
+    urutan_penting: true
+    toleransi: 0.01
+    wajib_fungsi: ["FILTER", "EDATE"]   # dicek di teks rumus
+    pesan:
+      lulus: "Compare dates with DATE, not with text, and FILTER does the rest."
+      petunjuk: "End date as in Task 1; compare it with DATE(2026,4,1) and DATE(2026,6,30), and join the two conditions with *. LET avoids writing the end date twice."

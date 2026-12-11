@@ -139,6 +139,12 @@ RUMUS_ID = {
         "Soal3": "=DATE(E2:E9;F2:F9;G2:G9)-(C2:C9+D2:D9)",
         "Soal4": "=HSTACK(YEAR(C2:C9);MONTH(C2:C9))",
     },
+    "modul-tanggal-waktu/02-eomonth": {
+        "Soal1": "=EDATE(C2:C9;D2:D9)-1",
+        "Soal2": "=EOMONTH(C2:C9;0)+1",
+        "Soal3": "=EDATE(C7;SEQUENCE(D7;;0))",
+        "Soal4": "=FILTER(A2:A9;(EDATE(C2:C9;D2:D9)-1>=DATE(2026;4;1))*(EDATE(C2:C9;D2:D9)-1<=DATE(2026;6;30)))",
+    },
 }
 
 RUMUS_EN = {
@@ -256,6 +262,12 @@ RUMUS_EN = {
         "Task3": "=DATE(E2:E9,F2:F9,G2:G9)-(C2:C9+D2:D9)",
         "Task4": "=HSTACK(YEAR(C2:C9),MONTH(C2:C9))",
     },
+    "modul-tanggal-waktu/02-eomonth": {
+        "Task1": "=EDATE(C2:C9,D2:D9)-1",
+        "Task2": "=EOMONTH(C2:C9,0)+1",
+        "Task3": "=EDATE(C7,SEQUENCE(D7,,0))",
+        "Task4": "=LET(ends,EDATE(C2:C9,D2:D9)-1,FILTER(A2:A9,(ends>=DATE(2026,4,1))*(ends<=DATE(2026,6,30))))",
+    },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
 
@@ -285,7 +297,7 @@ def data_soal(folder: Path):
 
 def test_ada_pelajaran_kartu():
     nama = {f.parent.relative_to(KONTEN).as_posix() for f in folder_pelajaran()}
-    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow", "modul-rumus-lanjutan/04-regex", "modul-tanggal-waktu/01-dasar"} <= nama
+    assert {"modul-dynamic-arrays/01-spill", "modul-dynamic-arrays/02-filter", "modul-dynamic-arrays/03-sort", "modul-dynamic-arrays/04-unique", "modul-dynamic-arrays/05-sequence", "modul-dynamic-arrays/06-vstack", "modul-fondasi-365/01-table", "modul-fondasi-365/02-xlookup", "modul-fondasi-365/03-ifs-switch", "modul-fondasi-365/04-textjoin", "modul-fondasi-365/05-textsplit", "modul-migrasi-365/01-vlookup-ke-xlookup", "modul-migrasi-365/02-cse-ke-dynamic-array", "modul-migrasi-365/03-sumifs-unique-pivot", "modul-rumus-lanjutan/01-let-lambda", "modul-rumus-lanjutan/02-groupby", "modul-rumus-lanjutan/03-byrow", "modul-rumus-lanjutan/04-regex", "modul-tanggal-waktu/01-dasar", "modul-tanggal-waktu/02-eomonth"} <= nama
 
 
 @pytest.mark.parametrize("folder", folder_pelajaran(), ids=nama_folder)

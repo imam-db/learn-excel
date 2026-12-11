@@ -1,0 +1,232 @@
+judul: "EDATE, EOMONTH & date series: months that don't add up"
+modul_label: "Module 5 · Dates & times · Lesson 2 of 4"
+ringkas: "Learn to count in months with interactive cards: contract end dates with EDATE, month ends and month starts with EOMONTH, whole billing schedules with SEQUENCE, and filtering by a date range. Ends with a project in real Excel."
+durasi: "About 15 min"
+format: {C: tanggal}
+data:
+  - [Contract, Tenant, Start date, Months, Monthly rent]
+  - [L-01, Brightline Dental, 2025-04-15, 12, 1200]
+  - [L-02, Copperleaf Books, 2025-07-01, 24, 950]
+  - [L-03, Northgate Gym, 2025-10-31, 6, 1500]
+  - [L-04, Parkside Florist, 2025-11-20, 12, 800]
+  - [L-05, Quayside Pop-up, 2026-01-31, 2, 2000]
+  - [L-06, Riverbend Tailors, 2026-02-01, 12, 1100]
+  - [L-07, Sunlit Yoga, 2026-03-10, 3, 1750]
+  - [L-08, Tidewater Deli, 2026-05-15, 12, 900]
+
+kartu:
+  - jenis: teks
+    judul: Leases run in months
+    isi: |
+      The sheet lists eight shop leases: when each one starts, how many months it runs, and the monthly rent. The landlord needs the end dates, the first billing date, a billing schedule, and a list of leases ending next quarter.
+
+      Adding 30 days doesn't give "one month later": months have 28 to 31 days. This lesson counts in **months** with EDATE and EOMONTH, and builds whole series of dates with SEQUENCE.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Make a guess
+    tanya: "C6 is 31-Jan-2026. What does `=EDATE(C6,1)`, one month later, show?"
+    pilihan:
+      - teks: "28-Feb-2026"
+        benar: true
+        alasan: "Right. February 2026 has no 31st, so EDATE moves to the last day of February."
+      - teks: "3-Mar-2026"
+        alasan: "That is 31 January + 31 days. EDATE counts months, not days, and stays inside February."
+      - teks: "#NUM!, because 31-Feb doesn't exist"
+        alasan: "EDATE handles short months for you: it moves to the month's last day."
+
+  - jenis: teks
+    judul: "EDATE: n months later"
+    isi: |
+      ```
+      =EDATE(start_date, months)
+      ```
+
+      EDATE returns the same day number, the given months later (or earlier, with a negative number). When that day doesn't exist in the target month, it uses the month's last day.
+
+      Both arguments can be ranges: `=EDATE(C2:C9, D2:D9)` moves each start date by its own number of months.
+    lembar:
+      rumus: '=EDATE(C2:C9,D2:D9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Months later", rumus: '=EDATE(C2:C9,D2:D9)'}
+        - {label: "3 months earlier", rumus: '=EDATE(C2:C9,-3)'}
+
+  - jenis: langkah
+    judul: The end of a lease
+    langkah:
+      - teks: "L-01 starts on 15-Apr-2025 and runs 12 months."
+        sorot: C2
+      - teks: "`EDATE(C2,D2)` is 15-Apr-2026: the first day **after** the lease."
+        rumus: '=EDATE(C2,D2)'
+      - teks: "So the lease ends one day earlier: subtract 1. With the whole columns, every end date at once."
+        rumus: '=EDATE(C2:C9,D2:D9)-1'
+      - teks: "L-03 starts on 31-Oct-2025. Six months later would be 31 April, which doesn't exist: EDATE gives 30-Apr, so the lease ends on 29-Apr-2026."
+        sorot: C4
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Each lease gets a review **6 months** after its start date. Write a formula in G2 that shows every review date."
+    jawaban: '=EDATE(C2:C9,6)'
+    wajib_fungsi: [EDATE]
+    petunjuk:
+      - "The number of months doesn't have to be a range: one number works for every row."
+      - '`=EDATE(C2:C9,6)`'
+    penjelasan: "L-03's review falls on 30-Apr-2026, because April has no 31st."
+
+  - jenis: teks
+    judul: "EOMONTH: the end of the month"
+    isi: |
+      ```
+      =EOMONTH(start_date, months)
+      ```
+
+      EOMONTH returns the **last day** of the month, the given months away. With 0 it is the end of the same month.
+
+      | Formula | Gives |
+      | --- | --- |
+      | `EOMONTH(C2,0)` | end of this month |
+      | `EOMONTH(C2,0)+1` | 1st of next month |
+      | `EOMONTH(C2,-1)+1` | 1st of this month |
+      | `DAY(EOMONTH(C2,0))` | days in this month |
+    lembar:
+      rumus: '=EOMONTH(C2:C9,0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "End of month", rumus: '=EOMONTH(C2:C9,0)'}
+        - {label: "1st of next month", rumus: '=EOMONTH(C2:C9,0)+1'}
+        - {label: "End of next month", rumus: '=EOMONTH(C2:C9,1)'}
+
+  - jenis: pilihan
+    judul: The first of the month
+    tanya: "Which formula gives the **1st day of the start month** for every lease?"
+    pilihan:
+      - teks: '`=EOMONTH(C2:C9,-1)+1`'
+        benar: true
+        alasan: "Right. The end of the previous month, plus one day. `DATE(YEAR(C2:C9),MONTH(C2:C9),1)` works too."
+      - teks: '`=EOMONTH(C2:C9,0)-30`'
+        alasan: "Only right for 31-day months. For April (C2) it gives 31-Mar, and for February (C7) 29-Jan."
+      - teks: '`=EOMONTH(C2:C9,-1)`'
+        alasan: "That is the last day of the previous month, one day short."
+
+  - jenis: ketik
+    judul: Days in the month
+    tanya: "Rent for the first month is split by days. Write a formula in G2 that shows **how many days** each start month has."
+    jawaban: '=DAY(EOMONTH(C2:C9,0))'
+    wajib_fungsi: [DAY, EOMONTH]
+    petunjuk:
+      - "The last day of the month tells you how long it is. Take its day number."
+      - '`=DAY(EOMONTH(C2:C9,0))`'
+    penjelasan: "30 for April, 31 for July, 28 for February 2026."
+
+  - jenis: teks
+    judul: A series of dates
+    isi: |
+      SEQUENCE can start at a date:
+
+      - `SEQUENCE(7,,start)` makes 7 dates **one day** apart;
+      - `EDATE(start, SEQUENCE(12,,0))` makes 12 dates **one month** apart: SEQUENCE gives 0, 1, … 11, and EDATE moves the start by each of them;
+      - `EOMONTH(start, SEQUENCE(12,,0))` gives 12 month ends.
+
+      The result spills, so the schedule grows or shrinks when you change the count.
+    lembar:
+      rumus: '=EDATE(C7,SEQUENCE(12,,0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Monthly", rumus: '=EDATE(C7,SEQUENCE(12,,0))'}
+        - {label: "Daily", rumus: '=SEQUENCE(7,,C7)'}
+        - {label: "Weekly", rumus: '=SEQUENCE(6,,C7,7)'}
+
+  - jenis: langkah
+    judul: A billing schedule
+    langkah:
+      - teks: "L-06 starts on 1-Feb-2026 and runs 12 months (D7)."
+        sorot: C7:D7
+      - teks: "`SEQUENCE(D7,,0)` counts 0 to 11: how many months after the start each bill falls."
+        rumus: '=SEQUENCE(D7,,0)'
+      - teks: "EDATE moves the start date by each of those months: 12 billing dates in one formula."
+        rumus: '=EDATE(C7,SEQUENCE(D7,,0))'
+
+  - jenis: ketik
+    judul: Bills at month end
+    tanya: "Another landlord bills L-06 on the **last day** of each month, starting with February 2026. Write a formula in G2 that lists the 12 billing dates."
+    jawaban: '=EOMONTH(C7,SEQUENCE(12,,0))'
+    wajib_fungsi: [EOMONTH, SEQUENCE]
+    petunjuk:
+      - "Same idea as EDATE + SEQUENCE, with EOMONTH."
+      - '`=EOMONTH(C7,SEQUENCE(12,,0))`'
+    penjelasan: "28-Feb, 31-Mar, 30-Apr, … 31-Jan-2027. Each month gets its own last day."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula should list L-06's 12 monthly billing dates, but it gives 12 days in a row. Fix it, then press **Check**."
+    awal: '=SEQUENCE(12,,C7)'
+    jawaban: '=EDATE(C7,SEQUENCE(12,,0))'
+    wajib_fungsi: [EDATE, SEQUENCE]
+    petunjuk:
+      - "SEQUENCE adds 1 each step, and 1 is one day. Let SEQUENCE count months and EDATE apply them."
+      - '`=EDATE(C7,SEQUENCE(12,,0))`'
+    penjelasan: "Now each step is a month: 1-Feb, 1-Mar, 1-Apr, …"
+
+  - jenis: teks
+    judul: Filter by a date range
+    isi: |
+      Dates are numbers, so a range is two comparisons joined with `*` (AND):
+
+      ```
+      =FILTER(A2:C9, (C2:C9>=DATE(2025,10,1)) * (C2:C9<=DATE(2025,12,31)))
+      ```
+
+      This lists the leases that started in the last quarter of 2025. Write the limits with DATE, not as text.
+    lembar:
+      rumus: '=FILTER(A2:C9,(C2:C9>=DATE(2025,10,1))*(C2:C9<=DATE(2025,12,31)))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Started in Q4 2025", rumus: '=FILTER(A2:C9,(C2:C9>=DATE(2025,10,1))*(C2:C9<=DATE(2025,12,31)))'}
+        - {label: "Ending in 2026", rumus: '=FILTER(A2:A9,YEAR(EDATE(C2:C9,D2:D9)-1)=2026)'}
+
+  - jenis: pilihan
+    judul: Started in 2026
+    tanya: "Which formula lists the leases that **started in 2026 or later**?"
+    pilihan:
+      - teks: '`=FILTER(A2:A9,C2:C9>=DATE(2026,1,1))`'
+        benar: true
+        alasan: "Right: L-05 to L-08."
+      - teks: '`=FILTER(A2:A9,C2:C9>="2026-01-01")`'
+        alasan: "In a comparison Excel doesn't turn the text into a date. A number is always smaller than text, so nothing matches and FILTER returns #CALC!."
+      - teks: '`=FILTER(A2:A9,C2:C9>=2026)`'
+        alasan: "2026 is the date 18-Jul-1905, so every lease passes."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that lists the leases that **started in March 2026**. Some pieces are decoys."
+    potongan: ['=FILTER(', 'A2:A9,', 'EOMONTH(C2:C9,0)=DATE(2026,3,31))', 'EDATE(C2:C9,0)', 'C2:C9="March")', '=SEQUENCE(']
+    jawaban: '=FILTER(A2:A9,EOMONTH(C2:C9,0)=DATE(2026,3,31))'
+    penjelasan: "Only L-07. Every date in March 2026 has the same month end, so one comparison covers the whole month."
+
+  - jenis: teks
+    judul: "Free lab: months"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - LET names the end date once and uses it twice.
+      - SORTBY can sort by a date you calculate.
+    lembar:
+      rumus: '=LET(ends,EDATE(C2:C9,D2:D9)-1,FILTER(A2:A9,(ends>=DATE(2026,4,1))*(ends<=DATE(2026,6,30))))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Ending in Q2 2026", rumus: '=LET(ends,EDATE(C2:C9,D2:D9)-1,FILTER(A2:A9,(ends>=DATE(2026,4,1))*(ends<=DATE(2026,6,30))))'}
+        - {label: "By end date", rumus: '=SORTBY(A2:A9,EDATE(C2:C9,D2:D9))'}
+        - {label: "Total rent", rumus: '=D2:D9*E2:E9'}
+        - {label: "Quarter ends", rumus: '=EOMONTH(DATE(2026,3,1),SEQUENCE(4,,0,3))'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - `EDATE(date, n)`: the same day n months later (or earlier); short months use their last day.
+      - An n-month lease ends on `EDATE(start, n)-1`.
+      - `EOMONTH(date, n)`: the last day of the month n months away. `EOMONTH(d,0)+1` is the 1st of next month, `EOMONTH(d,-1)+1` the 1st of this month.
+      - `EDATE(start, SEQUENCE(n,,0))`: n dates one month apart. `SEQUENCE(n,,start)`: n days in a row.
+      - Filter a date range with `>=DATE(…)` and `<=DATE(…)` joined by `*`. Never compare a date with text.
+
+      Next: prove it in real Excel with a 4-task project.

@@ -1,0 +1,232 @@
+judul: "EDATE, EOMONTH & deret tanggal: bulan yang tak sama panjang"
+modul_label: "Modul 5 · Tanggal & waktu · Pelajaran 2 dari 4"
+ringkas: "Belajar menghitung dalam bulan lewat kartu interaktif: tanggal akhir kontrak dengan EDATE, akhir dan awal bulan dengan EOMONTH, jadwal tagihan utuh dengan SEQUENCE, dan menyaring menurut rentang tanggal. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+format: {C: tanggal}
+data:
+  - [Kontrak, Penyewa, Tgl mulai, Lama (bulan), Sewa/bulan]
+  - [L-01, Klinik Gigi Senyum, 2025-04-15, 12, 4500000]
+  - [L-02, Toko Buku Pelita, 2025-07-01, 24, 3500000]
+  - [L-03, Gym Prima, 2025-10-31, 6, 6000000]
+  - [L-04, Toko Bunga Melati, 2025-11-20, 12, 2750000]
+  - [L-05, Bazar Kilat, 2026-01-31, 2, 8000000]
+  - [L-06, Penjahit Rapi, 2026-02-01, 12, 4000000]
+  - [L-07, Studio Yoga Damai, 2026-03-10, 3, 7000000]
+  - [L-08, Warung Sari Rasa, 2026-05-15, 12, 3250000]
+
+kartu:
+  - jenis: teks
+    judul: Sewa dihitung per bulan
+    isi: |
+      Lembar ini berisi delapan kontrak sewa kios: kapan dimulai, berapa bulan berjalan, dan sewa per bulannya. Pemilik gedung butuh tanggal akhir, tanggal tagihan pertama, jadwal tagihan, dan daftar kontrak yang berakhir kuartal depan.
+
+      Menambah 30 hari tidak sama dengan "sebulan kemudian": panjang bulan 28 sampai 31 hari. Pelajaran ini menghitung dalam **bulan** dengan EDATE dan EOMONTH, lalu membuat deret tanggal utuh dengan SEQUENCE.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "C6 berisi 31/01/2026. Apa hasil `=EDATE(C6;1)`, sebulan kemudian?"
+    pilihan:
+      - teks: "28/02/2026"
+        benar: true
+        alasan: "Benar. Februari 2026 tidak punya tanggal 31, jadi EDATE memakai hari terakhir Februari."
+      - teks: "03/03/2026"
+        alasan: "Itu 31 Januari + 31 hari. EDATE menghitung bulan, bukan hari, dan tetap di dalam Februari."
+      - teks: "#NUM!, karena 31 Februari tidak ada"
+        alasan: "EDATE menangani bulan pendek untukmu: ia pindah ke hari terakhir bulan itu."
+
+  - jenis: teks
+    judul: "EDATE: n bulan kemudian"
+    isi: |
+      ```
+      =EDATE(tanggal_awal; bulan)
+      ```
+
+      EDATE menghasilkan tanggal (angka hari) yang sama, sekian bulan kemudian (atau sebelumnya, dengan angka negatif). Bila tanggal itu tidak ada di bulan tujuan, dipakai hari terakhir bulan itu.
+
+      Kedua argumen boleh berupa rentang: `=EDATE(C2:C9; D2:D9)` menggeser setiap tanggal mulai dengan jumlah bulannya masing-masing.
+    lembar:
+      rumus: '=EDATE(C2:C9;D2:D9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Sekian bulan kemudian", rumus: '=EDATE(C2:C9;D2:D9)'}
+        - {label: "3 bulan sebelumnya", rumus: '=EDATE(C2:C9;-3)'}
+
+  - jenis: langkah
+    judul: Akhir sebuah kontrak
+    langkah:
+      - teks: "L-01 dimulai 15/04/2025 dan berjalan 12 bulan."
+        sorot: C2
+      - teks: "`EDATE(C2;D2)` adalah 15/04/2026: hari pertama **setelah** kontrak."
+        rumus: '=EDATE(C2;D2)'
+      - teks: "Jadi kontrak berakhir sehari sebelumnya: kurangi 1. Dengan kolom utuh, semua tanggal akhir sekaligus."
+        rumus: '=EDATE(C2:C9;D2:D9)-1'
+      - teks: "L-03 dimulai 31/10/2025. Enam bulan kemudian seharusnya 31 April, yang tidak ada: EDATE memberi 30/04, jadi kontrak berakhir 29/04/2026."
+        sorot: C4
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Setiap kontrak ditinjau **6 bulan** setelah tanggal mulainya. Tulis rumus di G2 yang menampilkan semua tanggal tinjauan."
+    jawaban: '=EDATE(C2:C9;6)'
+    wajib_fungsi: [EDATE]
+    petunjuk:
+      - "Jumlah bulan tidak harus rentang: satu angka berlaku untuk semua baris."
+      - '`=EDATE(C2:C9;6)`'
+    penjelasan: "Tinjauan L-03 jatuh pada 30/04/2026, karena April tidak punya tanggal 31."
+
+  - jenis: teks
+    judul: "EOMONTH: akhir bulan"
+    isi: |
+      ```
+      =EOMONTH(tanggal_awal; bulan)
+      ```
+
+      EOMONTH menghasilkan **hari terakhir** bulan yang berjarak sekian bulan. Dengan 0, hasilnya akhir bulan yang sama.
+
+      | Rumus | Hasil |
+      | --- | --- |
+      | `EOMONTH(C2;0)` | akhir bulan ini |
+      | `EOMONTH(C2;0)+1` | tanggal 1 bulan depan |
+      | `EOMONTH(C2;-1)+1` | tanggal 1 bulan ini |
+      | `DAY(EOMONTH(C2;0))` | jumlah hari bulan ini |
+    lembar:
+      rumus: '=EOMONTH(C2:C9;0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Akhir bulan", rumus: '=EOMONTH(C2:C9;0)'}
+        - {label: "Tanggal 1 bulan depan", rumus: '=EOMONTH(C2:C9;0)+1'}
+        - {label: "Akhir bulan depan", rumus: '=EOMONTH(C2:C9;1)'}
+
+  - jenis: pilihan
+    judul: Tanggal 1
+    tanya: "Rumus mana yang menghasilkan **tanggal 1 bulan mulai** untuk setiap kontrak?"
+    pilihan:
+      - teks: '`=EOMONTH(C2:C9;-1)+1`'
+        benar: true
+        alasan: "Benar. Akhir bulan sebelumnya, ditambah satu hari. `DATE(YEAR(C2:C9);MONTH(C2:C9);1)` juga bisa."
+      - teks: '`=EOMONTH(C2:C9;0)-30`'
+        alasan: "Hanya benar untuk bulan 31 hari. Untuk April (C2) hasilnya 31/03, dan untuk Februari (C7) 29/01."
+      - teks: '`=EOMONTH(C2:C9;-1)`'
+        alasan: "Itu hari terakhir bulan sebelumnya, kurang satu hari."
+
+  - jenis: ketik
+    judul: Jumlah hari dalam bulan
+    tanya: "Sewa bulan pertama dibagi per hari. Tulis rumus di G2 yang menampilkan **berapa hari** setiap bulan mulai."
+    jawaban: '=DAY(EOMONTH(C2:C9;0))'
+    wajib_fungsi: [DAY, EOMONTH]
+    petunjuk:
+      - "Hari terakhir bulan menunjukkan panjang bulannya. Ambil angka tanggalnya."
+      - '`=DAY(EOMONTH(C2:C9;0))`'
+    penjelasan: "30 untuk April, 31 untuk Juli, 28 untuk Februari 2026."
+
+  - jenis: teks
+    judul: Deret tanggal
+    isi: |
+      SEQUENCE bisa dimulai dari sebuah tanggal:
+
+      - `SEQUENCE(7;;awal)` membuat 7 tanggal berjarak **satu hari**;
+      - `EDATE(awal; SEQUENCE(12;;0))` membuat 12 tanggal berjarak **satu bulan**: SEQUENCE memberi 0, 1, … 11, dan EDATE menggeser tanggal awal sebanyak itu;
+      - `EOMONTH(awal; SEQUENCE(12;;0))` memberi 12 akhir bulan.
+
+      Hasilnya tumpah, jadi jadwal ikut memanjang atau memendek bila jumlahnya diubah.
+    lembar:
+      rumus: '=EDATE(C7;SEQUENCE(12;;0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Bulanan", rumus: '=EDATE(C7;SEQUENCE(12;;0))'}
+        - {label: "Harian", rumus: '=SEQUENCE(7;;C7)'}
+        - {label: "Mingguan", rumus: '=SEQUENCE(6;;C7;7)'}
+
+  - jenis: langkah
+    judul: Jadwal tagihan
+    langkah:
+      - teks: "L-06 dimulai 01/02/2026 dan berjalan 12 bulan (D7)."
+        sorot: C7:D7
+      - teks: "`SEQUENCE(D7;;0)` menghitung 0 sampai 11: berapa bulan setelah tanggal mulai setiap tagihan jatuh."
+        rumus: '=SEQUENCE(D7;;0)'
+      - teks: "EDATE menggeser tanggal mulai sebanyak setiap bulan itu: 12 tanggal tagihan dalam satu rumus."
+        rumus: '=EDATE(C7;SEQUENCE(D7;;0))'
+
+  - jenis: ketik
+    judul: Tagihan di akhir bulan
+    tanya: "Pemilik gedung lain menagih L-06 pada **hari terakhir** setiap bulan, mulai Februari 2026. Tulis rumus di G2 yang menampilkan 12 tanggal tagihannya."
+    jawaban: '=EOMONTH(C7;SEQUENCE(12;;0))'
+    wajib_fungsi: [EOMONTH, SEQUENCE]
+    petunjuk:
+      - "Idenya sama dengan EDATE + SEQUENCE, tetapi dengan EOMONTH."
+      - '`=EOMONTH(C7;SEQUENCE(12;;0))`'
+    penjelasan: "28/02, 31/03, 30/04, … 31/01/2027. Setiap bulan mendapat hari terakhirnya sendiri."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus ini seharusnya menampilkan 12 tanggal tagihan bulanan L-06, tetapi hasilnya 12 hari berturut-turut. Perbaiki, lalu tekan **Periksa**."
+    awal: '=SEQUENCE(12;;C7)'
+    jawaban: '=EDATE(C7;SEQUENCE(12;;0))'
+    wajib_fungsi: [EDATE, SEQUENCE]
+    petunjuk:
+      - "SEQUENCE menambah 1 setiap langkah, dan 1 berarti satu hari. Biarkan SEQUENCE menghitung bulan dan EDATE menerapkannya."
+      - '`=EDATE(C7;SEQUENCE(12;;0))`'
+    penjelasan: "Sekarang setiap langkah sebulan: 01/02, 01/03, 01/04, …"
+
+  - jenis: teks
+    judul: Saring menurut rentang tanggal
+    isi: |
+      Tanggal adalah angka, jadi rentang tanggal cukup dua perbandingan yang digabung dengan `*` (DAN):
+
+      ```
+      =FILTER(A2:C9; (C2:C9>=DATE(2025;10;1)) * (C2:C9<=DATE(2025;12;31)))
+      ```
+
+      Rumus ini menampilkan kontrak yang dimulai di kuartal terakhir 2025. Tulis batasnya dengan DATE, bukan teks.
+    lembar:
+      rumus: '=FILTER(A2:C9;(C2:C9>=DATE(2025;10;1))*(C2:C9<=DATE(2025;12;31)))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Mulai di kuartal 4 2025", rumus: '=FILTER(A2:C9;(C2:C9>=DATE(2025;10;1))*(C2:C9<=DATE(2025;12;31)))'}
+        - {label: "Berakhir tahun 2026", rumus: '=FILTER(A2:A9;YEAR(EDATE(C2:C9;D2:D9)-1)=2026)'}
+
+  - jenis: pilihan
+    judul: Mulai tahun 2026
+    tanya: "Rumus mana yang menampilkan kontrak yang **dimulai tahun 2026 atau sesudahnya**?"
+    pilihan:
+      - teks: '`=FILTER(A2:A9;C2:C9>=DATE(2026;1;1))`'
+        benar: true
+        alasan: "Benar: L-05 sampai L-08."
+      - teks: '`=FILTER(A2:A9;C2:C9>="2026-01-01")`'
+        alasan: "Dalam perbandingan, Excel tidak mengubah teks menjadi tanggal. Angka selalu lebih kecil dari teks, jadi tidak ada yang cocok dan FILTER menghasilkan #CALC!."
+      - teks: '`=FILTER(A2:A9;C2:C9>=2026)`'
+        alasan: "2026 adalah tanggal 18/07/1905, jadi semua kontrak lolos."
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan kontrak yang **dimulai pada Maret 2026**. Sebagian potongan adalah pengecoh."
+    potongan: ['=FILTER(', 'A2:A9;', 'EOMONTH(C2:C9;0)=DATE(2026;3;31))', 'EDATE(C2:C9;0)', 'C2:C9="Maret")', '=SEQUENCE(']
+    jawaban: '=FILTER(A2:A9;EOMONTH(C2:C9;0)=DATE(2026;3;31))'
+    penjelasan: "Hanya L-07. Semua tanggal di Maret 2026 punya akhir bulan yang sama, jadi satu perbandingan mencakup sebulan penuh."
+
+  - jenis: teks
+    judul: "Lab bebas: bulan"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - LET menamai tanggal akhir sekali, lalu memakainya dua kali.
+      - SORTBY bisa mengurutkan menurut tanggal hasil hitungan.
+    lembar:
+      rumus: '=LET(akhir;EDATE(C2:C9;D2:D9)-1;FILTER(A2:A9;(akhir>=DATE(2026;4;1))*(akhir<=DATE(2026;6;30))))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Berakhir di kuartal 2 2026", rumus: '=LET(akhir;EDATE(C2:C9;D2:D9)-1;FILTER(A2:A9;(akhir>=DATE(2026;4;1))*(akhir<=DATE(2026;6;30))))'}
+        - {label: "Urut tanggal akhir", rumus: '=SORTBY(A2:A9;EDATE(C2:C9;D2:D9))'}
+        - {label: "Total sewa", rumus: '=D2:D9*E2:E9'}
+        - {label: "Akhir kuartal", rumus: '=EOMONTH(DATE(2026;3;1);SEQUENCE(4;;0;3))'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - `EDATE(tanggal; n)`: tanggal yang sama n bulan kemudian (atau sebelumnya); bulan pendek memakai hari terakhirnya.
+      - Kontrak n bulan berakhir pada `EDATE(mulai; n)-1`.
+      - `EOMONTH(tanggal; n)`: hari terakhir bulan yang berjarak n bulan. `EOMONTH(d;0)+1` adalah tanggal 1 bulan depan, `EOMONTH(d;-1)+1` tanggal 1 bulan ini.
+      - `EDATE(awal; SEQUENCE(n;;0))`: n tanggal berjarak sebulan. `SEQUENCE(n;;awal)`: n hari berturut-turut.
+      - Saring rentang tanggal dengan `>=DATE(…)` dan `<=DATE(…)` yang digabung `*`. Jangan bandingkan tanggal dengan teks.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

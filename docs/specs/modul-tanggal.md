@@ -1,6 +1,6 @@
 # Spesifikasi: modul Tanggal & waktu
 
-> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan pelajaran 1 selesai; pelajaran 2–4 belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
+> Status: disetujui pemilik — 2026-12-11 (fondasi teknis dan pelajaran 1–2 selesai; pelajaran 3–4 belum). Diusulkan 2026-12-09. Induk: [format-kartu.md](format-kartu.md), [i18n.md](i18n.md). Keputusan data: [ADR 0015](../adr/0015-tanggal-sebagai-nomor-seri-excel.md).
 
 ## Tujuan
 
@@ -49,6 +49,8 @@ Selesai; rincian dan proyek final di [pelajaran-tanggal-dasar.md](pelajaran-tang
   4. Tanggal dari kolom tahun/bulan/hari terpisah dengan DATE.
 
 ### 2. Akhir bulan dan deret tanggal (`eomonth`, folder `02-eomonth`)
+
+Selesai; rincian dan proyek final di [pelajaran-eomonth.md](pelajaran-eomonth.md).
 
 - EOMONTH dan EDATE.
 - Awal bulan: `EOMONTH(d,-1)+1`.
