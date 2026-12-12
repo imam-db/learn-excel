@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-12 | — | Rencana uji pengguna (hipotesis, ambang lolos, peserta, tugas, undangan, wawancara, jadwal) | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
 | 2026-12-12 | — | Referensi dilengkapi: 35 fungsi yang dipakai pelajaran (95 fungsi total); urutan kategori tetap | — |
 | 2026-12-11 | — | Pelajaran Jam dan durasi (16 kartu + proyek 4 soal, en dan id), pelajaran terakhir Tanggal & waktu; format jawaban `desimal`; referensi TIME, HOUR, MINUTE, NOW, MOD, MROUND, FLOOR | [pelajaran-jam](docs/specs/pelajaran-jam.md) |
 | 2026-12-11 | — | Pelajaran WORKDAY, NETWORKDAYS & WEEKDAY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Tanggal & waktu; referensi WORKDAY, NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY | [pelajaran-workday](docs/specs/pelajaran-workday.md) |
@@ -62,6 +63,12 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-12 — Rencana uji pengguna
+
+### Ditambah
+
+- `docs/rencana-uji-pengguna.md`: rencana uji tahap 1 dengan ≥ 20 pengguna. Isinya tiga hipotesis MVP beserta ambang lolos usulan, syarat dan campuran persona peserta, tugas mandiri ±30–45 menit, pesan undangan siap tempel, panduan wawancara 8 peserta, jadwal dua gelombang dalam 14 hari, cara membaca `/admin/metrik` dengan garis dasar, dan keputusan setelah uji. Status: draf, menunggu persetujuan pemilik.
 
 ## 2026-12-12 — Referensi untuk semua fungsi yang dipakai pelajaran
 
