@@ -68,7 +68,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 ### Ditambah
 
-- `docs/rencana-uji-pengguna.md`: rencana uji tahap 1 dengan ≥ 20 pengguna. Isinya tiga hipotesis MVP beserta ambang lolos usulan, syarat dan campuran persona peserta, tugas mandiri ±30–45 menit, pesan undangan siap tempel, panduan wawancara 8 peserta, jadwal dua gelombang dalam 14 hari, cara membaca `/admin/metrik` dengan garis dasar, dan keputusan setelah uji. Status: draf, menunggu persetujuan pemilik.
+- `docs/rencana-uji-pengguna.md`: rencana uji tahap 1 dengan ≥ 20 pengguna. Isinya tiga hipotesis MVP beserta ambang lolos usulan, syarat dan campuran persona peserta, tugas mandiri ±30–45 menit, pesan undangan siap tempel, panduan wawancara 8 peserta, jadwal dua gelombang dalam 14 hari, cara membaca `/admin/metrik` dengan garis dasar, dan keputusan setelah uji. Disetujui pemilik pada hari yang sama, termasuk ambang lolosnya.
 
 ## 2026-12-12 — Referensi untuk semua fungsi yang dipakai pelajaran
 

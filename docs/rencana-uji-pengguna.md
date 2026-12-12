@@ -1,18 +1,18 @@
 # Rencana uji pengguna (tahap 1)
 
-> Status: draf, menunggu persetujuan pemilik — 2026-12-12. Alat ukurnya sudah ada: [specs/uji-pengguna.md](specs/uji-pengguna.md) (umpan balik per pelajaran, laporan di `/admin/metrik`).
+> Status: disetujui pemilik — 2026-12-12 (termasuk ambang lolos); uji belum mulai. Alat ukurnya sudah ada: [specs/uji-pengguna.md](specs/uji-pengguna.md) (umpan balik per pelajaran, laporan di `/admin/metrik`).
 
 ## Tujuan
 
 Menguji tiga hipotesis MVP ([specs/mvp.md](specs/mvp.md)) dengan **≥ 20 pengguna sungguhan** sebelum membangun tahap 2 (jalur per peran, pembayaran, Add-in):
 
-| # | Hipotesis | Yang diukur | Ambang lolos (usulan) |
+| # | Hipotesis | Yang diukur | Ambang lolos |
 | --- | --- | --- | --- |
 | H1 | Orang menyelesaikan latihan, bukan hanya membaca | Di antara peserta yang membuka pelajaran: % yang menyelesaikan semua kartu, % yang mengunggah proyek, % yang lulus semua soal | ≥ 60% selesai kartu; ≥ 30% mengunggah; ≥ 50% pengunggah lulus semua |
 | H2 | Referensi fungsi mendatangkan trafik | Kunjungan ke `/reference/*` dari mesin pencari (Cloudflare Web Analytics) | Tidak diukur di uji ini: butuh 2–3 bulan setelah terindeks. Cukup dicatat angka awalnya |
 | H3 | Sebagian pengguna mau membayar | Pendaftar daftar tunggu Pro dan jawaban wawancara | ≥ 20% peserta masuk daftar tunggu Pro, atau ≥ 5 dari 8 yang diwawancara menyebut harga yang mau dibayar |
 
-Ambang di atas adalah usulan. Pemilik menyetujui atau mengubahnya **sebelum** uji dimulai, supaya hasilnya tidak ditafsirkan belakangan.
+Ambang di atas disetujui pemilik pada 2026-12-12, sebelum uji dimulai, supaya hasilnya tidak ditafsirkan belakangan. Mengubahnya setelah uji berjalan harus dicatat beserta alasannya.
 
 Selain lolos/gagal, uji ini harus menghasilkan daftar perbaikan: kartu tempat orang berhenti, soal yang paling sering gagal, dan komentar "apa yang membingungkan".
 
