@@ -200,7 +200,9 @@ def cari_fungsi(nama: str) -> dict | None:
 
 
 def kategori_referensi() -> list[tuple[str, list[dict]]]:
-    urutan: dict[str, list[dict]] = {}
+    """Kategori dalam urutan kemunculannya di fungsi.yaml; fungsi di dalamnya urut abjad."""
+    data = yaml.safe_load((KONTEN / "referensi" / bahasa_referensi() / "fungsi.yaml").read_text(encoding="utf-8"))
+    urutan: dict[str, list[dict]] = {f["kategori"]: [] for f in data["fungsi"]}
     for f in referensi():
-        urutan.setdefault(f["kategori"], []).append(f)
+        urutan[f["kategori"]].append(f)
     return list(urutan.items())

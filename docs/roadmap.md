@@ -47,7 +47,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Progres anonim per browser (akun email ditunda) | 1 | [specs/progres-anonim.md](specs/progres-anonim.md) | Selesai |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md), [specs/uji-pengguna.md](specs/uji-pengguna.md) | Sudah deploy; umpan balik pelajaran dan laporan per pelajaran di `/admin/metrik` siap; uji dengan pengguna belum mulai |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |
-| Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (37 fungsi) |
+| Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (95 fungsi: semua fungsi yang dipakai pelajaran) |
 | Pelajaran LET & LAMBDA (modul Rumus lanjutan) | 1 | [specs/pelajaran-let-lambda.md](specs/pelajaran-let-lambda.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |
 | Pelajaran TEXTSPLIT, TEXTBEFORE & TEXTAFTER (Fondasi 365, pelajaran 5) | 1 | [specs/pelajaran-textsplit.md](specs/pelajaran-textsplit.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |
 | Pelajaran VSTACK, HSTACK & CHOOSECOLS (Dynamic arrays, pelajaran 6) | 1 | [specs/pelajaran-vstack.md](specs/pelajaran-vstack.md) | Selesai (en dan id); proyek belum diuji dengan file Excel 365 asli, lihat [uji-excel.md](uji-excel.md) |

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 15:55+0700\n"
+"POT-Creation-Date: 2026-12-12 21:21+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: id\n"
@@ -1714,8 +1714,8 @@ msgid "Excel 365 function reference: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GR
 msgstr "Referensi fungsi Excel 365 dalam bahasa Indonesia: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GROUPBY, dan lainnya, lengkap dengan sintaks dan contoh."
 
 #: app/templates/referensi.html:7
-msgid "Modern functions that only exist in Excel 365 or Excel for the web, explained briefly."
-msgstr "Fungsi modern yang hanya ada di Excel 365 atau Excel for the web, dijelaskan singkat dalam bahasa Indonesia."
+msgid "The modern Excel 365 functions, plus the everyday and older ones the lessons use, explained briefly."
+msgstr "Fungsi modern Excel 365, ditambah fungsi sehari-hari dan cara lama yang dipakai di pelajaran, dijelaskan singkat."
 
 #: app/templates/referensi.html:9
 msgid "The function descriptions are only available in Indonesian for now. The English version is on its way."
@@ -1834,33 +1834,33 @@ msgstr "Isinya hampir benar, tetapi ada spasi berlebih di awal atau akhir teks (
 msgid "The values are right, but the order isn't what the task asks for."
 msgstr "Isinya sudah benar, tetapi urutannya belum sesuai permintaan soal."
 
-#: grader/penilai.py:305
+#: grader/penilai.py:306
 msgid "Some dates or times in your result are text, not real dates. Excel can't calculate with text dates: build them with DATE or TIME, or turn text into dates with DATEVALUE."
 msgstr "Sebagian tanggal atau jam di hasilmu berupa teks, bukan tanggal sungguhan. Excel tidak bisa menghitung tanggal berupa teks: buat dengan DATE atau TIME, atau ubah teks menjadi tanggal dengan DATEVALUE."
 
-#: grader/penilai.py:306
+#: grader/penilai.py:307
 msgid "The number of rows and columns is right, but the values don't match yet. Check the values you compare."
 msgstr "Jumlah baris dan kolomnya pas, tetapi isinya belum cocok. Cek nilai yang dibandingkan."
 
-#: grader/penilai.py:312
+#: grader/penilai.py:313
 msgid "The result is right, but this task must use a table reference (e.g. TableName[Column]), not cell addresses."
 msgstr "Hasilnya benar, tetapi soal ini harus memakai rujukan tabel (mis. NamaTabel[Kolom]), bukan alamat sel."
 
-#: grader/penilai.py:314
+#: grader/penilai.py:315
 #, python-format
 msgid "The result is right, but this task must refer to the spilled result with the # operator (e.g. %(sel)s#)."
 msgstr "Hasilnya benar, tetapi soal ini harus merujuk hasil spill dengan operator # (mis. %(sel)s#)."
 
-#: grader/penilai.py:316
+#: grader/penilai.py:317
 #, python-format
 msgid "The result is right, but this task must use %(fungsi)s."
 msgstr "Hasilnya benar, tetapi soal ini harus memakai fungsi %(fungsi)s."
 
-#: grader/penilai.py:318
+#: grader/penilai.py:319
 msgid "Correct!"
 msgstr "Benar!"
 
-#: grader/penilai.py:366
+#: grader/penilai.py:367
 msgid "The file can't be opened as an Excel workbook."
 msgstr "File tidak bisa dibuka sebagai workbook Excel."
 

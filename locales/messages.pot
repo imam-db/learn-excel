@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 15:55+0700\n"
+"POT-Creation-Date: 2026-12-12 21:21+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1666,7 +1666,7 @@ msgid "Excel 365 function reference: FILTER, XLOOKUP, LET, LAMBDA, TEXTSPLIT, GR
 msgstr ""
 
 #: app/templates/referensi.html:7
-msgid "Modern functions that only exist in Excel 365 or Excel for the web, explained briefly."
+msgid "The modern Excel 365 functions, plus the everyday and older ones the lessons use, explained briefly."
 msgstr ""
 
 #: app/templates/referensi.html:9
@@ -1786,33 +1786,33 @@ msgstr ""
 msgid "The values are right, but the order isn't what the task asks for."
 msgstr ""
 
-#: grader/penilai.py:305
+#: grader/penilai.py:306
 msgid "Some dates or times in your result are text, not real dates. Excel can't calculate with text dates: build them with DATE or TIME, or turn text into dates with DATEVALUE."
 msgstr ""
 
-#: grader/penilai.py:306
+#: grader/penilai.py:307
 msgid "The number of rows and columns is right, but the values don't match yet. Check the values you compare."
 msgstr ""
 
-#: grader/penilai.py:312
+#: grader/penilai.py:313
 msgid "The result is right, but this task must use a table reference (e.g. TableName[Column]), not cell addresses."
 msgstr ""
 
-#: grader/penilai.py:314
+#: grader/penilai.py:315
 #, python-format
 msgid "The result is right, but this task must refer to the spilled result with the # operator (e.g. %(sel)s#)."
 msgstr ""
 
-#: grader/penilai.py:316
+#: grader/penilai.py:317
 #, python-format
 msgid "The result is right, but this task must use %(fungsi)s."
 msgstr ""
 
-#: grader/penilai.py:318
+#: grader/penilai.py:319
 msgid "Correct!"
 msgstr ""
 
-#: grader/penilai.py:366
+#: grader/penilai.py:367
 msgid "The file can't be opened as an Excel workbook."
 msgstr ""
 

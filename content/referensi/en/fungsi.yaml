@@ -841,3 +841,427 @@ fungsi:
         hasil: Clock-out times rounded down to a full quarter hour.
     pelajaran: tanggal-waktu/time
     terkait: [MROUND, TIME]
+
+  # ---------------- Functions used in lessons ----------------
+  - nama: IF
+    kategori: Logic & advanced formulas
+    ringkas: Returns one value when a condition is TRUE and another when it is FALSE.
+    sintaks: =IF(logical_test, value_if_true, [value_if_false])
+    argumen:
+    - [logical_test, 'The condition, e.g. C2>5000.']
+    - [value_if_true, The result when the condition is TRUE.]
+    - ['[value_if_false]', The result when it is FALSE. Default FALSE.]
+    contoh:
+    - {rumus: '=IF(C2:C11>5000, "Big", "Small")', hasil: 'Big or Small for every sale; with a range, IF spills one result per row.'}
+    catatan: For more than two outcomes, IFS or SWITCH reads better than nested IFs.
+    pelajaran: fondasi-365/ifs-switch
+    terkait: [IFS, SWITCH, AND, OR]
+  - nama: AND
+    kategori: Logic & advanced formulas
+    ringkas: TRUE when every condition is TRUE.
+    sintaks: =AND(logical1, [logical2], ...)
+    argumen:
+    - [logical1, The first condition.]
+    - ['[logical2], ...', More conditions.]
+    contoh:
+    - {rumus: '=AND(B2="Northeast", C2>5000)', hasil: 'TRUE when the first sale is in the Northeast and above 5,000.'}
+    catatan: 'AND summarizes a whole range into one value. For a TRUE/FALSE per row (e.g. inside FILTER), multiply the conditions: (B2:B11="West")*(C2:C11>5000).'
+    pelajaran: fondasi-365/ifs-switch
+    terkait: [OR, IF, FILTER]
+  - nama: OR
+    kategori: Logic & advanced formulas
+    ringkas: TRUE when at least one condition is TRUE.
+    sintaks: =OR(logical1, [logical2], ...)
+    argumen:
+    - [logical1, The first condition.]
+    - ['[logical2], ...', More conditions.]
+    contoh:
+    - {rumus: '=OR(B2="West", C2>8000)', hasil: 'TRUE when the first sale is in the West or above 8,000.'}
+    catatan: 'Like AND, OR returns one value for a whole range. Per row, add the conditions: (B2:B11="West")+(C2:C11>8000).'
+    pelajaran: rumus-lanjutan/let-lambda
+    terkait: [AND, IF, FILTER]
+  - nama: IFERROR
+    kategori: Logic & advanced formulas
+    ringkas: Replaces any error with a value you choose.
+    sintaks: =IFERROR(value, value_if_error)
+    argumen:
+    - [value, The formula that may return an error.]
+    - [value_if_error, What to show instead.]
+    contoh:
+    - {rumus: '=IFERROR(C2:C11/D2:D11, 0)', hasil: 'Each division, with 0 where it fails.'}
+    catatan: It hides every error, typos included. XLOOKUP and FILTER have their own if_not_found / if_empty argument; prefer those.
+    pelajaran: migrasi-365/vlookup-ke-xlookup
+    terkait: [IFNA, XLOOKUP, FILTER]
+  - nama: IFNA
+    kategori: Logic & advanced formulas
+    ringkas: 'Replaces only the #N/A error with a value you choose.'
+    sintaks: =IFNA(value, value_if_na)
+    argumen:
+    - [value, 'The formula that may return #N/A.']
+    - [value_if_na, What to show instead.]
+    contoh:
+    - {rumus: '=IFNA(REGEXEXTRACT(A2:A11, "Coffee"), "-")', hasil: 'Coffee where it appears, a dash elsewhere.'}
+    catatan: 'Safer than IFERROR: other errors, such as a typo, still show.'
+    pelajaran: rumus-lanjutan/regex
+    terkait: [IFERROR, REGEXEXTRACT]
+  - nama: ISNUMBER
+    kategori: Logic & advanced formulas
+    ringkas: TRUE when the value is a number; dates count as numbers.
+    sintaks: =ISNUMBER(value)
+    argumen:
+    - [value, The value or range to test.]
+    contoh:
+    - {rumus: '=ISNUMBER(C2:C11)', hasil: 'TRUE for every sales figure stored as a number, FALSE for numbers typed as text.'}
+    catatan: 'A quick test for real dates: a date typed as text gives FALSE.'
+    pelajaran: tanggal-waktu/date-basics
+    terkait: [VALUE, DATEVALUE]
+  - nama: VLOOKUP
+    kategori: Lookup & select
+    ringkas: 'Older lookup: finds a value in the first column of a table and returns a column to its right.'
+    sintaks: =VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])
+    argumen:
+    - [lookup_value, What to look for.]
+    - [table_array, The table; the search runs in its first column.]
+    - [col_index_num, The number of the column to return.]
+    - ['[range_lookup]', FALSE for an exact match. The default TRUE means approximate.]
+    contoh:
+    - {rumus: '=VLOOKUP("Wild Honey", A2:C11, 3, FALSE)', hasil: '2,750: the sales of the first Wild Honey row.'}
+    catatan: 'In Excel 365 use XLOOKUP: it looks left too, doesn''t break when a column is inserted, and matches exactly by default.'
+    pelajaran: migrasi-365/vlookup-ke-xlookup
+    terkait: [XLOOKUP, HLOOKUP, INDEX, MATCH]
+  - nama: HLOOKUP
+    kategori: Lookup & select
+    ringkas: 'Older lookup across a row: finds a value in the first row and returns a row below it.'
+    sintaks: =HLOOKUP(lookup_value, table_array, row_index_num, [range_lookup])
+    argumen:
+    - [lookup_value, What to look for.]
+    - [table_array, The table; the search runs in its first row.]
+    - [row_index_num, The number of the row to return.]
+    - ['[range_lookup]', FALSE for an exact match.]
+    contoh:
+    - {rumus: '=HLOOKUP("Sales", A1:D11, 2, FALSE)', hasil: '7,250: the first value under the Sales header.'}
+    catatan: XLOOKUP searches rows and columns alike, so it replaces HLOOKUP too.
+    pelajaran: migrasi-365/vlookup-ke-xlookup
+    terkait: [XLOOKUP, VLOOKUP]
+  - nama: INDEX
+    kategori: Lookup & select
+    ringkas: The value at a given row and column of a range.
+    sintaks: =INDEX(array, row_num, [column_num])
+    argumen:
+    - [array, The range or array.]
+    - [row_num, The row number; 0 returns the whole column.]
+    - ['[column_num]', The column number.]
+    contoh:
+    - {rumus: '=INDEX(A2:D11, 3, 1)', hasil: 'Palm Sugar: row 3, column 1.'}
+    - {rumus: '=INDEX(C2:C11, MATCH("Wild Honey", A2:A11, 0))', hasil: The classic INDEX/MATCH lookup.}
+    catatan: For lookups, XLOOKUP does the INDEX/MATCH job in one function. INDEX is still useful to pick one item from a spilled array.
+    pelajaran: migrasi-365/vlookup-ke-xlookup
+    terkait: [MATCH, XLOOKUP, XMATCH, CHOOSEROWS]
+  - nama: MATCH
+    kategori: Lookup & select
+    ringkas: The position of a value in a row or column.
+    sintaks: =MATCH(lookup_value, lookup_array, [match_type])
+    argumen:
+    - [lookup_value, What to look for.]
+    - [lookup_array, One row or one column.]
+    - ['[match_type]', 0 for an exact match. The default 1 needs sorted data.]
+    contoh:
+    - {rumus: '=MATCH("Wild Honey", A2:A11, 0)', hasil: '7: Wild Honey first appears in the 7th row.'}
+    catatan: 'XMATCH is the 365 version: exact match by default and it can search from the end.'
+    pelajaran: migrasi-365/vlookup-ke-xlookup
+    terkait: [XMATCH, INDEX, XLOOKUP]
+  - nama: ROW
+    kategori: Lookup & select
+    ringkas: The row number of a cell, or of every row in a range.
+    sintaks: =ROW([reference])
+    argumen:
+    - ['[reference]', 'A cell or range. Without it, the formula''s own row.']
+    contoh:
+    - {rumus: '=ROW(A2:A11)-1', hasil: '1 to 10: a running number for each data row.'}
+    catatan: SEQUENCE(ROWS(A2:A11)) gives the same numbers without depending on where the data starts.
+    pelajaran: migrasi-365/cse-ke-dynamic-array
+    terkait: [ROWS, SEQUENCE]
+  - nama: ROWS
+    kategori: Lookup & select
+    ringkas: How many rows a range or array has.
+    sintaks: =ROWS(array)
+    argumen:
+    - [array, 'A range, an array, or a formula that spills.']
+    contoh:
+    - {rumus: '=ROWS(FILTER(A2:A11, B2:B11="Northeast"))', hasil: '5: the number of Northeast sales.'}
+    pelajaran: dynamic-arrays/spill
+    terkait: [COLUMNS, ROW, COUNTA]
+  - nama: COLUMNS
+    kategori: Lookup & select
+    ringkas: How many columns a range or array has.
+    sintaks: =COLUMNS(array)
+    argumen:
+    - [array, 'A range, an array, or a formula that spills.']
+    contoh:
+    - {rumus: '=COLUMNS(A1:D11)', hasil: '4: Product, Region, Sales, Month.'}
+    pelajaran: dynamic-arrays/sequence
+    terkait: [ROWS, SEQUENCE]
+  - nama: TRANSPOSE
+    kategori: Reshape arrays
+    ringkas: Turns rows into columns and columns into rows.
+    sintaks: =TRANSPOSE(array)
+    argumen:
+    - [array, The range or array to flip.]
+    contoh:
+    - {rumus: '=TRANSPOSE(UNIQUE(B2:B11))', hasil: 'The regions across one row, e.g. as column headers.'}
+    catatan: 'In 365 it spills: no Ctrl+Shift+Enter needed.'
+    pelajaran: migrasi-365/sumifs-unique-pivot
+    terkait: [UNIQUE, TOROW, TOCOL]
+  - nama: TEXT
+    kategori: Text
+    ringkas: A number or date turned into text in a format you choose.
+    sintaks: =TEXT(value, format_text)
+    argumen:
+    - [value, The number or date.]
+    - [format_text, 'A format code in quotes, e.g. "dddd" or "#,##0".']
+    contoh:
+    - {rumus: '=TEXT(TODAY(), "dddd")', hasil: 'Today''s day name, e.g. Monday.'}
+    - {rumus: '="Total: "&TEXT(SUM(C2:C11), "#,##0")', hasil: 'Total: 51,450'}
+    catatan: 'The result is text: Excel can no longer calculate with it. Format codes follow the computer''s language and region settings.'
+    pelajaran: tanggal-waktu/workday
+    terkait: [WEEKDAY, VALUE, TEXTJOIN]
+  - nama: VALUE
+    kategori: Text
+    ringkas: Text that looks like a number turned into a real number.
+    sintaks: =VALUE(text)
+    argumen:
+    - [text, The text to convert.]
+    contoh:
+    - {rumus: '=VALUE(TEXTSPLIT("12,7,30", ","))', hasil: '12, 7 and 30 as numbers you can add up.'}
+    catatan: Pieces from TEXTSPLIT, LEFT and the like are always text, even when they look like numbers. --text does the same.
+    pelajaran: fondasi-365/textsplit
+    terkait: [TEXTSPLIT, TEXT, ISNUMBER]
+  - nama: LEFT
+    kategori: Text
+    ringkas: The first characters of a text.
+    sintaks: =LEFT(text, [num_chars])
+    argumen:
+    - [text, The text or range.]
+    - ['[num_chars]', How many characters. Default 1.]
+    contoh:
+    - {rumus: '=LEFT(B2:B11, 1)', hasil: 'The first letter of each region: N, M, W.'}
+    catatan: To cut at a delimiter instead of a count, TEXTBEFORE is simpler.
+    pelajaran: fondasi-365/textjoin
+    terkait: [LEN, TEXTBEFORE, TEXTAFTER]
+  - nama: LEN
+    kategori: Text
+    ringkas: The number of characters in a text, spaces included.
+    sintaks: =LEN(text)
+    argumen:
+    - [text, The text or range.]
+    contoh:
+    - {rumus: '=LEN(A2:A11)', hasil: 14 for Arabica Coffee.}
+    pelajaran: fondasi-365/textjoin
+    terkait: [LEFT, TRIM]
+  - nama: TRIM
+    kategori: Text
+    ringkas: 'Removes extra spaces: at the start, at the end, and doubles between words.'
+    sintaks: =TRIM(text)
+    argumen:
+    - [text, The text or range.]
+    contoh:
+    - {rumus: =TRIM("  Wild   Honey "), hasil: Wild Honey}
+    catatan: Clean imported names with TRIM before looking them up, or the match fails.
+    pelajaran: fondasi-365/textjoin
+    terkait: [UPPER, SUBSTITUTE, LEN]
+  - nama: UPPER
+    kategori: Text
+    ringkas: Text in capital letters.
+    sintaks: =UPPER(text)
+    argumen:
+    - [text, The text or range.]
+    contoh:
+    - {rumus: '=UPPER(B2:B11)', hasil: 'NORTHEAST, MIDWEST, …'}
+    catatan: LOWER gives small letters and PROPER capitalizes each word.
+    pelajaran: fondasi-365/textjoin
+    terkait: [TRIM, TEXTJOIN]
+  - nama: SUBSTITUTE
+    kategori: Text
+    ringkas: Replaces a piece of text with another.
+    sintaks: =SUBSTITUTE(text, old_text, new_text, [instance_num])
+    argumen:
+    - [text, The text or range.]
+    - [old_text, The text to replace.]
+    - [new_text, The replacement.]
+    - ['[instance_num]', Which occurrence to replace. Default all.]
+    contoh:
+    - {rumus: '=SUBSTITUTE(A2:A11, "Coffee", "Beans")', hasil: 'Arabica Beans, … : every Coffee replaced.'}
+    catatan: SUBSTITUTE is case-sensitive. For patterns, use REGEXREPLACE.
+    terkait: [REGEXREPLACE, TRIM]
+  - nama: SUM
+    kategori: Summarize data
+    ringkas: Adds numbers.
+    sintaks: =SUM(number1, [number2], ...)
+    argumen:
+    - [number1, 'A number, range, or array.']
+    - ['[number2], ...', More numbers or ranges.]
+    contoh:
+    - {rumus: '=SUM(C2:C11)', hasil: '51,450: all sales.'}
+    - {rumus: '=SUM(FILTER(C2:C11, B2:B11="West"))', hasil: '9,150: the West''s sales.'}
+    pelajaran: dynamic-arrays/spill
+    terkait: [SUMIFS, GROUPBY, AVERAGE]
+  - nama: SUMIF
+    kategori: Summarize data
+    ringkas: Adds the values that meet one condition.
+    sintaks: =SUMIF(range, criteria, [sum_range])
+    argumen:
+    - [range, Where the condition is tested.]
+    - [criteria, 'The condition, e.g. "West" or ">5000".']
+    - ['[sum_range]', 'What to add. Default: range itself.']
+    contoh:
+    - {rumus: '=SUMIF(B2:B11, "West", C2:C11)', hasil: '9,150'}
+    catatan: SUMIFS handles one or more conditions with a clearer argument order; use it instead.
+    pelajaran: migrasi-365/sumifs-unique-pivot
+    terkait: [SUMIFS, COUNTIF]
+  - nama: SUMIFS
+    kategori: Summarize data
+    ringkas: Adds the values that meet every condition.
+    sintaks: =SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
+    argumen:
+    - [sum_range, What to add.]
+    - [criteria_range1, Where the first condition is tested.]
+    - [criteria1, The first condition. A spilled list gives one total per item.]
+    - ['[criteria_range2, criteria2], ...', More pairs.]
+    contoh:
+    - {rumus: '=SUMIFS(C2:C11, B2:B11, UNIQUE(B2:B11))', hasil: A total per region that updates with the data.}
+    - {rumus: '=SUMIFS(C2:C11, B2:B11, "Northeast", D2:D11, "Mar")', hasil: '8,900: the Northeast in March.'}
+    catatan: The range arguments must be real ranges, not arrays from another formula. GROUPBY makes the whole summary in one formula.
+    pelajaran: migrasi-365/sumifs-unique-pivot
+    terkait: [COUNTIFS, AVERAGEIFS, UNIQUE, GROUPBY]
+  - nama: COUNTIF
+    kategori: Summarize data
+    ringkas: Counts the cells that meet one condition.
+    sintaks: =COUNTIF(range, criteria)
+    argumen:
+    - [range, Where the condition is tested.]
+    - [criteria, The condition. A spilled list gives one count per item.]
+    contoh:
+    - {rumus: '=COUNTIF(B2:B11, UNIQUE(B2:B11))', hasil: 'How many sales each region has: 5, 3, 2.'}
+    pelajaran: dynamic-arrays/unique
+    terkait: [COUNTIFS, UNIQUE, COUNTA]
+  - nama: COUNTIFS
+    kategori: Summarize data
+    ringkas: Counts the rows that meet every condition.
+    sintaks: =COUNTIFS(criteria_range1, criteria1, [criteria_range2, criteria2], ...)
+    argumen:
+    - [criteria_range1, Where the first condition is tested.]
+    - [criteria1, The first condition.]
+    - ['[criteria_range2, criteria2], ...', More pairs.]
+    contoh:
+    - {rumus: '=COUNTIFS(B2:B11, "Northeast", C2:C11, ">5000")', hasil: '3: Northeast sales above 5,000.'}
+    pelajaran: migrasi-365/sumifs-unique-pivot
+    terkait: [COUNTIF, SUMIFS]
+  - nama: AVERAGEIFS
+    kategori: Summarize data
+    ringkas: The average of the values that meet every condition.
+    sintaks: =AVERAGEIFS(average_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
+    argumen:
+    - [average_range, The values to average.]
+    - [criteria_range1, Where the first condition is tested.]
+    - [criteria1, The first condition.]
+    - ['[criteria_range2, criteria2], ...', More pairs.]
+    contoh:
+    - {rumus: '=AVERAGEIFS(C2:C11, B2:B11, "Midwest")', hasil: '4,400: the average Midwest sale.'}
+    pelajaran: migrasi-365/sumifs-unique-pivot
+    terkait: [SUMIFS, AVERAGE, GROUPBY]
+  - nama: AVERAGE
+    kategori: Summarize data
+    ringkas: The arithmetic mean of numbers.
+    sintaks: =AVERAGE(number1, [number2], ...)
+    argumen:
+    - [number1, 'A number, range, or array.']
+    - ['[number2], ...', More numbers or ranges.]
+    contoh:
+    - {rumus: '=AVERAGE(C2:C11)', hasil: '5,145'}
+    catatan: Empty cells and text are skipped; zeros are counted.
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [AVERAGEIFS, SUM, BYROW]
+  - nama: COUNTA
+    kategori: Summarize data
+    ringkas: Counts the cells that aren't empty.
+    sintaks: =COUNTA(value1, [value2], ...)
+    argumen:
+    - [value1, A range or array.]
+    - ['[value2], ...', More ranges.]
+    contoh:
+    - {rumus: '=COUNTA(UNIQUE(A2:A11))', hasil: '5: the number of different products.'}
+    catatan: COUNT counts numbers only.
+    pelajaran: dynamic-arrays/unique
+    terkait: [COUNTIF, ROWS, UNIQUE]
+  - nama: MAX
+    kategori: Summarize data
+    ringkas: The largest number.
+    sintaks: =MAX(number1, [number2], ...)
+    argumen:
+    - [number1, 'A number, range, or array.']
+    - ['[number2], ...', More numbers or ranges.]
+    contoh:
+    - {rumus: '=MAX(C2:C11)', hasil: '8,150'}
+    catatan: MAX summarizes a whole range into one number. For a per-row choice between two values, use IF.
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [MIN, SMALL, BYROW]
+  - nama: MIN
+    kategori: Summarize data
+    ringkas: The smallest number.
+    sintaks: =MIN(number1, [number2], ...)
+    argumen:
+    - [number1, 'A number, range, or array.']
+    - ['[number2], ...', More numbers or ranges.]
+    contoh:
+    - {rumus: '=MIN(C2:C11)', hasil: '2,750'}
+    pelajaran: rumus-lanjutan/byrow
+    terkait: [MAX, SMALL]
+  - nama: SMALL
+    kategori: Summarize data
+    ringkas: The k-th smallest number.
+    sintaks: =SMALL(array, k)
+    argumen:
+    - [array, The numbers.]
+    - [k, 'The position: 1 = smallest. An array of positions spills.']
+    contoh:
+    - {rumus: '=SMALL(C2:C11, SEQUENCE(3))', hasil: The three smallest sales.}
+    catatan: In 365, TAKE(SORT(C2:C11), 3) does the same and keeps whole rows when sorting a table.
+    pelajaran: migrasi-365/cse-ke-dynamic-array
+    terkait: [SORT, TAKE, MIN]
+  - nama: SUMPRODUCT
+    kategori: Summarize data
+    ringkas: Multiplies arrays item by item and adds the results.
+    sintaks: =SUMPRODUCT(array1, [array2], ...)
+    argumen:
+    - [array1, The first array.]
+    - ['[array2], ...', Arrays of the same size.]
+    contoh:
+    - {rumus: '=SUMPRODUCT((B2:B11="West")*C2:C11)', hasil: '9,150: the old way to add with a condition, without Ctrl+Shift+Enter.'}
+    catatan: 'In 365 a plain SUM calculates arrays too: =SUM((B2:B11="West")*C2:C11).'
+    pelajaran: migrasi-365/cse-ke-dynamic-array
+    terkait: [SUM, SUMIFS, FILTER]
+  - nama: ABS
+    kategori: Math
+    ringkas: A number without its sign.
+    sintaks: =ABS(number)
+    argumen:
+    - [number, 'A number, range, or array.']
+    contoh:
+    - {rumus: '=ABS(C2:C11-AVERAGE(C2:C11))', hasil: 'How far each sale is from the average, up or down.'}
+    catatan: For times past midnight, ABS gives the wrong duration; use MOD(end-start, 1).
+    pelajaran: tanggal-waktu/time
+    terkait: [MOD]
+  - nama: WORKDAY.INTL
+    kategori: Dates & times
+    ringkas: WORKDAY with a weekend you choose.
+    sintaks: =WORKDAY.INTL(start_date, days, [weekend], [holidays])
+    argumen:
+    - [start_date, The date to count from. It isn't counted itself.]
+    - [days, How many working days to move; negative goes back.]
+    - ['[weekend]', '1 = Saturday and Sunday (default), 7 = Friday and Saturday, 11 = Sunday only, or 7 digits from Monday to Sunday such as "0000011" (1 = day off).']
+    - ['[holidays]', A range of dates that aren't working days.]
+    contoh:
+    - {rumus: '=WORKDAY.INTL(B2:B9, C2:C9, 11, E2:E6)', hasil: Deadlines for a team that works Monday to Saturday.}
+    catatan: 'Example data: the support tickets in the WORKDAY lesson.'
+    pelajaran: tanggal-waktu/workday
+    terkait: [WORKDAY, NETWORKDAYS.INTL]

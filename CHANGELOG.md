@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-12 | — | Referensi dilengkapi: 35 fungsi yang dipakai pelajaran (95 fungsi total); urutan kategori tetap | — |
 | 2026-12-11 | — | Pelajaran Jam dan durasi (16 kartu + proyek 4 soal, en dan id), pelajaran terakhir Tanggal & waktu; format jawaban `desimal`; referensi TIME, HOUR, MINUTE, NOW, MOD, MROUND, FLOOR | [pelajaran-jam](docs/specs/pelajaran-jam.md) |
 | 2026-12-11 | — | Pelajaran WORKDAY, NETWORKDAYS & WEEKDAY (16 kartu + proyek 4 soal, en dan id), pelajaran ke-3 Tanggal & waktu; referensi WORKDAY, NETWORKDAYS, NETWORKDAYS.INTL, WEEKDAY | [pelajaran-workday](docs/specs/pelajaran-workday.md) |
 | 2026-12-11 | — | Pelajaran EDATE, EOMONTH & deret tanggal (17 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Tanggal & waktu; referensi EDATE dan EOMONTH | [pelajaran-eomonth](docs/specs/pelajaran-eomonth.md) |
@@ -61,6 +62,16 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-12 — Referensi untuk semua fungsi yang dipakai pelajaran
+
+### Ditambah
+
+- 35 entri referensi (en dan id) untuk fungsi yang muncul di kartu atau proyek tetapi belum punya halaman: IF, AND, OR, IFERROR, IFNA, ISNUMBER, VLOOKUP, HLOOKUP, INDEX, MATCH, ROW, ROWS, COLUMNS, TRANSPOSE, TEXT, VALUE, LEFT, LEN, TRIM, UPPER, SUBSTITUTE, SUM, SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIFS, AVERAGE, COUNTA, MAX, MIN, SMALL, SUMPRODUCT, ABS, WORKDAY.INTL. Fungsi cara lama (VLOOKUP, HLOOKUP, INDEX/MATCH, SUMIF, SUMPRODUCT, SMALL) diberi catatan pengganti 365-nya dan tautan ke pelajaran Migrasi. Referensi kini 95 fungsi; tautan "fungsi terkait" ke TEXT, SUM, SUMIFS, SUBSTITUTE, ISNUMBER yang sebelumnya tersembunyi kini tampil.
+
+### Diubah
+
+- Halaman referensi: kategori tampil dalam urutan di `fungsi.yaml` (sebelumnya mengikuti fungsi pertama menurut abjad, sehingga bergeser setiap ada fungsi baru); kalimat pembuka menyebut fungsi sehari-hari dan cara lama.
 
 ## 2026-12-11 — Pelajaran Jam dan durasi
 

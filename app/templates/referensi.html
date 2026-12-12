@@ -4,7 +4,7 @@
 {% block main %}
 <div class="col">
   <h1>{{ _("Excel 365 function reference") }}</h1>
-  <p class="lead">{{ _("Modern functions that only exist in Excel 365 or Excel for the web, explained briefly.") }}</p>
+  <p class="lead">{{ _("The modern Excel 365 functions, plus the everyday and older ones the lessons use, explained briefly.") }}</p>
   {% set bk = bahasa_referensi() %}
   {% if bk != bahasa() %}<div class="note"><span>{% if bk == "id" %}{{ _("The function descriptions are only available in Indonesian for now. The English version is on its way.") }}{% else %}{{ _("The function descriptions have not been translated into Indonesian yet, so they are shown in English.") }}{% endif %}</span></div>{% endif %}
   {# Pemisah mengikuti bahasa isi referensi (en: koma, id: titik koma), bukan bahasa halaman #}
