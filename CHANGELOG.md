@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-13 | — | Rencana uji pengguna: undangan meminta laptop/PC; catatan efek pindah perangkat pada `/admin/metrik` | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
 | 2026-12-12 | — | Rencana uji pengguna (hipotesis, ambang lolos, peserta, tugas, undangan, wawancara, jadwal) | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
 | 2026-12-12 | — | Referensi dilengkapi: 35 fungsi yang dipakai pelajaran (95 fungsi total); urutan kategori tetap | — |
 | 2026-12-11 | — | Pelajaran Jam dan durasi (16 kartu + proyek 4 soal, en dan id), pelajaran terakhir Tanggal & waktu; format jawaban `desimal`; referensi TIME, HOUR, MINUTE, NOW, MOD, MROUND, FLOOR | [pelajaran-jam](docs/specs/pelajaran-jam.md) |
@@ -63,6 +64,12 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-13 — Rencana uji pengguna: laptop dari awal
+
+### Diubah
+
+- `docs/rencana-uji-pengguna.md`: undangan dan tugas meminta peserta memakai laptop/PC dari awal sampai akhir. Undangan dikirim lewat WhatsApp, sedangkan progres disimpan per browser, jadi peserta yang mulai di HP lalu mengunggah dari laptop tercatat sebagai dua orang. "Membaca hasil" menjelaskan efek itu (pakai "Lulus semua ÷ Mengunggah" sebagai angka H1 paling bersih), dan wawancara menanyakan perangkat yang dipakai. Tampilan HP sendiri sudah dicek: tidak melebar, lembar bisa digeser, kolom rumus 16px.
 
 ## 2026-12-12 — Rencana uji pengguna
 

@@ -34,7 +34,7 @@ Selain lolos/gagal, uji ini harus menghasilkan daftar perbaikan: kartu tempat or
 
 ## Tugas untuk peserta
 
-Peserta mengerjakan sendiri, tanpa didampingi, dalam waktu ±30–45 menit:
+Peserta mengerjakan sendiri, tanpa didampingi, dalam waktu ±30–45 menit, **di laptop atau PC dari awal sampai akhir**. Progres disimpan per browser, jadi pindah perangkat di tengah jalan membuat satu peserta tercatat sebagai dua orang (lihat [Membaca hasil](#membaca-hasil)).
 
 1. Buka https://learnexcel.vvizh.com/id/ dan pilih **satu** pelajaran yang paling berguna untuk pekerjaanmu. Kalau bingung memilih, mulai dari **XLOOKUP** atau **FILTER**.
 2. Selesaikan semua kartu interaktifnya.
@@ -47,6 +47,8 @@ Peserta tidak diberi petunjuk tambahan di luar pesan undangan. Bagian yang membi
 ## Pesan undangan (salin-tempel)
 
 > Halo! Aku sedang menguji situs belajar Excel 365 berbahasa Indonesia: latihannya dikerjakan di Excel-mu sendiri lalu dinilai otomatis. Boleh minta tolong coba ±30 menit minggu ini?
+>
+> Buka di laptop/PC ya, dari awal sampai akhir, karena latihannya dikerjakan di Excel.
 >
 > 1. Buka https://learnexcel.vvizh.com/id/
 > 2. Pilih satu pelajaran yang berguna buat kerjaanmu (kalau bingung: XLOOKUP atau FILTER)
@@ -61,7 +63,7 @@ Versi Inggris (untuk 3–5 peserta pengecek terjemahan): sama, dengan tautan htt
 
 Pilih 8 peserta dengan persona berbeda. Lakukan panggilan atau voice note 10–15 menit, 1–3 hari setelah mereka mencoba:
 
-1. Ceritakan apa yang kamu lakukan di situs itu. Di mana kamu berhenti, dan kenapa?
+1. Ceritakan apa yang kamu lakukan di situs itu, dan di perangkat apa (HP atau laptop). Di mana kamu berhenti, dan kenapa?
 2. Bagian mana yang paling berguna? Mana yang membingungkan?
 3. Apakah proyek Excel-nya terasa seperti pekerjaanmu sehari-hari? Contoh apa yang lebih mirip?
 4. Kalau semua modul (termasuk yang akan datang: Power Query, jalur per profesi, sertifikat) berbayar, berapa yang wajar menurutmu per bulan? Apakah kamu atau kantormu akan membayar?
@@ -82,6 +84,7 @@ Catat jawabannya singkat di `docs/hasil-uji-pengguna.md` (dibuat saat uji berjal
 ## Membaca hasil
 
 - **H1:** tabel "Per pelajaran" di `/admin/metrik` (mulai kartu, selesai kartu, mengunggah, lulus semua). Kurangi angkanya dengan garis dasar hari 0, karena progres dicatat anonim dan tidak bisa dipisahkan dari pengunjung lain. Selama situs belum dipromosikan, hampir semua aktivitas berasal dari peserta.
+- **Pindah perangkat:** peserta yang membuka kartu di HP lalu mengunggah dari laptop tercatat sebagai dua pengguna anonim. Akibatnya "selesai kartu → mengunggah" tampak lebih rendah, dan ada pengunggah yang seolah tidak pernah membuka kartu. Bila "Mengunggah" mendekati atau melebihi "Selesai kartu", anggap itu tanda pindah perangkat. Untuk H1, angka paling bersih adalah "Lulus semua ÷ Mengunggah". Tanyakan juga perangkatnya di wawancara.
 - **Perbaikan:** kolom "Paling sering berhenti" dan "Soal paling sering gagal", serta "Komentar terbaru".
 - **Excel for the web:** tabel per aplikasi pembuat file. Bila unggahan dari Excel for the web jauh lebih sering gagal, jalankan uji web di [specs/mvp.md](specs/mvp.md).
 - **H3:** jumlah daftar tunggu Pro dan pertanyaan 4 wawancara.
