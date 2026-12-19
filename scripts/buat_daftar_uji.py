@@ -35,6 +35,7 @@ UJI = [
     "modul-tanggal-waktu/03-workday",
     "modul-tanggal-waktu/04-jam",
     "modul-angka-keuangan/01-pembulatan",
+    "modul-angka-keuangan/02-persen",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -62,6 +63,11 @@ PERHATIKAN = {
         "Soal 1: L-03 (mulai 31/10/2025, 6 bulan) harus berakhir 29/04/2026, dan L-05 (31/01/2026, 2 bulan) 30/03/2026.",
         "Soal 3: hasil tumpah 12 baris, tampil sebagai tanggal (bukan angka 46054 dst.).",
         "Soal 4: coba juga versi LET; penilai harus meluluskannya (FILTER dan EDATE tetap ada di rumus).",
+    ],
+    "modul-angka-keuangan/02-persen": [
+        "Soal 1: baris cabang baru harus menampilkan teks Baru/New, baris lain tetap persen (bukan semuanya Baru).",
+        "Soal 1-3: sel jawaban berformat persen (0.0%).",
+        "Soal 3: FILTER menumpahkan 4 cabang x 2 kolom.",
     ],
     "modul-angka-keuangan/01-pembulatan": [
         "Lembar Data: kolom Diskon tampil sebagai persen (7,5%), bukan 0,075.",

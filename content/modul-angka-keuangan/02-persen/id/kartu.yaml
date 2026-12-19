@@ -1,0 +1,230 @@
+judul: "Persen & pertumbuhan: laporan penjualan bulanan"
+modul_label: "Modul 6 · Angka & keuangan · Pelajaran 2"
+ringkas: "Belajar menghitung persen di laporan penjualan lewat kartu interaktif: pertumbuhan dari bulan lalu, porsi dari total, capaian target, kenaikan dengan persen, PPN yang sudah termasuk di harga, dan IFERROR untuk cabang baru. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+data:
+  - [Cabang, Bulan lalu, Bulan ini, Target]
+  - [Bandung, 184250000, 196730000, 190000000]
+  - [Bekasi, 142600000, 138150000, 150000000]
+  - [Bogor, 97300000, 104880000, 100000000]
+  - [Depok, 121900000, 125470000, 130000000]
+  - [Jakarta Barat, 268400000, 281910000, 280000000]
+  - [Jakarta Selatan, 305750000, 296320000, 320000000]
+  - [Medan, 0, 58640000, 75000000]
+  - [Surabaya, 210500000, 233780000, 225000000]
+
+kartu:
+  - jenis: teks
+    judul: Laporan penjualan bulanan
+    isi: |
+      Lembar ini berisi penjualan delapan cabang: bulan lalu, bulan ini, dan target bulan ini. Cabang Medan baru buka bulan ini.
+
+      Manajer meminta empat angka untuk rapat: pertumbuhan setiap cabang, porsinya dari total, cabang mana yang mencapai target, dan berapa PPN di dalam penjualan. Semuanya persen, dan setiap persen punya jebakannya sendiri.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Coba tebak
+    tanya: "Penjualan naik dari 200 juta menjadi 250 juta. Berapa persen kenaikannya?"
+    pilihan:
+      - teks: "25%"
+        benar: true
+        alasan: "Benar. Naik 50 juta dari 200 juta: 50 ÷ 200 = 25%."
+      - teks: "20%"
+        alasan: "Itu 50 ÷ 250. Kenaikan diukur dari nilai **lama**, bukan nilai baru."
+      - teks: "50%"
+        alasan: "50 adalah selisihnya dalam juta, belum dibagi nilai awal."
+
+  - jenis: teks
+    judul: Pertumbuhan dari nilai lama
+    isi: |
+      ```
+      =Baru / Lama - 1
+      ```
+
+      Sama dengan `(Baru − Lama) / Lama`, tetapi lebih pendek. Bandung naik dari 184.250.000 menjadi 196.730.000: 196,73 ÷ 184,25 − 1 = **0,0677**, yaitu **6,8%** bila sel diberi format persen. Di lembar ini hasil persen tampil sebagai pecahan.
+
+      Angka negatif berarti turun: Bekasi −3,1%.
+    lembar:
+      rumus: '=C2/B2-1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Pertumbuhan Bandung", rumus: '=C2/B2-1'}
+        - {label: "Selisih dalam rupiah", rumus: '=C2:C9-B2:B9'}
+        - {label: "Cabang yang turun", rumus: '=FILTER(A2:A9;C2:C9<B2:B9)'}
+
+  - jenis: pilihan
+    judul: Turun lalu naik
+    tanya: "Penjualan sebuah cabang turun 20% di bulan pertama, lalu naik 20% di bulan kedua. Dibanding awal, posisinya sekarang?"
+    pilihan:
+      - teks: "4% lebih rendah"
+        benar: true
+        alasan: "Benar. 100 turun 20% menjadi 80. Naik 20% dari 80 hanya 16, jadi 96."
+      - teks: "Sama seperti awal"
+        alasan: "Kenaikan 20% dihitung dari 80, bukan dari 100. Hasilnya 96."
+      - teks: "4% lebih tinggi"
+        alasan: "Coba hitung: 100 × 0,8 × 1,2 = 96, lebih rendah dari awal."
+
+  - jenis: teks
+    judul: Porsi dari total
+    isi: |
+      Porsi adalah nilai dibagi jumlah semuanya:
+
+      ```
+      =C2:C9 / SUM(C2:C9)
+      ```
+
+      Dulu rumus ini ditulis untuk satu sel lalu disalin ke bawah, dan `$` di `SUM($C$2:$C$9)` sering terlupa. Dengan rentang yang tumpah, SUM hanya dihitung sekali, jadi tidak ada `$` yang perlu diingat.
+
+      Jakarta Selatan menyumbang **0,206**, yaitu 20,6% penjualan bulan ini. Semua porsi berjumlah 1, yaitu 100%.
+    lembar:
+      rumus: '=C2:C9/SUM(C2:C9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Porsi penjualan", rumus: '=C2:C9/SUM(C2:C9)'}
+        - {label: "Jumlah porsi", rumus: '=SUM(C2:C9/SUM(C2:C9))'}
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di F2 yang menampilkan porsi setiap cabang dari **total target**."
+    jawaban: '=D2:D9/SUM(D2:D9)'
+    wajib_fungsi: [SUM]
+    petunjuk:
+      - "Target ada di D2:D9. Bagi dengan jumlah semua target."
+      - '`=D2:D9/SUM(D2:D9)`'
+    penjelasan: "Jakarta Selatan memikul 21,8% target, Medan 5,1%."
+
+  - jenis: teks
+    judul: Capaian target
+    isi: |
+      Capaian adalah realisasi dibagi target. **100% atau lebih** berarti target tercapai.
+
+      | Cabang | Bulan ini ÷ Target | Capaian |
+      | --- | --- | --- |
+      | Bandung | 196,73 ÷ 190 | 103,5% |
+      | Medan | 58,64 ÷ 75 | 78,2% |
+
+      FILTER bisa langsung memilih cabang yang tercapai: syaratnya `C2:C9>=D2:D9`.
+    lembar:
+      rumus: '=C2:C9/D2:D9'
+      bisa_ubah: true
+      contoh:
+        - {label: "Capaian", rumus: '=C2:C9/D2:D9'}
+        - {label: "Yang tercapai", rumus: '=FILTER(A2:A9;C2:C9>=D2:D9)'}
+        - {label: "Status", rumus: '=IF(C2:C9>=D2:D9;"Tercapai";"Belum")'}
+
+  - jenis: ketik
+    judul: Kurang berapa?
+    tanya: "Tulis rumus di F2 yang menampilkan **kekurangan** setiap cabang dari targetnya dalam rupiah, atau 0 bila target sudah tercapai."
+    jawaban: '=IF(C2:C9<D2:D9;D2:D9-C2:C9;0)'
+    wajib_fungsi: [IF]
+    petunjuk:
+      - "IF memutuskan per baris: bila Bulan ini lebih kecil dari Target, hitung selisihnya; bila tidak, 0."
+      - '`=IF(C2:C9<D2:D9;D2:D9-C2:C9;0)`'
+    penjelasan: "Bekasi kurang 11.850.000 dan Jakarta Selatan 23.680.000. Empat cabang 0."
+
+  - jenis: teks
+    judul: Menaikkan dengan persen
+    isi: |
+      Untuk menaikkan sebuah angka sebesar sekian persen, kalikan dengan **1 + persen**:
+
+      - target naik 5%: `D2:D9*(1+5%)`
+      - harga turun 10%: `harga*(1-10%)`
+
+      `5%` boleh diketik langsung di rumus; Excel membacanya sebagai 0,05. Target Bandung 190 juta naik 5% menjadi **199,5 juta**.
+    lembar:
+      rumus: '=D2:D9*(1+5%)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Target +5%", rumus: '=D2:D9*(1+5%)'}
+        - {label: "Bulan ini +10%", rumus: '=C2:C9*(1+10%)'}
+
+  - jenis: teks
+    judul: Harga sudah termasuk PPN
+    isi: |
+      Penjualan bulan ini **sudah termasuk** PPN 11%. Artinya penjualan = dasar × (1 + 11%). Jadi:
+
+      ```
+      Dasar = Penjualan / (1 + 11%)
+      PPN   = Penjualan - Dasar
+      ```
+
+      Untuk Bandung: 196.730.000 ÷ 1,11 = 177.234.234, jadi PPN-nya **19.495.766**. Menghitung `196.730.000 × 11%` memberi 21.640.300, terlalu besar, karena 11% itu dihitung dari dasar, bukan dari harga yang sudah termasuk PPN.
+    lembar:
+      rumus: '=C2:C9/(1+11%)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Dasar (tanpa PPN)", rumus: '=C2:C9/(1+11%)'}
+        - {label: "PPN di dalamnya", rumus: '=C2:C9-C2:C9/(1+11%)'}
+
+  - jenis: pilihan
+    judul: Berapa PPN-nya?
+    tanya: "Sebuah barang dijual Rp111.000, **sudah termasuk** PPN 11%. Berapa PPN di dalam harga itu?"
+    pilihan:
+      - teks: "Rp11.000"
+        benar: true
+        alasan: "Benar. Dasarnya 111.000 ÷ 1,11 = 100.000, jadi PPN-nya 11.000."
+      - teks: "Rp12.210"
+        alasan: "Itu 11% dari 111.000. Tarif 11% berlaku untuk dasar 100.000, bukan harga yang sudah termasuk PPN."
+      - teks: "Rp10.000"
+        alasan: "Coba hitung dasarnya dulu: 111.000 ÷ 1,11 = 100.000. Selisihnya 11.000."
+
+  - jenis: ketik
+    judul: Perbaiki rumus ini
+    tanya: "Rumus ini seharusnya menampilkan PPN di dalam penjualan bulan ini (yang sudah termasuk PPN 11%), tetapi hasilnya terlalu besar. Perbaiki, lalu tekan **Periksa**."
+    awal: '=C2:C9*11%'
+    jawaban: '=C2:C9-C2:C9/(1+11%)'
+    petunjuk:
+      - "Cari dasarnya dulu: penjualan ÷ (1 + 11%). PPN adalah penjualan dikurangi dasar."
+      - '`=C2:C9-C2:C9/(1+11%)`'
+    penjelasan: "PPN Bandung 19.495.766, bukan 21.640.300. Cara lain yang sama: `C2:C9*11%/(1+11%)`."
+
+  - jenis: teks
+    judul: Cabang baru dan IFERROR
+    isi: |
+      Medan baru buka, jadi penjualan bulan lalunya 0. Membagi dengan 0 memberi **#DIV/0!** di baris itu, sementara baris lain tetap terhitung.
+
+      ```
+      =IFERROR(C2:C9/B2:B9-1; "Baru")
+      ```
+
+      IFERROR mengganti setiap galat dengan nilai pengganti, di sini teks "Baru". Baris yang tidak bermasalah tidak berubah.
+    lembar:
+      rumus: '=C2:C9/B2:B9-1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Tanpa IFERROR", rumus: '=C2:C9/B2:B9-1'}
+        - {label: "Dengan IFERROR", rumus: '=IFERROR(C2:C9/B2:B9-1;"Baru")'}
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Susun rumus yang menampilkan **nama cabang**, diurutkan dari porsi penjualan bulan ini **terbesar**. Sebagian potongan adalah pengecoh."
+    potongan: ['=SORTBY(', 'A2:A9;', 'C2:C9/SUM(C2:C9)', ';-1)', ';1)', 'B2:B9/SUM(B2:B9)']
+    jawaban: '=SORTBY(A2:A9;C2:C9/SUM(C2:C9);-1)'
+    penjelasan: "Jakarta Selatan di urutan pertama, Medan terakhir. −1 berarti urutan menurun."
+
+  - jenis: teks
+    judul: "Lab bebas: persen"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - Pertumbuhan total: jumlahkan dulu, baru bagi. Rata-rata pertumbuhan setiap cabang memberi angka yang berbeda.
+      - `HSTACK` menggabungkan nama cabang dengan hasil hitungannya.
+    lembar:
+      rumus: '=SUM(C2:C9)/SUM(B2:B9)-1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Pertumbuhan total", rumus: '=SUM(C2:C9)/SUM(B2:B9)-1'}
+        - {label: "Cabang dan capaian", rumus: '=HSTACK(A2:A9;C2:C9/D2:D9)'}
+        - {label: "Capaian tertinggi", rumus: '=XLOOKUP(MAX(C2:C9/D2:D9);C2:C9/D2:D9;A2:A9)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - Pertumbuhan = Baru ÷ Lama − 1, selalu dari nilai lama. Turun 20% lalu naik 20% tidak kembali ke awal.
+      - Porsi = nilai ÷ `SUM(semua)`; dengan rentang yang tumpah tidak perlu `$`.
+      - Capaian = realisasi ÷ target; 100% ke atas berarti tercapai. IF memberi kekurangannya per baris.
+      - Naik sekian persen: `×(1+5%)`.
+      - Harga termasuk PPN: dasar = harga ÷ (1 + 11%), PPN = harga − dasar.
+      - `IFERROR` menangani pembagian dengan 0, misalnya cabang baru.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

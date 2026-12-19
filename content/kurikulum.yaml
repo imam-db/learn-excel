@@ -84,3 +84,4 @@ modul:
       id: Bulatkan uang seperti yang dibutuhkan faktur dan label harga, dan dapatkan total yang cocok dengan barisnya.
     pelajaran:
       - {slug: rounding, judul: {en: "Rounding & numbers", id: "Pembulatan & angka"}, folder: 01-pembulatan}
+      - {slug: percentages, judul: {en: "Percentages & growth", id: "Persen & pertumbuhan"}, folder: 02-persen}

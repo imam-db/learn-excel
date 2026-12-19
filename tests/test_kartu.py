@@ -162,6 +162,11 @@ RUMUS_ID = {
         "Soal2": "=CEILING(C2:C9*(1-D2:D9);500)",
         "Soal3": "=ROUNDUP(B2:B9/E2:E9;0)",
         "Soal4": "=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9);0))",
+    },    "modul-angka-keuangan/02-persen": {
+        "Soal1": '=IFERROR(C2:C9/B2:B9-1;"Baru")',
+        "Soal2": "=C2:C9/SUM(C2:C9)",
+        "Soal3": "=FILTER(HSTACK(A2:A9;C2:C9/D2:D9);C2:C9>=D2:D9)",
+        "Soal4": "=ROUND(C2:C9-C2:C9/(1+11%);0)",
     },
 }
 
@@ -303,6 +308,11 @@ RUMUS_EN = {
         "Task2": "=CEILING(C2:C9*(1-D2:D9),0.05)",
         "Task3": "=ROUNDUP(B2:B9/E2:E9,0)",
         "Task4": "=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9),2))",
+    },    "modul-angka-keuangan/02-persen": {
+        "Task1": '=IFERROR(C2:C9/B2:B9-1,"New")',
+        "Task2": "=C2:C9/SUM(C2:C9)",
+        "Task3": "=FILTER(HSTACK(A2:A9,C2:C9/D2:D9),C2:C9>=D2:D9)",
+        "Task4": "=ROUND(C2:C9-C2:C9/(1+10%),2)",
     },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
@@ -744,6 +754,10 @@ KASUS_TANGGAL = [
     ("=CEILING(12.01,0.05)", [[12.05]], None),
     ("=CEILING(-2.5,2)", [[-2]], None),                       # negatif, kelipatan positif: mendekati nol
     ("=CEILING(2.5,-2)", "#NUM!", None),
+    ("=1/(B2:B3-B2)", [["#DIV/0!"], [1 / 16]], None),        # galat per sel, seperti Excel
+    ('=IFERROR(1/(B2:B3-B2),"x")', [["x"], [1 / 16]], None),  # IFERROR hanya mengganti sel yang galat
+    ("=SUM(1/(B2:B3-B2))", "#DIV/0!", None),                 # SUM atas sel galat ikut galat
+    ("=1/(B2-B2)", "#DIV/0!", None),                         # satu sel: rumus galat
     ("=ROUND(B2:B3,0)", [[46037], [46053]], "tanggal"),       # pembulatan meneruskan format kolom
     ("=MOD(10,0)", "#DIV/0!", None),
 ]

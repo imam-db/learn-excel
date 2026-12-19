@@ -404,3 +404,17 @@ def test_pembulatan_beda_satu_sen_terdeteksi(bahasa, benar, salah):
     wb_f.active.title = wb_v.active.title = soal["lembar"]
     wb_f.active["A5"] = "=ROUND(SUM(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9)),2)"
     assert periksa_soal(wb_f, wb_v, soal).kode == "isi_beda"
+
+
+@pytest.mark.parametrize("bahasa, tarif", [("en", 10), ("id", 11)])
+def test_persen_pajak_termasuk_harga(bahasa, tarif):
+    """Soal 4 Persen & pertumbuhan: pajak di dalam harga, bukan harga × tarif."""
+    akar = Path(__file__).resolve().parent.parent / "content" / "modul-angka-keuangan" / "02-persen" / bahasa
+    soal = muat_kunci(akar / "kunci.yaml")["soal"][3]
+    benar = [r[0] for r in soal["hasil_diharapkan"]]
+    harga = [round(x * (100 + tarif) / tarif) for x in benar]    # bulan ini, dibalik dari kunci
+    for nilai, lulus in ((benar, True), ([h * tarif / 100 for h in harga], False)):
+        wb_f, wb_v = _buku_tanggal(nilai)
+        wb_f.active.title = wb_v.active.title = soal["lembar"]
+        wb_f.active["A5"] = "=ROUND(Data!C2:C9-Data!C2:C9/(1+10%),2)"
+        assert periksa_soal(wb_f, wb_v, soal).lulus is lulus

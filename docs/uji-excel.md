@@ -27,6 +27,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | WORKDAY, NETWORKDAYS & WEEKDAY | `/id/learn/dates-times/workday`, `/en/learn/dates-times/workday` | Belum diuji |
 | Jam & durasi | `/id/learn/dates-times/time`, `/en/learn/dates-times/time` | Belum diuji |
 | Pembulatan & angka | `/id/learn/numbers-money/rounding`, `/en/learn/numbers-money/rounding` | Belum diuji |
+| Persen & pertumbuhan | `/id/learn/numbers-money/percentages`, `/en/learn/numbers-money/percentages` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -597,4 +598,57 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =SUM(ROUND(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9),2))
+  ```
+
+
+## Persen & pertumbuhan
+
+- Perhatikan: Soal 1: baris cabang baru harus menampilkan teks Baru/New, baris lain tetap persen (bukan semuanya Baru).
+- Perhatikan: Soal 1-3: sel jawaban berformat persen (0.0%).
+- Perhatikan: Soal 3: FILTER menumpahkan 4 cabang x 2 kolom.
+
+### Versi Indonesia (`/id/learn/numbers-money/percentages`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: 0.06773
+
+  ```
+  =IFERROR(Data!C2:C9/Data!B2:B9-1;"Baru")
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: 0.137
+
+  ```
+  =Data!C2:C9/SUM(Data!C2:C9)
+  ```
+- **Soal3**, sel A5. Hasil: 4 × 2; baris pertama: Bandung, 1.035
+
+  ```
+  =FILTER(HSTACK(Data!A2:A9;Data!C2:C9/Data!D2:D9);Data!C2:C9>=Data!D2:D9)
+  ```
+- **Soal4**, sel A5. Hasil: 8 × 1; baris pertama: 19495766
+
+  ```
+  =ROUND(Data!C2:C9-Data!C2:C9/(1+11%);0)
+  ```
+
+### Versi Inggris (`/en/learn/numbers-money/percentages`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: 0.07212
+
+  ```
+  =IFERROR(Data!C2:C9/Data!B2:B9-1,"New")
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: 0.1431
+
+  ```
+  =Data!C2:C9/SUM(Data!C2:C9)
+  ```
+- **Task3**, sel A5. Hasil: 4 × 2; baris pertama: Austin, 1.035
+
+  ```
+  =FILTER(HSTACK(Data!A2:A9,Data!C2:C9/Data!D2:D9),Data!C2:C9>=Data!D2:D9)
+  ```
+- **Task4**, sel A5. Hasil: 8 × 1; baris pertama: 4703
+
+  ```
+  =ROUND(Data!C2:C9-Data!C2:C9/(1+10%),2)
   ```

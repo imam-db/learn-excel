@@ -1,0 +1,230 @@
+judul: "Percentages & growth: a monthly sales report"
+modul_label: "Module 6 · Numbers & money · Lesson 2"
+ringkas: "Learn the percentages in a sales report through interactive cards: growth on last month, share of the total, target achievement, increases by a percentage, tax already included in a price, and IFERROR for a new branch. Finish with a project in real Excel."
+durasi: "± 15 minutes"
+data:
+  - [Branch, Last month, This month, Target]
+  - [Austin, 48250, 51730, 50000]
+  - [Berlin, 39600, 37840, 41000]
+  - [Dublin, 22150, 24380, 23000]
+  - [Lisbon, 30900, 31460, 33000]
+  - [Melbourne, 66800, 70215, 70000]
+  - [Osaka, 74300, 71960, 78000]
+  - [Toronto, 0, 14870, 18000]
+  - [Warsaw, 52700, 58935, 56000]
+
+kartu:
+  - jenis: teks
+    judul: The monthly sales report
+    isi: |
+      This sheet holds sales for eight branches: last month, this month, and this month's target. The Toronto branch opened this month.
+
+      The manager wants four numbers for the meeting: each branch's growth, its share of the total, which branches hit their target, and how much tax is inside the sales. They're all percentages, and each one has its own trap.
+    lembar: {}
+
+  - jenis: pilihan
+    judul: Take a guess
+    tanya: "Sales went up from 200,000 to 250,000. By what percentage?"
+    pilihan:
+      - teks: "25%"
+        benar: true
+        alasan: "Right. Up 50,000 on 200,000: 50 ÷ 200 = 25%."
+      - teks: "20%"
+        alasan: "That's 50 ÷ 250. Growth is measured against the **old** value, not the new one."
+      - teks: "50%"
+        alasan: "50 is the change in thousands, not yet divided by the starting value."
+
+  - jenis: teks
+    judul: Growth from the old value
+    isi: |
+      ```
+      =New / Old - 1
+      ```
+
+      Same as `(New − Old) / Old`, but shorter. Austin went from 48,250 to 51,730: 51,730 ÷ 48,250 − 1 = **0.0721**, which is **7.2%** once the cell has a percentage format. On this sheet, percentage results show as fractions.
+
+      A negative number means a fall: Berlin −4.4%.
+    lembar:
+      rumus: '=C2/B2-1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Austin's growth", rumus: '=C2/B2-1'}
+        - {label: "Change in dollars", rumus: '=C2:C9-B2:B9'}
+        - {label: "Branches that fell", rumus: '=FILTER(A2:A9,C2:C9<B2:B9)'}
+
+  - jenis: pilihan
+    judul: Down, then up
+    tanya: "A branch's sales fell 20% in the first month, then rose 20% in the second. Compared with the start, where is it now?"
+    pilihan:
+      - teks: "4% lower"
+        benar: true
+        alasan: "Right. 100 down 20% is 80. Up 20% from 80 is only 16, so 96."
+      - teks: "Back where it started"
+        alasan: "The 20% rise is worked out on 80, not 100. The result is 96."
+      - teks: "4% higher"
+        alasan: "Try it: 100 × 0.8 × 1.2 = 96, lower than the start."
+
+  - jenis: teks
+    judul: Share of the total
+    isi: |
+      A share is a value divided by the total of all of them:
+
+      ```
+      =C2:C9 / SUM(C2:C9)
+      ```
+
+      This used to be written for one cell and copied down, and the `$` in `SUM($C$2:$C$9)` was easy to forget. With a spilled range, SUM is worked out once, so there's no `$` to remember.
+
+      Osaka brings in **0.199**, or 19.9% of this month's sales. All the shares add up to 1, which is 100%.
+    lembar:
+      rumus: '=C2:C9/SUM(C2:C9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Share of sales", rumus: '=C2:C9/SUM(C2:C9)'}
+        - {label: "Shares added up", rumus: '=SUM(C2:C9/SUM(C2:C9))'}
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in F2 that shows each branch's share of the **total target**."
+    jawaban: '=D2:D9/SUM(D2:D9)'
+    wajib_fungsi: [SUM]
+    petunjuk:
+      - "The targets are in D2:D9. Divide by the total of all targets."
+      - '`=D2:D9/SUM(D2:D9)`'
+    penjelasan: "Osaka carries 21.1% of the target, Toronto 4.9%."
+
+  - jenis: teks
+    judul: Target achievement
+    isi: |
+      Achievement is actual divided by target. **100% or more** means the target was met.
+
+      | Branch | This month ÷ Target | Achieved |
+      | --- | --- | --- |
+      | Austin | 51,730 ÷ 50,000 | 103.5% |
+      | Toronto | 14,870 ÷ 18,000 | 82.6% |
+
+      FILTER can pick the branches that made it straight away: the condition is `C2:C9>=D2:D9`.
+    lembar:
+      rumus: '=C2:C9/D2:D9'
+      bisa_ubah: true
+      contoh:
+        - {label: "Achievement", rumus: '=C2:C9/D2:D9'}
+        - {label: "On target", rumus: '=FILTER(A2:A9,C2:C9>=D2:D9)'}
+        - {label: "Status", rumus: '=IF(C2:C9>=D2:D9,"Met","Not yet")'}
+
+  - jenis: ketik
+    judul: How far short?
+    tanya: "Write a formula in F2 that shows how far each branch is **short** of its target in dollars, or 0 if it already met it."
+    jawaban: '=IF(C2:C9<D2:D9,D2:D9-C2:C9,0)'
+    wajib_fungsi: [IF]
+    petunjuk:
+      - "IF decides row by row: if This month is less than Target, work out the gap; if not, 0."
+      - '`=IF(C2:C9<D2:D9,D2:D9-C2:C9,0)`'
+    penjelasan: "Berlin is 3,160 short and Osaka 6,040. Four branches show 0."
+
+  - jenis: teks
+    judul: Increasing by a percentage
+    isi: |
+      To increase a number by a percentage, multiply by **1 + the percentage**:
+
+      - target up 5%: `D2:D9*(1+5%)`
+      - price down 10%: `price*(1-10%)`
+
+      You can type `5%` straight into a formula; Excel reads it as 0.05. Austin's 50,000 target up 5% becomes **52,500**.
+    lembar:
+      rumus: '=D2:D9*(1+5%)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Target +5%", rumus: '=D2:D9*(1+5%)'}
+        - {label: "This month +10%", rumus: '=C2:C9*(1+10%)'}
+
+  - jenis: teks
+    judul: Tax already included
+    isi: |
+      This month's sales **already include** 10% sales tax. That means sales = base × (1 + 10%). So:
+
+      ```
+      Base = Sales / (1 + 10%)
+      Tax  = Sales - Base
+      ```
+
+      For Austin: 51,730 ÷ 1.1 = 47,027.27, so the tax is **4,702.73**. Working out `51,730 × 10%` gives 5,173, too much, because the 10% applies to the base, not to a price that already includes the tax.
+    lembar:
+      rumus: '=C2:C9/(1+10%)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Base (before tax)", rumus: '=C2:C9/(1+10%)'}
+        - {label: "Tax inside", rumus: '=C2:C9-C2:C9/(1+10%)'}
+
+  - jenis: pilihan
+    judul: How much tax?
+    tanya: "An item sells for 110.00, **including** 10% sales tax. How much of that is tax?"
+    pilihan:
+      - teks: "10.00"
+        benar: true
+        alasan: "Right. The base is 110 ÷ 1.1 = 100, so the tax is 10."
+      - teks: "11.00"
+        alasan: "That's 10% of 110. The 10% rate applies to the base of 100, not to the price that already includes the tax."
+      - teks: "9.09"
+        alasan: "Work out the base first: 110 ÷ 1.1 = 100. The difference is 10."
+
+  - jenis: ketik
+    judul: Fix this formula
+    tanya: "This formula should show the tax inside this month's sales (which already include 10% tax), but the results are too big. Fix it, then press **Check**."
+    awal: '=C2:C9*10%'
+    jawaban: '=C2:C9-C2:C9/(1+10%)'
+    petunjuk:
+      - "Find the base first: sales ÷ (1 + 10%). The tax is sales minus the base."
+      - '`=C2:C9-C2:C9/(1+10%)`'
+    penjelasan: "Austin's tax is 4,702.73, not 5,173. Another way that gives the same: `C2:C9*10%/(1+10%)`."
+
+  - jenis: teks
+    judul: A new branch and IFERROR
+    isi: |
+      Toronto just opened, so its sales last month were 0. Dividing by 0 gives **#DIV/0!** in that row, while the other rows still work out.
+
+      ```
+      =IFERROR(C2:C9/B2:B9-1, "New")
+      ```
+
+      IFERROR replaces each error with a fallback value, here the text "New". Rows without a problem stay as they are.
+    lembar:
+      rumus: '=C2:C9/B2:B9-1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Without IFERROR", rumus: '=C2:C9/B2:B9-1'}
+        - {label: "With IFERROR", rumus: '=IFERROR(C2:C9/B2:B9-1,"New")'}
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "Build a formula that shows the **branch names**, sorted from the **largest** share of this month's sales. Some pieces are decoys."
+    potongan: ['=SORTBY(', 'A2:A9,', 'C2:C9/SUM(C2:C9)', ',-1)', ',1)', 'B2:B9/SUM(B2:B9)']
+    jawaban: '=SORTBY(A2:A9,C2:C9/SUM(C2:C9),-1)'
+    penjelasan: "Osaka comes first, Toronto last. −1 means descending order."
+
+  - jenis: teks
+    judul: "Free lab: percentages"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - Total growth: add up first, then divide. Averaging each branch's growth gives a different number.
+      - `HSTACK` puts the branch names next to the results.
+    lembar:
+      rumus: '=SUM(C2:C9)/SUM(B2:B9)-1'
+      bisa_ubah: true
+      contoh:
+        - {label: "Total growth", rumus: '=SUM(C2:C9)/SUM(B2:B9)-1'}
+        - {label: "Branch and achievement", rumus: '=HSTACK(A2:A9,C2:C9/D2:D9)'}
+        - {label: "Best achievement", rumus: '=XLOOKUP(MAX(C2:C9/D2:D9),C2:C9/D2:D9,A2:A9)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - Growth = New ÷ Old − 1, always against the old value. Down 20% then up 20% doesn't get you back.
+      - Share = value ÷ `SUM(all)`; with a spilled range there's no `$` to forget.
+      - Achievement = actual ÷ target; 100% or more means met. IF gives the shortfall row by row.
+      - Up by a percentage: `×(1+5%)`.
+      - Price including tax: base = price ÷ (1 + 10%), tax = price − base.
+      - `IFERROR` handles division by 0, such as a new branch.
+
+      Next: prove it in real Excel with a 4-task project.

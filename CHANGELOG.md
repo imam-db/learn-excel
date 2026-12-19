@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | — | Pelajaran Persen & pertumbuhan (16 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Angka & keuangan; galat operator per sel di mesin (seperti Excel) | [pelajaran-persen](docs/specs/pelajaran-persen.md) |
 | 2026-12-19 | — | Modul baru Angka & keuangan, pelajaran Pembulatan & angka (15 kartu + proyek 4 soal, en dan id); ROUNDUP, ROUNDDOWN, TRUNC, CEILING di mesin; format kolom `persen`; referensi ROUND, ROUNDUP, ROUNDDOWN, CEILING, INT, TRUNC | [pelajaran-pembulatan](docs/specs/pelajaran-pembulatan.md) |
 | 2026-12-19 | — | Pindah perangkat dengan kode sekali pakai: progres anonim pindah ke HP/laptop lain dan digabungkan, tanpa tabel baru | [pindah-perangkat](docs/specs/pindah-perangkat.md), [ADR 0016](docs/adr/0016-pindah-perangkat-dengan-kode-sekali-pakai.md) |
 | 2026-12-13 | — | Rencana uji pengguna: undangan meminta laptop/PC; catatan efek pindah perangkat pada `/admin/metrik` | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
@@ -66,6 +67,17 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-19 — Pelajaran Persen & pertumbuhan
+
+### Ditambah
+
+- Pelajaran ke-2 modul Angka & keuangan, **Persen & pertumbuhan** (`content/modul-angka-keuangan/02-persen/`): 16 kartu (pertumbuhan dari nilai lama, turun lalu naik 20%, porsi tanpa `$`, capaian target, kekurangan dengan IF, kenaikan `×(1+5%)`, PPN yang sudah termasuk di harga, IFERROR untuk cabang baru, SORTBY menurut porsi) dan proyek 4 soal (pertumbuhan dengan IFERROR, porsi, cabang yang mencapai target dengan FILTER + HSTACK, pajak di dalam penjualan), en (dolar, pajak 10%) dan id (rupiah, PPN 11%). Skrip: `scripts/buat_soal_persen.py`.
+- Tes: galat per sel di mesin; penilai menolak pajak yang dihitung `harga × tarif`.
+
+### Diperbaiki
+
+- Mesin rumus: galat operator (mis. `#DIV/0!`) pada hasil lebih dari satu sel kini tinggal di sel itu, seperti Excel. Sebelumnya seluruh rumus gagal, sehingga `IFERROR` mengganti semua baris. `SUM` atas sel galat kini ikut galat, seperti Excel.
 
 ## 2026-12-19 — Pelajaran Pembulatan & angka
 

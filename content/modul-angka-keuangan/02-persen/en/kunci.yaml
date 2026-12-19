@@ -1,0 +1,73 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_persen.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: angka-keuangan-02-persen
+file_soal: soal.xlsx
+soal:
+  - lembar: Task1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [0.07212435233160619]
+      - [-0.0444444444444444]
+      - [0.10067720090293464]
+      - [0.018122977346278324]
+      - [0.051122754491017997]
+      - [-0.03149394347240919]
+      - ["New"]
+      - [0.11831119544592039]
+    format: {"1": "persen"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.0001
+    wajib_fungsi: ["IFERROR"]   # dicek di teks rumus
+    pesan:
+      lulus: "Growth is always measured against the old value: new ÷ old − 1."
+      petunjuk: "IFERROR(Data!C2:C9/Data!B2:B9-1, \"New\")"
+  - lembar: Task2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [0.1431417582113506]
+      - [0.10470682642021086]
+      - [0.06746174492930075]
+      - [0.08705276847726832]
+      - [0.19429148565261906]
+      - [0.19912006419657433]
+      - [0.04114668363817482]
+      - [0.16307866847450123]
+    format: {"1": "persen"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.0001
+    wajib_fungsi: ["SUM"]   # dicek di teks rumus
+    pesan:
+      lulus: "The shares add up to 100%. With a spilled range there's no $ to forget."
+      petunjuk: "Data!C2:C9/SUM(Data!C2:C9)"
+  - lembar: Task3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Austin", 1.0346]
+      - ["Dublin", 1.06]
+      - ["Melbourne", 1.0030714285714286]
+      - ["Warsaw", 1.0524107142857142]
+    format: {"2": "persen"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.0001
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Achievement is actual ÷ target; 100% or more means the target was met."
+      petunjuk: "FILTER(HSTACK(Data!A2:A9, Data!C2:C9/Data!D2:D9), Data!C2:C9>=Data!D2:D9)"
+  - lembar: Task4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [4702.73]
+      - [3440.0]
+      - [2216.36]
+      - [2860.0]
+      - [6383.18]
+      - [6541.82]
+      - [1351.82]
+      - [5357.73]
+    format: {"1": "desimal"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.001
+    wajib_fungsi: ["ROUND"]   # dicek di teks rumus
+    pesan:
+      lulus: "Tax inside a price is price − price ÷ (1 + 10%), not price × 10%."
+      petunjuk: "ROUND(Data!C2:C9-Data!C2:C9/(1+10%), 2)"

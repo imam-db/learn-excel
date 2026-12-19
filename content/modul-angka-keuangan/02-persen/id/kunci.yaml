@@ -1,0 +1,72 @@
+# Aturan penilaian. Dibuat oleh scripts/buat_soal_persen.py — jangan diedit manual.
+# File ini TIDAK dibagikan ke pengguna.
+id: angka-keuangan-02-persen
+file_soal: soal.xlsx
+soal:
+  - lembar: Soal1
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [0.06773405698778823]
+      - [-0.031206171107994396]
+      - [0.0779033915724563]
+      - [0.02928630024610346]
+      - [0.05033532041728761]
+      - [-0.030842191332788205]
+      - ["Baru"]
+      - [0.11059382422802844]
+    format: {"1": "persen"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.0001
+    wajib_fungsi: ["IFERROR"]   # dicek di teks rumus
+    pesan:
+      lulus: "Pertumbuhan selalu diukur dari nilai lama: baru ÷ lama − 1."
+      petunjuk: "IFERROR(Data!C2:C9/Data!B2:B9-1; \"Baru\")"
+  - lembar: Soal2
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [0.13701005655068668]
+      - [0.09621277544084464]
+      - [0.07304231551383124]
+      - [0.08738195392372622]
+      - [0.19633256260968884]
+      - [0.20636822018553083]
+      - [0.040839067331531885]
+      - [0.16281304844415967]
+    format: {"1": "persen"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.0001
+    wajib_fungsi: ["SUM"]   # dicek di teks rumus
+    pesan:
+      lulus: "Semua porsi berjumlah 100%. Dengan rentang yang tumpah, tidak ada $ yang terlupa."
+      petunjuk: "Data!C2:C9/SUM(Data!C2:C9)"
+  - lembar: Soal3
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - ["Bandung", 1.035421052631579]
+      - ["Bogor", 1.0488]
+      - ["Jakarta Barat", 1.0068214285714285]
+      - ["Surabaya", 1.0390222222222223]
+    format: {"2": "persen"}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri
+    urutan_penting: true
+    toleransi: 0.0001
+    wajib_fungsi: ["FILTER"]   # dicek di teks rumus
+    pesan:
+      lulus: "Capaian adalah realisasi ÷ target; 100% atau lebih berarti target tercapai."
+      petunjuk: "FILTER(HSTACK(Data!A2:A9; Data!C2:C9/Data!D2:D9); Data!C2:C9>=Data!D2:D9)"
+  - lembar: Soal4
+    sel: A5                 # sel rumus = sudut kiri atas area spill
+    hasil_diharapkan:
+      - [19495766.0]
+      - [13690541.0]
+      - [10393514.0]
+      - [12433964.0]
+      - [27937027.0]
+      - [29365045.0]
+      - [5811171.0]
+      - [23167387.0]
+    urutan_penting: true
+    toleransi: 0.001
+    wajib_fungsi: ["ROUND"]   # dicek di teks rumus
+    pesan:
+      lulus: "PPN di dalam harga adalah harga − harga ÷ (1 + 11%), bukan harga × 11%."
+      petunjuk: "ROUND(Data!C2:C9-Data!C2:C9/(1+11%); 0)"

@@ -107,9 +107,15 @@ function dimPick(a,b,what){
   if(a===b) return a; if(a===1) return b; if(b===1) return a;
   throw new XErr("#VALUE!",tr("The ranges have different sizes (%(what)s %(a)s vs %(b)s). Make sure all ranges are the same height, e.g. all rows 2 to 11.", {what, a, b}));
 }
+/** Operator per sel. Pada hasil berukuran lebih dari satu sel, galat di satu sel (mis. #DIV/0!) tetap di sel itu, seperti Excel. */
 function bc(a,b,fn){
-  const r=dimPick(a.r,b.r,"baris"), c=dimPick(a.c,b.c,"kolom"), d=[];
-  for(let i=0;i < r;i++){ const row=[]; for(let j=0;j < c;j++) row.push(fn(a.d[a.r===1?0:i][a.c===1?0:j], b.d[b.r===1?0:i][b.c===1?0:j])); d.push(row); }
+  const r=dimPick(a.r,b.r,"baris"), c=dimPick(a.c,b.c,"kolom"), d=[], banyak=r*c>1;
+  const sel=(x,y)=>{
+    if(!banyak) return fn(x,y);
+    for(const v of [x,y]) if(typeof v==="string"&&KODE_GALAT.has(v)) return v;
+    try { return fn(x,y); } catch(e){ if(e instanceof XErr && KODE_GALAT.has(e.code)) return e.code; throw e; }
+  };
+  for(let i=0;i < r;i++){ const row=[]; for(let j=0;j < c;j++) row.push(sel(a.d[a.r===1?0:i][a.c===1?0:j], b.d[b.r===1?0:i][b.c===1?0:j])); d.push(row); }
   return {r,c,d};
 }
 const mapA = (a,fn) => ({r:a.r,c:a.c,d:a.d.map(row=>row.map(fn))});
@@ -488,7 +494,7 @@ const FN = {
     const d=[]; for(let i=0;i < R;i++){ const row=[]; for(let j=0;j < C;j++) row.push(mulai+(i*C+j)*lompat); d.push(row); }
     return {r:R,c:C,d};
   },
-  SUM(args){ let s=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") s+=v; else if(a.r===1&&a.c===1&&v!==null) s+=num(v); return S(s); },
+  SUM(args){ return S(angkaDari(args).reduce((x,y)=>x+y,0)); },
   COUNTA(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(v!==null&&v!=="") n++; return S(n); },
   COUNT(args){ let n=0; for(const a of args) for(const row of a.d) for(const v of row) if(typeof v==="number") n++; return S(n); },
   ROWS(args){ nargs("ROWS",args,1,1); return S(args[0].r); },
