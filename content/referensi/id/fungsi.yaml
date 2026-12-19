@@ -842,6 +842,86 @@ fungsi:
     pelajaran: tanggal-waktu/time
     terkait: [MROUND, TIME]
 
+  - nama: ROUND
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan ke sejumlah digit; 5 ke atas dibulatkan menjauhi nol.
+    sintaks: "=ROUND(number; num_digits)"
+    argumen:
+      - [number, Nilai yang dibulatkan.]
+      - [num_digits, "0 untuk rupiah penuh, 2 untuk dua desimal, -3 untuk ribuan."]
+    contoh:
+      - rumus: "=ROUND(B2:B9*C2:C9*(1-D2:D9); 0)"
+        hasil: Total setiap baris dibulatkan ke rupiah penuh.
+    catatan: Format angka hanya mengubah tampilan; ROUND mengubah nilai yang dipakai rumus lain.
+    pelajaran: angka-keuangan/rounding
+    terkait: [ROUNDUP, ROUNDDOWN, MROUND]
+
+  - nama: ROUNDUP
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan menjauhi nol.
+    sintaks: "=ROUNDUP(number; num_digits)"
+    argumen:
+      - [number, Nilai yang dibulatkan.]
+      - [num_digits, "0 untuk bilangan bulat; negatif untuk puluhan, ratusan."]
+    contoh:
+      - rumus: "=ROUNDUP(B2:B9/E2:E9; 0)"
+        hasil: "Jumlah dus: 4,17 dus menjadi 5."
+    pelajaran: angka-keuangan/rounding
+    terkait: [ROUNDDOWN, ROUND, CEILING]
+
+  - nama: ROUNDDOWN
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan mendekati nol.
+    sintaks: "=ROUNDDOWN(number; num_digits)"
+    argumen:
+      - [number, Nilai yang dibulatkan.]
+      - [num_digits, "0 untuk bilangan bulat, -2 untuk ratusan."]
+    contoh:
+      - rumus: "=ROUNDDOWN(C2:C9*D2:D9; -2)"
+        hasil: Potongan dalam rupiah, tidak pernah lebih dari yang dijanjikan.
+    pelajaran: angka-keuangan/rounding
+    terkait: [ROUNDUP, ROUND, TRUNC]
+
+  - nama: CEILING
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan ke atas ke suatu kelipatan.
+    sintaks: "=CEILING(number; significance)"
+    argumen:
+      - [number, Nilai yang dibulatkan ke atas.]
+      - [significance, "Kelipatannya, mis. 500."]
+    contoh:
+      - rumus: "=CEILING(C2:C9*(1-D2:D9); 500)"
+        hasil: Harga rak dibulatkan ke atas ke kelipatan Rp500.
+    catatan: CEILING.MATH sama untuk angka positif, dan juga menerima angka negatif dengan kelipatan positif.
+    pelajaran: angka-keuangan/rounding
+    terkait: [FLOOR, MROUND, ROUNDUP]
+
+  - nama: INT
+    kategori: Matematika
+    ringkas: Angka yang dibulatkan ke bawah ke bilangan bulat terdekat.
+    sintaks: "=INT(number)"
+    argumen:
+      - [number, Nilai yang dibulatkan ke bawah.]
+    contoh:
+      - rumus: "=INT(B2:B9/E2:E9)"
+        hasil: Hanya dus penuh, sisanya dibuang.
+    catatan: "Untuk angka negatif INT turun: INT(-4,17) adalah -5. TRUNC memberi -4."
+    pelajaran: angka-keuangan/rounding
+    terkait: [TRUNC, ROUNDDOWN]
+
+  - nama: TRUNC
+    kategori: Matematika
+    ringkas: Angka yang desimalnya dipotong, tanpa dibulatkan.
+    sintaks: "=TRUNC(number; [num_digits])"
+    argumen:
+      - [number, Nilai yang dipotong.]
+      - [num_digits, "Opsional. Jumlah desimal yang disisakan; 0 bila dikosongkan."]
+    contoh:
+      - rumus: "=TRUNC(-B2:B9/E2:E9)"
+        hasil: "Retur dalam dus utuh: -4,17 menjadi -4."
+    pelajaran: angka-keuangan/rounding
+    terkait: [INT, ROUNDDOWN]
+
   # ---------------- Fungsi yang dipakai di pelajaran ----------------
   - nama: IF
     kategori: Logika & rumus lanjut

@@ -74,3 +74,13 @@ modul:
       - {slug: eomonth, judul: {en: "EDATE, EOMONTH & date series", id: "EDATE, EOMONTH & deret tanggal"}, folder: 02-eomonth}
       - {slug: workday, judul: "WORKDAY, NETWORKDAYS & WEEKDAY", folder: 03-workday}
       - {slug: time, judul: {en: "Times & durations", id: "Jam & durasi"}, folder: 04-jam}
+
+  - id: angka-keuangan
+    slug: numbers-money
+    judul: {en: Numbers & money, id: Angka & keuangan}
+    folder: modul-angka-keuangan
+    ringkas:
+      en: Round money the way invoices and price tags need it, and get totals that match their lines.
+      id: Bulatkan uang seperti yang dibutuhkan faktur dan label harga, dan dapatkan total yang cocok dengan barisnya.
+    pelajaran:
+      - {slug: rounding, judul: {en: "Rounding & numbers", id: "Pembulatan & angka"}, folder: 01-pembulatan}

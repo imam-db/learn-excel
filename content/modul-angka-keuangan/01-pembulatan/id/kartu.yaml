@@ -1,0 +1,215 @@
+judul: "Pembulatan & angka: faktur, harga rak, dan dus"
+modul_label: "Modul 6 · Angka & keuangan · Pelajaran 1"
+ringkas: "Belajar membulatkan angka uang lewat kartu interaktif: persen sebagai pecahan, format yang tidak membulatkan, ROUND, ROUNDUP, ROUNDDOWN, CEILING, FLOOR, MROUND, INT dan TRUNC, serta total faktur yang cocok dengan barisnya. Ditutup proyek di Excel sungguhan."
+durasi: "± 15 menit"
+format: {D: persen}
+data:
+  - [Barang, Jumlah, Harga satuan, Diskon, Isi per dus]
+  - [Kopi bubuk 250 g, 50, 52625, 0.075, 12]
+  - [Teh celup isi 25, 20, 9375, 0.05, 24]
+  - [Gula aren cair, 47, 30875, 0.125, 6]
+  - [Madu hutan 500 ml, 36, 103750, 0.1, 12]
+  - [Keripik singkong, 39, 15875, 0.15, 24]
+  - [Sambal botol, 53, 20350, 0, 6]
+  - [Kacang mete 250 g, 23, 62375, 0.075, 12]
+  - [Dodol garut, 32, 25250, 0.125, 6]
+
+kartu:
+  - jenis: teks
+    judul: Fakturnya selisih satu rupiah
+    isi: |
+      Lembar ini berisi pesanan sebuah toko: jumlah, harga satuan, diskon, dan isi per dus untuk pengiriman.
+
+      Faktur menampilkan total setiap baris tanpa desimal. Pelanggan menjumlahkan baris-baris itu dengan kalkulator dan mendapat **Rp10.882.099**, sedangkan total di faktur **Rp10.882.100**. Selisihnya hanya satu rupiah, tetapi faktur seperti ini membuat orang ragu. Di pelajaran ini kamu belajar membulatkan di tempat yang tepat.
+    lembar: {}
+
+  - jenis: teks
+    judul: Persen adalah pecahan
+    isi: |
+      D2 tampil **7,5%**, tetapi isinya **0,075**. Karena itu harga setelah diskon cukup ditulis:
+
+      ```
+      =Harga * (1 - Diskon)
+      ```
+
+      Untuk kopi: 52.625 × (1 − 0,075) = **48.678,125**. Rupiah dengan tiga desimal tidak bisa ditagihkan, jadi angka ini perlu dibulatkan.
+    lembar:
+      rumus: '=C2:C9*(1-D2:D9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Harga setelah diskon", rumus: '=C2:C9*(1-D2:D9)'}
+        - {label: "Potongan dalam rupiah", rumus: '=C2:C9*D2:D9'}
+        - {label: "Diskon × 100", rumus: '=D2:D9*100'}
+
+  - jenis: pilihan
+    judul: Format tidak membulatkan
+    tanya: "G2 berisi `=B2*C2*(1-D2)` dan diberi format tanpa desimal, jadi tampil **2.433.906**. Nilai berapa yang dipakai SUM saat menjumlahkan G2?"
+    pilihan:
+      - teks: "2.433.906,25"
+        benar: true
+        alasan: "Benar. Format hanya mengubah tampilan. Nilai di dalam sel tetap utuh, dan semua rumus memakai nilai itu."
+      - teks: "2.433.906"
+        alasan: "Itu hanya yang terlihat. Untuk mengubah nilainya, pakai ROUND."
+      - teks: "2.434.000"
+        alasan: "Format tanpa desimal tidak membulatkan ke ribuan, dan tidak mengubah nilai sama sekali."
+
+  - jenis: langkah
+    judul: Asal selisih satu rupiah
+    langkah:
+      - teks: "Total setiap baris adalah Jumlah × Harga × (1 − Diskon). Empat baris punya desimal: ,25, ,375, ,25, dan ,125."
+        rumus: '=B2:B9*C2:C9*(1-D2:D9)'
+      - teks: "Faktur menampilkan baris tanpa desimal, jadi pelanggan menjumlahkan angka yang sudah dibulatkan: **10.882.099**."
+        rumus: '=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9);0))'
+      - teks: "Total faktur menjumlahkan nilai asli dulu, lalu ikut dibulatkan saat tampil: **10.882.100**. Desimal-desimal kecil tadi bertambah menjadi satu rupiah."
+        rumus: '=SUM(B2:B9*C2:C9*(1-D2:D9))'
+
+  - jenis: teks
+    judul: "ROUND(angka; digit)"
+    isi: |
+      ROUND membulatkan **nilainya**, bukan hanya tampilannya. Angka 5 ke atas dibulatkan menjauhi nol.
+
+      | Digit | Arti | Kopi: 2.433.906,25 |
+      | --- | --- | --- |
+      | `2` | dua desimal | 2.433.906,25 |
+      | `0` | rupiah penuh | 2.433.906 |
+      | `-3` | ribuan | 2.434.000 |
+
+      Digit negatif membulatkan ke kiri koma: −2 ke ratusan, −3 ke ribuan.
+    lembar:
+      rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9);0)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Rupiah penuh", rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9);0)'}
+        - {label: "Ribuan", rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9);-3)'}
+        - {label: "Juta", rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9);-6)'}
+
+  - jenis: ketik
+    judul: Giliranmu mengetik
+    tanya: "Tulis rumus di G2 yang menampilkan harga setiap barang setelah diskon, dibulatkan ke **ratusan** rupiah terdekat."
+    jawaban: '=ROUND(C2:C9*(1-D2:D9);-2)'
+    wajib_fungsi: [ROUND]
+    petunjuk:
+      - "Harga setelah diskon adalah C2:C9*(1-D2:D9). Ratusan berarti digit −2."
+      - '`=ROUND(C2:C9*(1-D2:D9);-2)`'
+    penjelasan: "Kopi menjadi 48.700 dan teh 8.900."
+
+  - jenis: teks
+    judul: Ke atas atau ke bawah
+    isi: |
+      ROUND memilih yang terdekat. Kadang arahnya sudah ditentukan:
+
+      - `ROUNDUP(angka; digit)` selalu **menjauhi nol**: 4,17 menjadi 5;
+      - `ROUNDDOWN(angka; digit)` selalu **mendekati nol**: 4,83 menjadi 4.
+
+      Contohnya isi dus: kopi 50 bungkus, isi 12 per dus, berarti 4,17 dus. Barang dikirim dalam dus utuh, jadi butuh 5 dus.
+    lembar:
+      rumus: '=B2:B9/E2:E9'
+      bisa_ubah: true
+      contoh:
+        - {label: "Dus (pecahan)", rumus: '=B2:B9/E2:E9'}
+        - {label: "ROUNDUP", rumus: '=ROUNDUP(B2:B9/E2:E9;0)'}
+        - {label: "ROUNDDOWN", rumus: '=ROUNDDOWN(B2:B9/E2:E9;0)'}
+        - {label: "ROUND", rumus: '=ROUND(B2:B9/E2:E9;0)'}
+
+  - jenis: pilihan
+    judul: Berapa dus dodol?
+    tanya: "Dodol garut: 32 kotak, isi 6 per dus, jadi 5,33 dus. Rumus mana yang memberi jumlah dus yang benar untuk dikirim?"
+    pilihan:
+      - teks: '`=ROUNDUP(B9/E9;0)`'
+        benar: true
+        alasan: "Benar. 6 dus: lima dus penuh dan satu dus berisi 2 kotak."
+      - teks: '`=ROUND(B9/E9;0)`'
+        alasan: "ROUND memberi 5, karena 5,33 lebih dekat ke 5. Dua kotak dodol tertinggal di gudang."
+      - teks: '`=INT(B9/E9)`'
+        alasan: "INT membuang pecahannya: juga 5 dus, dan dua kotak tertinggal."
+
+  - jenis: teks
+    judul: Ke kelipatan tertentu
+    isi: |
+      Harga di rak biasanya kelipatan Rp500 atau Rp1.000, bukan sekian digit.
+
+      | Fungsi | Arah | Kopi: 48.678,125 |
+      | --- | --- | --- |
+      | `CEILING(x; 500)` | ke atas | 49.000 |
+      | `FLOOR(x; 500)` | ke bawah | 48.500 |
+      | `MROUND(x; 500)` | terdekat | 48.500 |
+
+      Argumen kedua adalah kelipatannya, bukan jumlah digit.
+    lembar:
+      rumus: '=CEILING(C2:C9*(1-D2:D9);500)'
+      bisa_ubah: true
+      contoh:
+        - {label: "CEILING 500", rumus: '=CEILING(C2:C9*(1-D2:D9);500)'}
+        - {label: "FLOOR 500", rumus: '=FLOOR(C2:C9*(1-D2:D9);500)'}
+        - {label: "MROUND 500", rumus: '=MROUND(C2:C9*(1-D2:D9);500)'}
+
+  - jenis: ketik
+    judul: Harga grosir
+    tanya: "Untuk pembeli grosir, toko membulatkan harga setelah diskon **ke bawah** ke kelipatan Rp1.000. Tulis rumusnya di G2."
+    jawaban: '=FLOOR(C2:C9*(1-D2:D9);1000)'
+    wajib_fungsi: [FLOOR]
+    petunjuk:
+      - "FLOOR membulatkan ke bawah ke kelipatan. Kelipatannya 1000."
+      - '`=FLOOR(C2:C9*(1-D2:D9);1000)`'
+    penjelasan: "Kopi menjadi 48.000 dan madu 93.000."
+
+  - jenis: teks
+    judul: INT dan TRUNC untuk angka negatif
+    isi: |
+      Untuk angka positif, `INT` dan `TRUNC` sama: buang desimalnya. Untuk angka negatif, seperti retur yang dicatat minus, keduanya berbeda:
+
+      - `INT(-4,17)` = **−5**, karena INT selalu turun ke bilangan bulat yang lebih kecil;
+      - `TRUNC(-4,17)` = **−4**, karena TRUNC hanya memotong desimalnya.
+
+      `TRUNC(angka; digit)` juga bisa memotong di desimal tertentu tanpa membulatkan.
+    lembar:
+      rumus: '=HSTACK(INT(-B2:B9/E2:E9);TRUNC(-B2:B9/E2:E9))'
+      bisa_ubah: true
+      contoh:
+        - {label: "INT dan TRUNC", rumus: '=HSTACK(INT(-B2:B9/E2:E9);TRUNC(-B2:B9/E2:E9))'}
+        - {label: "Retur dalam dus", rumus: '=-B2:B9/E2:E9'}
+
+  - jenis: ketik
+    judul: Perbaiki total faktur
+    tanya: "Rumus ini membulatkan **setelah** menjumlahkan, jadi hasilnya 10.882.100 dan tidak cocok dengan baris faktur. Ubah supaya setiap baris dibulatkan ke rupiah penuh **dulu**, baru dijumlahkan."
+    awal: '=ROUND(SUM(B2:B9*C2:C9*(1-D2:D9));0)'
+    jawaban: '=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9);0))'
+    wajib_fungsi: [SUM, ROUND]
+    petunjuk:
+      - "Pindahkan ROUND ke dalam SUM, langsung di sekeliling perkalian."
+      - '`=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9);0))`'
+    penjelasan: "10.882.099, persis jumlah baris faktur. ROUND membulatkan setiap baris, lalu SUM menjumlahkan hasilnya."
+
+  - jenis: susun
+    judul: Susun rumusnya
+    tanya: "Toko tidak mau memberi potongan lebih dari yang dijanjikan. Susun rumus yang menampilkan **potongan dalam rupiah** (Harga × Diskon) dibulatkan **ke bawah** ke ratusan. Sebagian potongan adalah pengecoh."
+    potongan: ['=ROUNDDOWN(', 'C2:C9*D2:D9', ';-2)', '=ROUNDUP(', ';2)', 'C2:C9*(1-D2:D9)']
+    jawaban: '=ROUNDDOWN(C2:C9*D2:D9;-2)'
+    penjelasan: "Potongan kopi 3.946,875 menjadi 3.900. Dibulatkan ke bawah, jadi tidak pernah lebih dari diskon yang dijanjikan."
+
+  - jenis: teks
+    judul: "Lab bebas: angka"
+    isi: |
+      Coba contoh di bawah, atau ketik rumusmu sendiri.
+
+      - `TEXT(angka; "#.##0")` mengubah angka menjadi teks berformat. Hasilnya teks, jadi tidak bisa lagi dijumlahkan.
+      - Pembulatan bisa dipakai di dalam rumus lain, mis. di FILTER atau GROUPBY.
+    lembar:
+      rumus: '=HSTACK(A2:A9;ROUND(B2:B9*C2:C9*(1-D2:D9);0))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Faktur", rumus: '=HSTACK(A2:A9;ROUND(B2:B9*C2:C9*(1-D2:D9);0))'}
+        - {label: "Sisa di dus terakhir", rumus: '=MOD(B2:B9;E2:E9)'}
+        - {label: "Pesanan di atas 1 juta", rumus: '=FILTER(A2:A9;ROUND(B2:B9*C2:C9*(1-D2:D9);0)>1000000)'}
+
+  - jenis: teks
+    judul: Ringkasan
+    isi: |
+      - Persen adalah pecahan: 7,5% = 0,075. Harga setelah diskon = Harga × (1 − Diskon).
+      - Format angka hanya mengubah tampilan; `ROUND` mengubah nilainya.
+      - `ROUND` terdekat, `ROUNDUP` menjauhi nol, `ROUNDDOWN` mendekati nol. Digit negatif membulatkan ke ratusan atau ribuan.
+      - `CEILING`, `FLOOR`, `MROUND` membulatkan ke kelipatan, mis. Rp500.
+      - Untuk angka negatif, `INT` turun ke bawah, `TRUNC` memotong.
+      - Faktur: bulatkan setiap baris dulu, baru jumlahkan: `SUM(ROUND(…))`.
+
+      Berikutnya: buktikan di Excel sungguhan lewat proyek 4 soal.

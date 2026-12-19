@@ -842,6 +842,86 @@ fungsi:
     pelajaran: tanggal-waktu/time
     terkait: [MROUND, TIME]
 
+  - nama: ROUND
+    kategori: Math
+    ringkas: A number rounded to a number of digits; 5 and up rounds away from zero.
+    sintaks: "=ROUND(number, num_digits)"
+    argumen:
+      - [number, The value to round.]
+      - [num_digits, "2 for cents, 0 for whole numbers, -3 for thousands."]
+    contoh:
+      - rumus: "=ROUND(B2:B9*C2:C9*(1-D2:D9), 2)"
+        hasil: Each line total rounded to cents.
+    catatan: A number format only changes the display; ROUND changes the value that other formulas use.
+    pelajaran: angka-keuangan/rounding
+    terkait: [ROUNDUP, ROUNDDOWN, MROUND]
+
+  - nama: ROUNDUP
+    kategori: Math
+    ringkas: A number rounded away from zero.
+    sintaks: "=ROUNDUP(number, num_digits)"
+    argumen:
+      - [number, The value to round.]
+      - [num_digits, "0 for whole numbers; negative for tens, hundreds."]
+    contoh:
+      - rumus: "=ROUNDUP(B2:B9/E2:E9, 0)"
+        hasil: "Boxes needed: 4.17 boxes becomes 5."
+    pelajaran: angka-keuangan/rounding
+    terkait: [ROUNDDOWN, ROUND, CEILING]
+
+  - nama: ROUNDDOWN
+    kategori: Math
+    ringkas: A number rounded toward zero.
+    sintaks: "=ROUNDDOWN(number, num_digits)"
+    argumen:
+      - [number, The value to round.]
+      - [num_digits, "2 for cents, 0 for whole numbers."]
+    contoh:
+      - rumus: "=ROUNDDOWN(C2:C9*D2:D9, 2)"
+        hasil: The discount in dollars, never more than promised.
+    pelajaran: angka-keuangan/rounding
+    terkait: [ROUNDUP, ROUND, TRUNC]
+
+  - nama: CEILING
+    kategori: Math
+    ringkas: A number rounded up to a multiple.
+    sintaks: "=CEILING(number, significance)"
+    argumen:
+      - [number, The value to round up.]
+      - [significance, "The multiple, e.g. 0.05."]
+    contoh:
+      - rumus: "=CEILING(C2:C9*(1-D2:D9), 0.05)"
+        hasil: Shelf prices rounded up to the next 5 cents.
+    catatan: CEILING.MATH does the same for positive numbers and also accepts a negative number with a positive multiple.
+    pelajaran: angka-keuangan/rounding
+    terkait: [FLOOR, MROUND, ROUNDUP]
+
+  - nama: INT
+    kategori: Math
+    ringkas: A number rounded down to the nearest whole number.
+    sintaks: "=INT(number)"
+    argumen:
+      - [number, The value to round down.]
+    contoh:
+      - rumus: "=INT(B2:B9/E2:E9)"
+        hasil: Full boxes only, the remainder dropped.
+    catatan: "For negative numbers INT goes down: INT(-4.17) is -5. TRUNC gives -4."
+    pelajaran: angka-keuangan/rounding
+    terkait: [TRUNC, ROUNDDOWN]
+
+  - nama: TRUNC
+    kategori: Math
+    ringkas: A number with its decimals cut off, without rounding.
+    sintaks: "=TRUNC(number, [num_digits])"
+    argumen:
+      - [number, The value to cut.]
+      - [num_digits, "Optional. Decimals to keep; 0 if left out."]
+    contoh:
+      - rumus: "=TRUNC(-B2:B9/E2:E9)"
+        hasil: "Returns in whole boxes: -4.17 becomes -4."
+    pelajaran: angka-keuangan/rounding
+    terkait: [INT, ROUNDDOWN]
+
   # ---------------- Functions used in lessons ----------------
   - nama: IF
     kategori: Logic & advanced formulas

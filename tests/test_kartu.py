@@ -157,6 +157,12 @@ RUMUS_ID = {
         "Soal3": "=LET(h;MOD(D2:D11-C2:C11;1)*24;IF(h>8;h-8;0))",
         "Soal4": "=GROUPBY(A2:A11;MOD(D2:D11-C2:C11;1)*24;SUM)",
     },
+    "modul-angka-keuangan/01-pembulatan": {
+        "Soal1": "=ROUND(B2:B9*C2:C9*(1-D2:D9);0)",
+        "Soal2": "=CEILING(C2:C9*(1-D2:D9);500)",
+        "Soal3": "=ROUNDUP(B2:B9/E2:E9;0)",
+        "Soal4": "=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9);0))",
+    },
 }
 
 RUMUS_EN = {
@@ -291,6 +297,12 @@ RUMUS_EN = {
         "Task2": "=MOD(D2:D11-C2:C11,1)*24",
         "Task3": "=LET(h,MOD(D2:D11-C2:C11,1)*24,IF(h>8,h-8,0))",
         "Task4": "=GROUPBY(A2:A11,MOD(D2:D11-C2:C11,1)*24,SUM)",
+    },
+    "modul-angka-keuangan/01-pembulatan": {
+        "Task1": "=ROUND(B2:B9*C2:C9*(1-D2:D9),2)",
+        "Task2": "=CEILING(C2:C9*(1-D2:D9),0.05)",
+        "Task3": "=ROUNDUP(B2:B9/E2:E9,0)",
+        "Task4": "=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9),2))",
     },
 }
 RUMUS_PROYEK = {"en": RUMUS_EN, "id": RUMUS_ID}
@@ -718,6 +730,21 @@ KASUS_TANGGAL = [
     ("=ISNUMBER(B2:B3)", [[True], [True]], None),
     ("=INT(B2+D2)", [[46037]], None),
     ("=ROUND(2.345,2)", [[2.35]], None),
+    ("=ROUND(-2.5,0)", [[-3]], None),                         # menjauhi nol
+    ("=ROUND(1234.567,-2)", [[1200]], None),
+    ("=ROUNDUP(2.1,0)", [[3]], None),
+    ("=ROUNDUP(-2.1,0)", [[-3]], None),
+    ("=ROUNDUP(0.1+0.2,1)", [[0.3]], None),                   # galat biner tidak jadi 0,4
+    ("=ROUNDDOWN(-2.9,0)", [[-2]], None),
+    ("=ROUNDDOWN(1234.567,-2)", [[1200]], None),
+    ("=TRUNC(-2.5)", [[-2]], None),
+    ("=TRUNC(2.567,2)", [[2.56]], None),
+    ("=INT(-2.5)", [[-3]], None),
+    ("=CEILING(17,5)", [[20]], None),
+    ("=CEILING(12.01,0.05)", [[12.05]], None),
+    ("=CEILING(-2.5,2)", [[-2]], None),                       # negatif, kelipatan positif: mendekati nol
+    ("=CEILING(2.5,-2)", "#NUM!", None),
+    ("=ROUND(B2:B3,0)", [[46037], [46053]], "tanggal"),       # pembulatan meneruskan format kolom
     ("=MOD(10,0)", "#DIV/0!", None),
 ]
 

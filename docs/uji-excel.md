@@ -26,6 +26,7 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 | EDATE, EOMONTH & deret tanggal | `/id/learn/dates-times/eomonth`, `/en/learn/dates-times/eomonth` | Belum diuji |
 | WORKDAY, NETWORKDAYS & WEEKDAY | `/id/learn/dates-times/workday`, `/en/learn/dates-times/workday` | Belum diuji |
 | Jam & durasi | `/id/learn/dates-times/time`, `/en/learn/dates-times/time` | Belum diuji |
+| Pembulatan & angka | `/id/learn/numbers-money/rounding`, `/en/learn/numbers-money/rounding` | Belum diuji |
 
 ## LET & LAMBDA
 
@@ -543,4 +544,57 @@ Pemisah argumen mengikuti pengaturan wilayah Windows, bukan bahasa Excel: pakai 
 
   ```
   =GROUPBY(Data!A2:A11,MOD(Data!D2:D11-Data!C2:C11,1)*24,SUM)
+  ```
+
+
+## Pembulatan & angka
+
+- Perhatikan: Lembar Data: kolom Diskon tampil sebagai persen (7,5%), bukan 0,075.
+- Perhatikan: Soal 1 dan 4 (en): hasil harus tepat sampai sen; Soal 4 harus 2526.99 (bukan 2526.98) dan versi id 10.882.099.
+- Perhatikan: Soal 2: coba juga CEILING.MATH; penilai harus tetap meluluskannya.
+
+### Versi Indonesia (`/id/learn/numbers-money/rounding`)
+
+- **Soal1**, sel A5. Hasil: 8 × 1; baris pertama: 2433906
+
+  ```
+  =ROUND(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9);0)
+  ```
+- **Soal2**, sel A5. Hasil: 8 × 1; baris pertama: 49000
+
+  ```
+  =CEILING(Data!C2:C9*(1-Data!D2:D9);500)
+  ```
+- **Soal3**, sel A5. Hasil: 8 × 1; baris pertama: 5
+
+  ```
+  =ROUNDUP(Data!B2:B9/Data!E2:E9;0)
+  ```
+- **Soal4**, sel A5. Hasil: 1 × 1; baris pertama: 10882099
+
+  ```
+  =SUM(ROUND(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9);0))
+  ```
+
+### Versi Inggris (`/en/learn/numbers-money/rounding`)
+
+- **Task1**, sel A5. Hasil: 8 × 1; baris pertama: 452.8
+
+  ```
+  =ROUND(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9),2)
+  ```
+- **Task2**, sel A5. Hasil: 8 × 1; baris pertama: 9.1
+
+  ```
+  =CEILING(Data!C2:C9*(1-Data!D2:D9),0.05)
+  ```
+- **Task3**, sel A5. Hasil: 8 × 1; baris pertama: 5
+
+  ```
+  =ROUNDUP(Data!B2:B9/Data!E2:E9,0)
+  ```
+- **Task4**, sel A5. Hasil: 1 × 1; baris pertama: 2527
+
+  ```
+  =SUM(ROUND(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9),2))
   ```

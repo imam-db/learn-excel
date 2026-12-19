@@ -1,0 +1,215 @@
+judul: "Rounding & numbers: invoices, shelf prices, and boxes"
+modul_label: "Module 6 · Numbers & money · Lesson 1"
+ringkas: "Learn to round money through interactive cards: percentages as fractions, formats that don't round, ROUND, ROUNDUP, ROUNDDOWN, CEILING, FLOOR, MROUND, INT and TRUNC, and an invoice total that matches its lines. Finish with a project in real Excel."
+durasi: "± 15 minutes"
+format: {D: persen}
+data:
+  - [Item, Qty, Unit price, Discount, Per box]
+  - [Ground coffee 250 g, 50, 9.79, 0.075, 12]
+  - ["Tea bags, 25 pack", 20, 4.85, 0.05, 24]
+  - [Palm syrup, 47, 6.45, 0.125, 6]
+  - [Wild honey 500 ml, 36, 23.19, 0.1, 12]
+  - [Cassava chips, 39, 2.65, 0.15, 24]
+  - [Chili sauce, 53, 6.45, 0, 6]
+  - [Cashews 250 g, 23, 14.85, 0.075, 12]
+  - [Coconut fudge, 32, 7.85, 0.125, 6]
+
+kartu:
+  - jenis: teks
+    judul: The invoice is a cent off
+    isi: |
+      This sheet holds a shop's order: quantity, unit price, discount, and how many fit in a shipping box.
+
+      The invoice shows each line total in dollars and cents. The customer adds those lines on a calculator and gets **$2,526.99**, but the invoice total says **$2,526.98**. It's one cent, but an invoice like that makes people doubt the rest. In this lesson you learn to round in the right place.
+    lembar: {}
+
+  - jenis: teks
+    judul: A percentage is a fraction
+    isi: |
+      D2 shows **7.5%**, but it holds **0.075**. So the price after discount is simply:
+
+      ```
+      =Price * (1 - Discount)
+      ```
+
+      For the coffee: 9.79 × (1 − 0.075) = **9.05575**. You can't charge a fraction of a cent, so this needs rounding.
+    lembar:
+      rumus: '=C2:C9*(1-D2:D9)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Price after discount", rumus: '=C2:C9*(1-D2:D9)'}
+        - {label: "Discount in dollars", rumus: '=C2:C9*D2:D9'}
+        - {label: "Discount × 100", rumus: '=D2:D9*100'}
+
+  - jenis: pilihan
+    judul: Formatting doesn't round
+    tanya: "G2 holds `=B2*C2*(1-D2)` and is formatted with two decimals, so it shows **452.79**. Which value does SUM use when it adds G2?"
+    pilihan:
+      - teks: "452.7875"
+        benar: true
+        alasan: "Right. A format only changes what you see. The value in the cell stays whole, and every formula uses it."
+      - teks: "452.79"
+        alasan: "That's only what's displayed. To change the value itself, use ROUND."
+      - teks: "453"
+        alasan: "A two-decimal format doesn't round to whole dollars, and it doesn't change the value at all."
+
+  - jenis: langkah
+    judul: Where the cent comes from
+    langkah:
+      - teks: "Each line total is Qty × Price × (1 − Discount). Five lines have more than two decimals."
+        rumus: '=B2:B9*C2:C9*(1-D2:D9)'
+      - teks: "The invoice shows each line in cents, so the customer adds rounded numbers: **2,526.99**."
+        rumus: '=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9),2))'
+      - teks: "The invoice total adds the full values first and is only rounded when displayed: **2,526.981**, shown as **2,526.98**. The tiny fractions added up to a cent."
+        rumus: '=SUM(B2:B9*C2:C9*(1-D2:D9))'
+
+  - jenis: teks
+    judul: "ROUND(number, digits)"
+    isi: |
+      ROUND rounds the **value**, not just what's displayed. A 5 or more rounds away from zero.
+
+      | Digits | Meaning | Coffee: 452.7875 |
+      | --- | --- | --- |
+      | `2` | cents | 452.79 |
+      | `0` | whole dollars | 453 |
+      | `-1` | tens | 450 |
+
+      Negative digits round to the left of the decimal point: −2 to hundreds, −3 to thousands.
+    lembar:
+      rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9),2)'
+      bisa_ubah: true
+      contoh:
+        - {label: "Cents", rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9),2)'}
+        - {label: "Whole dollars", rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9),0)'}
+        - {label: "Hundreds", rumus: '=ROUND(B2:B9*C2:C9*(1-D2:D9),-2)'}
+
+  - jenis: ketik
+    judul: Your turn to type
+    tanya: "Write a formula in G2 that shows each item's price after discount, rounded to the nearest **10 cents** (one decimal)."
+    jawaban: '=ROUND(C2:C9*(1-D2:D9),1)'
+    wajib_fungsi: [ROUND]
+    petunjuk:
+      - "The price after discount is C2:C9*(1-D2:D9). One decimal means digits 1."
+      - '`=ROUND(C2:C9*(1-D2:D9),1)`'
+    penjelasan: "Coffee becomes 9.10 and tea bags 4.60."
+
+  - jenis: teks
+    judul: Up or down
+    isi: |
+      ROUND picks the nearest. Sometimes the direction is already decided:
+
+      - `ROUNDUP(number, digits)` always goes **away from zero**: 4.17 becomes 5;
+      - `ROUNDDOWN(number, digits)` always goes **toward zero**: 4.83 becomes 4.
+
+      Take boxes: 50 bags of coffee, 12 per box, is 4.17 boxes. Goods ship in whole boxes, so you need 5.
+    lembar:
+      rumus: '=B2:B9/E2:E9'
+      bisa_ubah: true
+      contoh:
+        - {label: "Boxes (fraction)", rumus: '=B2:B9/E2:E9'}
+        - {label: "ROUNDUP", rumus: '=ROUNDUP(B2:B9/E2:E9,0)'}
+        - {label: "ROUNDDOWN", rumus: '=ROUNDDOWN(B2:B9/E2:E9,0)'}
+        - {label: "ROUND", rumus: '=ROUND(B2:B9/E2:E9,0)'}
+
+  - jenis: pilihan
+    judul: How many boxes of fudge?
+    tanya: "Coconut fudge: 32 packs, 6 per box, so 5.33 boxes. Which formula gives the right number of boxes to ship?"
+    pilihan:
+      - teks: '`=ROUNDUP(B9/E9,0)`'
+        benar: true
+        alasan: "Right. 6 boxes: five full ones and one holding 2 packs."
+      - teks: '`=ROUND(B9/E9,0)`'
+        alasan: "ROUND gives 5, because 5.33 is closer to 5. Two packs stay in the warehouse."
+      - teks: '`=INT(B9/E9)`'
+        alasan: "INT drops the fraction: also 5 boxes, and two packs left behind."
+
+  - jenis: teks
+    judul: To a multiple
+    isi: |
+      Shelf prices usually end in 5 or 0 cents, not at a number of decimals.
+
+      | Function | Direction | Coffee: 9.05575 |
+      | --- | --- | --- |
+      | `CEILING(x, 0.05)` | up | 9.10 |
+      | `FLOOR(x, 0.05)` | down | 9.05 |
+      | `MROUND(x, 0.05)` | nearest | 9.05 |
+
+      The second argument is the multiple, not a number of digits.
+    lembar:
+      rumus: '=CEILING(C2:C9*(1-D2:D9),0.05)'
+      bisa_ubah: true
+      contoh:
+        - {label: "CEILING 0.05", rumus: '=CEILING(C2:C9*(1-D2:D9),0.05)'}
+        - {label: "FLOOR 0.05", rumus: '=FLOOR(C2:C9*(1-D2:D9),0.05)'}
+        - {label: "MROUND 0.05", rumus: '=MROUND(C2:C9*(1-D2:D9),0.05)'}
+
+  - jenis: ketik
+    judul: Wholesale price
+    tanya: "For wholesale buyers, the shop rounds the price after discount **down** to a multiple of 25 cents. Write the formula in G2."
+    jawaban: '=FLOOR(C2:C9*(1-D2:D9),0.25)'
+    wajib_fungsi: [FLOOR]
+    petunjuk:
+      - "FLOOR rounds down to a multiple. The multiple is 0.25."
+      - '`=FLOOR(C2:C9*(1-D2:D9),0.25)`'
+    penjelasan: "Coffee becomes 9.00 and honey 20.75."
+
+  - jenis: teks
+    judul: INT and TRUNC with negative numbers
+    isi: |
+      For positive numbers, `INT` and `TRUNC` do the same thing: drop the decimals. For negative numbers, such as returns recorded as minus, they differ:
+
+      - `INT(-4.17)` = **−5**, because INT always goes down to the smaller whole number;
+      - `TRUNC(-4.17)` = **−4**, because TRUNC just cuts the decimals off.
+
+      `TRUNC(number, digits)` can also cut at a given decimal without rounding.
+    lembar:
+      rumus: '=HSTACK(INT(-B2:B9/E2:E9),TRUNC(-B2:B9/E2:E9))'
+      bisa_ubah: true
+      contoh:
+        - {label: "INT and TRUNC", rumus: '=HSTACK(INT(-B2:B9/E2:E9),TRUNC(-B2:B9/E2:E9))'}
+        - {label: "Returns in boxes", rumus: '=-B2:B9/E2:E9'}
+
+  - jenis: ketik
+    judul: Fix the invoice total
+    tanya: "This formula rounds **after** adding, so it gives 2,526.98, which doesn't match the invoice lines. Change it so each line is rounded to cents **first**, then added up."
+    awal: '=ROUND(SUM(B2:B9*C2:C9*(1-D2:D9)),2)'
+    jawaban: '=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9),2))'
+    wajib_fungsi: [SUM, ROUND]
+    petunjuk:
+      - "Move ROUND inside SUM, right around the multiplication."
+      - '`=SUM(ROUND(B2:B9*C2:C9*(1-D2:D9),2))`'
+    penjelasan: "2,526.99, exactly what the invoice lines add up to. ROUND rounds each line, then SUM adds the results."
+
+  - jenis: susun
+    judul: Build the formula
+    tanya: "The shop never wants to give more discount than promised. Build a formula that shows the **discount in dollars** (Price × Discount) rounded **down** to cents. Some pieces are decoys."
+    potongan: ['=ROUNDDOWN(', 'C2:C9*D2:D9', ',2)', '=ROUNDUP(', ',-2)', 'C2:C9*(1-D2:D9)']
+    jawaban: '=ROUNDDOWN(C2:C9*D2:D9,2)'
+    penjelasan: "The coffee discount of 0.73425 becomes 0.73. Rounded down, it's never more than the promised discount."
+
+  - jenis: teks
+    judul: "Free lab: numbers"
+    isi: |
+      Try the examples below, or type your own formula.
+
+      - `TEXT(number, "#,##0.00")` turns a number into formatted text. The result is text, so it can't be added up anymore.
+      - Rounding works inside other formulas, such as FILTER or GROUPBY.
+    lembar:
+      rumus: '=HSTACK(A2:A9,ROUND(B2:B9*C2:C9*(1-D2:D9),2))'
+      bisa_ubah: true
+      contoh:
+        - {label: "Invoice", rumus: '=HSTACK(A2:A9,ROUND(B2:B9*C2:C9*(1-D2:D9),2))'}
+        - {label: "Packs in the last box", rumus: '=MOD(B2:B9,E2:E9)'}
+        - {label: "Orders over $300", rumus: '=FILTER(A2:A9,ROUND(B2:B9*C2:C9*(1-D2:D9),2)>300)'}
+
+  - jenis: teks
+    judul: Summary
+    isi: |
+      - A percentage is a fraction: 7.5% = 0.075. Price after discount = Price × (1 − Discount).
+      - A number format only changes the display; `ROUND` changes the value.
+      - `ROUND` goes to the nearest, `ROUNDUP` away from zero, `ROUNDDOWN` toward zero. Negative digits round to tens or hundreds.
+      - `CEILING`, `FLOOR`, `MROUND` round to a multiple, such as 0.05.
+      - For negative numbers, `INT` goes down, `TRUNC` cuts.
+      - Invoices: round each line first, then add: `SUM(ROUND(…))`.
+
+      Next: prove it in real Excel with a 4-task project.

@@ -388,3 +388,19 @@ def test_kunci_iso_jadi_nomor_seri(tmp_path):
                  '    format: {"2": "tanggal", "3": "jam"}\n', encoding="utf-8")
     baris = muat_kunci(k)["soal"][0]["hasil_diharapkan"][0]
     assert baris[0] == "A1" and baris[1] == 46053 and abs(baris[2] - 17.5 / 24) < 1e-12
+
+
+# ---------- Pembulatan: selisih satu sen/rupiah harus terdeteksi ----------
+@pytest.mark.parametrize("bahasa, benar, salah", [("en", 2526.99, 2526.98), ("id", 10882099, 10882100)])
+def test_pembulatan_beda_satu_sen_terdeteksi(bahasa, benar, salah):
+    kunci = muat_kunci(Path(__file__).resolve().parent.parent / "content" / "modul-angka-keuangan" / "01-pembulatan" / bahasa / "kunci.yaml")
+    soal = kunci["soal"][3]
+    assert soal["hasil_diharapkan"] == [[benar]]
+    wb_f, wb_v = _buku_tanggal([benar])
+    wb_f.active.title = wb_v.active.title = soal["lembar"]
+    wb_f.active["A5"] = "=SUM(ROUND(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9),2))"
+    assert periksa_soal(wb_f, wb_v, soal).lulus
+    wb_f, wb_v = _buku_tanggal([salah])                # ROUND(SUM(...)): membulatkan setelah menjumlah
+    wb_f.active.title = wb_v.active.title = soal["lembar"]
+    wb_f.active["A5"] = "=ROUND(SUM(Data!B2:B9*Data!C2:C9*(1-Data!D2:D9)),2)"
+    assert periksa_soal(wb_f, wb_v, soal).kode == "isi_beda"

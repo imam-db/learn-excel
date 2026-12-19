@@ -597,6 +597,7 @@ const bahasaNama = () => NAMA_BULAN[I18N.bahasa] ? I18N.bahasa : "en";
 function tampilTanggal(v, f){
   if(typeof v!=="number" || !f) return null;
   if(f==="polos") return String(v);
+  if(f==="persen") return (v*100).toLocaleString(I18N.angka,{maximumFractionDigits:2})+"%";
   if(v < 0 || v>=MAKS_SERI+1) return null;
   const jam = () => { const s=detikDari(v); return pad2(Math.floor(s/3600))+":"+pad2(Math.floor(s/60)%60)+(s%60?":"+pad2(s%60):""); };
   if(f==="jam") return jam();
@@ -738,6 +739,13 @@ const FN_TANGGAL = {
   },
   INT(args){ nargs("INT",args,1,1); return mapA(args[0],v=>Math.floor(num(v))); },
   ROUND(args){ nargs("ROUND",args,2,2); return perSel("ROUND",args,([n,k])=>bulatkan(num(n),Math.trunc(num(k)))); },
+  ROUNDUP(args){ nargs("ROUNDUP",args,2,2); return perSel("ROUNDUP",args,([n,k])=>bulatkanArah(num(n),Math.trunc(num(k)),Math.ceil)); },
+  ROUNDDOWN(args){ nargs("ROUNDDOWN",args,2,2); return perSel("ROUNDDOWN",args,([n,k])=>bulatkanArah(num(n),Math.trunc(num(k)),Math.floor)); },
+  TRUNC(args){ nargs("TRUNC",args,1,2); return perSel("TRUNC",[args[0],args.length>1?args[1]:{r:1,c:1,d:[[0]]}],([n,k])=>bulatkanArah(num(n),Math.trunc(num(k)),Math.floor)); },
+  CEILING(args){
+    nargs("CEILING",args,2,2);
+    return perSel("CEILING",args,([n,k])=>{ n=num(n); k=num(k); if(k===0) return 0; if(n>0&&k < 0) throw new XErr("#NUM!",tr("In CEILING, a positive number needs a positive significance.")); return bersih(Math.ceil(n/k-1e-9)*k); });
+  },
   MROUND(args){
     nargs("MROUND",args,2,2);
     return perSel("MROUND",args,([n,k])=>{ n=num(n); k=num(k); if(k===0) return 0; if(n*k < 0) throw new XErr("#NUM!",tr("In MROUND, the number and the multiple must have the same sign.")); return bersih(Math.round(n/k+1e-9*Math.sign(n/k))*k); });
@@ -751,7 +759,9 @@ const FN_TANGGAL = {
 };
 /** Buang galat pembulatan biner (0.1+0.2) supaya hasil jam/menit tampil rapi. */
 const bersih = x => Math.round(x*1e12)/1e12;
-function bulatkan(n,k){ const f=Math.pow(10,k); return Math.sign(n)*Math.round(Math.abs(n)*f+1e-9)/f; }
+function bulatkan(n,k){ const f=Math.pow(10,k); return bersih(Math.sign(n)*Math.round(Math.abs(n)*f+1e-9)/f)+0; }  // +0: tanpa -0
+/** ROUNDUP/ROUNDDOWN/TRUNC: menjauhi (ceil) atau mendekati (floor) nol pada k digit; toleransi galat biner. */
+function bulatkanArah(n,k,arah){ const f=Math.pow(10,k), x=Math.abs(n)*f; return bersih(Math.sign(n)*(arah===Math.ceil?Math.ceil(x-1e-9):Math.floor(x+1e-9))/f)+0; }
 function kerjaMaju(nama, args, intl){
   const [, libur, kerja]=hariKerja(nama,args,intl);
   return bertanggal(perSel(nama,[args[0],args[1]],([s,n])=>{
@@ -1298,7 +1308,7 @@ function formatOperasi(op, fa, fb){
 }
 /** Fungsi yang meneruskan nilai argumennya meneruskan juga formatnya (indeks argumen; "*" = semua). */
 const TERUS_FORMAT = {SORT:[0],SORTBY:[0],FILTER:[0],UNIQUE:[0],TAKE:[0],DROP:[0],CHOOSECOLS:[0],CHOOSEROWS:[0],INDEX:[0],TRANSPOSE:[0],
-  XLOOKUP:[2,3],VLOOKUP:[1],SEQUENCE:[2],MOD:[0],MROUND:[0],FLOOR:[0],IF:[1,2],IFERROR:[0,1],IFNA:[0,1],MIN:"*",MAX:"*",VSTACK:"*",HSTACK:"*",SWITCH:"*",IFS:"*"};
+  XLOOKUP:[2,3],VLOOKUP:[1],SEQUENCE:[2],MOD:[0],MROUND:[0],FLOOR:[0],CEILING:[0],ROUND:[0],ROUNDUP:[0],ROUNDDOWN:[0],TRUNC:[0],IF:[1,2],IFERROR:[0,1],IFNA:[0,1],MIN:"*",MAX:"*",VSTACK:"*",HSTACK:"*",SWITCH:"*",IFS:"*"};
 function teruskanFormat(nama, args, hasil){
   if(!hasil || hasil.lambda || hasil.fmt) return hasil;
   const daftar=TERUS_FORMAT[nama]; if(!daftar) return hasil;

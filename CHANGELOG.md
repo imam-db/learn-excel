@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | — | Modul baru Angka & keuangan, pelajaran Pembulatan & angka (15 kartu + proyek 4 soal, en dan id); ROUNDUP, ROUNDDOWN, TRUNC, CEILING di mesin; format kolom `persen`; referensi ROUND, ROUNDUP, ROUNDDOWN, CEILING, INT, TRUNC | [pelajaran-pembulatan](docs/specs/pelajaran-pembulatan.md) |
 | 2026-12-19 | — | Pindah perangkat dengan kode sekali pakai: progres anonim pindah ke HP/laptop lain dan digabungkan, tanpa tabel baru | [pindah-perangkat](docs/specs/pindah-perangkat.md), [ADR 0016](docs/adr/0016-pindah-perangkat-dengan-kode-sekali-pakai.md) |
 | 2026-12-13 | — | Rencana uji pengguna: undangan meminta laptop/PC; catatan efek pindah perangkat pada `/admin/metrik` | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
 | 2026-12-12 | — | Rencana uji pengguna (hipotesis, ambang lolos, peserta, tugas, undangan, wawancara, jadwal) | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
@@ -65,6 +66,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-19 — Pelajaran Pembulatan & angka
+
+### Ditambah
+
+- Modul ke-6 **Angka & keuangan / Numbers & money** dengan pelajaran **Pembulatan & angka** (`content/modul-angka-keuangan/01-pembulatan/`): 15 kartu (persen sebagai pecahan, format yang tidak membulatkan, ROUND dengan digit negatif, ROUNDUP/ROUNDDOWN, CEILING/FLOOR/MROUND ke kelipatan, INT vs TRUNC untuk angka negatif, total faktur `SUM(ROUND(…))`) dan proyek 4 soal (total per baris, harga rak, jumlah dus, total faktur), en (dolar, sen) dan id (rupiah). Skrip: `scripts/buat_soal_pembulatan.py`.
+- Mesin rumus: `ROUNDUP`, `ROUNDDOWN`, `TRUNC`, `CEILING`; fungsi pembulatan meneruskan format kolom. Format tampilan kolom `persen` (`0,075` tampil `7,5%`) di mesin dan file soal (`0.0%`).
+- Referensi: ROUND, ROUNDUP, ROUNDDOWN, CEILING, INT, TRUNC.
+- Tes: kasus mesin untuk fungsi pembulatan (negatif, digit negatif, galat biner); penilai meluluskan `SUM(ROUND(…))` dan menolak `ROUND(SUM(…))` yang selisih satu sen/rupiah.
+
+### Diubah
+
+- `scripts/soal_umum.py`: `toleransi` bisa diatur per soal (bawaan tetap 0,01); pelajaran ini memakai 0,001.
+- `ROUND` dan `ROUNDUP`/`ROUNDDOWN`/`TRUNC` tidak lagi menghasilkan −0.
+- Pelajaran masuk antrean uji Excel 365 (`docs/uji-excel.md`).
 
 ## 2026-12-19 — Pindah perangkat dengan kode sekali pakai
 

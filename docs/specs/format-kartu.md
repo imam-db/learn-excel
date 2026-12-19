@@ -100,6 +100,7 @@ data:
 ```
 
 - `polos` menampilkan angka tanpa pemisah ribuan (mis. kolom tahun `2026`); hanya untuk tampilan di lembar latihan.
+- `persen` menampilkan pecahan sebagai persen (`0.075` tampil `7,5%` / `7.5%`); di file soal kolomnya berformat `0.0%`.
 - Tanggal ditulis ISO tanpa tanda kutip (YAML membacanya sebagai tanggal); jam ditulis sebagai teks `"08:30"`.
 - `app/konten.py` mengubah keduanya menjadi nomor seri Excel (`grader/tanggal.py`, `seri_baris`) sebelum dikirim ke halaman, dan mengirim `format` di `kartu_json`.
 - Mesin dan lembar mini menampilkan nomor seri sesuai format: id `15/01/2026`, en `15-Jan-2026`, jam `08:30`. Hasil rumus memakai format yang ditebak mesin (`res.fmt`).

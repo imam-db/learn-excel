@@ -214,7 +214,7 @@ def buat_kunci(path: Path, *, id_pelajaran: str, skrip: str, soal: list[dict]) -
             *([f"    format: {json.dumps({str(k): v for k, v in s['format'].items()})}   # kolom hasil (1-based) bertanggal/berjam; nilai ISO dibandingkan sebagai nomor seri"] if s.get("format") else []),
             f"    urutan_penting: {'true' if s.get('urutan_penting') else 'false'}",
             *(["    spasi_penting: true          # spasi di awal/akhir teks ikut dinilai"] if s.get("spasi_penting") else []),
-            "    toleransi: 0.01",
+            f"    toleransi: {s.get('toleransi', 0.01)}",
             f"    wajib_fungsi: {json.dumps(s['wajib_fungsi'])}   # dicek di teks rumus",
             "    pesan:",
             f"      lulus: {json.dumps(s['pesan_lulus'], ensure_ascii=False)}",

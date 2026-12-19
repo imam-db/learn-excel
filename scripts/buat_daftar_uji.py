@@ -34,6 +34,7 @@ UJI = [
     "modul-tanggal-waktu/02-eomonth",
     "modul-tanggal-waktu/03-workday",
     "modul-tanggal-waktu/04-jam",
+    "modul-angka-keuangan/01-pembulatan",
 ]
 
 # Yang paling mungkin berbeda dengan Excel asli, per pelajaran.
@@ -61,6 +62,11 @@ PERHATIKAN = {
         "Soal 1: L-03 (mulai 31/10/2025, 6 bulan) harus berakhir 29/04/2026, dan L-05 (31/01/2026, 2 bulan) 30/03/2026.",
         "Soal 3: hasil tumpah 12 baris, tampil sebagai tanggal (bukan angka 46054 dst.).",
         "Soal 4: coba juga versi LET; penilai harus meluluskannya (FILTER dan EDATE tetap ada di rumus).",
+    ],
+    "modul-angka-keuangan/01-pembulatan": [
+        "Lembar Data: kolom Diskon tampil sebagai persen (7,5%), bukan 0,075.",
+        "Soal 1 dan 4 (en): hasil harus tepat sampai sen; Soal 4 harus 2526.99 (bukan 2526.98) dan versi id 10.882.099.",
+        "Soal 2: coba juga CEILING.MATH; penilai harus tetap meluluskannya.",
     ],
     "modul-tanggal-waktu/04-jam": [
         "Lembar Data: kolom Masuk/Keluar tampil sebagai jam (hh:mm), bukan pecahan.",
