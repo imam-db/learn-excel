@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Learn Excel 365 VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 21:21+0700\n"
+"POT-Creation-Date: 2026-12-19 18:32+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: id\n"
@@ -75,7 +75,7 @@ msgstr "File tidak bisa dilampirkan. File .xlsx rusak atau tidak lengkap."
 msgid "Choose a rating from 1 to 5."
 msgstr "Pilih nilai dari 1 sampai 5."
 
-#: app/main.py:489 app/main.py:603
+#: app/main.py:489 app/main.py:687
 msgid "That email address doesn't look right."
 msgstr "Alamat email belum benar."
 
@@ -91,19 +91,32 @@ msgstr "Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru."
 msgid "This link has already been used. Request a new one."
 msgstr "Tautan ini sudah dipakai. Minta tautan baru."
 
-#: app/main.py:635
+#: app/main.py:617
+msgid "This browser is signed in with an email. Sign in with that email on your other device instead."
+msgstr "Browser ini masuk dengan email. Masuklah dengan email itu di perangkatmu yang lain."
+
+#: app/main.py:623
+msgid "That code doesn't exist or has expired. Make a new one on your other device."
+msgstr "Kode itu tidak ada atau sudah kedaluwarsa. Buat kode baru di perangkatmu yang lain."
+
+# | msgid "This link has already been used. Request a new one."
+#: app/main.py:627
+msgid "That code has already been used. Make a new one on your other device."
+msgstr "Kode itu sudah dipakai. Buat kode baru di perangkatmu yang lain."
+
+#: app/main.py:719
 msgid "Enter the admin password."
 msgstr "Masukkan sandi admin."
 
-#: app/main.py:774
+#: app/main.py:858
 msgid "Page not found"
 msgstr "Halaman tidak ditemukan"
 
-#: app/main.py:775
+#: app/main.py:859
 msgid "The page you are looking for doesn't exist or isn't available yet."
 msgstr "Halaman yang kamu cari tidak ada atau belum tersedia."
 
-#: app/main.py:776
+#: app/main.py:860
 msgid "Something went wrong"
 msgstr "Ada masalah"
 
@@ -1076,9 +1089,10 @@ msgstr "segera"
 #: app/templates/base.html:6 app/templates/base.html:31
 #: app/templates/base.html:57 app/templates/belajar.html:2
 #: app/templates/cek_email.html:2 app/templates/fungsi.html:2
-#: app/templates/galat.html:2 app/templates/masuk.html:2
-#: app/templates/pelajaran.html:2 app/templates/pro.html:2
-#: app/templates/progres.html:2 app/templates/referensi.html:2
+#: app/templates/galat.html:2 app/templates/lanjut.html:2
+#: app/templates/masuk.html:2 app/templates/pelajaran.html:2
+#: app/templates/pro.html:2 app/templates/progres.html:2
+#: app/templates/referensi.html:2
 msgid "Learn Excel 365"
 msgstr "Belajar Excel 365"
 
@@ -1308,6 +1322,29 @@ msgstr "Fungsi terkait"
 msgid "Back to home"
 msgstr "Kembali ke beranda"
 
+#: app/templates/lanjut.html:2 app/templates/lanjut.html:5
+msgid "Continue your progress here"
+msgstr "Lanjutkan progresmu di sini"
+
+#: app/templates/lanjut.html:6
+msgid "Type the code from your other device. You'll find it under Progress, Continue on another device."
+msgstr "Ketik kode dari perangkatmu yang lain. Kodenya ada di halaman Progres, bagian Lanjutkan di perangkat lain."
+
+# | msgid "Score"
+#: app/templates/lanjut.html:10
+msgid "Code"
+msgstr "Kode"
+
+# | msgid "Continue"
+#: app/templates/lanjut.html:12
+msgid "Continue here"
+msgstr "Lanjutkan di sini"
+
+# | msgid "Your progress is saved in this browser."
+#: app/templates/lanjut.html:13
+msgid "Progress already in this browser is added to it."
+msgstr "Progres yang sudah ada di browser ini ikut digabungkan."
+
 #: app/templates/masuk.html:6
 msgid "No password. We'll email you a sign-in link."
 msgstr "Tanpa kata sandi. Kami kirim tautan masuk ke emailmu."
@@ -1469,6 +1506,10 @@ msgstr "Nilai jawaban"
 #: app/templates/pelajaran.html:107
 msgid "Your progress is saved in this browser."
 msgstr "Progres tersimpan di browser ini."
+
+#: app/templates/pelajaran.html:107
+msgid "Switch devices?"
+msgstr "Pindah perangkat?"
 
 #: app/templates/pelajaran.html:108 app/templates/pelajaran.html:127
 #, python-format
@@ -1664,44 +1705,84 @@ msgid "Signed in as %(email)s"
 msgstr "Masuk sebagai %(email)s"
 
 #: app/templates/progres.html:7
+msgid "Your progress is saved in this browser. To carry on on another device, use <a href=\"#pindah\">Continue on another device</a>."
+msgstr "Progres tersimpan di browser ini. Untuk melanjutkan di perangkat lain, pakai <a href=\"#pindah\">Lanjutkan di perangkat lain</a>."
+
+#: app/templates/progres.html:8
 msgid "Your progress is saved in this browser. If cookies are cleared or you switch devices, it won't come along."
 msgstr "Progres tersimpan di browser ini. Bila cookie dihapus atau kamu pindah perangkat, progres tidak ikut."
 
-#: app/templates/progres.html:16
+#: app/templates/progres.html:9
+msgid "Done: this browser now continues your progress."
+msgstr "Selesai: browser ini kini melanjutkan progresmu."
+
+#: app/templates/progres.html:18
 #, python-format
 msgid "%(a)s/%(b)s cards"
 msgstr "%(a)s/%(b)s kartu"
 
-#: app/templates/progres.html:17
+#: app/templates/progres.html:19
 msgid "Project done"
 msgstr "Proyek selesai"
 
-#: app/templates/progres.html:17
+#: app/templates/progres.html:19
 #, python-format
 msgid "Project %(a)s/%(b)s tasks"
 msgstr "Proyek %(a)s/%(b)s soal"
 
-#: app/templates/progres.html:17
+#: app/templates/progres.html:19
 msgid "Project not started"
 msgstr "Proyek belum"
 
-#: app/templates/progres.html:20
+#: app/templates/progres.html:22
 msgid "Lessons in this module are coming soon."
 msgstr "Pelajaran modul ini segera tersedia."
 
-#: app/templates/progres.html:26
+#: app/templates/progres.html:29
+msgid "Continue on another device"
+msgstr "Lanjutkan di perangkat lain"
+
+#: app/templates/progres.html:31
+msgid "One-time code"
+msgstr "Kode sekali pakai"
+
+#: app/templates/progres.html:33
+msgid "Link for your other device"
+msgstr "Tautan untuk perangkatmu yang lain"
+
+#: app/templates/progres.html:34
+msgid "Copied"
+msgstr "Tersalin"
+
+#: app/templates/progres.html:34
+msgid "Copy link"
+msgstr "Salin tautan"
+
+#: app/templates/progres.html:36
+msgid "Valid for 30 minutes, once. Anyone with this code can see and continue your progress."
+msgstr "Berlaku 30 menit, sekali pakai. Siapa pun yang memegang kode ini bisa melihat dan melanjutkan progresmu."
+
+#: app/templates/progres.html:38
+msgid "Make a one-time code, then open the link or type the code on your other device. Progress already on that device is added to this one."
+msgstr "Buat kode sekali pakai, lalu buka tautannya atau ketik kodenya di perangkatmu yang lain. Progres yang sudah ada di perangkat itu ikut digabungkan ke sini."
+
+#: app/templates/progres.html:41
+msgid "Make a code"
+msgstr "Buat kode"
+
+#: app/templates/progres.html:47
 msgid "Recent uploads"
 msgstr "Unggahan terakhir"
 
-#: app/templates/progres.html:28
+#: app/templates/progres.html:49
 msgid "Lesson"
 msgstr "Pelajaran"
 
-#: app/templates/progres.html:28
+#: app/templates/progres.html:49
 msgid "Score"
 msgstr "Skor"
 
-#: app/templates/progres.html:28
+#: app/templates/progres.html:49
 msgid "Time"
 msgstr "Waktu"
 

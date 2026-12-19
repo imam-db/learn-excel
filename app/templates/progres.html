@@ -4,7 +4,9 @@
 <div class="col">
   <h1>{{ _("Your learning progress") }}</h1>
   {% if pengguna and pengguna.email %}<p class="muted">{{ _("Signed in as %(email)s", email=pengguna.email) }}</p>
+  {% elif pengguna %}<p class="muted">{{ _('Your progress is saved in this browser. To carry on on another device, use <a href="#pindah">Continue on another device</a>.') }}</p>
   {% else %}<p class="muted">{{ _("Your progress is saved in this browser. If cookies are cleared or you switch devices, it won't come along.") }}</p>{% endif %}
+  {% if bergabung %}<div class="fb ok show" role="status"><b>{{ _("Done: this browser now continues your progress.") }}</b></div>{% endif %}
   {% for m in kurikulum %}
   <section class="modul jalur-{{ m.jalur }}">
     <div class="modul-kepala"><span class="lencana-jalur">{{ m.judul }}</span></div>
@@ -22,6 +24,25 @@
     </ol>
   </section>
   {% endfor %}
+  {% if pengguna and not pengguna.email %}
+  <section class="card pindah" id="pindah">
+    <h2>{{ _("Continue on another device") }}</h2>
+    {% if kode_pindah %}
+      <p class="kode-pindah angka" aria-label="{{ _('One-time code') }}">{{ kode_pindah }}</p>
+      <div class="baris-salin">
+        <input type="text" id="tautanPindah" value="{{ tautan_pindah }}" readonly aria-label="{{ _('Link for your other device') }}">
+        <button class="btn" type="button" id="salinPindah" data-ok="{{ _('Copied') }}">{{ _("Copy link") }}</button>
+      </div>
+      <p class="muted small">{{ _("Valid for 30 minutes, once. Anyone with this code can see and continue your progress.") }}</p>
+    {% else %}
+      <p>{{ _("Make a one-time code, then open the link or type the code on your other device. Progress already on that device is added to this one.") }}</p>
+      <form method="post" action="{{ tautan('/progress/transfer') }}#pindah">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn primary" type="submit">{{ _("Make a code") }}</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
   {% if riwayat %}
   <h2>{{ _("Recent uploads") }}</h2>
   <table class="tabel">
@@ -31,4 +52,7 @@
   {% endif %}
 </div>
 {% endblock %}
-{% block scripts %}<script>document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString({{ LOCALE_ANGKA[bahasa()]|tojson }}));</script>{% endblock %}
+{% block scripts %}<script>
+const sp=document.getElementById("salinPindah");
+if(sp){sp.addEventListener("click",async()=>{const i=document.getElementById("tautanPindah");try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand("copy")}sp.textContent=sp.dataset.ok});}
+document.querySelectorAll(".waktu").forEach(td=>td.textContent=new Date(td.dataset.t*1000).toLocaleString({{ LOCALE_ANGKA[bahasa()]|tojson }}));</script>{% endblock %}

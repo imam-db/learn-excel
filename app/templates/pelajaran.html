@@ -104,7 +104,7 @@
         </label>
         <button class="btn primary" type="submit">{{ _("Grade my answers") }}</button>
         {% set url_masuk = tautan('/login') ~ '?next=' ~ tautan('/learn/' ~ p.modul ~ '/' ~ p.slug)|urlencode %}
-        {% if not akun_email %}<p class="muted small">{{ _("Your progress is saved in this browser.") }}</p>
+        {% if not akun_email %}<p class="muted small">{{ _("Your progress is saved in this browser.") }} <a href="{{ tautan('/progress') }}#pindah">{{ _("Switch devices?") }}</a></p>
         {% elif not pengguna %}<p class="muted small">{{ _('<a href="%(url)s">Sign in</a> to save your progress.', url=url_masuk) }}</p>{% endif %}
       </form>
 

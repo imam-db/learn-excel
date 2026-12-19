@@ -22,6 +22,8 @@ Teks di halaman:
 - di bawah tombol "Nilai jawaban": "Progres tersimpan di browser ini."
 - di halaman Progres: "Progres tersimpan di browser ini. Bila cookie dihapus atau kamu pindah perangkat, progres tidak ikut."
 
+Pindah perangkat tanpa email: [pindah-perangkat.md](pindah-perangkat.md) (ADR 0016).
+
 ## Admin
 
 - `ADMIN_TOKEN` (minimal 24 karakter) diperiksa lewat HTTP Basic; nama pengguna bebas.

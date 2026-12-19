@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | — | Pindah perangkat dengan kode sekali pakai: progres anonim pindah ke HP/laptop lain dan digabungkan, tanpa tabel baru | [pindah-perangkat](docs/specs/pindah-perangkat.md), [ADR 0016](docs/adr/0016-pindah-perangkat-dengan-kode-sekali-pakai.md) |
 | 2026-12-13 | — | Rencana uji pengguna: undangan meminta laptop/PC; catatan efek pindah perangkat pada `/admin/metrik` | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
 | 2026-12-12 | — | Rencana uji pengguna (hipotesis, ambang lolos, peserta, tugas, undangan, wawancara, jadwal) | [rencana-uji-pengguna](docs/rencana-uji-pengguna.md) |
 | 2026-12-12 | — | Referensi dilengkapi: 35 fungsi yang dipakai pelajaran (95 fungsi total); urutan kategori tetap | — |
@@ -64,6 +65,21 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-19 — Pindah perangkat dengan kode sekali pakai
+
+### Ditambah
+
+- Halaman Progres: bagian **Lanjutkan di perangkat lain** untuk pengguna anonim. Tombol "Buat kode" memberi kode 8 karakter (`ABCD-2345`) dan tautan `/continue?code=…`, berlaku 30 menit dan sekali pakai, dengan tombol salin tautan.
+- Halaman `/continue`: kode diketik atau diisi dari tautan, lalu dipakai lewat POST dengan CSRF. GET tidak pernah memakai kode, karena pratinjau tautan di aplikasi chat membuka URL sendiri. Browser tujuan mendapat sesi pengguna asal, dan progresnya digabungkan: kartu mengambil yang terjauh, soal lulus digabung, percobaan/peristiwa/laporan pindah pemilik. Dicatat sebagai peristiwa `pindah_perangkat`.
+- Batas: membuat kode 10 per IP per jam, memakai 10 per IP per 15 menit. Browser yang masuk dengan email ditolak.
+- Tanpa migrasi skema: kode dicatat sebagai peristiwa `kode_pindah`, sekali pakai dijaga `token_terpakai` ([ADR 0016](docs/adr/0016-pindah-perangkat-dengan-kode-sekali-pakai.md)).
+- Tes: penggabungan, sekali pakai, kedaluwarsa, kode salah, batas, CSRF, tujuan ber-email; dengan SQLite dan D1 tiruan.
+
+### Diubah
+
+- Halaman pelajaran: "Progres tersimpan di browser ini." diberi tautan "Pindah perangkat?". Halaman Progres untuk pengguna anonim menunjuk ke bagian pindah perangkat. Kolom teks di formulir memakai gaya kolom yang sama dengan kolom email.
+- `docs/rencana-uji-pengguna.md` menyebut fitur ini sebagai jalan keluar bagi peserta yang terlanjur mulai di HP.
 
 ## 2026-12-13 — Rencana uji pengguna: laptop dari awal
 

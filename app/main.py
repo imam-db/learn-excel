@@ -545,6 +545,10 @@ def keluar(request: Request, csrf: str = Form("")):
 
 @app.get("/progress", response_class=HTMLResponse)
 def progres(request: Request):
+    return halaman_progres(request)
+
+
+def halaman_progres(request: Request, status: int = 200, **ekstra):
     u = pengguna_saat_ini(request)
     if not u and auth.akun_email_aktif():
         return RedirectResponse(f"{tautan('/login')}?next={tautan('/progress')}", status_code=303)
@@ -558,8 +562,88 @@ def progres(request: Request):
                                 (uid,)).fetchall()
     kartu_total = {p["id"]: konten.isi_pelajaran(p["modul"], p["slug"])["jumlah_kartu"]
                    for p in konten.semua_pelajaran() if p["tersedia"]}
-    return render(request, "progres.html", pengguna=u, progres=progres_pengguna(uid), jumlah=jumlah,
-                  riwayat=riwayat, kartu=kartu_pengguna(uid), kartu_total=kartu_total)
+    return render(request, "progres.html", status=status, pengguna=u, progres=progres_pengguna(uid), jumlah=jumlah,
+                  riwayat=riwayat, kartu=kartu_pengguna(uid), kartu_total=kartu_total,
+                  bergabung=request.query_params.get("joined") == "1", **ekstra)
+
+
+# ---------------- pindah perangkat (docs/specs/pindah-perangkat.md, ADR 0016) ----------------
+
+HURUF_KODE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # tanpa 0/O dan 1/I/L
+UMUR_KODE = 30 * 60
+
+
+def _norm_kode(kode: str) -> str:
+    return "".join(ch for ch in (kode or "").upper() if ch.isalnum())[:16]
+
+
+@app.post("/progress/transfer", response_class=HTMLResponse)
+def buat_kode_pindah(request: Request, csrf: str = Form("")):
+    periksa_csrf(request, csrf)
+    u = pengguna_saat_ini(request)
+    if not u or u["email"]:
+        return RedirectResponse(tautan("/progress"), status_code=303)
+    batasi(request, f"pindah-buat:{ip_klien(request)}", 10, 3600)
+    kode = "".join(secrets.choice(HURUF_KODE) for _i in range(8))
+    with db() as c:
+        catat(c, "kode_pindah", u["id"], kode=kode)
+    url = f"{auth.base_url()}{tautan('/continue')}?code={kode}"
+    return halaman_progres(request, kode_pindah=f"{kode[:4]}-{kode[4:]}", tautan_pindah=url)
+
+
+@app.get("/progress/transfer")
+def buat_kode_pindah_get():
+    # Tautan ganti bahasa atau muat ulang dari halaman hasil POST: kembali ke Progres tanpa membuat kode.
+    return RedirectResponse(tautan("/progress") + "#pindah", status_code=303)
+
+
+@app.get("/continue", response_class=HTMLResponse)
+def lanjut(request: Request, code: str = ""):
+    # GET tidak pernah memakai kode: pratinjau tautan di aplikasi chat membuka URL ini sendiri.
+    return render(request, "lanjut.html", kode=_norm_kode(code))
+
+
+@app.post("/continue", response_class=HTMLResponse)
+def lanjut_kirim(request: Request, code: str = Form(""), csrf: str = Form("")):
+    periksa_csrf(request, csrf)
+    batasi(request, f"pindah-pakai:{ip_klien(request)}", 10, 900)
+    kode = _norm_kode(code)
+
+    def gagal(pesan: str):
+        return render(request, "lanjut.html", status=400, kode=kode, galat=pesan)
+
+    sekarang = pengguna_saat_ini(request)
+    if sekarang and sekarang["email"]:
+        return gagal(_("This browser is signed in with an email. Sign in with that email on your other device instead."))
+    with db() as c:
+        row = c.execute("select pengguna_id from peristiwa where nama='kode_pindah' and data=? and waktu>=? "
+                        "order by id desc limit 1",
+                        (json.dumps({"kode": kode}), int(time.time()) - UMUR_KODE)).fetchone() if len(kode) == 8 else None
+        if not row:
+            return gagal(_("That code doesn't exist or has expired. Make a new one on your other device."))
+        pakai = c.execute("insert into token_terpakai values (?,?) on conflict(jti) do nothing",
+                          (f"pindah:{kode}", int(time.time())))
+        if pakai.rowcount == 0:
+            return gagal(_("That code has already been used. Make a new one on your other device."))
+        asal = row["pengguna_id"]
+        gabung = sekarang["id"] if sekarang and sekarang["id"] != asal else None
+        if gabung is not None:
+            # Setiap pernyataan idempoten: aman di D1 tanpa transaksi.
+            c.execute("insert into kartu_progres(pengguna_id, pelajaran, sampai, waktu) "
+                      "select ?, pelajaran, sampai, waktu from kartu_progres where pengguna_id=? and true "
+                      "on conflict(pengguna_id, pelajaran) do update set "
+                      "sampai=max(kartu_progres.sampai, excluded.sampai), waktu=max(kartu_progres.waktu, excluded.waktu)",
+                      (asal, gabung))
+            c.execute("insert or ignore into soal_lulus(pengguna_id, pelajaran, lembar, waktu) "
+                      "select ?, pelajaran, lembar, waktu from soal_lulus where pengguna_id=?", (asal, gabung))
+            for tabel in ("percobaan", "peristiwa", "laporan"):
+                c.execute(f"update {tabel} set pengguna_id=? where pengguna_id=?", (asal, gabung))
+            c.execute("delete from kartu_progres where pengguna_id=?", (gabung,))
+            c.execute("delete from soal_lulus where pengguna_id=?", (gabung,))
+        catat(c, "pindah_perangkat", asal, gabung=gabung)
+    resp = RedirectResponse(tautan("/progress") + "?joined=1", status_code=303)
+    pasang_sesi(resp, asal)
+    return resp
 
 
 # ---------------- referensi ----------------

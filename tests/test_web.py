@@ -727,3 +727,88 @@ def test_admin_metrik_per_pelajaran(client):
     assert sel[1:] == ["4", "1", "setelah kartu 3 (2 orang)setelah kartu 5 (1 orang)", "3", "1",
                        "Soal 2 · 67% gagal dari 3", "4.5 (2)"]
     assert "Contoh &lt;b&gt;FILTER&lt;/b&gt; jelas" in r.text  # komentar di-escape
+
+
+# ---------- pindah perangkat (docs/specs/pindah-perangkat.md, ADR 0016) ----------
+
+def buat_kode(c):
+    r = c.post("/id/progress/transfer", data={"csrf": csrf(c, "/id/progress")})
+    assert r.status_code == 200
+    m = re.search(r'class="kode-pindah[^"]*"[^>]*>([A-Z0-9]{4})-([A-Z0-9]{4})<', r.text)
+    assert m, "kode tidak tampil"
+    assert "/id/continue?code=" + m.group(1) + m.group(2) in r.text
+    return m.group(1) + m.group(2)
+
+
+def pakai_kode(c, kode):
+    return c.post("/id/continue", data={"code": kode, "csrf": csrf(c, "/id/continue")}, follow_redirects=False)
+
+
+def test_pindah_perangkat_menggabungkan_progres(anon):
+    from app.main import HURUF_KODE
+    unggah(anon, buat_jawaban(semua_benar()))  # perangkat asal: proyek lulus
+    kode = buat_kode(anon)
+    assert len(kode) == 8 and set(kode) <= set(HURUF_KODE)
+
+    anon.cookies.clear()  # perangkat tujuan, dengan progresnya sendiri
+    kirim_progres(anon, 5)
+    j = semua_benar()
+    j["Soal4"] = (j["Soal4"][0], [["#CALC!"]])
+    unggah(anon, buat_jawaban(j))
+    assert jumlah("select count(*) from pengguna") == 2
+
+    assert anon.get(f"/id/continue?code={kode}").status_code == 200  # GET tidak memakai kode
+    r = pakai_kode(anon, kode.lower()[:4] + "-" + kode.lower()[4:])  # masukan dinormalkan
+    assert r.status_code == 303 and r.headers["location"] == "/id/progress?joined=1"
+    halaman = anon.get(r.headers["location"]).text
+    assert "4/4" in halaman and "5/" in halaman and "melanjutkan progresmu" in halaman
+    with __import__("app.db", fromlist=["db"]).db() as c:
+        ids = [r[0] for r in c.execute("select id from pengguna order by id")]
+        asal_id, tujuan_id = ids
+        assert c.execute("select count(*) from kartu_progres where pengguna_id=?", (tujuan_id,)).fetchone()[0] == 0
+        assert c.execute("select count(*) from soal_lulus where pengguna_id=?", (tujuan_id,)).fetchone()[0] == 0
+        assert c.execute("select count(*) from percobaan where pengguna_id=?", (asal_id,)).fetchone()[0] == 2
+        assert c.execute("select sampai from kartu_progres where pengguna_id=?", (asal_id,)).fetchone()[0] == 5
+        assert c.execute("select count(*) from peristiwa where nama='pindah_perangkat'").fetchone()[0] == 1
+
+    r = pakai_kode(anon, kode)  # sekali pakai
+    assert r.status_code == 400 and "sudah dipakai" in r.text
+
+
+def test_pindah_perangkat_kode_salah_kedaluwarsa_dan_batas(anon, monkeypatch):
+    import time as waktu
+    kirim_progres(anon, 2)
+    kode = buat_kode(anon)
+    anon.cookies.clear()
+    r = pakai_kode(anon, "ZZZZ9999")
+    assert r.status_code == 400 and "tidak ada atau sudah kedaluwarsa" in r.text
+    nyata = waktu.time
+    monkeypatch.setattr(waktu, "time", lambda: nyata() + 31 * 60)
+    assert pakai_kode(anon, kode).status_code == 400
+    monkeypatch.setattr(waktu, "time", nyata)
+    for _i in range(8):
+        pakai_kode(anon, "SALAH222")
+    assert pakai_kode(anon, kode).status_code == 429  # 11 percobaan dalam 15 menit
+
+
+def test_pindah_perangkat_butuh_sesi_dan_csrf(anon):
+    assert "Buat kode" not in anon.get("/id/progress").text  # belum ada progres
+    r = anon.post("/id/progress/transfer", data={"csrf": csrf(anon, "/id/progress")}, follow_redirects=False)
+    assert r.status_code == 303
+    kirim_progres(anon, 1)
+    assert "Buat kode" in anon.get("/id/progress").text
+    assert anon.post("/id/progress/transfer", data={"csrf": "salah"}).status_code == 403
+    assert anon.post("/id/continue", data={"code": "ABCD2345", "csrf": "salah"}).status_code == 403
+    assert 'href="/id/progress#pindah"' in anon.get(PEL).text
+    r = anon.get("/en/progress/transfer", follow_redirects=False)  # tautan ganti bahasa dari halaman hasil
+    assert r.status_code == 303 and r.headers["location"] == "/en/progress#pindah"
+
+
+def test_pindah_perangkat_ditolak_di_browser_beremail(client):
+    kirim_progres(client, 2)
+    kode = buat_kode(client)
+    client.cookies.clear()
+    client.get(masuk(client))
+    r = pakai_kode(client, kode)
+    assert r.status_code == 400 and "masuk dengan email" in r.text.lower()
+    assert "Buat kode" not in client.get("/id/progress").text  # pengguna beremail tidak membuat kode

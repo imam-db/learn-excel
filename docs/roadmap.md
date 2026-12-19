@@ -45,6 +45,7 @@ Spesifikasi: [specs/mvp.md](specs/mvp.md)
 | Persiapan deploy (Docker, Caddy, pengaman produksi, cadangan) | 1 | [specs/deploy.md](specs/deploy.md) | Selesai; image belum dibangun dengan Docker sungguhan |
 | Produksi di Cloudflare (Containers + D1 + R2) | 1 | [specs/cloudflare.md](specs/cloudflare.md) | Kode selesai; domain learnexcel.vvizh.com; Hidup di https://learnexcel.vvizh.com (2026-12-08) |
 | Progres anonim per browser (akun email ditunda) | 1 | [specs/progres-anonim.md](specs/progres-anonim.md) | Selesai |
+| Pindah perangkat dengan kode sekali pakai | 1 | [specs/pindah-perangkat.md](specs/pindah-perangkat.md), [ADR 0016](adr/0016-pindah-perangkat-dengan-kode-sekali-pakai.md) | Selesai |
 | Deploy + uji dengan ≥ 20 pengguna | 1 | [specs/cloudflare.md](specs/cloudflare.md), [specs/uji-pengguna.md](specs/uji-pengguna.md) | Sudah deploy; umpan balik pelajaran dan laporan per pelajaran di `/admin/metrik` siap; [rencana uji](rencana-uji-pengguna.md) disetujui (2026-12-12); uji belum mulai, menunggu undangan dari pemilik |
 | Sistem desain "Peta Jalur Komuter" (tampilan baru semua halaman) | 1 | [../DESIGN.md](../DESIGN.md) | Selesai |
 | Referensi fungsi 365 | 1 | [specs/web-mvp.md](specs/web-mvp.md) | Selesai (95 fungsi: semua fungsi yang dipakai pelajaran) |
