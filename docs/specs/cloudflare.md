@@ -36,7 +36,7 @@ Pengunjung ──HTTPS──► Worker "belajar-excel" (TypeScript, kecil)
 
 - **Satu instance saja**, dipanggil dengan nama tetap. Pembatas laju di memori (`app/batas.py`) tetap benar karena semua permintaan sampai ke proses yang sama; hitungannya hilang saat instance tidur, dan itu dapat diterima.
 - **Ukuran instance:** mulai dari `basic` (1/4 vCPU, 1 GiB, disk 4 GB) karena openpyxl memuat seluruh workbook ke memori. Ukur pemakaian memori saat menilai file 5 MB; turun ke `lite` (256 MiB) hanya bila hasil ukur aman.
-- **Tidur:** instance tidur setelah 30 menit tanpa permintaan. Cold start 1–3 detik.
+- **Tidur:** instance tidur setelah 10 menit tanpa permintaan (30 menit sampai 2026-12-25). Cold start 1–3 detik. Memori ditagih selama instance menyala, dan sebagian besar yang membangunkannya adalah perayap mesin pencari: 8–24 Desember 2026 terpakai sekitar 150 GiB-jam. Akibatnya hitungan pembatas laju juga hilang setelah 10 menit sepi.
 - **Image baru setelah deploy:** dengan kebijakan `durable-object`, deploy tidak mengganti kontainer yang sedang jalan. Permintaan pertama setelah deploy membandingkan image kontainer (`inspect()`) dengan `images.base`; bila berbeda, kontainer dihentikan (`destroy()`) lalu dinyalakan dengan image baru. Akibatnya permintaan itu kena cold start. Ditambahkan 2026-12-08 setelah deploy i18n fase 1 sempat tetap melayani image lama.
 - **Rahasia** (`APP_SECRET`, `ADMIN_TOKEN`) disimpan sebagai secret Worker dan diteruskan ke kontainer sebagai variabel lingkungan saat `start()`. Kode Python tidak pernah memegang token API Cloudflare; akses D1/R2 cukup lewat host internal.
 - **Kesiapan:** Worker menunggu `/robots.txt` menjawab 200 (tanpa kueri D1) sebelum meneruskan permintaan pertama.

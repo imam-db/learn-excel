@@ -4,6 +4,7 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 
 | Tanggal | PR | Perubahan | Spesifikasi / ADR |
 | --- | --- | --- | --- |
+| 2026-12-25 | — | Kontainer produksi tidur setelah 10 menit sepi (sebelumnya 30) untuk menekan biaya memori | [cloudflare](docs/specs/cloudflare.md) |
 | 2026-12-19 | — | Pelajaran Persen & pertumbuhan (16 kartu + proyek 4 soal, en dan id), pelajaran ke-2 Angka & keuangan; galat operator per sel di mesin (seperti Excel) | [pelajaran-persen](docs/specs/pelajaran-persen.md) |
 | 2026-12-19 | — | Modul baru Angka & keuangan, pelajaran Pembulatan & angka (15 kartu + proyek 4 soal, en dan id); ROUNDUP, ROUNDDOWN, TRUNC, CEILING di mesin; format kolom `persen`; referensi ROUND, ROUNDUP, ROUNDDOWN, CEILING, INT, TRUNC | [pelajaran-pembulatan](docs/specs/pelajaran-pembulatan.md) |
 | 2026-12-19 | — | Pindah perangkat dengan kode sekali pakai: progres anonim pindah ke HP/laptop lain dan digabungkan, tanpa tabel baru | [pindah-perangkat](docs/specs/pindah-perangkat.md), [ADR 0016](docs/adr/0016-pindah-perangkat-dengan-kode-sekali-pakai.md) |
@@ -67,6 +68,12 @@ Semua perubahan penting proyek ini. Yang terbaru di atas.
 | 2026-12-05 | — | File soal `.xlsx` + kunci penilaian pelajaran FILTER, dibuat oleh skrip | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Prototipe halaman pelajaran FILTER (interaktif, satu file HTML) | [mvp](docs/specs/mvp.md) |
 | 2026-12-05 | — | Dokumen awal: rencana produk, spesifikasi MVP, roadmap, ADR 0001–0002 | [mvp](docs/specs/mvp.md), [0001](docs/adr/0001-fokus-excel-365-bahasa-indonesia.md), [0002](docs/adr/0002-penilaian-mvp-lewat-unggah-xlsx.md) |
+
+## 2026-12-25 — Kontainer tidur lebih cepat
+
+### Diubah
+
+- `cloudflare/worker.ts`: `TIDUR_MS` dari 30 menit ke 10 menit. Memori kontainer ditagih selama menyala, dan perayap mesin pencari membuatnya sering menyala tanpa pengunjung. Pengunjung pertama setelah 10 menit sepi menunggu cold start beberapa detik.
 
 ## 2026-12-19 — Pelajaran Persen & pertumbuhan
 

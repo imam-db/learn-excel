@@ -10,7 +10,7 @@ import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 
 const PORT = 8000;
 const NAMA_INSTANCE = "utama";
-const TIDUR_MS = 30 * 60 * 1000; // kontainer tidur setelah 30 menit tanpa permintaan
+const TIDUR_MS = 10 * 60 * 1000; // kontainer tidur setelah 10 menit tanpa permintaan; memori ditagih selama menyala
 const POLA_KUNCI = /^laporan\/[0-9]+\.xlsx$/;
 
 function json(data: unknown, status = 200): Response {
